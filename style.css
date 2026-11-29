@@ -172,3 +172,12 @@ a.lnk{display:block;color:var(--acc);margin:3px 0;font-size:13px;word-break:brea
 .head h1{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
 .hbtns{flex:none}
 #langBtn{min-width:38px;white-space:nowrap}
+/* 捲軸:細、深色,不要預設的白色粗捲軸 */
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}} /* Firefox */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.38);background-clip:padding-box;border:2px solid transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-corner{background:transparent}
+.panel,.lbody,#info{color-scheme:dark}
