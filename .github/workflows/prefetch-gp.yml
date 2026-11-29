@@ -1,0 +1,31 @@
+# 每 3 小時抓一次各衛星群組的軌道資料(TLE)與目錄,發佈到獨立的 gpdata 分支。
+# 用單獨分支並每次覆蓋(force push),repo 才不會被這些大檔案的歷史撐大;網站從該分支讀取。
+name: prefetch-gp
+on:
+  schedule:
+    - cron: '23 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  gp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 抓資料
+        env:
+          PYTHONUTF8: '1'
+          GP_OUT: ${{ runner.temp }}/gpout/gp
+        run: python scripts/prefetch.py gp
+      - name: 發佈到 gpdata 分支
+        run: |
+          cd "${{ runner.temp }}/gpout"
+          git init -q -b gpdata
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "gp data $(date -u +%FT%TZ)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gpdata

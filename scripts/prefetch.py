@@ -27,8 +27,8 @@ def get(url, timeout=90):
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
-            if e.code == 429:  # 被限流時再試只會更糟,直接放棄(保留舊檔)
-                raise RuntimeError('rate limited (429): ' + url)
+            if e.code in (403, 429):  # 被限流 / 2 小時內重複下載時再試只會更糟,直接放棄(保留舊檔)
+                raise RuntimeError(f'blocked or rate limited ({e.code}): ' + url)
             print('  retry', i + 1, url[:90], e, file=sys.stderr)
             time.sleep(3 * (i + 1))
         except Exception as e:  # noqa: BLE001
@@ -183,11 +183,47 @@ def do_stats():
                                'total': total, 'bySite': by_site, 'byOwner': by_owner})
 
 
+GP_GROUPS = ['stations', 'visual', 'gps-ops', 'galileo', 'beidou', 'glo-ops', 'weather', 'geo', 'science', 'resource', 'oneweb', 'starlink', 'active']
+SC_COLS = ['NORAD_CAT_ID', 'OWNER', 'OBJECT_TYPE', 'OPS_STATUS_CODE', 'LAUNCH_DATE', 'LAUNCH_SITE', 'RCS']
+
+
+def do_gp():
+    """各衛星群組的 TLE + 衛星目錄(只留網站用得到的欄位)。
+
+    CelesTrak 規定同一份資料 2 小時內只能下載一次,超過會回 403;
+    Starlink / 全部活躍衛星又很大,瀏覽器存不進 localStorage,使用者一重新整理就被擋。
+    所以改由這裡定期抓好,網站優先讀這份(輸出位置由環境變數 GP_OUT 決定)。
+    """
+    out = os.environ.get('GP_OUT') or os.path.join(DATA, 'gp')
+    os.makedirs(out, exist_ok=True)
+    done = 0
+    for g in GP_GROUPS:
+        try:
+            tle = get(f'https://celestrak.org/NORAD/elements/gp.php?GROUP={g}&FORMAT=tle', 120).decode('utf-8', 'replace')
+            if not any(l.startswith('1 ') for l in tle.splitlines()):
+                raise RuntimeError(tle[:120])
+            sc = None
+            try:
+                recs = json.loads(get(f'https://celestrak.org/satcat/records.php?GROUP={g}&FORMAT=json', 180).decode('utf-8'))
+                sc = {'cols': SC_COLS, 'rows': [[r.get(c) for c in SC_COLS] for r in recs]}
+            except Exception as e:  # noqa: BLE001
+                print('  satcat failed for', g, e, file=sys.stderr)
+            with open(os.path.join(out, g + '.json'), 'w', encoding='utf-8') as f:
+                json.dump({'updated': now_iso(), 'tle': tle, 'sc': sc}, f, ensure_ascii=False, separators=(',', ':'))
+            print('wrote gp', g, len(tle), 'bytes of TLE')
+            done += 1
+        except Exception as e:  # noqa: BLE001
+            print('FAILED gp', g, e, file=sys.stderr)
+        time.sleep(1)
+    if not done:
+        raise RuntimeError('no group downloaded')
+
+
 if __name__ == '__main__':
     only = set(sys.argv[1:])
     ok = True
-    for name, fn in (('launches', do_launches), ('locations', do_locations), ('astronauts', do_astronauts), ('stats', do_stats)):
-        if only and name not in only:
+    for name, fn in (('launches', do_launches), ('locations', do_locations), ('astronauts', do_astronauts), ('stats', do_stats), ('gp', do_gp)):
+        if (only and name not in only) or (not only and name == 'gp'):
             continue
         try:
             print('==', name)
