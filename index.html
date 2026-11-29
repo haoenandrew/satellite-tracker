@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>全球衛星追蹤 / Global Satellite Tracker</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.114.0/Build/Cesium/Widgets/widgets.css">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 <div id="cesiumContainer"></div>
@@ -90,7 +90,11 @@
       <label class="chk"><input type="checkbox" id="optLight" checked> <span data-i18n="lighting"></span></label>
       <label class="chk"><input type="checkbox" id="optSites" checked> <span data-i18n="sites_chk"></span></label>
       <label class="chk"><input type="checkbox" id="optFootprint" checked> <span data-i18n="footprint"></span></label>
+      <label class="chk"><input type="checkbox" id="optClouds"> <span data-i18n="clouds"></span></label>
+      <label class="chk"><input type="checkbox" id="optAurora"> <span data-i18n="aurora"></span></label>
+      <label class="chk"><input type="checkbox" id="optModel" checked> <span data-i18n="models3d"></span></label>
     </div>
+    <div id="spaceWx" class="obsinfo"></div>
     <div class="row">
       <label><span data-i18n="basemap"></span>
         <select id="basemap">
@@ -128,16 +132,26 @@
 
 <aside id="info" class="panel hidden"></aside>
 <div id="tip" class="tip hidden"></div>
+<div id="timebar" class="panel">
+  <button id="tlBack" class="mini" title="-1h">⏪</button>
+  <button id="tlPlay" class="mini" data-i18n-title="tl_play">⏸</button>
+  <button id="tlFwd" class="mini" title="+1h">⏩</button>
+  <input id="tlSlider" type="range" value="0" min="-1440" max="1440" step="1">
+  <span id="tlLabel"></span>
+  <select id="tlRange"></select>
+  <button id="tlNow" class="mini" data-i18n="tl_now"></button>
+</div>
 <div id="loading" data-i18n="loading">載入中…</div>
 <div id="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/cesium@1.114.0/Build/Cesium/Cesium.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js"></script>
-<script src="i18n.js?v=15"></script>
-<script src="catalog.js?v=15"></script>
-<script src="sites.js?v=15"></script>
-<script src="observer.js?v=15"></script>
-<script src="phasec.js?v=15"></script>
-<script src="app.js?v=15"></script>
+<script src="i18n.js?v=19"></script>
+<script src="catalog.js?v=19"></script>
+<script src="sites.js?v=19"></script>
+<script src="observer.js?v=19"></script>
+<script src="phasec.js?v=19"></script>
+<script src="phased.js?v=19"></script>
+<script src="app.js?v=19"></script>
 </body>
 </html>

@@ -25,6 +25,7 @@ function applyLang() {
   document.title = t('page_title');
   $$('[data-i18n]').forEach((e) => (e.textContent = t(e.dataset.i18n)));
   $$('[data-i18n-ph]').forEach((e) => (e.placeholder = t(e.dataset.i18nPh)));
+  $$('[data-i18n-title]').forEach((e) => (e.title = t(e.dataset.i18nTitle)));
   $('#langBtn').textContent = lang === 'zh' ? 'EN' : '中文';
 }
 
@@ -158,6 +159,7 @@ async function init() {
   bindPicking();
   phaseCInit();
   initObserver();
+  initPhaseD();
   clock.onTick.addEventListener(() => {
     update(false);
     updateFarVisibility();
@@ -457,6 +459,7 @@ function select(s) {
   if (selected) { selected.point.pixelSize = 3; selected.point.color = satColor(selected); }
   selected = s;
   observerSelectionChanged(s);
+  modelSelectionChanged(s);
   if (orbit) { lines.remove(orbit.line); orbit = null; }
   if (!s) {
     setFollow(false); selLabel.show = false;
@@ -929,6 +932,7 @@ function setLang(l) {
   sites.forEach((s) => (s.entity.label.text = pick(s, 'name')));
   observerLangChanged();
   phaseCLangChanged();
+  phaseDLangChanged();
   scheduleHash();
 }
 
