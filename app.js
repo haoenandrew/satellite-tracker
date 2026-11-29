@@ -35,6 +35,11 @@ const COLORS = {
 };
 const GIBS_NIGHT = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png';
 const DEFAULT_GROUPS = ['stations', 'visual'];
+// 縮小限制:最遠 10 萬公里;超過約 4~7 萬公里後衛星、軌跡與發射場標記逐漸淡出消失
+const MAX_ZOOM = 1e8;
+const FADE_NEAR = 4e7, FADE_FAR = 7e7;
+const FADE = new C.NearFarScalar(FADE_NEAR, 1, FADE_FAR, 0);
+const FAR_COND = new C.DistanceDisplayCondition(0, FADE_FAR);
 const HOME_VIEW = { lon: 121, lat: 24, h: 2.4e7 };
 
 let viewer, satPoints, lines, selLabel, baseLayer, nightLayer;
@@ -104,6 +109,7 @@ async function init() {
   scene.globe.showGroundAtmosphere = true;
   scene.highDynamicRange = false;
   scene.screenSpaceCameraController.minimumZoomDistance = 500;
+  scene.screenSpaceCameraController.maximumZoomDistance = MAX_ZOOM;
   viewer.screenSpaceEventHandler.removeInputAction(C.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
 
   const clock = viewer.clock;
@@ -116,7 +122,7 @@ async function init() {
   lines = scene.primitives.add(new C.PolylineCollection());
   selLabel = scene.primitives.add(new C.LabelCollection()).add({
     show: false, font: '13px sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.BLACK,
-    outlineWidth: 3, style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(12, -14),
+    outlineWidth: 3, style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(12, -14), distanceDisplayCondition: FAR_COND,
   });
 
   if (H.c) {
@@ -246,7 +252,7 @@ function addSats(k, text) {
         epoch: new Date(Date.UTC(yr, 0, 1) + (rec.epochdays - 1) * 86400000),
         cart: new C.Cartesian3(), trail: null, vis: false, ok: false,
       };
-      s.point = satPoints.add({ position: s.cart, pixelSize: 3, color: s.color, id: s, show: false });
+      s.point = satPoints.add({ position: s.cart, pixelSize: 3, color: s.color, id: s, show: false, translucencyByDistance: FADE, distanceDisplayCondition: FAR_COND });
       satMap.set(id, s);
     }
     s.groups.add(k);
@@ -373,7 +379,7 @@ function update(force) {
       if (want) {
         const pts = trailPoints(s, date, gmst);
         if (pts.length > 1) {
-          if (!s.trail) s.trail = lines.add({ positions: pts, width: s === selected ? 2.5 : 1.2, material: C.Material.fromType('Color', { color: s.color.withAlpha(0.55) }) });
+          if (!s.trail) s.trail = lines.add({ positions: pts, width: s === selected ? 2.5 : 1.2, distanceDisplayCondition: FAR_COND, material: C.Material.fromType('Color', { color: s.color.withAlpha(0.55) }) });
           else s.trail.positions = pts;
         }
       } else if (s.trail) { lines.remove(s.trail); s.trail = null; }
@@ -402,7 +408,7 @@ function updateOrbit(date, gmst) {
       const pv = satellite.propagate(selected.rec, new Date(date.getTime() + (k * per * 60000) / n));
       if (pv.position) eci.push(pv.position);
     }
-    if (!orbit) orbit = { line: lines.add({ width: 1.6, material: C.Material.fromType('Color', { color: C.Color.WHITE.withAlpha(0.8) }) }) };
+    if (!orbit) orbit = { line: lines.add({ width: 1.6, distanceDisplayCondition: FAR_COND, material: C.Material.fromType('Color', { color: C.Color.WHITE.withAlpha(0.8) }) }) };
     orbit.sat = selected; orbit.t = date.getTime(); orbit.eci = eci;
   }
   orbit.line.positions = orbit.eci.map((p) => eciToCart(p, gmst, new C.Cartesian3()));
@@ -669,7 +675,7 @@ function addSite(d) {
   d.id = id;
   d.entity = viewer.entities.add({
     id, position: C.Cartesian3.fromDegrees(d.lon, d.lat), show: $('#optSites').checked,
-    point: { pixelSize: 9, color: C.Color.ORANGE, outlineColor: C.Color.BLACK, outlineWidth: 2, scaleByDistance: new C.NearFarScalar(1e6, 1.3, 3e7, 0.7) },
+    point: { pixelSize: 9, color: C.Color.ORANGE, outlineColor: C.Color.BLACK, outlineWidth: 2, translucencyByDistance: FADE, distanceDisplayCondition: FAR_COND, scaleByDistance: new C.NearFarScalar(1e6, 1.3, 3e7, 0.7) },
     label: {
       text: pick(d, 'name'), font: '13px sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.BLACK, outlineWidth: 3,
       style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(0, -20),
