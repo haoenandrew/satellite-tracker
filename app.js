@@ -443,6 +443,7 @@ function showSatPanel(s) {
   const peri = a * (1 - s.rec.ecco) - RE, apo = a * (1 + s.rec.ecco) - RE;
   const age = (Date.now() - s.epoch) / 86400000;
   const m = s.meta;
+  const near = active.filter((o) => o !== s && o.ok && C.Cartesian3.distance(o.cart, s.cart) < 3000).slice(0, 14);
   const purposes = [...new Set(GROUPS.filter((g) => s.groups.has(g.k) && g.k !== 'active').map((g) => pick(g, 'purpose')))];
   const row = (k, v) => `<dt>${t(k)}</dt><dd>${v}</dd>`;
   const metaRows = m ? [
@@ -478,6 +479,7 @@ function showSatPanel(s) {
         <dt>${t('p_spd')}</dt><dd id="lv-spd">–</dd>
       </dl>
     </div>
+    ${near.length ? `<div class="sec"><h3>${t('colocated', { n: near.length })}</h3><div class="chips">${near.map((o) => `<button class="chip" data-id="${esc(o.id)}">${esc(o.name)}</button>`).join('')}</div><small class="muted">${t('colocated_hint')}</small></div>` : ''}
     <div class="row">
       <button class="btn" id="flyBtn">${t('fly')}</button>
       <button class="btn${following ? ' on' : ''}" id="followBtn">${following ? t('unfollow') : t('follow')}</button>
@@ -487,7 +489,8 @@ function showSatPanel(s) {
       <a target="_blank" rel="noopener" href="https://www.n2yo.com/satellite/?s=${encodeURIComponent(s.id)}">N2YO</a>
     </div>`;
   $('#info').classList.remove('hidden');
-  $('#closeInfo').onclick = () => select(null);
+  $('#closeInfo').onclick = () => { select(null); restoreView(); };
+  $('#info').querySelectorAll('.chip').forEach((c) => (c.onclick = () => { const o = satMap.get(c.dataset.id); if (o) select(o); }));
   $('#flyBtn').onclick = () => flyToSat(s);
   $('#followBtn').onclick = () => setFollow(!following);
   loadSatPhoto(s);
@@ -619,10 +622,25 @@ function applyFollow() {
   const off = C.Cartesian3.clone(cam.position);
   cam.lookAtTransform(C.Transforms.eastNorthUpToFixedFrame(selected.cart), off);
 }
+// 記住進入衛星/發射場視角前的鏡頭,按右上角 × 時飛回去
+let savedView = null;
+function saveView() {
+  if (savedView || !C.Matrix4.equals(viewer.camera.transform, C.Matrix4.IDENTITY)) return;
+  const c = viewer.camera;
+  savedView = { pos: C.Cartesian3.clone(c.positionWC), heading: c.heading, pitch: c.pitch, roll: c.roll };
+}
+function restoreView() {
+  setFollow(false);
+  viewer.camera.lookAtTransform(C.Matrix4.IDENTITY);
+  if (!savedView) return;
+  const v = savedView; savedView = null;
+  viewer.camera.flyTo({ destination: v.pos, orientation: { heading: v.heading, pitch: v.pitch, roll: v.roll }, duration: 1.5 });
+}
 function setFollow(on) {
   if (on && !selected) return;
   if (on === following) return;
   const cam = viewer.camera;
+  if (on) saveView();
   cam.cancelFlight();
   if (on) {
     const range = Math.max(2e6, (selected.alt || 500) * 1e3 * 0.5);
@@ -635,6 +653,7 @@ function setFollow(on) {
 }
 function flyToSat(s) {
   if (following) setFollow(false);
+  saveView();
   const range = Math.max(3e6, (s.alt || 500) * 1e3 * 0.8);
   viewer.camera.flyToBoundingSphere(new C.BoundingSphere(s.cart.clone(), 1), {
     offset: new C.HeadingPitchRange(0, -0.6, range), duration: 1.6,
@@ -681,6 +700,7 @@ function matchSite(l) {
 
 function flyToSite(s) {
   setFollow(false);
+  saveView();
   viewer.camera.flyTo({
     destination: C.Cartesian3.fromDegrees(s.lon, s.lat, 40000),
     orientation: { heading: 0, pitch: -C.Math.PI_OVER_TWO, roll: 0 }, duration: 2,
@@ -719,7 +739,7 @@ function showSitePanel(s, keepCtx) {
     <div class="sec"><h3>${t('up_n', { n: up.length })}</h3>${up.map(launchCard).join('') || `<div class="empty">${t('none_up')}</div>`}</div>
     <div class="sec"><h3>${t('pre_n', { n: pre.length })}</h3>${pre.map(launchCard).join('') || `<div class="empty">${t('none_pre')}</div>`}</div>`;
   $('#info').classList.remove('hidden');
-  $('#closeInfo').onclick = () => { infoCtx = null; $('#info').classList.add('hidden'); };
+  $('#closeInfo').onclick = () => { infoCtx = null; $('#info').classList.add('hidden'); restoreView(); };
   if (!keepCtx) infoCtx = { kind: 'site', s };
   loadSitePhoto(s);
   if (!keepCtx) {
@@ -841,7 +861,7 @@ function buildUI() {
   $('#basemap').onchange = (e) => setBaseMap(e.target.value);
   $('#speed').onchange = (e) => { viewer.clock.multiplier = +e.target.value; scheduleHash(); };
   $('#homeBtn').onclick = () => {
-    setFollow(false); viewer.camera.lookAtTransform(C.Matrix4.IDENTITY);
+    setFollow(false); savedView = null; viewer.camera.lookAtTransform(C.Matrix4.IDENTITY);
     viewer.camera.flyTo({ destination: C.Cartesian3.fromDegrees(HOME_VIEW.lon, HOME_VIEW.lat, HOME_VIEW.h), duration: 1.5 });
   };
   $('#nowBtn').onclick = () => { viewer.clock.currentTime = C.JulianDate.now(); viewer.clock.multiplier = 1; $('#speed').value = '1'; update(true); scheduleHash(); };
@@ -890,7 +910,15 @@ function buildUI() {
 
 function bindPicking() {
   const h = new C.ScreenSpaceEventHandler(viewer.scene.canvas);
-  const pickAt = (pos) => {
+  const pickAt = (pos, drill) => {
+    if (drill) {
+      // 多個物件重疊時(例如對接在 ISS 上的太空船),優先選 NORAD 編號最小者(通常是主體)
+      const all = viewer.scene.drillPick(pos, 12, 8, 8);
+      const ss = all.filter((p) => p.id && p.id.rec).map((p) => p.id).sort((a, b) => +a.id - +b.id);
+      if (ss.length) return { sat: ss[0] };
+      const e = all.find((p) => p.id instanceof C.Entity);
+      return e ? { site: siteById[e.id.id] } : null;
+    }
     const p = viewer.scene.pick(pos, 8, 8);
     if (!p) return null;
     if (p.id instanceof C.Entity) return { site: siteById[p.id.id] };
@@ -898,7 +926,7 @@ function bindPicking() {
     return null;
   };
   h.setInputAction((e) => {
-    const o = pickAt(e.position);
+    const o = pickAt(e.position, true);
     if (!o) return;
     if (o.sat) select(o.sat); else if (o.site) showSitePanel(o.site);
   }, C.ScreenSpaceEventType.LEFT_CLICK);

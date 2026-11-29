@@ -98,3 +98,6 @@ input[type=number]{width:100%;margin-top:3px;background:#0b0f1a;color:var(--fg);
 .photo .cap a{color:var(--acc)}
 .photo .ext{font-size:12px;margin-top:6px;color:var(--fg);opacity:.85}
 .muted{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 6px}
+.chip{background:#16203a;color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:2px 9px;font:inherit;font-size:12px;cursor:pointer}
+.chip:hover{background:#1e2c52}
