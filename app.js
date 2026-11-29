@@ -40,8 +40,11 @@ const MAX_ZOOM = 3e8, HIDE_SAT_H = 7e7, HIDE_SITE_H = 4e7;
 // 各軌道類型:鏡頭高度超過此值就隱藏(低軌最早消失,同步軌道最晚)
 const HIDE_BY_ORBIT = { LEO: 2.5e7, MEO: 5e7, GEO: 7e7, HEO: 7e7 };
 let satsHidden = false, sitesHidden = false;
-const orbHidden = { LEO: false, MEO: false, GEO: false, HEO: false };
-const farHidden = (s) => orbHidden[s.cls] && s !== selected;
+const FADE_START = 0.6; // 從門檻的 60% 開始逐漸變淡,到門檻時完全消失
+const orbAlpha = { LEO: 1, MEO: 1, GEO: 1, HEO: 1 };
+const farHidden = (s) => orbAlpha[s.cls] <= 0 && s !== selected;
+const trailFar = (s) => orbAlpha[s.cls] < 0.5 && s !== selected;
+const satColor = (s) => (orbAlpha[s.cls] < 1 ? s.color.withAlpha(orbAlpha[s.cls]) : s.color);
 const HOME_VIEW = { lon: 121, lat: 24, h: 1.9e7 };
 
 let viewer, satPoints, lines, selLabel, baseLayer, nightLayer;
@@ -336,7 +339,7 @@ function applyVisibility() {
       active.push(s);
       const o = s.meta?.OWNER || 'UNK'; owners[o] = (owners[o] || 0) + 1;
       s.color = colorOf(s);
-      if (s !== selected) s.point.color = s.color;
+      if (s !== selected) s.point.color = satColor(s);
     } else {
       s.point.show = false; s.ok = false;
       if (s.trail) { lines.remove(s.trail); s.trail = null; }
@@ -381,7 +384,7 @@ function update(force) {
     lastTrail = now;
     const all = $('#optTrails').checked && active.length <= 400;
     for (const s of active) {
-      const want = s === selected || (all && s.ok && !farHidden(s));
+      const want = s === selected || (all && s.ok && !trailFar(s));
       if (want) {
         const pts = trailPoints(s, date, gmst);
         if (pts.length > 1) {
@@ -399,13 +402,19 @@ function updateFarVisibility() {
   const h = viewer.camera.positionCartographic.height;
   const hs = h > HIDE_SAT_H, hp = h > HIDE_SITE_H;
   if (hs !== satsHidden) { satsHidden = hs; satPoints.show = !hs; lines.show = !hs; }
-  let changed = false;
+  const changed = new Set();
   for (const k in HIDE_BY_ORBIT) {
-    const hk = h > HIDE_BY_ORBIT[k];
-    if (hk !== orbHidden[k]) { orbHidden[k] = hk; changed = true; }
+    const T = HIDE_BY_ORBIT[k];
+    const a = h <= T * FADE_START ? 1 : h >= T ? 0 : 1 - (h - T * FADE_START) / (T * (1 - FADE_START));
+    const qa = Math.round(a * 10) / 10;
+    if (qa !== orbAlpha[k]) { orbAlpha[k] = qa; changed.add(k); }
   }
-  if (changed) {
-    for (const s of active) if (s.ok) s.point.show = !farHidden(s);
+  if (changed.size) {
+    for (const s of active) {
+      if (!changed.has(s.cls)) continue;
+      if (s !== selected) s.point.color = satColor(s);
+      if (s.ok) s.point.show = !farHidden(s);
+    }
     lastTrail = 0; // 讓軌跡在下一次更新時重建/移除
   }
   if (hp !== sitesHidden) { sitesHidden = hp; const on = $('#optSites').checked; sites.forEach((x) => (x.entity.show = on && !hp)); }
@@ -439,7 +448,7 @@ function updateOrbit(date, gmst) {
 
 /* ---------------- 選取 / 資訊面板 ---------------- */
 function select(s) {
-  if (selected) { selected.point.pixelSize = 3; selected.point.color = selected.color; }
+  if (selected) { selected.point.pixelSize = 3; selected.point.color = satColor(selected); }
   selected = s;
   observerSelectionChanged(s);
   if (orbit) { lines.remove(orbit.line); orbit = null; }
@@ -779,7 +788,7 @@ function showSitePanel(s, keepCtx) {
   if (!keepCtx) {
     setFollow(false);
     if (selected) {
-      selected.point.pixelSize = 3; selected.point.color = selected.color; selected = null; selLabel.show = false;
+      selected.point.pixelSize = 3; selected.point.color = satColor(selected); selected = null; selLabel.show = false;
       if (orbit) { lines.remove(orbit.line); orbit = null; }
     }
     infoCtx = { kind: 'site', s };
