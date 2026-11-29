@@ -37,7 +37,11 @@ const GIBS_NIGHT = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Bla
 const DEFAULT_GROUPS = ['stations', 'visual'];
 // 縮小限制:鏡頭離地表最遠 15 萬公里;超過 7 萬公里隱藏衛星/軌跡/名稱,超過 3 萬公里隱藏發射場標記
 const MAX_ZOOM = 1.5e8, HIDE_SAT_H = 7e7, HIDE_SITE_H = 4e7;
+// 各軌道類型:鏡頭高度超過此值就隱藏(低軌最早消失,同步軌道最晚)
+const HIDE_BY_ORBIT = { LEO: 2.5e7, MEO: 5e7, GEO: 7e7, HEO: 7e7 };
 let satsHidden = false, sitesHidden = false;
+const orbHidden = { LEO: false, MEO: false, GEO: false, HEO: false };
+const farHidden = (s) => orbHidden[s.cls] && s !== selected;
 const HOME_VIEW = { lon: 121, lat: 24, h: 1.9e7 };
 
 let viewer, satPoints, lines, selLabel, baseLayer, nightLayer;
@@ -367,7 +371,7 @@ function update(force) {
     if (!pv.position) { s.point.show = false; s.ok = false; continue; }
     eciToCart(pv.position, gmst, s.cart);
     s.point.position = s.cart;
-    s.point.show = true;
+    s.point.show = !farHidden(s);
     s.ok = true;
   }
 
@@ -377,7 +381,7 @@ function update(force) {
     lastTrail = now;
     const all = $('#optTrails').checked && active.length <= 400;
     for (const s of active) {
-      const want = s === selected || (all && s.ok);
+      const want = s === selected || (all && s.ok && !farHidden(s));
       if (want) {
         const pts = trailPoints(s, date, gmst);
         if (pts.length > 1) {
@@ -395,6 +399,15 @@ function updateFarVisibility() {
   const h = viewer.camera.positionCartographic.height;
   const hs = h > HIDE_SAT_H, hp = h > HIDE_SITE_H;
   if (hs !== satsHidden) { satsHidden = hs; satPoints.show = !hs; lines.show = !hs; }
+  let changed = false;
+  for (const k in HIDE_BY_ORBIT) {
+    const hk = h > HIDE_BY_ORBIT[k];
+    if (hk !== orbHidden[k]) { orbHidden[k] = hk; changed = true; }
+  }
+  if (changed) {
+    for (const s of active) if (s.ok) s.point.show = !farHidden(s);
+    lastTrail = 0; // 讓軌跡在下一次更新時重建/移除
+  }
   if (hp !== sitesHidden) { sitesHidden = hp; const on = $('#optSites').checked; sites.forEach((x) => (x.entity.show = on && !hp)); }
   if (hs) selLabel.show = false; else if (selected) selLabel.show = true;
 }
