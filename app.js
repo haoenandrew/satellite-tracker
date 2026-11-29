@@ -35,8 +35,8 @@ const COLORS = {
 };
 const GIBS_NIGHT = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png';
 const DEFAULT_GROUPS = ['stations', 'visual'];
-// 縮小限制:鏡頭離地表最遠 3 萬公里;超過 2.7 萬公里時隱藏衛星、軌跡、軌道環、衛星名稱與發射場標記
-const MAX_ZOOM = 3e7, HIDE_H = 2.7e7;
+// 縮小限制:鏡頭離地表最遠 30 萬公里;超過 27 萬公里時隱藏衛星、軌跡、軌道環、衛星名稱與發射場標記
+const MAX_ZOOM = 3e8, HIDE_H = 2.7e8;
 let farHidden = false;
 const HOME_VIEW = { lon: 121, lat: 24, h: 2.4e7 };
 
