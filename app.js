@@ -39,7 +39,7 @@ const DEFAULT_GROUPS = ['stations', 'visual'];
 const MAX_ZOOM = 3e8, HIDE_SAT_H = 2.2e8, HIDE_SITE_H = 4e7;
 // 各軌道類型:鏡頭高度超過此值就隱藏(低軌最早消失,同步軌道最晚)
 const HIDE_BY_ORBIT = { LEO: 5.5e7, MEO: 1.5e8, GEO: 1.7e8, HEO: 2.2e8 };
-let satsHidden = false, sitesHidden = false;
+let satsHidden = false, sitesHidden = false, zoomFactorNow = 5;
 const FADE_START = 0.5; // 從門檻的 60% 開始逐漸變淡,到門檻時完全消失
 const orbAlpha = { LEO: 1, MEO: 1, GEO: 1, HEO: 1 };
 const farHidden = (s) => orbAlpha[s.cls] <= 0 && s !== selected;
@@ -400,6 +400,10 @@ function update(force) {
 
 function updateFarVisibility() {
   const h = viewer.camera.positionCartographic.height;
+  // 拉遠後滾輪每一格的縮放幅度要小:1,000 萬公里以下維持預設(5),5,000 萬以上降到 2.5,中間依對數平滑過渡
+  const zt = Math.min(1, Math.max(0, Math.log(h / 1e7) / Math.log(5)));
+  const zf = 5 - 2.5 * zt;
+  if (Math.abs(zf - zoomFactorNow) > 0.05) { zoomFactorNow = zf; viewer.scene.screenSpaceCameraController._zoomFactor = zf; }
   const hs = h > HIDE_SAT_H, hp = h > HIDE_SITE_H;
   if (hs !== satsHidden) { satsHidden = hs; satPoints.show = !hs; lines.show = !hs; }
   const changed = new Set();
