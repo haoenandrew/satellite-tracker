@@ -18,7 +18,7 @@ const I18N = {
     p_norad: 'NORAD 編號', p_intl: '國際編號', p_owner: '國家 / 組織', p_type: '物體類型', p_status: '運作狀態', p_purpose: '用途 / 群組',
     p_launch: '發射日期', p_site: '發射場', p_size: '雷達截面積', p_incl: '軌道傾角', p_period: '軌道週期', p_pa: '近地點 / 遠地點', p_ecc: '離心率', p_tle: 'TLE 時間',
     min: '分鐘', p_live: '即時位置', p_lat: '緯度', p_lon: '經度', p_alt: '高度', p_spd: '速度',
-    fly: '飛到衛星', follow: '持續跟隨', unfollow: '停止跟隨', tle_old: '⚠ 軌道資料超過 30 天,位置可能不準', p_no_meta: '(無 SATCAT 資料)',
+    fly: '飛到衛星', follow: '持續跟隨', unfollow: '停止跟隨', tle_old: '⚠ 軌道資料超過 30 天,位置可能不準', p_no_meta: '(無 SATCAT 資料)', ph_note: '示意圖,非實際外觀(找到維基百科圖片時會自動替換)',
     sz_s: '小', sz_m: '中', sz_l: '大', link_cel: 'CelesTrak 詳細資料',
     // 發射場面板
     site_tag: '發射場', country: '國家/地區', coords: '座標', up_n: '即將發射 ({n})', pre_n: '近期發射 ({n})', none_up: '目前沒有排定的發射', none_pre: '無近期紀錄', n_launches: '{n} 筆發射',
@@ -41,7 +41,7 @@ const I18N = {
     p_norad: 'NORAD ID', p_intl: 'Intl. designator', p_owner: 'Country / owner', p_type: 'Object type', p_status: 'Status', p_purpose: 'Purpose / group',
     p_launch: 'Launch date', p_site: 'Launch site', p_size: 'Radar cross-section', p_incl: 'Inclination', p_period: 'Period', p_pa: 'Perigee / apogee', p_ecc: 'Eccentricity', p_tle: 'TLE epoch',
     min: 'min', p_live: 'Live position', p_lat: 'Latitude', p_lon: 'Longitude', p_alt: 'Altitude', p_spd: 'Speed',
-    fly: 'Fly to satellite', follow: 'Follow', unfollow: 'Stop following', tle_old: '⚠ TLE is over 30 days old; position may be inaccurate', p_no_meta: '(no SATCAT data)',
+    fly: 'Fly to satellite', follow: 'Follow', unfollow: 'Stop following', tle_old: '⚠ TLE is over 30 days old; position may be inaccurate', p_no_meta: '(no SATCAT data)', ph_note: 'Illustration, not actual appearance (replaced by a Wikipedia photo when found)',
     sz_s: 'small', sz_m: 'medium', sz_l: 'large', link_cel: 'CelesTrak details',
     site_tag: 'Launch site', country: 'Country / region', coords: 'Coordinates', up_n: 'Upcoming ({n})', pre_n: 'Recent ({n})', none_up: 'No launches scheduled', none_pre: 'No recent launches', n_launches: '{n} launches',
     l_status: 'Status', l_orbit: 'Target orbit', l_tbd: 'Time TBD', l_tbd_short: 'TBD', unknown_site: 'Unknown site', d: 'd', h: 'h', m: 'm',

@@ -99,6 +99,7 @@ async function init() {
   });
   const scene = viewer.scene;
   scene.globe.enableLighting = true;
+  scene.globe.vertexShadowDarkness = 0.55; // 提高夜側亮度,讓大陸輪廓在夜側仍隱約可見
   scene.globe.baseColor = C.Color.fromCssColorString('#0a1630');
   scene.globe.showGroundAtmosphere = true;
   scene.highDynamicRange = false;
@@ -184,7 +185,7 @@ async function setBaseMap(kind) {
     else p = await ne();
   } catch (e) { console.warn('底圖載入失敗,改用離線地球', e); p = await ne(); }
   const layer = viewer.imageryLayers.addImageryProvider(p, 0);
-  layer.nightAlpha = 0.3; // 夜側仍隱約看得到陸地
+  layer.nightAlpha = 1;
   if (baseLayer) viewer.imageryLayers.remove(baseLayer);
   baseLayer = layer;
 }
@@ -195,7 +196,7 @@ function addNightLayer() {
     url: GIBS_NIGHT, maximumLevel: 8, credit: 'NASA GIBS / VIIRS Black Marble',
   }));
   nightLayer.dayAlpha = 0;
-  nightLayer.nightAlpha = 0.9;
+  nightLayer.nightAlpha = 0.7;
   nightLayer.show = $('#optLight').checked;
 }
 
@@ -456,6 +457,7 @@ function showSatPanel(s) {
     <button class="close" id="closeInfo">×</button>
     <h2>${esc(s.name)}</h2>
     <span class="tag" style="background:${COLORS[s.cls].toCssColorString()}">${t('o_' + s.cls)}</span>
+    <div id="photo" class="photo">${satIcon(s)}<div class="cap">${t('ph_note')}</div></div>
     <dl>
       ${row('p_norad', esc(s.id))}
       ${row('p_intl', esc(s.intl))}
@@ -488,6 +490,108 @@ function showSatPanel(s) {
   $('#closeInfo').onclick = () => select(null);
   $('#flyBtn').onclick = () => flyToSat(s);
   $('#followBtn').onclick = () => setFollow(!following);
+  loadSatPhoto(s);
+}
+
+/* ---------------- 圖片(Wikipedia)與示意圖 ---------------- */
+// 常見衛星/太空船 → Wikipedia 條目(精確對應,找不到再以名稱搜尋)
+const SAT_WIKI = [
+  [/^ISS\b|ZARYA|UNITY|ZVEZDA|POISK|NAUKA/i, 'International Space Station'],
+  [/^CSS\b|TIANHE|WENTIAN|MENGTIAN/i, 'Tiangong space station'],
+  [/SHENZHOU|^SZ-\d/i, 'Shenzhou (spacecraft)'], [/TIANZHOU/i, 'Tianzhou (spacecraft)'],
+  [/PROGRESS/i, 'Progress (spacecraft)'], [/SOYUZ/i, 'Soyuz (spacecraft)'],
+  [/CREW DRAGON|CREW-\d|ENDEAVOUR|RESILIENCE|ENDURANCE|FREEDOM|GRACE/i, 'SpaceX Dragon 2'],
+  [/CARGO DRAGON|CRS-\d/i, 'SpaceX Dragon 2'], [/CYGNUS/i, 'Cygnus (spacecraft)'],
+  [/^HST\b/i, 'Hubble Space Telescope'], [/STARLINK/i, 'Starlink'], [/ONEWEB/i, 'OneWeb satellite constellation'],
+  [/IRIDIUM/i, 'Iridium satellite constellation'], [/NAVSTAR|GPS BIIR|GPS BIIF|GPS III/i, 'Global Positioning System'],
+  [/GALILEO/i, 'Galileo (satellite navigation)'], [/BEIDOU/i, 'BeiDou'], [/GLONASS/i, 'GLONASS'],
+  [/GOES/i, 'Geostationary Operational Environmental Satellite'], [/HIMAWARI/i, 'Himawari (satellite)'],
+  [/FENGYUN|^FY-/i, 'Fengyun'], [/LANDSAT/i, 'Landsat program'], [/^TERRA$/i, 'Terra (satellite)'], [/^AQUA$/i, 'Aqua (satellite)'],
+  [/^NOAA \d/i, 'Polar Operational Environmental Satellites'], [/FORMOSAT|FORMOSA|FUWEI/i, 'FORMOSAT-5'],
+  [/TIANGONG/i, 'Tiangong space station'], [/SENTINEL/i, 'Copernicus Programme'],
+];
+const wikiCache = new Map();
+async function wikiLookup(key, direct, match) {
+  const ck = (direct ? 'd:' : 's:') + key;
+  if (wikiCache.has(ck)) return wikiCache.get(ck);
+  let res = null;
+  try {
+    if (direct) {
+      const r = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(key.replace(/ /g, '_')));
+      if (r.ok) {
+        const j = await r.json();
+        if (j.thumbnail) res = { src: j.thumbnail.source, title: j.title, url: j.content_urls?.desktop?.page, extract: j.extract };
+      }
+    } else {
+      const r = await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=5&prop=pageimages%7Cextracts%7Cinfo&inprop=url&piprop=thumbnail&pithumbsize=640&exintro=1&explaintext=1&exsentences=2&gsrsearch=' + encodeURIComponent(key));
+      const j = await r.json();
+      const pages = Object.values(j.query?.pages || {}).sort((a, b) => a.index - b.index);
+      const hit = pages.find((p) => p.thumbnail && match(p));
+      if (hit) res = { src: hit.thumbnail.source, title: hit.title, url: hit.fullurl, extract: hit.extract };
+    }
+  } catch {}
+  wikiCache.set(ck, res);
+  return res;
+}
+const bigToken = (name) => (name.replace(/\(.*?\)/g, ' ').match(/[A-Za-z]{4,}/g) || []).sort((a, b) => b.length - a.length)[0]?.toLowerCase();
+
+function showPhoto(r, ctxCheck) {
+  const box = $('#photo');
+  if (!r || !box || !ctxCheck()) return;
+  box.innerHTML = `<img src="${esc(r.src)}" alt="${esc(r.title)}" referrerpolicy="no-referrer">
+    <div class="cap">${esc(r.title)} · <a target="_blank" rel="noopener" href="${esc(r.url || '#')}">Wikipedia</a></div>` +
+    (lang === 'en' && r.extract ? `<div class="ext">${esc(r.extract)}</div>` : '');
+  box.querySelector('img').onerror = () => { if (ctxCheck()) { $('#photo').innerHTML = ''; } };
+}
+async function loadSatPhoto(s) {
+  const rule = SAT_WIKI.find(([re]) => re.test(s.name));
+  let r = null;
+  if (rule) r = await wikiLookup(rule[1], true);
+  else if (!['R/B', 'DEB'].includes(s.meta?.OBJECT_TYPE)) {
+    const tok = bigToken(s.name);
+    if (tok) r = await wikiLookup(s.name.replace(/\(.*?\)/g, ' ').trim() + ' satellite', false, (p) => ((p.title || '') + ' ' + (p.extract || '')).toLowerCase().includes(tok));
+  }
+  showPhoto(r, () => infoCtx?.kind === 'sat' && infoCtx.s === s);
+}
+async function loadSitePhoto(s) {
+  const tok = bigToken(s.nameEn || s.name);
+  if (!tok) return;
+  const r = await wikiLookup((s.nameEn || s.name) + ' launch site', false, (p) => (p.title || '').toLowerCase().includes(tok));
+  showPhoto(r, () => infoCtx?.kind === 'site' && infoCtx.s === s);
+}
+
+function satIcon(s) {
+  const g = s.groups, ty = s.meta?.OBJECT_TYPE;
+  const kind = /^ISS\b|ZARYA|^CSS\b|TIANHE|WENTIAN|MENGTIAN/i.test(s.name) || g.has('stations') ? 'station'
+    : ty === 'R/B' ? 'rocket' : ty === 'DEB' ? 'debris'
+    : ['gps-ops', 'galileo', 'beidou', 'glo-ops'].some((k) => g.has(k)) ? 'nav'
+    : ['weather', 'resource', 'science'].some((k) => g.has(k)) ? 'eo'
+    : ['starlink', 'oneweb', 'geo'].some((k) => g.has(k)) ? 'comms' : 'generic';
+  const panel = (x, y, w = 62, h = 34) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#1e3a8a" stroke="#60a5fa"/>` +
+    [1, 2, 3].map((i) => `<line x1="${x + (w * i) / 4}" y1="${y}" x2="${x + (w * i) / 4}" y2="${y + h}" stroke="#60a5fa" stroke-width=".6"/>`).join('');
+  const stars = [[20, 20], [60, 150], [110, 30], [250, 24], [290, 140], [210, 160], [160, 12], [300, 70], [30, 100]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="#cbd5e1"/>`).join('');
+  let art = '';
+  const gold = '#d4a017', gray = '#94a3b8';
+  if (kind === 'station') {
+    art = `<line x1="40" y1="90" x2="280" y2="90" stroke="${gray}" stroke-width="3"/>` +
+      panel(48, 40, 40, 30) + panel(48, 110, 40, 30) + panel(232, 40, 40, 30) + panel(232, 110, 40, 30) +
+      `<rect x="112" y="76" width="96" height="28" rx="12" fill="#e2e8f0" stroke="${gray}"/>` +
+      `<rect x="150" y="56" width="20" height="20" fill="#cbd5e1"/><rect x="150" y="104" width="20" height="20" fill="#cbd5e1"/>`;
+  } else if (kind === 'rocket') {
+    art = `<rect x="80" y="72" width="140" height="36" rx="4" fill="#e2e8f0" stroke="${gray}"/><rect x="80" y="72" width="30" height="36" fill="#f97316"/>` +
+      `<polygon points="220,78 250,68 250,112 220,102" fill="#475569"/><circle cx="196" cy="90" r="6" fill="${gray}"/>`;
+  } else if (kind === 'debris') {
+    art = [[90, 70, 30], [160, 110, 22], [210, 60, 18], [130, 40, 14], [240, 105, 26]].map(([x, y, r], i) =>
+      `<polygon points="${x},${y - r} ${x + r},${y + r / 2} ${x - r * 0.6},${y + r}" fill="${i % 2 ? '#64748b' : '#94a3b8'}" transform="rotate(${i * 37} ${x} ${y})"/>`).join('');
+  } else {
+    const dish = kind === 'comms' ? `<line x1="160" y1="62" x2="160" y2="46" stroke="${gray}" stroke-width="2"/><path d="M135 46 Q160 24 185 46 Z" fill="#e2e8f0" stroke="${gray}"/>` : '';
+    const lens = kind === 'eo' ? `<circle cx="160" cy="90" r="13" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/><circle cx="160" cy="90" r="5" fill="#38bdf8"/>` : '';
+    const ants = kind === 'nav' ? [140, 152, 164, 176].map((x) => `<rect x="${x}" y="112" width="8" height="10" fill="#e2e8f0"/>`).join('') : '';
+    art = `<line x1="108" y1="90" x2="60" y2="90" stroke="${gray}" stroke-width="3"/><line x1="212" y1="90" x2="260" y2="90" stroke="${gray}" stroke-width="3"/>` +
+      panel(8, 70, 54, 40) + panel(258, 70, 54, 40) +
+      `<rect x="108" y="62" width="104" height="56" rx="4" fill="${gold}" stroke="#a16207"/>` + dish + lens + ants;
+  }
+  return `<svg viewBox="0 0 320 180" class="icon" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="180" fill="#0b1226"/>${stars}${art}</svg>`;
 }
 
 function updateSelected(date, gmst) {
@@ -608,6 +712,7 @@ function showSitePanel(s, keepCtx) {
     <button class="close" id="closeInfo">×</button>
     <h2>${esc(pick(s, 'name'))}</h2>
     <span class="tag" style="background:#ffa726">${t('site_tag')}</span>
+    <div id="photo" class="photo"></div>
     <dl><dt>${t('country')}</dt><dd>${esc(pick(s, 'country'))}</dd>
         <dt>${t('coords')}</dt><dd>${s.lat.toFixed(3)}°, ${s.lon.toFixed(3)}°</dd></dl>
     <div>${esc(pick(s, 'desc'))}</div>
@@ -615,6 +720,8 @@ function showSitePanel(s, keepCtx) {
     <div class="sec"><h3>${t('pre_n', { n: pre.length })}</h3>${pre.map(launchCard).join('') || `<div class="empty">${t('none_pre')}</div>`}</div>`;
   $('#info').classList.remove('hidden');
   $('#closeInfo').onclick = () => { infoCtx = null; $('#info').classList.add('hidden'); };
+  if (!keepCtx) infoCtx = { kind: 'site', s };
+  loadSitePhoto(s);
   if (!keepCtx) {
     setFollow(false);
     if (selected) {
