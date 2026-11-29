@@ -36,7 +36,7 @@ const COLORS = {
 const GIBS_NIGHT = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png';
 const DEFAULT_GROUPS = ['stations', 'visual'];
 // 縮小限制:鏡頭離地表最遠 15 萬公里;超過 7 萬公里隱藏衛星/軌跡/名稱,超過 3 萬公里隱藏發射場標記
-const MAX_ZOOM = 1.5e8, HIDE_SAT_H = 7e7, HIDE_SITE_H = 3e7;
+const MAX_ZOOM = 1.5e8, HIDE_SAT_H = 7e7, HIDE_SITE_H = 4e7;
 let satsHidden = false, sitesHidden = false;
 const HOME_VIEW = { lon: 121, lat: 24, h: 1.9e7 };
 
@@ -690,7 +690,7 @@ function addSite(d) {
   d.id = id;
   d.entity = viewer.entities.add({
     id, position: C.Cartesian3.fromDegrees(d.lon, d.lat), show: $('#optSites').checked,
-    point: { pixelSize: 9, color: C.Color.ORANGE, outlineColor: C.Color.BLACK, outlineWidth: 2, scaleByDistance: new C.NearFarScalar(1e6, 1.3, 3e7, 0.7) },
+    point: { pixelSize: 9, color: C.Color.ORANGE, outlineColor: C.Color.BLACK, outlineWidth: 2, scaleByDistance: new C.NearFarScalar(1e6, 1.3, 4e7, 0.7) },
     label: {
       text: pick(d, 'name'), font: '13px sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.BLACK, outlineWidth: 3,
       style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(0, -20),
