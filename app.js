@@ -1,0 +1,826 @@
+'use strict';
+/* 全球衛星追蹤 / Global Satellite Tracker
+ * 3D 地球:CesiumJS   軌道計算:satellite.js (SGP4)
+ * 軌道與目錄資料:CelesTrak (GP/TLE + SATCAT)   發射資訊:Launch Library 2   夜景:NASA GIBS
+ */
+const C = Cesium;
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const D2R = Math.PI / 180, MU = 398600.4418, RE = 6378.137;
+
+/* ---------------- 語言 ---------------- */
+let lang = 'zh';
+const t = (k, v) => {
+  let s = I18N[lang][k] ?? I18N.zh[k] ?? k;
+  if (v) for (const x in v) s = s.replace('{' + x + '}', v[x]);
+  return s;
+};
+const pick = (o, base) => (lang === 'en' && o[base + 'En']) ? o[base + 'En'] : o[base];
+const pair = (tbl, code) => { const e = tbl[code]; return e ? (lang === 'en' ? e[1] : e[0]) : (code || '–'); };
+const locale = () => (lang === 'en' ? 'en-US' : 'zh-TW');
+
+function applyLang() {
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
+  document.title = t('page_title');
+  $$('[data-i18n]').forEach((e) => (e.textContent = t(e.dataset.i18n)));
+  $$('[data-i18n-ph]').forEach((e) => (e.placeholder = t(e.dataset.i18nPh)));
+  $('#langBtn').textContent = lang === 'zh' ? 'EN' : '中文';
+}
+
+/* ---------------- 常數與狀態 ---------------- */
+const COLORS = {
+  LEO: C.Color.fromCssColorString('#4fc3f7'), MEO: C.Color.fromCssColorString('#81c784'),
+  GEO: C.Color.fromCssColorString('#ffb74d'), HEO: C.Color.fromCssColorString('#ba68c8'),
+};
+const GIBS_NIGHT = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png';
+const DEFAULT_GROUPS = ['stations', 'visual'];
+const HOME_VIEW = { lon: 121, lat: 24, h: 2.4e7 };
+
+let viewer, satPoints, lines, selLabel, baseLayer, nightLayer;
+const satMap = new Map();           // NORAD id -> sat
+let active = [];                    // 目前可見(通過圖層+篩選)的衛星
+let selected = null, orbit = null, following = false;
+let lastUpd = 0, lastTrail = 0;
+const layerState = { custom: { on: true, loaded: true, n: 0 } };
+GROUPS.forEach((g) => (layerState[g.k] = { on: false, loaded: false, loading: false, n: 0 }));
+const filters = { country: '', type: '', from: 0, to: 0, orbits: { LEO: true, MEO: true, GEO: true, HEO: true } };
+let colorMode = 'orbit';
+let stats = { cc: { LEO: 0, MEO: 0, GEO: 0, HEO: 0 }, owners: {}, pool: {} };
+
+const sites = [];
+const siteById = {};
+let launches = { upcoming: [], previous: [] };
+let activeTab = 'upcoming';
+let infoCtx = null;                 // {kind:'sat'|'site', s}
+
+/* ---------------- 網址狀態(分享連結) ---------------- */
+function parseHash() {
+  return Object.fromEntries(new URLSearchParams(location.hash.slice(1)).entries());
+}
+function buildHash() {
+  const a = [];
+  const add = (k, v) => a.push(k + '=' + encodeURIComponent(v).replace(/%2C/g, ','));
+  add('lang', lang);
+  add('g', GROUPS.filter((g) => layerState[g.k].on).map((g) => g.k).join(','));
+  if (colorMode !== 'orbit') add('cm', colorMode);
+  if (filters.country) add('co', filters.country);
+  if (filters.type) add('ty', filters.type);
+  if (filters.from) add('yf', filters.from);
+  if (filters.to) add('yt', filters.to);
+  const off = Object.keys(filters.orbits).filter((o) => !filters.orbits[o]);
+  if (off.length) add('oo', off.join(','));
+  if (selected) { add('sat', selected.id); if (following) add('f', 1); }
+  const m = viewer.clock.multiplier, simT = C.JulianDate.toDate(viewer.clock.currentTime);
+  if (m !== 1 || Math.abs(simT - Date.now()) > 60000) { add('t', simT.toISOString()); add('x', m); }
+  if (!following && C.Matrix4.equals(viewer.camera.transform, C.Matrix4.IDENTITY)) {
+    const c = viewer.camera.positionCartographic;
+    add('c', [C.Math.toDegrees(c.longitude).toFixed(3), C.Math.toDegrees(c.latitude).toFixed(3), Math.round(c.height),
+      C.Math.toDegrees(viewer.camera.heading).toFixed(1), C.Math.toDegrees(viewer.camera.pitch).toFixed(1)].join(','));
+  }
+  return a.join('&');
+}
+let hashTimer;
+function scheduleHash() { clearTimeout(hashTimer); hashTimer = setTimeout(writeHash, 600); }
+function writeHash() { try { history.replaceState(null, '', '#' + buildHash()); } catch {} }
+
+/* ---------------- 初始化 ---------------- */
+async function init() {
+  const H = parseHash();
+  let saved = null;
+  try { saved = localStorage.getItem('lang'); } catch {}
+  lang = H.lang || saved || ((navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en');
+  if (lang !== 'zh' && lang !== 'en') lang = 'zh';
+
+  viewer = new C.Viewer('cesiumContainer', {
+    baseLayer: false, baseLayerPicker: false, geocoder: false, homeButton: false,
+    sceneModePicker: false, navigationHelpButton: false, animation: false, timeline: false,
+    fullscreenButton: false, infoBox: false, selectionIndicator: false,
+  });
+  const scene = viewer.scene;
+  scene.globe.enableLighting = true;
+  scene.globe.baseColor = C.Color.fromCssColorString('#0a1630');
+  scene.globe.showGroundAtmosphere = true;
+  scene.highDynamicRange = false;
+  scene.screenSpaceCameraController.minimumZoomDistance = 500;
+  viewer.screenSpaceEventHandler.removeInputAction(C.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
+
+  const clock = viewer.clock;
+  clock.clockRange = C.ClockRange.UNBOUNDED;
+  clock.currentTime = H.t ? C.JulianDate.fromIso8601(H.t) : C.JulianDate.now();
+  clock.multiplier = H.x ? (+H.x || 1) : 1;
+  clock.shouldAnimate = true;
+
+  satPoints = scene.primitives.add(new C.PointPrimitiveCollection());
+  lines = scene.primitives.add(new C.PolylineCollection());
+  selLabel = scene.primitives.add(new C.LabelCollection()).add({
+    show: false, font: '13px sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.BLACK,
+    outlineWidth: 3, style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(12, -14),
+  });
+
+  if (H.c) {
+    const [lo, la, h, hd, pt] = H.c.split(',').map(Number);
+    viewer.camera.setView({ destination: C.Cartesian3.fromDegrees(lo, la, h), orientation: { heading: C.Math.toRadians(hd || 0), pitch: C.Math.toRadians(pt ?? -90), roll: 0 } });
+  } else viewer.camera.setView({ destination: C.Cartesian3.fromDegrees(HOME_VIEW.lon, HOME_VIEW.lat, HOME_VIEW.h) });
+
+  // 篩選與顯示狀態還原
+  if (H.cm === 'group') colorMode = 'group';
+  filters.country = H.co || ''; filters.type = H.ty || '';
+  filters.from = +H.yf || 0; filters.to = +H.yt || 0;
+  (H.oo ? H.oo.split(',') : []).forEach((o) => { if (o in filters.orbits) filters.orbits[o] = false; });
+  const startGroups = (H.g ? H.g.split(',') : DEFAULT_GROUPS).filter((k) => layerState[k] && k !== 'custom');
+  startGroups.forEach((k) => (layerState[k].on = true));
+
+  applyLang();
+  buildUI();
+  $('#colorMode').value = colorMode;
+  $('#fType').value = filters.type;
+  $('#fFrom').value = filters.from || '';
+  $('#fTo').value = filters.to || '';
+  if (H.x && $('#speed').querySelector(`option[value="${H.x}"]`)) $('#speed').value = H.x;
+  renderLayers();
+
+  await setBaseMap('esri');
+  addNightLayer();
+  addSites();
+  bindPicking();
+  clock.onTick.addEventListener(() => {
+    update(false);
+    if (!selected) return;
+    const date = C.JulianDate.toDate(viewer.clock.currentTime);
+    updateSelected(date, satellite.gstime(date)); // 選取的衛星每個 tick 都精確更新
+    if (following) applyFollow();
+  });
+  viewer.camera.moveEnd.addEventListener(scheduleHash);
+
+  $('#loading').classList.add('hidden');
+  const loads = startGroups.map((k) => loadLayer(k));
+  loads.push(loadLaunches());
+  await Promise.all(loads);
+  applyVisibility();
+
+  if (H.sat) {
+    let s = satMap.get(String(+H.sat));
+    if (!s) { try { s = await loadSingle(H.sat); } catch (e) { console.warn(e); } }
+    if (s && s.vis) {
+      select(s);
+      if (H.f === '1') setFollow(true);
+      else if (!H.c) flyToSat(s);
+    }
+  }
+  writeHash();
+}
+
+async function setBaseMap(kind) {
+  const ne = () => C.TileMapServiceImageryProvider.fromUrl(C.buildModuleUrl('Assets/Textures/NaturalEarthII'));
+  let p;
+  try {
+    if (kind === 'esri') {
+      p = new C.UrlTemplateImageryProvider({
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        maximumLevel: 19, credit: 'Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community',
+      });
+    } else if (kind === 'osm') p = new C.OpenStreetMapImageryProvider({ url: 'https://tile.openstreetmap.org/' });
+    else p = await ne();
+  } catch (e) { console.warn('底圖載入失敗,改用離線地球', e); p = await ne(); }
+  const layer = viewer.imageryLayers.addImageryProvider(p, 0);
+  layer.nightAlpha = 0.3; // 夜側仍隱約看得到陸地
+  if (baseLayer) viewer.imageryLayers.remove(baseLayer);
+  baseLayer = layer;
+}
+
+// NASA Black Marble 城市夜燈,只在夜側顯示(需開啟日夜光照)
+function addNightLayer() {
+  nightLayer = viewer.imageryLayers.addImageryProvider(new C.UrlTemplateImageryProvider({
+    url: GIBS_NIGHT, maximumLevel: 8, credit: 'NASA GIBS / VIIRS Black Marble',
+  }));
+  nightLayer.dayAlpha = 0;
+  nightLayer.nightAlpha = 0.9;
+  nightLayer.show = $('#optLight').checked;
+}
+
+/* ---------------- 衛星資料 ---------------- */
+async function fetchCached(key, url, asJson, maxAge = 2 * 3600e3) {
+  try {
+    const c = JSON.parse(localStorage.getItem(key));
+    if (c && Date.now() - c.t < maxAge) return c.d;
+  } catch {}
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const d = asJson ? await r.json() : await r.text();
+  if (!asJson && !/^1 /m.test(d)) throw new Error(String(d).slice(0, 120));
+  try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), d })); } catch {}
+  return d;
+}
+const fetchTLE = (g) => fetchCached('tle_' + g, `https://celestrak.org/NORAD/elements/gp.php?GROUP=${g}&FORMAT=tle`, false);
+const fetchSatcat = (g) => fetchCached('sc_' + g, `https://celestrak.org/satcat/records.php?GROUP=${g}&FORMAT=json`, true, 24 * 3600e3);
+
+function classify(rec) {
+  const per = (2 * Math.PI) / rec.no;
+  if (rec.ecco > 0.25) return 'HEO';
+  if (per < 128) return 'LEO';
+  if (per < 1300) return 'MEO';
+  if (per <= 1500) return 'GEO';
+  return 'HEO';
+}
+
+function addSats(k, text) {
+  const L = text.split(/\r?\n/).map((l) => l.trimEnd()).filter(Boolean);
+  let n = 0;
+  for (let i = 0; i + 2 < L.length; i += 3) {
+    const [name, l1, l2] = [L[i].trim(), L[i + 1], L[i + 2]];
+    if (!l1.startsWith('1 ') || !l2.startsWith('2 ')) { i -= 2; continue; }
+    const raw = l1.substring(2, 7).trim();
+    const id = isNaN(+raw) ? raw : String(+raw);
+    let s = satMap.get(id);
+    if (!s) {
+      const rec = satellite.twoline2satrec(l1, l2);
+      if (rec.error) continue;
+      const cls = classify(rec);
+      const yr = rec.epochyr < 57 ? 2000 + rec.epochyr : 1900 + rec.epochyr;
+      const iy = +l1.substring(9, 11);
+      s = {
+        name, rec, cls, id, groups: new Set(), color: COLORS[cls], meta: null,
+        intl: l1.substring(9, 17).trim(), year: isNaN(iy) ? 0 : (iy < 57 ? 2000 + iy : 1900 + iy),
+        epoch: new Date(Date.UTC(yr, 0, 1) + (rec.epochdays - 1) * 86400000),
+        cart: new C.Cartesian3(), trail: null, vis: false, ok: false,
+      };
+      s.point = satPoints.add({ position: s.cart, pixelSize: 3, color: s.color, id: s, show: false });
+      satMap.set(id, s);
+    }
+    s.groups.add(k);
+    n++;
+  }
+  return n;
+}
+function mergeCat(arr) {
+  for (const r of arr || []) { const s = satMap.get(String(r.NORAD_CAT_ID)); if (s) s.meta = r; }
+}
+
+async function loadLayer(k) {
+  const st = layerState[k];
+  if (st.loading || st.loaded) return;
+  st.loading = true; renderLayers();
+  setStatus(t('loading_tle'));
+  try {
+    const [tle, cat] = await Promise.all([fetchTLE(k), fetchSatcat(k).catch(() => [])]);
+    st.n = addSats(k, tle);
+    mergeCat(cat);
+    st.loaded = true;
+    setStatus();
+  } catch (e) {
+    st.on = false;
+    setStatus(t('err_celestrak', { m: e.message }), 8000);
+  }
+  st.loading = false;
+  renderLayers();
+}
+
+async function toggleLayer(k, on) {
+  layerState[k].on = on;
+  if (on && !layerState[k].loaded) await loadLayer(k);
+  applyVisibility();
+}
+
+// 依 NORAD 編號載入單顆衛星(搜尋或分享連結用)
+async function loadSingle(id) {
+  id = String(+id);
+  const tx = await fetchCached('tle_c' + id, `https://celestrak.org/NORAD/elements/gp.php?CATNR=${id}&FORMAT=tle`, false, 3600e3);
+  addSats('custom', tx);
+  try { mergeCat(await fetchCached('sc_c' + id, `https://celestrak.org/satcat/records.php?CATNR=${id}&FORMAT=json`, true, 24 * 3600e3)); } catch {}
+  applyVisibility();
+  return satMap.get(id);
+}
+
+/* ---------------- 篩選、可見性、著色 ---------------- */
+function passes(s, ignoreOrbit, ignoreCountry) {
+  let any = false;
+  for (const g of s.groups) if (layerState[g]?.on) { any = true; break; }
+  if (!any) return false;
+  if (!ignoreOrbit && !filters.orbits[s.cls]) return false;
+  const m = s.meta;
+  if (!ignoreCountry && filters.country && m?.OWNER !== filters.country) return false;
+  if (filters.type && m?.OBJECT_TYPE !== filters.type) return false;
+  if (filters.from && s.year < filters.from) return false;
+  if (filters.to && s.year > filters.to) return false;
+  return true;
+}
+function colorOf(s) {
+  if (colorMode === 'group') {
+    for (const g of GROUPS) if (s.groups.has(g.k) && layerState[g.k].on) return C.Color.fromCssColorString(g.color);
+  }
+  return COLORS[s.cls];
+}
+
+function applyVisibility() {
+  active = [];
+  const cc = { LEO: 0, MEO: 0, GEO: 0, HEO: 0 }, owners = {}, pool = {};
+  for (const s of satMap.values()) {
+    if (passes(s, true, true)) { const o = s.meta?.OWNER || 'UNK'; pool[o] = (pool[o] || 0) + 1; }
+    const base = passes(s, true, false);
+    if (base) cc[s.cls]++;
+    const vis = base && filters.orbits[s.cls];
+    s.vis = vis;
+    if (vis) {
+      active.push(s);
+      const o = s.meta?.OWNER || 'UNK'; owners[o] = (owners[o] || 0) + 1;
+      s.color = colorOf(s);
+      if (s !== selected) s.point.color = s.color;
+    } else {
+      s.point.show = false; s.ok = false;
+      if (s.trail) { lines.remove(s.trail); s.trail = null; }
+    }
+  }
+  stats = { cc, owners, pool };
+  if (selected && !selected.vis) select(null);
+  renderLayers(); renderLegend(); renderFilterOptions();
+  update(true);
+  scheduleHash();
+}
+
+/* ---------------- 位置更新 ---------------- */
+function eciToCart(p, gmst, out) {
+  const c = Math.cos(gmst), sn = Math.sin(gmst);
+  out.x = (p.x * c + p.y * sn) * 1e3;
+  out.y = (-p.x * sn + p.y * c) * 1e3;
+  out.z = p.z * 1e3;
+  return out;
+}
+
+function update(force) {
+  const now = performance.now();
+  const interval = active.length > 3000 ? 1000 : active.length > 800 ? 400 : 100;
+  if (!force && now - lastUpd < interval) return;
+  lastUpd = now;
+  const date = C.JulianDate.toDate(viewer.clock.currentTime);
+  const gmst = satellite.gstime(date);
+
+  for (const s of active) {
+    const pv = satellite.propagate(s.rec, date);
+    if (!pv.position) { s.point.show = false; s.ok = false; continue; }
+    eciToCart(pv.position, gmst, s.cart);
+    s.point.position = s.cart;
+    s.point.show = true;
+    s.ok = true;
+  }
+
+  if (force || now - lastTrail > 1000) {
+    lastTrail = now;
+    const all = $('#optTrails').checked && active.length <= 400;
+    for (const s of active) {
+      const want = s === selected || (all && s.ok);
+      if (want) {
+        const pts = trailPoints(s, date, gmst);
+        if (pts.length > 1) {
+          if (!s.trail) s.trail = lines.add({ positions: pts, width: s === selected ? 2.5 : 1.2, material: C.Material.fromType('Color', { color: s.color.withAlpha(0.55) }) });
+          else s.trail.positions = pts;
+        }
+      } else if (s.trail) { lines.remove(s.trail); s.trail = null; }
+    }
+    if (selected) updateOrbit(date, gmst);
+  }
+  $('#status').textContent = statusText(date);
+}
+
+function trailPoints(s, date, gmst) {
+  const per = (2 * Math.PI) / s.rec.no;
+  const span = per * 0.25, n = 24, pts = [];
+  for (let k = n; k >= 0; k--) {
+    const tm = new Date(date.getTime() - (k * span * 60000) / n);
+    const pv = satellite.propagate(s.rec, tm);
+    if (pv.position) pts.push(eciToCart(pv.position, gmst, new C.Cartesian3()));
+  }
+  return pts;
+}
+
+function updateOrbit(date, gmst) {
+  const per = (2 * Math.PI) / selected.rec.no;
+  if (!orbit || orbit.sat !== selected || Math.abs(date - orbit.t) > 10 * 60000) {
+    const eci = [], n = 240;
+    for (let k = 0; k <= n; k++) {
+      const pv = satellite.propagate(selected.rec, new Date(date.getTime() + (k * per * 60000) / n));
+      if (pv.position) eci.push(pv.position);
+    }
+    if (!orbit) orbit = { line: lines.add({ width: 1.6, material: C.Material.fromType('Color', { color: C.Color.WHITE.withAlpha(0.8) }) }) };
+    orbit.sat = selected; orbit.t = date.getTime(); orbit.eci = eci;
+  }
+  orbit.line.positions = orbit.eci.map((p) => eciToCart(p, gmst, new C.Cartesian3()));
+}
+
+/* ---------------- 選取 / 資訊面板 ---------------- */
+function select(s) {
+  if (selected) { selected.point.pixelSize = 3; selected.point.color = selected.color; }
+  selected = s;
+  if (orbit) { lines.remove(orbit.line); orbit = null; }
+  if (!s) {
+    setFollow(false); selLabel.show = false;
+    if (infoCtx?.kind === 'sat') { infoCtx = null; $('#info').classList.add('hidden'); }
+    scheduleHash();
+    return;
+  }
+  s.point.pixelSize = 10; s.point.color = C.Color.WHITE;
+  selLabel.text = s.name; selLabel.show = true;
+  infoCtx = { kind: 'sat', s };
+  renderInfo();
+  update(true);
+  scheduleHash();
+}
+
+function renderInfo() {
+  if (!infoCtx) return;
+  infoCtx.kind === 'sat' ? showSatPanel(infoCtx.s) : showSitePanel(infoCtx.s, true);
+}
+
+function sizeLabel(rcs) {
+  if (rcs == null || rcs === '') return '–';
+  const v = +rcs;
+  return `${v.toFixed(2)} m² (${t(v < 0.1 ? 'sz_s' : v < 1 ? 'sz_m' : 'sz_l')})`;
+}
+
+function showSatPanel(s) {
+  const n = s.rec.no / 60, a = Math.cbrt(MU / (n * n));
+  const peri = a * (1 - s.rec.ecco) - RE, apo = a * (1 + s.rec.ecco) - RE;
+  const age = (Date.now() - s.epoch) / 86400000;
+  const m = s.meta;
+  const purposes = [...new Set(GROUPS.filter((g) => s.groups.has(g.k) && g.k !== 'active').map((g) => pick(g, 'purpose')))];
+  const row = (k, v) => `<dt>${t(k)}</dt><dd>${v}</dd>`;
+  const metaRows = m ? [
+    row('p_owner', esc(pair(OWNERS, m.OWNER))),
+    row('p_type', esc(pair(OBJTYPES, m.OBJECT_TYPE))),
+    row('p_status', esc(pair(OPSSTATUS, m.OPS_STATUS_CODE || '?'))),
+    row('p_launch', esc(m.LAUNCH_DATE || '–')),
+    row('p_site', esc(pair(LSITES, m.LAUNCH_SITE))),
+    row('p_size', esc(sizeLabel(m.RCS))),
+  ].join('') : `<dt></dt><dd class="muted">${t('p_no_meta')}</dd>`;
+  $('#info').innerHTML = `
+    <button class="close" id="closeInfo">×</button>
+    <h2>${esc(s.name)}</h2>
+    <span class="tag" style="background:${COLORS[s.cls].toCssColorString()}">${t('o_' + s.cls)}</span>
+    <dl>
+      ${row('p_norad', esc(s.id))}
+      ${row('p_intl', esc(s.intl))}
+      ${metaRows}
+      ${row('p_purpose', esc(purposes.join(' / ') || '–'))}
+      ${row('p_incl', (s.rec.inclo / D2R).toFixed(2) + '°')}
+      ${row('p_period', ((2 * Math.PI) / s.rec.no).toFixed(1) + ' ' + t('min'))}
+      ${row('p_pa', peri.toFixed(0) + ' / ' + apo.toFixed(0) + ' km')}
+      ${row('p_ecc', s.rec.ecco.toFixed(5))}
+      ${row('p_tle', s.epoch.toISOString().slice(0, 10))}
+    </dl>
+    ${age > 30 ? `<div class="warn">${t('tle_old')}</div>` : ''}
+    <div class="sec"><h3>${t('p_live')}</h3>
+      <dl>
+        <dt>${t('p_lat')}</dt><dd id="lv-lat">–</dd>
+        <dt>${t('p_lon')}</dt><dd id="lv-lon">–</dd>
+        <dt>${t('p_alt')}</dt><dd id="lv-alt">–</dd>
+        <dt>${t('p_spd')}</dt><dd id="lv-spd">–</dd>
+      </dl>
+    </div>
+    <div class="row">
+      <button class="btn" id="flyBtn">${t('fly')}</button>
+      <button class="btn${following ? ' on' : ''}" id="followBtn">${following ? t('unfollow') : t('follow')}</button>
+    </div>
+    <div class="links">
+      <a target="_blank" rel="noopener" href="https://celestrak.org/satcat/records.php?CATNR=${encodeURIComponent(s.id)}">${t('link_cel')}</a>
+      <a target="_blank" rel="noopener" href="https://www.n2yo.com/satellite/?s=${encodeURIComponent(s.id)}">N2YO</a>
+    </div>`;
+  $('#info').classList.remove('hidden');
+  $('#closeInfo').onclick = () => select(null);
+  $('#flyBtn').onclick = () => flyToSat(s);
+  $('#followBtn').onclick = () => setFollow(!following);
+}
+
+function updateSelected(date, gmst) {
+  const s = selected;
+  const pv = satellite.propagate(s.rec, date);
+  if (!pv.position) return;
+  const g = satellite.eciToGeodetic(pv.position, gmst);
+  const v = pv.velocity;
+  eciToCart(pv.position, gmst, s.cart);
+  s.point.position = s.cart;
+  s.alt = g.height;
+  const lat = satellite.degreesLat(g.latitude), lon = satellite.degreesLong(g.longitude);
+  const set = (id, tx) => { const e = $(id); if (e) e.textContent = tx; };
+  set('#lv-lat', Math.abs(lat).toFixed(3) + '° ' + (lat >= 0 ? 'N' : 'S'));
+  set('#lv-lon', Math.abs(lon).toFixed(3) + '° ' + (lon >= 0 ? 'E' : 'W'));
+  set('#lv-alt', g.height.toFixed(1) + ' km');
+  set('#lv-spd', Math.hypot(v.x, v.y, v.z).toFixed(2) + ' km/s');
+  selLabel.position = s.cart;
+}
+
+/* ---------------- 鏡頭 ---------------- */
+function applyFollow() {
+  // 鏡頭以衛星為中心(東北天座標系),保留使用者目前的相對位置,所以仍可拖曳旋轉、滾輪縮放
+  const cam = viewer.camera;
+  const off = C.Cartesian3.clone(cam.position);
+  cam.lookAtTransform(C.Transforms.eastNorthUpToFixedFrame(selected.cart), off);
+}
+function setFollow(on) {
+  if (on && !selected) return;
+  if (on === following) return;
+  const cam = viewer.camera;
+  cam.cancelFlight();
+  if (on) {
+    const range = Math.max(2e6, (selected.alt || 500) * 1e3 * 0.5);
+    cam.lookAtTransform(C.Transforms.eastNorthUpToFixedFrame(selected.cart), new C.HeadingPitchRange(0, -0.7, range));
+  } else cam.lookAtTransform(C.Matrix4.IDENTITY);
+  following = on;
+  const b = $('#followBtn');
+  if (b) { b.textContent = on ? t('unfollow') : t('follow'); b.classList.toggle('on', on); }
+  scheduleHash();
+}
+function flyToSat(s) {
+  if (following) setFollow(false);
+  const range = Math.max(3e6, (s.alt || 500) * 1e3 * 0.8);
+  viewer.camera.flyToBoundingSphere(new C.BoundingSphere(s.cart.clone(), 1), {
+    offset: new C.HeadingPitchRange(0, -0.6, range), duration: 1.6,
+    complete: () => viewer.camera.lookAtTransform(C.Matrix4.IDENTITY),
+    cancel: () => viewer.camera.lookAtTransform(C.Matrix4.IDENTITY),
+  });
+}
+
+/* ---------------- 發射場 ---------------- */
+function addSite(d) {
+  const id = 'site-' + sites.length;
+  d.launches = d.launches || [];
+  d.id = id;
+  d.entity = viewer.entities.add({
+    id, position: C.Cartesian3.fromDegrees(d.lon, d.lat), show: $('#optSites').checked,
+    point: { pixelSize: 9, color: C.Color.ORANGE, outlineColor: C.Color.BLACK, outlineWidth: 2, scaleByDistance: new C.NearFarScalar(1e6, 1.3, 3e7, 0.7) },
+    label: {
+      text: pick(d, 'name'), font: '13px sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.BLACK, outlineWidth: 3,
+      style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(0, -20),
+      distanceDisplayCondition: new C.DistanceDisplayCondition(0, 7e6),
+    },
+  });
+  siteById[id] = d;
+  sites.push(d);
+  return d;
+}
+function addSites() { SITES.forEach((s) => addSite({ ...s })); }
+
+function distKm(la1, lo1, la2, lo2) {
+  const p = Math.PI / 180, dLa = (la2 - la1) * p, dLo = (lo2 - lo1) * p;
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(la1 * p) * Math.cos(la2 * p) * Math.sin(dLo / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+function matchSite(l) {
+  const pad = l.pad || {};
+  const lat = parseFloat(pad.latitude ?? pad.location?.latitude), lon = parseFloat(pad.longitude ?? pad.location?.longitude);
+  if (isNaN(lat) || isNaN(lon)) return null;
+  let best = null, bd = 1e9;
+  for (const s of sites) { const d = distKm(lat, lon, s.lat, s.lon); if (d < bd) { bd = d; best = s; } }
+  if (bd <= 60) return best;
+  const nm = pad.location?.name || pad.name || t('unknown_site');
+  return addSite({ name: nm, nameEn: nm, country: pad.location?.country_code || '', countryEn: pad.location?.country_code || '', lat, lon, desc: pad.name || '', descEn: pad.name || '' });
+}
+
+function flyToSite(s) {
+  setFollow(false);
+  viewer.camera.flyTo({
+    destination: C.Cartesian3.fromDegrees(s.lon, s.lat, 40000),
+    orientation: { heading: 0, pitch: -C.Math.PI_OVER_TWO, roll: 0 }, duration: 2,
+  });
+  showSitePanel(s);
+}
+
+function launchCard(l) {
+  const net = l.net ? new Date(l.net) : null;
+  const when = net ? net.toLocaleString(locale(), { hour12: false, timeZoneName: 'short' }) : t('l_tbd');
+  let cd = '';
+  if (net && net > Date.now()) {
+    const m = Math.floor((net - Date.now()) / 60000);
+    cd = ` · T-${Math.floor(m / 1440)}${t('d')} ${Math.floor((m % 1440) / 60)}${t('h')} ${m % 60}${t('m')}`;
+  }
+  const rocket = l.rocket?.configuration?.full_name || l.rocket?.configuration?.name || '';
+  const prov = l.launch_service_provider?.name || '';
+  const mi = l.mission;
+  return `<div class="card"><b>${esc(l.name)}</b>
+    <small>${esc(when)}${cd}</small>
+    <small>${t('l_status')}: ${esc(l.status?.name || '–')}${prov ? ' · ' + esc(prov) : ''}${rocket ? ' · ' + esc(rocket) : ''}</small>
+    ${mi?.orbit?.name ? `<small>${t('l_orbit')}: ${esc(mi.orbit.name)}</small>` : ''}
+    ${mi?.description ? `<small>${esc(mi.description.slice(0, 160))}${mi.description.length > 160 ? '…' : ''}</small>` : ''}</div>`;
+}
+
+function showSitePanel(s, keepCtx) {
+  const up = s.launches.filter((l) => l._kind === 'upcoming'), pre = s.launches.filter((l) => l._kind === 'previous');
+  $('#info').innerHTML = `
+    <button class="close" id="closeInfo">×</button>
+    <h2>${esc(pick(s, 'name'))}</h2>
+    <span class="tag" style="background:#ffa726">${t('site_tag')}</span>
+    <dl><dt>${t('country')}</dt><dd>${esc(pick(s, 'country'))}</dd>
+        <dt>${t('coords')}</dt><dd>${s.lat.toFixed(3)}°, ${s.lon.toFixed(3)}°</dd></dl>
+    <div>${esc(pick(s, 'desc'))}</div>
+    <div class="sec"><h3>${t('up_n', { n: up.length })}</h3>${up.map(launchCard).join('') || `<div class="empty">${t('none_up')}</div>`}</div>
+    <div class="sec"><h3>${t('pre_n', { n: pre.length })}</h3>${pre.map(launchCard).join('') || `<div class="empty">${t('none_pre')}</div>`}</div>`;
+  $('#info').classList.remove('hidden');
+  $('#closeInfo').onclick = () => { infoCtx = null; $('#info').classList.add('hidden'); };
+  if (!keepCtx) {
+    setFollow(false);
+    if (selected) {
+      selected.point.pixelSize = 3; selected.point.color = selected.color; selected = null; selLabel.show = false;
+      if (orbit) { lines.remove(orbit.line); orbit = null; }
+    }
+    infoCtx = { kind: 'site', s };
+    scheduleHash();
+  }
+}
+
+/* ---------------- 發射資訊 (Launch Library 2) ---------------- */
+async function fetchLL(kind) {
+  const key = 'll_' + kind;
+  try {
+    const c = JSON.parse(localStorage.getItem(key));
+    if (c && Date.now() - c.t < 20 * 60e3) return c.d; // 免費 API 每小時 15 次,快取 20 分鐘
+  } catch {}
+  const tries = [
+    `https://ll.thespacedevs.com/2.3.0/launches/${kind}/?limit=25&mode=normal`,
+    `https://ll.thespacedevs.com/2.2.0/launch/${kind}/?limit=25&mode=normal`,
+  ];
+  for (const u of tries) {
+    try {
+      const r = await fetch(u);
+      if (!r.ok) continue;
+      const d = (await r.json()).results || [];
+      try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), d })); } catch {}
+      return d;
+    } catch {}
+  }
+  throw new Error('LL');
+}
+
+async function loadLaunches() {
+  try {
+    const [up, pre] = await Promise.all([fetchLL('upcoming'), fetchLL('previous')]);
+    for (const [kind, arr] of [['upcoming', up], ['previous', pre]]) {
+      launches[kind] = arr;
+      for (const l of arr) {
+        l._kind = kind;
+        l._site = matchSite(l);
+        if (l._site) l._site.launches.push(l);
+      }
+    }
+  } catch (e) { launches.error = true; }
+  renderTab();
+}
+
+/* ---------------- UI 繪製 ---------------- */
+function renderLayers() {
+  const el = $('#layerList');
+  if (!el) return;
+  el.classList.toggle('bygroup', colorMode === 'group');
+  el.innerHTML = GROUPS.map((g) => {
+    const st = layerState[g.k];
+    return `<label class="lrow"><input type="checkbox" data-g="${g.k}" ${st.on ? 'checked' : ''}>
+      <i style="background:${g.color}"></i><span>${esc(pick(g, 'name'))}</span><small>${st.loading ? '…' : st.loaded ? st.n : ''}</small></label>`;
+  }).join('');
+  el.querySelectorAll('input').forEach((i) => (i.onchange = () => toggleLayer(i.dataset.g, i.checked)));
+}
+
+function renderLegend() {
+  $('#legend').innerHTML = ['LEO', 'MEO', 'GEO', 'HEO'].map((c) =>
+    `<div class="lg ${filters.orbits[c] ? '' : 'off'}" data-o="${c}"><i style="background:${COLORS[c].toCssColorString()}"></i><span>${t('o_' + c)}</span><small>${stats.cc[c]}</small></div>`
+  ).join('') + `<div class="total">${t('shown', { n: active.length })}</div>`;
+  $('#legend').querySelectorAll('.lg').forEach((d) => (d.onclick = () => { filters.orbits[d.dataset.o] = !filters.orbits[d.dataset.o]; applyVisibility(); }));
+
+  const top = Object.entries(stats.owners).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const max = top.length ? top[0][1] : 1;
+  $('#owners').innerHTML = top.length ? `<div class="owners-title">${t('top_owners')}</div>` +
+    top.map(([o, n]) => `<div class="bar" data-o="${esc(o)}" style="--w:${(n / max * 100).toFixed(0)}%"><span>${esc(pair(OWNERS, o))}</span><small>${n}</small></div>`).join('') : '';
+  $('#owners').querySelectorAll('.bar').forEach((d) => (d.onclick = () => {
+    if (d.dataset.o === 'UNK') return;
+    filters.country = d.dataset.o; applyVisibility();
+  }));
+}
+
+function renderFilterOptions() {
+  const sel = $('#fCountry');
+  const arr = Object.entries(stats.pool).sort((a, b) => b[1] - a[1]);
+  if (filters.country && !stats.pool[filters.country]) arr.push([filters.country, 0]);
+  sel.innerHTML = `<option value="">${t('f_all')}</option>` +
+    arr.map(([c, n]) => `<option value="${esc(c)}">${esc(pair(OWNERS, c))} (${n})</option>`).join('');
+  sel.value = filters.country;
+}
+
+function renderTab() {
+  const el = $('#tabBody');
+  if (activeTab === 'sites') {
+    el.innerHTML = sites.map((s) => `<div class="item" data-site="${s.id}"><b>${esc(pick(s, 'name'))}</b><small>${esc(pick(s, 'country'))}${s.launches.length ? ' · ' + t('n_launches', { n: s.launches.length }) : ''}</small></div>`).join('');
+  } else {
+    const arr = launches[activeTab];
+    if (!arr.length) { el.innerHTML = `<div class="empty">${launches.error ? t('err_ll') : t('loading')}</div>`; return; }
+    el.innerHTML = arr.map((l, i) => {
+      const net = l.net ? new Date(l.net).toLocaleString(locale(), { hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : t('l_tbd_short');
+      return `<div class="item" data-l="${i}"><b>${esc(l.name)}</b><small>${net} · ${esc(l._site ? pick(l._site, 'name') : (l.pad?.name || ''))}</small></div>`;
+    }).join('');
+  }
+  el.querySelectorAll('.item').forEach((it) => (it.onclick = () => {
+    const s = it.dataset.site ? siteById[it.dataset.site] : launches[activeTab][+it.dataset.l]._site;
+    if (s) flyToSite(s);
+  }));
+}
+
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem('lang', l); } catch {}
+  applyLang();
+  renderLayers(); renderLegend(); renderFilterOptions(); renderTab(); renderInfo();
+  sites.forEach((s) => (s.entity.label.text = pick(s, 'name')));
+  scheduleHash();
+}
+
+function buildUI() {
+  $('#langBtn').onclick = () => setLang(lang === 'zh' ? 'en' : 'zh');
+  $('#basemap').onchange = (e) => setBaseMap(e.target.value);
+  $('#speed').onchange = (e) => { viewer.clock.multiplier = +e.target.value; scheduleHash(); };
+  $('#homeBtn').onclick = () => {
+    setFollow(false); viewer.camera.lookAtTransform(C.Matrix4.IDENTITY);
+    viewer.camera.flyTo({ destination: C.Cartesian3.fromDegrees(HOME_VIEW.lon, HOME_VIEW.lat, HOME_VIEW.h), duration: 1.5 });
+  };
+  $('#nowBtn').onclick = () => { viewer.clock.currentTime = C.JulianDate.now(); viewer.clock.multiplier = 1; $('#speed').value = '1'; update(true); scheduleHash(); };
+  $('#optLight').onchange = (e) => { viewer.scene.globe.enableLighting = e.target.checked; if (nightLayer) nightLayer.show = e.target.checked; };
+  $('#optSites').onchange = (e) => sites.forEach((s) => (s.entity.show = e.target.checked));
+  $('#optTrails').onchange = () => update(true);
+  $('#colorMode').onchange = (e) => { colorMode = e.target.value; applyVisibility(); };
+  $('#fCountry').onchange = (e) => { filters.country = e.target.value; applyVisibility(); };
+  $('#fType').onchange = (e) => { filters.type = e.target.value; applyVisibility(); };
+  $('#fFrom').onchange = (e) => { filters.from = +e.target.value || 0; applyVisibility(); };
+  $('#fTo').onchange = (e) => { filters.to = +e.target.value || 0; applyVisibility(); };
+  $('#fReset').onclick = () => {
+    Object.assign(filters, { country: '', type: '', from: 0, to: 0 });
+    Object.keys(filters.orbits).forEach((o) => (filters.orbits[o] = true));
+    $('#fType').value = ''; $('#fFrom').value = ''; $('#fTo').value = '';
+    applyVisibility();
+  };
+  $('#shareBtn').onclick = async () => {
+    writeHash();
+    try { await navigator.clipboard.writeText(location.href); } catch { prompt('Copy:', location.href); }
+    setStatus(t('copied'), 2500);
+  };
+  $$('.tab').forEach((b) => (b.onclick = () => {
+    $$('.tab').forEach((x) => x.classList.remove('active'));
+    b.classList.add('active'); activeTab = b.dataset.tab; renderTab();
+  }));
+
+  const input = $('#search'), box = $('#results');
+  input.oninput = () => {
+    const q = input.value.trim().toLowerCase();
+    if (q.length < 2) { box.classList.add('hidden'); return; }
+    const m = active.filter((s) => s.name.toLowerCase().includes(q) || s.id === q).slice(0, 10);
+    let html = m.map((s, i) => `<div data-i="${i}">${esc(s.name)} <small>#${esc(s.id)}</small></div>`).join('');
+    if (/^\d{1,6}$/.test(q) && !m.some((s) => s.id === String(+q))) html += `<div data-load="${+q}">${t('load_norad', { id: +q })}</div>`;
+    box.innerHTML = html || `<div><small>${t('no_match')}</small></div>`;
+    box.classList.remove('hidden');
+    box.querySelectorAll('[data-i]').forEach((d) => (d.onclick = () => {
+      const s = m[+d.dataset.i]; box.classList.add('hidden'); input.value = ''; select(s); flyToSat(s);
+    }));
+    box.querySelectorAll('[data-load]').forEach((d) => (d.onclick = async () => {
+      box.classList.add('hidden'); input.value = '';
+      try { const s = await loadSingle(d.dataset.load); if (s) { select(s); flyToSat(s); } } catch (e) { setStatus(t('err_celestrak', { m: e.message }), 6000); }
+    }));
+  };
+}
+
+function bindPicking() {
+  const h = new C.ScreenSpaceEventHandler(viewer.scene.canvas);
+  const pickAt = (pos) => {
+    const p = viewer.scene.pick(pos, 8, 8);
+    if (!p) return null;
+    if (p.id instanceof C.Entity) return { site: siteById[p.id.id] };
+    if (p.id && p.id.rec) return { sat: p.id };
+    return null;
+  };
+  h.setInputAction((e) => {
+    const o = pickAt(e.position);
+    if (!o) return;
+    if (o.sat) select(o.sat); else if (o.site) showSitePanel(o.site);
+  }, C.ScreenSpaceEventType.LEFT_CLICK);
+
+  let tm = 0;
+  const tip = $('#tip');
+  h.setInputAction((e) => {
+    const now = performance.now();
+    if (now - tm < 80) return; tm = now;
+    const o = pickAt(e.endPosition);
+    if (!o) { tip.classList.add('hidden'); viewer.canvas.style.cursor = ''; return; }
+    tip.textContent = o.sat ? o.sat.name : pick(o.site, 'name');
+    tip.style.left = e.endPosition.x + 14 + 'px'; tip.style.top = e.endPosition.y + 8 + 'px';
+    tip.classList.remove('hidden'); viewer.canvas.style.cursor = 'pointer';
+  }, C.ScreenSpaceEventType.MOUSE_MOVE);
+}
+
+/* ---------------- 狀態列 ---------------- */
+let statusMsg = '', statusTimer;
+function setStatus(m, ms) {
+  statusMsg = m || '';
+  clearTimeout(statusTimer);
+  if (m && ms) statusTimer = setTimeout(() => { statusMsg = ''; }, ms);
+  $('#status').textContent = m || statusText();
+}
+function statusText(date) {
+  if (statusMsg) return statusMsg;
+  date = date || C.JulianDate.toDate(viewer.clock.currentTime);
+  return `${t('n_sats', { n: active.length })} · UTC ${date.toISOString().slice(0, 19).replace('T', ' ')} · ${t('credits')}`;
+}
+
+init().catch((e) => { console.error(e); $('#loading').classList.remove('hidden'); $('#loading').textContent = t('err_init', { m: e.message }); });

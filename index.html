@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全球衛星追蹤 / Global Satellite Tracker</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.114.0/Build/Cesium/Widgets/widgets.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="cesiumContainer"></div>
+
+<aside id="left" class="panel">
+  <div class="head">
+    <h1><span data-i18n="title"></span></h1>
+    <button id="langBtn" class="mini" title="中文 / English"></button>
+  </div>
+
+  <div class="searchbox">
+    <input id="search" type="search" data-i18n-ph="search_ph" autocomplete="off">
+    <div id="results" class="results hidden"></div>
+  </div>
+
+  <details open>
+    <summary data-i18n="layers"></summary>
+    <div id="layerList"></div>
+    <label class="inline">
+      <span data-i18n="color_by"></span>
+      <select id="colorMode">
+        <option value="orbit" data-i18n="cm_orbit"></option>
+        <option value="group" data-i18n="cm_group"></option>
+      </select>
+    </label>
+  </details>
+
+  <details>
+    <summary data-i18n="filters"></summary>
+    <label><span data-i18n="f_country"></span>
+      <select id="fCountry"></select>
+    </label>
+    <label><span data-i18n="f_type"></span>
+      <select id="fType">
+        <option value="" data-i18n="f_all"></option>
+        <option value="PAY" data-i18n="ty_pay"></option>
+        <option value="R/B" data-i18n="ty_rb"></option>
+        <option value="DEB" data-i18n="ty_deb"></option>
+      </select>
+    </label>
+    <div class="row">
+      <label><span data-i18n="f_year"></span> · <span data-i18n="f_from"></span>
+        <input id="fFrom" type="number" min="1957" max="2100" placeholder="1957">
+      </label>
+      <label><span data-i18n="f_to"></span>
+        <input id="fTo" type="number" min="1957" max="2100" placeholder="2026">
+      </label>
+    </div>
+    <button id="fReset" class="btn" data-i18n="f_reset"></button>
+  </details>
+
+  <details open>
+    <summary data-i18n="legend"></summary>
+    <div id="legend"></div>
+    <div id="owners"></div>
+  </details>
+
+  <details>
+    <summary data-i18n="display"></summary>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="optTrails" checked> <span data-i18n="trails"></span></label>
+      <label class="chk"><input type="checkbox" id="optLight" checked> <span data-i18n="lighting"></span></label>
+      <label class="chk"><input type="checkbox" id="optSites" checked> <span data-i18n="sites_chk"></span></label>
+    </div>
+    <div class="row">
+      <label><span data-i18n="basemap"></span>
+        <select id="basemap">
+          <option value="esri" data-i18n="bm_esri"></option>
+          <option value="ne" data-i18n="bm_ne"></option>
+          <option value="osm" data-i18n="bm_osm"></option>
+        </select>
+      </label>
+      <label><span data-i18n="speed"></span>
+        <select id="speed">
+          <option value="1" data-i18n="rt"></option>
+          <option value="10">10×</option>
+          <option value="60">60×</option>
+          <option value="600">600×</option>
+          <option value="3600">3600×</option>
+        </select>
+      </label>
+    </div>
+  </details>
+
+  <div class="row">
+    <button id="homeBtn" class="btn" data-i18n="home"></button>
+    <button id="nowBtn" class="btn" data-i18n="now"></button>
+  </div>
+  <button id="shareBtn" class="btn" data-i18n="share"></button>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="upcoming" data-i18n="upcoming"></button>
+    <button class="tab" data-tab="previous" data-i18n="previous"></button>
+    <button class="tab" data-tab="sites" data-i18n="sites_tab"></button>
+  </div>
+  <div id="tabBody" class="tabbody"></div>
+</aside>
+
+<aside id="info" class="panel hidden"></aside>
+<div id="tip" class="tip hidden"></div>
+<div id="loading" data-i18n="loading">載入中…</div>
+<div id="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.114.0/Build/Cesium/Cesium.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js"></script>
+<script src="i18n.js"></script>
+<script src="catalog.js"></script>
+<script src="sites.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
