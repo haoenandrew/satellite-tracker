@@ -38,7 +38,7 @@ const DEFAULT_GROUPS = ['stations', 'visual'];
 // 縮小限制:鏡頭離地表最遠 15 萬公里;超過 7 萬公里隱藏衛星/軌跡/名稱,超過 2 萬公里隱藏發射場標記
 const MAX_ZOOM = 1.5e8, HIDE_SAT_H = 7e7, HIDE_SITE_H = 2e7;
 let satsHidden = false, sitesHidden = false;
-const HOME_VIEW = { lon: 121, lat: 24, h: 2.4e7 };
+const HOME_VIEW = { lon: 121, lat: 24, h: 1.9e7 };
 
 let viewer, satPoints, lines, selLabel, baseLayer, nightLayer;
 const satMap = new Map();           // NORAD id -> sat
