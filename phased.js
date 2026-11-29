@@ -119,6 +119,12 @@ function initTimeline() {
   slider.onpointerdown = () => { PD.tl.dragging = true; PD.tl.resume = viewer.clock.shouldAnimate; viewer.clock.shouldAnimate = false; };
   const up = () => { if (PD.tl.dragging) { PD.tl.dragging = false; viewer.clock.shouldAnimate = PD.tl.resume; } };
   slider.onpointerup = up; slider.onpointercancel = up; slider.onblur = up;
+  $('#tlSpeed').onchange = () => {
+    const v = +$('#tlSpeed').value;
+    viewer.clock.multiplier = v;
+    const sp = $('#speed'); if ([...sp.options].some((o) => +o.value === v)) sp.value = String(v);
+    scheduleHash();
+  };
   play.onclick = () => { viewer.clock.shouldAnimate = !viewer.clock.shouldAnimate; renderTimeLabel(); };
   $('#tlNow').onclick = () => { $('#nowBtn').click(); renderTimeLabel(); };
   $('#tlBack').onclick = () => seek(Math.max(-PD.tl.rangeH * 60, offsetMin() - 60));
@@ -131,6 +137,7 @@ function renderTimeLabel() {
   const a = Math.abs(off), s = off < 0 ? '−' : '+';
   const offTxt = a < 1 ? t('tl_now') : `${s}${a >= 1440 ? Math.floor(a / 1440) + t('d') + ' ' : ''}${Math.floor((a % 1440) / 60)}${t('h')} ${a % 60}${t('m')}`;
   $('#tlLabel').innerHTML = `${esc(d.toLocaleString(locale(), { hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }))} <small>(${esc(offTxt)})</small>`;
+  const sp = $('#tlSpeed'); if (sp && document.activeElement !== sp && sp.value !== String(viewer.clock.multiplier) && [...sp.options].some((o) => +o.value === viewer.clock.multiplier)) sp.value = String(viewer.clock.multiplier);
   $('#tlPlay').textContent = viewer.clock.shouldAnimate ? '⏸' : '▶';
   $('#tlLabel').title = Math.abs(off) > 3 * 1440 ? t('tl_warn') : '';
   $('#timebar').classList.toggle('far', Math.abs(off) > 3 * 1440);
