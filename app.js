@@ -36,7 +36,7 @@ const COLORS = {
 const GIBS_NIGHT = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png';
 const DEFAULT_GROUPS = ['stations', 'visual'];
 // 縮小限制:鏡頭離地表最遠 15 萬公里;超過 7 萬公里隱藏衛星/軌跡/名稱,超過 3 萬公里隱藏發射場標記
-const MAX_ZOOM = 1.5e8, HIDE_SAT_H = 7e7, HIDE_SITE_H = 4e7;
+const MAX_ZOOM = 3e8, HIDE_SAT_H = 7e7, HIDE_SITE_H = 4e7;
 // 各軌道類型:鏡頭高度超過此值就隱藏(低軌最早消失,同步軌道最晚)
 const HIDE_BY_ORBIT = { LEO: 2.5e7, MEO: 5e7, GEO: 7e7, HEO: 7e7 };
 let satsHidden = false, sitesHidden = false;
