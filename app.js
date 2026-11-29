@@ -224,11 +224,53 @@ async function fetchCached(key, url, asJson, maxAge = 2 * 3600e3) {
     if (c && Date.now() - c.t < maxAge) return c.d;
   } catch {}
   const r = await fetch(url);
+  if (r.status === 403) throw new Error(t('err_403')); // CelesTrak:同一份資料 2 小時內只能下載一次
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const d = asJson ? await r.json() : await r.text();
   if (!asJson && !/^1 /m.test(d)) throw new Error(String(d).slice(0, 120));
   try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), d })); } catch {}
   return d;
+}
+/* 大型群組(Starlink、全部活躍衛星)超過 localStorage 的容量,存不進去,使用者一重新整理就重新下載,
+ * 被 CelesTrak 擋下(403)。所以:① 快取改放 IndexedDB;② 優先讀 GitHub Actions 預先抓好的資料(gpdata 分支)。 */
+const GP_BASE = 'https://raw.githubusercontent.com/haoenandrew/satellite-tracker/gpdata/gp/';
+let _idb = null;
+const idb = () => (_idb ||= new Promise((res, rej) => {
+  const r = indexedDB.open('sattrack', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('kv');
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+}));
+async function idbGet(k) {
+  try { const db = await idb(); return await new Promise((res) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(undefined); }); } catch { return undefined; }
+}
+async function idbSet(k, v) {
+  try { const db = await idb(); await new Promise((res) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = res; tx.onerror = res; tx.onabort = res; }); } catch {}
+}
+const expandSc = (sc) => (sc?.rows || []).map((row) => Object.fromEntries(sc.cols.map((c, i) => [c, row[i]])));
+
+async function fetchGroup(g) {
+  const hit = await idbGet('grp_' + g);
+  if (hit && Date.now() - hit.t < 2 * 3600e3) return hit.d;
+  let stale = null, res = null;
+  try { // ① 預先抓取的資料(每 3 小時更新一次)
+    const r = await fetch(GP_BASE + g + '.json');
+    if (r.ok) {
+      const j = await r.json();
+      const d = { tle: j.tle, cat: expandSc(j.sc) };
+      if (Date.now() - Date.parse(j.updated) < 8 * 3600e3) res = d; else stale = d;
+    }
+  } catch {}
+  if (!res) { // ② 直接向 CelesTrak 要
+    try {
+      const [tle, cat] = await Promise.all([fetchTLE(g), fetchSatcat(g).catch(() => [])]);
+      res = { tle, cat };
+    } catch (e) {
+      if (stale) res = stale; // 即時資料抓不到時,寧可用舊一點的預抓資料
+      else throw e;
+    }
+  }
+  idbSet('grp_' + g, { t: Date.now(), d: res });
+  return res;
 }
 const fetchTLE = (g) => fetchCached('tle_' + g, `https://celestrak.org/NORAD/elements/gp.php?GROUP=${g}&FORMAT=tle`, false);
 const fetchSatcat = (g) => fetchCached('sc_' + g, `https://celestrak.org/satcat/records.php?GROUP=${g}&FORMAT=json`, true, 24 * 3600e3);
@@ -281,7 +323,7 @@ async function loadLayer(k) {
   st.loading = true; renderLayers();
   setStatus(t('loading_tle'));
   try {
-    const [tle, cat] = await Promise.all([fetchTLE(k), fetchSatcat(k).catch(() => [])]);
+    const { tle, cat } = await fetchGroup(k);
     st.n = addSats(k, tle);
     mergeCat(cat);
     st.loaded = true;
