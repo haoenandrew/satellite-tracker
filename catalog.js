@@ -57,3 +57,18 @@ const OPSSTATUS = {
   '+': ['運作中', 'Operational'], '-': ['已停止運作', 'Non-operational'], P: ['部分運作', 'Partially operational'],
   B: ['備用', 'Backup / standby'], S: ['備品', 'Spare'], X: ['延長壽命', 'Extended mission'], D: ['已再入', 'Decayed'], '?': ['未知', 'Unknown'],
 };
+
+// 預設城市(觀測點用)
+const CITIES = [
+  { name: '台北', nameEn: 'Taipei', lat: 25.033, lon: 121.565 }, { name: '台中', nameEn: 'Taichung', lat: 24.148, lon: 120.674 },
+  { name: '高雄', nameEn: 'Kaohsiung', lat: 22.627, lon: 120.301 }, { name: '東京', nameEn: 'Tokyo', lat: 35.676, lon: 139.650 },
+  { name: '首爾', nameEn: 'Seoul', lat: 37.567, lon: 126.978 }, { name: '北京', nameEn: 'Beijing', lat: 39.904, lon: 116.407 },
+  { name: '上海', nameEn: 'Shanghai', lat: 31.230, lon: 121.474 }, { name: '香港', nameEn: 'Hong Kong', lat: 22.320, lon: 114.170 },
+  { name: '新加坡', nameEn: 'Singapore', lat: 1.352, lon: 103.820 }, { name: '曼谷', nameEn: 'Bangkok', lat: 13.756, lon: 100.502 },
+  { name: '孟買', nameEn: 'Mumbai', lat: 19.076, lon: 72.878 }, { name: '杜拜', nameEn: 'Dubai', lat: 25.205, lon: 55.271 },
+  { name: '莫斯科', nameEn: 'Moscow', lat: 55.756, lon: 37.617 }, { name: '倫敦', nameEn: 'London', lat: 51.507, lon: -0.128 },
+  { name: '巴黎', nameEn: 'Paris', lat: 48.857, lon: 2.352 }, { name: '柏林', nameEn: 'Berlin', lat: 52.520, lon: 13.405 },
+  { name: '開普敦', nameEn: 'Cape Town', lat: -33.925, lon: 18.424 }, { name: '雪梨', nameEn: 'Sydney', lat: -33.869, lon: 151.209 },
+  { name: '紐約', nameEn: 'New York', lat: 40.713, lon: -74.006 }, { name: '多倫多', nameEn: 'Toronto', lat: 43.653, lon: -79.383 },
+  { name: '洛杉磯', nameEn: 'Los Angeles', lat: 34.052, lon: -118.244 }, { name: '聖保羅', nameEn: 'São Paulo', lat: -23.551, lon: -46.633 },
+];

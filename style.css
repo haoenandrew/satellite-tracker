@@ -101,3 +101,19 @@ input[type=number]{width:100%;margin-top:3px;background:#0b0f1a;color:var(--fg);
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 6px}
 .chip{background:#16203a;color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:2px 9px;font:inherit;font-size:12px;cursor:pointer}
 .chip:hover{background:#1e2c52}
+
+/* ---- Phase B ---- */
+#citySel{width:100%;margin:0 0 8px;background:#0b0f1a;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px 8px;font:inherit}
+.obsinfo{font-size:13px;margin-bottom:6px}
+.obslive{color:var(--acc);font-size:12px;margin:2px 0 4px}
+canvas.sky{display:block;width:100%;max-width:320px;margin:6px auto;cursor:crosshair}
+.pt{font-size:13px;color:var(--warn);margin:10px 0 4px}
+.pass{padding:6px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-size:12px}
+.pass:hover{background:rgba(255,255,255,.05)}
+.pass .ph{display:flex;flex-direction:column}
+.pass .pd{color:var(--mute)}
+.pass .pf{display:flex;align-items:center;gap:8px;margin-top:3px;flex-wrap:wrap}
+.vis{padding:0 7px;border-radius:9px;font-size:11px;color:#001}
+.vis.ok{background:#81c784}.vis.no{background:#64748b;color:#fff}
+.cloud{font-size:11px;color:var(--mute)}.cloud.good{color:#81c784}.cloud.mid{color:#ffb74d}.cloud.bad{color:#ef9a9a}
+.bell{margin-left:auto;background:none;border:0;cursor:pointer;font-size:14px;padding:0 4px}

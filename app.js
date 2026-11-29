@@ -149,6 +149,7 @@ async function init() {
   addNightLayer();
   addSites();
   bindPicking();
+  initObserver();
   clock.onTick.addEventListener(() => {
     update(false);
     updateFarVisibility();
@@ -370,6 +371,8 @@ function update(force) {
     s.ok = true;
   }
 
+  observerTick(date, gmst);
+
   if (force || now - lastTrail > 1000) {
     lastTrail = now;
     const all = $('#optTrails').checked && active.length <= 400;
@@ -425,6 +428,7 @@ function updateOrbit(date, gmst) {
 function select(s) {
   if (selected) { selected.point.pixelSize = 3; selected.point.color = selected.color; }
   selected = s;
+  observerSelectionChanged(s);
   if (orbit) { lines.remove(orbit.line); orbit = null; }
   if (!s) {
     setFollow(false); selLabel.show = false;
@@ -490,8 +494,10 @@ function showSatPanel(s) {
         <dt>${t('p_lon')}</dt><dd id="lv-lon">–</dd>
         <dt>${t('p_alt')}</dt><dd id="lv-alt">–</dd>
         <dt>${t('p_spd')}</dt><dd id="lv-spd">–</dd>
+        ${obsLiveRowsHtml()}
       </dl>
     </div>
+    ${passSectionHtml(s)}
     ${near.length ? `<div class="sec"><h3>${t('colocated', { n: near.length })}</h3><div class="chips">${near.map((o) => `<button class="chip" data-id="${esc(o.id)}">${esc(o.name)}</button>`).join('')}</div><small class="muted">${t('colocated_hint')}</small></div>` : ''}
     <div class="row">
       <button class="btn" id="flyBtn">${t('fly')}</button>
@@ -507,6 +513,7 @@ function showSatPanel(s) {
   $('#flyBtn').onclick = () => flyToSat(s);
   $('#followBtn').onclick = () => setFollow(!following);
   loadSatPhoto(s);
+  bindSatPasses(s);
 }
 
 /* ---------------- 圖片(Wikipedia)與示意圖 ---------------- */
@@ -626,6 +633,7 @@ function updateSelected(date, gmst) {
   set('#lv-alt', g.height.toFixed(1) + ' km');
   set('#lv-spd', Math.hypot(v.x, v.y, v.z).toFixed(2) + ' km/s');
   selLabel.position = s.cart;
+  observerSelected(s, g, satellite.eciToEcf(pv.position, gmst));
 }
 
 /* ---------------- 鏡頭 ---------------- */
@@ -866,6 +874,7 @@ function setLang(l) {
   applyLang();
   renderLayers(); renderLegend(); renderFilterOptions(); renderTab(); renderInfo();
   sites.forEach((s) => (s.entity.label.text = pick(s, 'name')));
+  observerLangChanged();
   scheduleHash();
 }
 
@@ -930,15 +939,16 @@ function bindPicking() {
       const ss = all.filter((p) => p.id && p.id.rec).map((p) => p.id).sort((a, b) => +a.id - +b.id);
       if (ss.length) return { sat: ss[0] };
       const e = all.find((p) => p.id instanceof C.Entity);
-      return e ? { site: siteById[e.id.id] } : null;
+      return e && siteById[e.id.id] ? { site: siteById[e.id.id] } : null;
     }
     const p = viewer.scene.pick(pos, 8, 8);
     if (!p) return null;
-    if (p.id instanceof C.Entity) return { site: siteById[p.id.id] };
+    if (p.id instanceof C.Entity) return siteById[p.id.id] ? { site: siteById[p.id.id] } : null;
     if (p.id && p.id.rec) return { sat: p.id };
     return null;
   };
   h.setInputAction((e) => {
+    if (observerPick(e.position)) return;
     const o = pickAt(e.position, true);
     if (!o) return;
     if (o.sat) select(o.sat); else if (o.site) showSitePanel(o.site);

@@ -57,6 +57,19 @@
     <button id="fReset" class="btn" data-i18n="f_reset"></button>
   </details>
 
+  <details open id="secObs">
+    <summary data-i18n="observer"></summary>
+    <div class="row">
+      <button id="geoBtn" class="btn" data-i18n="use_my_loc"></button>
+      <button id="pickBtn" class="btn" data-i18n="pick_on_map"></button>
+    </div>
+    <select id="citySel"></select>
+    <div id="obsInfo" class="obsinfo"></div>
+    <canvas id="sky" class="sky hidden" width="320" height="320"></canvas>
+    <button id="obsClear" class="btn hidden" data-i18n="obs_clear"></button>
+    <div id="obsPass"></div>
+  </details>
+
   <details open>
     <summary data-i18n="legend"></summary>
     <div id="legend"></div>
@@ -69,6 +82,7 @@
       <label class="chk"><input type="checkbox" id="optTrails" checked> <span data-i18n="trails"></span></label>
       <label class="chk"><input type="checkbox" id="optLight" checked> <span data-i18n="lighting"></span></label>
       <label class="chk"><input type="checkbox" id="optSites" checked> <span data-i18n="sites_chk"></span></label>
+      <label class="chk"><input type="checkbox" id="optFootprint" checked> <span data-i18n="footprint"></span></label>
     </div>
     <div class="row">
       <label><span data-i18n="basemap"></span>
@@ -114,6 +128,7 @@
 <script src="i18n.js"></script>
 <script src="catalog.js"></script>
 <script src="sites.js"></script>
+<script src="observer.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

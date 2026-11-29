@@ -23,6 +23,19 @@ const I18N = {
     // 發射場面板
     site_tag: '發射場', country: '國家/地區', coords: '座標', up_n: '即將發射 ({n})', pre_n: '近期發射 ({n})', none_up: '目前沒有排定的發射', none_pre: '無近期紀錄', n_launches: '{n} 筆發射',
     l_status: '狀態', l_orbit: '目標軌道', l_tbd: '時間未定', l_tbd_short: '待定', unknown_site: '未知發射場', d: '天', h: '時', m: '分',
+    // 階段 B
+    observer: '我的位置 / 過境預報', use_my_loc: '使用我的位置', pick_on_map: '在地圖上點選', picking: '請在地球上點一下,設定你的位置…',
+    city_none: '— 或選擇城市 —', obs_clear: '清除位置', my_loc: '我的位置', obs_hint: '設定位置後,可看到頭上的衛星(天空圖)、ISS 與衛星的過境預報。',
+    obs_privacy: '位置只存在你的瀏覽器,不會放進分享連結。', sky_now: '天空中 {n} 顆', sun_el: '太陽仰角',
+    sun_day: '白天', sun_civil: '民用暮光', sun_naut: '航海暮光', sun_astro: '天文暮光', sun_night: '夜晚',
+    iss_next: '下一次 ISS 過境', passes_title: '過境預報(我的位置,未來 48 小時,仰角 ≥ 10°)', need_obs: '請先在左側設定「我的位置」,即可查看這顆衛星的過境預報。',
+    no_pass: '48 小時內沒有仰角 ≥ 10° 的過境', pass_vis: '肉眼可見', pass_novis: '不易看見', why_day: '天色太亮', why_shadow: '衛星在地球陰影中',
+    pass_up_now: '正在天空中', pass_always: '持續在天空中(同步軌道)', max_el: '最高', jumped: '已跳到 {t}',
+    pass_note: '點一列跳到該時間;🔔 在過境前 10 分鐘提醒(需保持網頁開啟)。肉眼可見 = 觀測點天色夠暗且衛星有被陽光照到。',
+    bell_tip: '過境前 10 分鐘提醒', notif_unsupported: '這個瀏覽器不支援通知', notif_denied: '通知權限被拒絕', notif_set: '已設定提醒(請保持網頁開啟)',
+    notif_cancel: '已取消提醒', notif_too_late: '這次過境已經太近,來不及提醒', notif_title: '🛰 衛星即將過境',
+    geo_denied: '無法取得位置(請允許定位,或改用城市/地圖選點)', geo_unsupported: '瀏覽器不支援定位',
+    footprint: '可見範圍圈', p_el: '仰角', p_az: '方位', p_rng: '距離', sat_below: '在地平線下',
   },
   en: {
     title: 'Global Satellite Tracker', page_title: 'Global Satellite Tracker',
@@ -45,5 +58,18 @@ const I18N = {
     sz_s: 'small', sz_m: 'medium', sz_l: 'large', link_cel: 'CelesTrak details',
     site_tag: 'Launch site', country: 'Country / region', coords: 'Coordinates', up_n: 'Upcoming ({n})', pre_n: 'Recent ({n})', none_up: 'No launches scheduled', none_pre: 'No recent launches', n_launches: '{n} launches',
     l_status: 'Status', l_orbit: 'Target orbit', l_tbd: 'Time TBD', l_tbd_short: 'TBD', unknown_site: 'Unknown site', d: 'd', h: 'h', m: 'm',
+    // Phase B
+    observer: 'My location / passes', use_my_loc: 'Use my location', pick_on_map: 'Pick on globe', picking: 'Click on the globe to set your location…',
+    city_none: '— or choose a city —', obs_clear: 'Clear location', my_loc: 'My location', obs_hint: 'Set a location to see satellites overhead (sky chart) and pass predictions for the ISS and other satellites.',
+    obs_privacy: 'Your location stays in your browser and is never added to share links.', sky_now: '{n} in the sky', sun_el: 'Sun elev.',
+    sun_day: 'Daytime', sun_civil: 'Civil twilight', sun_naut: 'Nautical twilight', sun_astro: 'Astronomical twilight', sun_night: 'Night',
+    iss_next: 'Next ISS passes', passes_title: 'Pass predictions (my location, next 48 h, elevation ≥ 10°)', need_obs: 'Set "My location" on the left to see pass predictions for this satellite.',
+    no_pass: 'No passes above 10° in the next 48 hours', pass_vis: 'Visible', pass_novis: 'Hard to see', why_day: 'sky too bright', why_shadow: 'satellite in Earth shadow',
+    pass_up_now: 'In the sky now', pass_always: 'Always in the sky (geosynchronous)', max_el: 'max', jumped: 'Jumped to {t}',
+    pass_note: 'Click a row to jump to that time; 🔔 reminds you 10 min before (keep the page open). Visible = dark enough sky and the satellite is sunlit.',
+    bell_tip: 'Remind me 10 min before', notif_unsupported: 'Notifications are not supported in this browser', notif_denied: 'Notification permission denied', notif_set: 'Reminder set (keep this page open)',
+    notif_cancel: 'Reminder cancelled', notif_too_late: 'This pass is too close to set a reminder', notif_title: '🛰 Satellite pass soon',
+    geo_denied: 'Could not get your location (allow it, or use a city / pick on globe)', geo_unsupported: 'Geolocation not supported',
+    footprint: 'Coverage circle', p_el: 'Elevation', p_az: 'Azimuth', p_rng: 'Range', sat_below: 'below horizon',
   },
 };
