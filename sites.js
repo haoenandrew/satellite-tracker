@@ -42,7 +42,7 @@ const SITES = [
     desc: '伊朗 Simorgh、Safir 火箭。', descEn: 'Iranian Simorgh and Safir rockets.' },
   { name: '帕勒馬基姆', nameEn: 'Palmachim', country: '以色列', countryEn: 'Israel', lat: 31.8845, lon: 34.6803,
     desc: 'Shavit 火箭,向西發射(逆行軌道)。', descEn: 'Shavit rockets, launching westward (retrograde orbits).' },
-  { name: 'Rocket Lab LC-1(馬希亞)', nameEn: 'Rocket Lab LC-1 (Mahia)', country: '紐西蘭', countryEn: 'New Zealand', lat: 39.2615, lon: 177.8651,
+  { name: 'Rocket Lab LC-1(馬希亞)', nameEn: 'Rocket Lab LC-1 (Mahia)', country: '紐西蘭', countryEn: 'New Zealand', lat: -39.2615, lon: 177.8651,
     desc: 'Electron 小型火箭商業發射。', descEn: 'Commercial Electron small-rocket launches.' },
   { name: '阿爾坎塔拉發射中心', nameEn: 'Alcântara Launch Center', country: '巴西', countryEn: 'Brazil', lat: -2.3170, lon: -44.3670,
     desc: '極接近赤道,節省燃料。', descEn: 'Very close to the equator, saving fuel.' },

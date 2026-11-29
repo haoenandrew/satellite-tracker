@@ -143,6 +143,12 @@ function applyLocations(locs) {
       ns._locD = 0; L.site = ns;
     }
   }
+  // 同一個發射場綜合體裡有多個據點(例如甘迺迪與卡納維爾角)時,沒分到資料的據點借用最近的 LL2 發射場
+  for (const st of sites.filter((x) => !x.loc)) {
+    let best = null, bd = 1e9;
+    for (const L of locs.filter(ok)) { const d = distKm(+L.lat, +L.lon, st.lat, st.lon); if (d < bd) { bd = d; best = L; } }
+    if (best && bd <= 120) st.loc = best;
+  }
   for (const L of locs) {
     for (const p of L.pads || []) {
       if (p.lat == null || p.lon == null || !L.site) continue;
