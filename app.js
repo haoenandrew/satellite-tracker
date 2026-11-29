@@ -62,7 +62,7 @@ const sites = [];
 const siteById = {};
 let launches = { upcoming: [], previous: [] };
 let activeTab = 'upcoming';
-let infoCtx = null;                 // {kind:'sat'|'site', s}
+let infoCtx = null;                 // {kind:'sat'|'site'|'launch', s | l}
 
 /* ---------------- 網址狀態(分享連結) ---------------- */
 function parseHash() {
@@ -156,6 +156,7 @@ async function init() {
   addNightLayer();
   addSites();
   bindPicking();
+  phaseCInit();
   initObserver();
   clock.onTick.addEventListener(() => {
     update(false);
@@ -473,7 +474,9 @@ function select(s) {
 
 function renderInfo() {
   if (!infoCtx) return;
-  infoCtx.kind === 'sat' ? showSatPanel(infoCtx.s) : showSitePanel(infoCtx.s, true);
+  if (infoCtx.kind === 'sat') showSatPanel(infoCtx.s);
+  else if (infoCtx.kind === 'launch') showLaunchPanel(infoCtx.l, true);
+  else showSitePanel(infoCtx.s, true);
 }
 
 function sizeLabel(rcs) {
@@ -592,6 +595,12 @@ function showPhoto(r, ctxCheck) {
     <div class="cap">${esc(r.title)} · <a target="_blank" rel="noopener" href="${esc(r.url || '#')}">Wikipedia</a></div>` +
     (lang === 'en' && r.extract ? `<div class="ext">${esc(r.extract)}</div>` : '');
   box.querySelector('img').onerror = () => { if (ctxCheck()) { $('#photo').innerHTML = ''; } };
+  if (lang === 'zh' && r.title) {
+    wikiZhExtract(r.title).then((z) => {
+      if (!z || !ctxCheck() || lang !== 'zh' || !$('#photo')) return;
+      $('#photo').insertAdjacentHTML('beforeend', `<div class="ext">${esc(z.text)} <a target="_blank" rel="noopener" href="${esc(z.url)}">${t('wiki_zh_src')}</a></div>`);
+    });
+  }
 }
 async function loadSatPhoto(s) {
   const rule = SAT_WIKI.find(([re]) => re.test(s.name));
@@ -746,14 +755,14 @@ function matchSite(l) {
   return addSite({ name: nm, nameEn: nm, country: pad.location?.country_code || '', countryEn: pad.location?.country_code || '', lat, lon, desc: pad.name || '', descEn: pad.name || '' });
 }
 
-function flyToSite(s) {
+function flyToSite(s, noPanel) {
   setFollow(false);
   saveView();
   viewer.camera.flyTo({
     destination: C.Cartesian3.fromDegrees(s.lon, s.lat, 40000),
     orientation: { heading: 0, pitch: -C.Math.PI_OVER_TWO, roll: 0 }, duration: 2,
   });
-  showSitePanel(s);
+  if (!noPanel) showSitePanel(s);
 }
 
 function launchCard(l) {
@@ -767,11 +776,11 @@ function launchCard(l) {
   const rocket = l.rocket?.configuration?.full_name || l.rocket?.configuration?.name || '';
   const prov = l.launch_service_provider?.name || '';
   const mi = l.mission;
-  return `<div class="card"><b>${esc(l.name)}</b>
+  return `<div class="card click" data-lid="${esc(l.id)}"><b>${esc(l.name)}</b>
     <small>${esc(when)}${cd}</small>
-    <small>${t('l_status')}: ${esc(l.status?.name || '–')}${prov ? ' · ' + esc(prov) : ''}${rocket ? ' · ' + esc(rocket) : ''}</small>
-    ${mi?.orbit?.name ? `<small>${t('l_orbit')}: ${esc(mi.orbit.name)}</small>` : ''}
-    ${mi?.description ? `<small>${esc(mi.description.slice(0, 160))}${mi.description.length > 160 ? '…' : ''}</small>` : ''}</div>`;
+    <small>${t('l_status')}: ${esc(llStatus(l.status))}${prov ? ' · ' + esc(prov) : ''}${rocket ? ' · ' + esc(rocket) : ''}</small>
+    ${mi?.type ? `<small>${t('ld_purpose')}: ${esc(llMType(mi.type))}</small>` : ''}
+    ${mi?.orbit ? `<small>${t('l_orbit')}: ${esc(llOrbit(mi.orbit))}</small>` : ''}</div>`;
 }
 
 function showSitePanel(s, keepCtx) {
@@ -784,12 +793,15 @@ function showSitePanel(s, keepCtx) {
     <dl><dt>${t('country')}</dt><dd>${esc(pick(s, 'country'))}</dd>
         <dt>${t('coords')}</dt><dd>${s.lat.toFixed(3)}°, ${s.lon.toFixed(3)}°</dd></dl>
     <div>${esc(pick(s, 'desc'))}</div>
+    <div id="siteExtra"></div>
     <div class="sec"><h3>${t('up_n', { n: up.length })}</h3>${up.map(launchCard).join('') || `<div class="empty">${t('none_up')}</div>`}</div>
     <div class="sec"><h3>${t('pre_n', { n: pre.length })}</h3>${pre.map(launchCard).join('') || `<div class="empty">${t('none_pre')}</div>`}</div>`;
   $('#info').classList.remove('hidden');
   $('#closeInfo').onclick = () => { infoCtx = null; $('#info').classList.add('hidden'); restoreView(); };
   if (!keepCtx) infoCtx = { kind: 'site', s };
+  $$('#info .card[data-lid]').forEach((c) => (c.onclick = () => showLaunchPanel(launchById[c.dataset.lid])));
   loadSitePhoto(s);
+  siteExtras(s);
   if (!keepCtx) {
     setFollow(false);
     if (selected) {
@@ -826,11 +838,22 @@ async function fetchLL(kind) {
 
 async function loadLaunches() {
   try {
-    const [up, pre] = await Promise.all([fetchLL('upcoming'), fetchLL('previous')]);
+    // 優先讀預先抓取的 data/launches.json(不吃 Launch Library 的每小時 15 次限制);太舊才改打 API
+    const st = await loadData('launches');
+    const hasData = st && (st.upcoming?.length || st.previous?.length);
+    const fresh = hasData && Date.now() - Date.parse(st.updated) < 3 * 3600e3;
+    let up, pre, from = 'static';
+    if (fresh) { up = st.upcoming; pre = st.previous; }
+    else {
+      try { [up, pre] = await Promise.all([fetchLL('upcoming'), fetchLL('previous')]); from = 'live'; }
+      catch (e) { if (hasData) { up = st.upcoming; pre = st.previous; } else throw e; }
+    }
+    PC.launchSrc = { from, updated: st?.updated };
     for (const [kind, arr] of [['upcoming', up], ['previous', pre]]) {
       launches[kind] = arr;
       for (const l of arr) {
         l._kind = kind;
+        launchById[l.id] = l;
         l._site = matchSite(l);
         if (l._site) l._site.launches.push(l);
       }
@@ -879,6 +902,7 @@ function renderFilterOptions() {
 
 function renderTab() {
   const el = $('#tabBody');
+  if (activeTab === 'astro') { el.innerHTML = astroTabHtml(); bindAstro(el); return; }
   if (activeTab === 'sites') {
     el.innerHTML = sites.map((s) => `<div class="item" data-site="${s.id}"><b>${esc(pick(s, 'name'))}</b><small>${esc(pick(s, 'country'))}${s.launches.length ? ' · ' + t('n_launches', { n: s.launches.length }) : ''}</small></div>`).join('');
   } else {
@@ -890,8 +914,10 @@ function renderTab() {
     }).join('');
   }
   el.querySelectorAll('.item').forEach((it) => (it.onclick = () => {
-    const s = it.dataset.site ? siteById[it.dataset.site] : launches[activeTab][+it.dataset.l]._site;
-    if (s) flyToSite(s);
+    if (it.dataset.site) { flyToSite(siteById[it.dataset.site]); return; }
+    const l = launches[activeTab][+it.dataset.l];
+    if (l._site) flyToSite(l._site, true);
+    showLaunchPanel(l);
   }));
 }
 
@@ -902,6 +928,7 @@ function setLang(l) {
   renderLayers(); renderLegend(); renderFilterOptions(); renderTab(); renderInfo();
   sites.forEach((s) => (s.entity.label.text = pick(s, 'name')));
   observerLangChanged();
+  phaseCLangChanged();
   scheduleHash();
 }
 
@@ -915,7 +942,7 @@ function buildUI() {
   };
   $('#nowBtn').onclick = () => { viewer.clock.currentTime = C.JulianDate.now(); viewer.clock.multiplier = 1; $('#speed').value = '1'; update(true); scheduleHash(); };
   $('#optLight').onchange = (e) => { viewer.scene.globe.enableLighting = e.target.checked; if (nightLayer) nightLayer.show = e.target.checked; };
-  $('#optSites').onchange = (e) => sites.forEach((s) => (s.entity.show = e.target.checked && !sitesHidden));
+  $('#optSites').onchange = (e) => { sites.forEach((s) => (s.entity.show = e.target.checked && !sitesHidden)); padsShow(e.target.checked); };
   $('#optTrails').onchange = () => update(true);
   $('#colorMode').onchange = (e) => { colorMode = e.target.value; applyVisibility(); };
   $('#fCountry').onchange = (e) => { filters.country = e.target.value; applyVisibility(); };
@@ -965,12 +992,12 @@ function bindPicking() {
       const all = viewer.scene.drillPick(pos, 12, 8, 8);
       const ss = all.filter((p) => p.id && p.id.rec).map((p) => p.id).sort((a, b) => +a.id - +b.id);
       if (ss.length) return { sat: ss[0] };
-      const e = all.find((p) => p.id instanceof C.Entity);
-      return e && siteById[e.id.id] ? { site: siteById[e.id.id] } : null;
+      const e = all.find((p) => p.id instanceof C.Entity && siteFromEntity(p.id));
+      return e ? siteFromEntity(e.id) : null;
     }
     const p = viewer.scene.pick(pos, 8, 8);
     if (!p) return null;
-    if (p.id instanceof C.Entity) return siteById[p.id.id] ? { site: siteById[p.id.id] } : null;
+    if (p.id instanceof C.Entity) return siteFromEntity(p.id);
     if (p.id && p.id.rec) return { sat: p.id };
     return null;
   };
@@ -988,7 +1015,7 @@ function bindPicking() {
     if (now - tm < 80) return; tm = now;
     const o = pickAt(e.endPosition);
     if (!o) { tip.classList.add('hidden'); viewer.canvas.style.cursor = ''; return; }
-    tip.textContent = o.sat ? o.sat.name : pick(o.site, 'name');
+    tip.textContent = o.sat ? o.sat.name : o.pad ? o.pad.name + ' · ' + pick(o.site, 'name') : pick(o.site, 'name');
     tip.style.left = e.endPosition.x + 14 + 'px'; tip.style.top = e.endPosition.y + 8 + 'px';
     tip.classList.remove('hidden'); viewer.canvas.style.cursor = 'pointer';
   }, C.ScreenSpaceEventType.MOUSE_MOVE);

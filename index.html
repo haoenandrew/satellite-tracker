@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>全球衛星追蹤 / Global Satellite Tracker</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.114.0/Build/Cesium/Widgets/widgets.css">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <div id="cesiumContainer"></div>
@@ -70,6 +70,13 @@
     <div id="obsPass"></div>
   </details>
 
+  <details id="secStats">
+    <summary data-i18n="stats_title"></summary>
+    <div class="row"><select id="statSel"></select><select id="statRange"></select></div>
+    <canvas id="statCv" class="chart"></canvas>
+    <div id="statInfo" class="obsinfo"></div>
+  </details>
+
   <details open>
     <summary data-i18n="legend"></summary>
     <div id="legend"></div>
@@ -114,6 +121,7 @@
     <button class="tab active" data-tab="upcoming" data-i18n="upcoming"></button>
     <button class="tab" data-tab="previous" data-i18n="previous"></button>
     <button class="tab" data-tab="sites" data-i18n="sites_tab"></button>
+    <button class="tab" data-tab="astro" data-i18n="astro_tab"></button>
   </div>
   <div id="tabBody" class="tabbody"></div>
 </aside>
@@ -125,10 +133,11 @@
 
 <script src="https://cdn.jsdelivr.net/npm/cesium@1.114.0/Build/Cesium/Cesium.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js"></script>
-<script src="i18n.js?v=8"></script>
-<script src="catalog.js?v=8"></script>
-<script src="sites.js?v=8"></script>
-<script src="observer.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="i18n.js?v=13"></script>
+<script src="catalog.js?v=13"></script>
+<script src="sites.js?v=13"></script>
+<script src="observer.js?v=13"></script>
+<script src="phasec.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

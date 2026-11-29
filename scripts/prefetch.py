@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""預先抓取資料,輸出成網站可直接讀取的小型 JSON(放在 data/)。
+
+為什麼要預抓:Launch Library 2 免費版每小時只有 15 次請求,多人同時使用會被擋。
+改成排程(GitHub Actions)定期抓一次,前端讀自己網站上的 JSON 即可。
+
+產生的檔案:
+  data/launches.json      即將發射 / 近期發射(含火箭規格、任務、發射台、直播連結)
+  data/locations.json     發射場(LL2 location)與底下所有發射台(pad)、累計發射次數
+  data/astronauts.json    目前在太空的太空人(含所在太空船,來自 Open Notify)
+  data/launch_stats.json  各年度入軌發射次數(依 CelesTrak SATCAT 統計,依發射場/國家)
+
+只用標準函式庫。任何一項抓取失敗時保留舊檔,不會把網站弄壞。
+"""
+import csv, io, json, os, sys, time, urllib.error, urllib.request
+from datetime import datetime, timezone
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+DATA = os.path.join(ROOT, 'data')
+LL = 'https://ll.thespacedevs.com/2.3.0'
+UA = {'User-Agent': 'satellite-tracker-prefetch/1.0 (hobby project)'}
+
+
+def get(url, timeout=90):
+    for i in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code == 429:  # 被限流時再試只會更糟,直接放棄(保留舊檔)
+                raise RuntimeError('rate limited (429): ' + url)
+            print('  retry', i + 1, url[:90], e, file=sys.stderr)
+            time.sleep(3 * (i + 1))
+        except Exception as e:  # noqa: BLE001
+            print('  retry', i + 1, url[:90], e, file=sys.stderr)
+            time.sleep(3 * (i + 1))
+    raise RuntimeError('failed: ' + url)
+
+
+def get_json(url):
+    return json.loads(get(url).decode('utf-8'))
+
+
+def save(name, obj):
+    os.makedirs(DATA, exist_ok=True)
+    with open(os.path.join(DATA, name), 'w', encoding='utf-8') as f:
+        json.dump(obj, f, ensure_ascii=False, separators=(',', ':'))
+    print('wrote', name, os.path.getsize(os.path.join(DATA, name)), 'bytes')
+
+
+def now_iso():
+    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def g(o, *path):
+    for p in path:
+        if not isinstance(o, dict):
+            return None
+        o = o.get(p)
+    return o
+
+
+def img(o):
+    i = (o or {}).get('image') if isinstance(o, dict) else None
+    return (i or {}).get('image_url') if isinstance(i, dict) else None
+
+
+def prune_launch(l):
+    cfg = g(l, 'rocket', 'configuration') or {}
+    pad = l.get('pad') or {}
+    loc = pad.get('location') or {}
+    prov = l.get('launch_service_provider') or {}
+    mi = l.get('mission') or {}
+    return {
+        'id': l.get('id'), 'name': l.get('name'),
+        'status': {'name': g(l, 'status', 'name'), 'abbrev': g(l, 'status', 'abbrev')},
+        'net': l.get('net'), 'net_precision': g(l, 'net_precision', 'abbrev'),
+        'window_start': l.get('window_start'), 'window_end': l.get('window_end'),
+        'probability': l.get('probability'), 'failreason': l.get('failreason') or None,
+        'weather_concerns': l.get('weather_concerns'),
+        'image': img(l), 'webcast_live': l.get('webcast_live'),
+        'launch_service_provider': {
+            'name': prov.get('name'), 'abbrev': prov.get('abbrev'),
+            'type': g(prov, 'type', 'name'), 'country': [c.get('name') for c in prov.get('country') or []],
+            'wiki_url': prov.get('wiki_url'),
+        },
+        'rocket': {'configuration': {
+            'name': cfg.get('name'), 'full_name': cfg.get('full_name'), 'family': cfg.get('family'),
+            'reusable': cfg.get('reusable'), 'length': cfg.get('length'), 'diameter': cfg.get('diameter'),
+            'launch_mass': cfg.get('launch_mass'), 'leo_capacity': cfg.get('leo_capacity'),
+            'gto_capacity': cfg.get('gto_capacity'), 'sso_capacity': cfg.get('sso_capacity'),
+            'to_thrust': cfg.get('to_thrust'), 'min_stage': cfg.get('min_stage'), 'max_stage': cfg.get('max_stage'),
+            'maiden_flight': cfg.get('maiden_flight'), 'total_launch_count': cfg.get('total_launch_count'),
+            'successful_launches': cfg.get('successful_launches'), 'failed_launches': cfg.get('failed_launches'),
+            'wiki_url': cfg.get('wiki_url'), 'image': img(cfg),
+        }},
+        'mission': {
+            'name': mi.get('name'), 'type': mi.get('type'), 'description': mi.get('description'),
+            'orbit': {'name': g(mi, 'orbit', 'name'), 'abbrev': g(mi, 'orbit', 'abbrev')},
+        } if mi else None,
+        'pad': {
+            'id': pad.get('id'), 'name': pad.get('name'), 'latitude': pad.get('latitude'), 'longitude': pad.get('longitude'),
+            'wiki_url': pad.get('wiki_url'), 'map_url': pad.get('map_url'),
+            'total_launch_count': pad.get('total_launch_count'),
+            'location': {'id': loc.get('id'), 'name': loc.get('name'), 'country_code': loc.get('country_code') or g(loc, 'country', 'alpha_2_code')},
+        },
+        'program': [p.get('name') for p in l.get('program') or []],
+        'vid_urls': [{'url': v.get('url'), 'title': v.get('title')} for v in (l.get('vid_urls') or [])][:4],
+        'info_urls': [{'url': v.get('url'), 'title': v.get('title')} for v in (l.get('info_urls') or [])][:4],
+        'orbital_launch_attempt_count_year': l.get('orbital_launch_attempt_count_year'),
+    }
+
+
+def do_launches():
+    out = {'updated': now_iso()}
+    for kind in ('upcoming', 'previous'):
+        d = get_json(f'{LL}/launches/{kind}/?limit=25&mode=detailed')
+        out[kind] = [prune_launch(l) for l in d.get('results', [])]
+    save('launches.json', out)
+
+
+def do_locations():
+    d = get_json(f'{LL}/locations/?limit=100&mode=detailed')
+    res = []
+    for l in d.get('results', []):
+        pads = []
+        for p in l.get('pads') or []:
+            pads.append({
+                'id': p.get('id'), 'name': p.get('name'), 'lat': p.get('latitude'), 'lon': p.get('longitude'),
+                'active': p.get('active'), 'launches': p.get('total_launch_count'), 'wiki_url': p.get('wiki_url'),
+            })
+        pads.sort(key=lambda p: -(p.get('launches') or 0))
+        res.append({
+            'id': l.get('id'), 'name': l.get('name'), 'country': g(l, 'country', 'name'), 'cc': g(l, 'country', 'alpha_2_code'),
+            'lat': l.get('latitude'), 'lon': l.get('longitude'), 'active': l.get('active'),
+            'total_launch_count': l.get('total_launch_count'), 'total_landing_count': l.get('total_landing_count'),
+            'tz': l.get('timezone_name'), 'description': l.get('description'), 'image': img(l), 'pads': pads,
+        })
+    save('locations.json', {'updated': now_iso(), 'locations': res})
+
+
+def do_astronauts():
+    d = get_json(f'{LL}/astronauts/?in_space=true&mode=normal&limit=40')
+    crafts = {}
+    try:  # Open Notify 只提供 http,瀏覽器在 https 頁面不能直接用,所以在這裡抓
+        o = json.loads(get('http://api.open-notify.org/astros.json', 30).decode('utf-8'))
+        for p in o.get('people', []):
+            crafts[p['name'].lower()] = p.get('craft')
+    except Exception as e:  # noqa: BLE001
+        print('open-notify failed:', e, file=sys.stderr)
+    people = []
+    for a in d.get('results', []):
+        if (a.get('name') or '') in ('Starman', 'Laika') or g(a, 'agency', 'abbrev') == 'CCCP':
+            continue  # 假人與動物不算太空人
+        nat = (a.get('nationality') or [{}])[0]
+        people.append({
+            'id': a.get('id'), 'name': a.get('name'), 'agency': g(a, 'agency', 'name'), 'agency_abbrev': g(a, 'agency', 'abbrev'),
+            'nationality': nat.get('name'), 'cc': nat.get('alpha_2_code'), 'image': g(a, 'image', 'thumbnail_url'),
+            'time_in_space': a.get('time_in_space'), 'flights_count': a.get('flights_count'), 'wiki': a.get('wiki'),
+            'last_flight': a.get('last_flight'), 'age': a.get('age'), 'craft': crafts.get((a.get('name') or '').lower()),
+        })
+    save('astronauts.json', {'updated': now_iso(), 'people': people})
+
+
+def do_stats():
+    raw = get('https://celestrak.org/pub/satcat.csv', 180).decode('utf-8', 'replace')
+    seen = set()
+    by_site, by_owner, total = {}, {}, {}
+    for row in csv.DictReader(io.StringIO(raw)):
+        oid = (row.get('OBJECT_ID') or '')
+        ld = row.get('LAUNCH_DATE') or ''
+        if len(oid) < 8 or len(ld) < 4:
+            continue
+        key = oid[:8]  # 1957-001 → 一次發射(同一次發射的所有物件共用)
+        if key in seen:
+            continue
+        seen.add(key)
+        y, site, owner = ld[:4], row.get('LAUNCH_SITE') or 'UNK', row.get('OWNER') or 'UNK'
+        by_site.setdefault(site, {}); by_site[site][y] = by_site[site].get(y, 0) + 1
+        by_owner.setdefault(owner, {}); by_owner[owner][y] = by_owner[owner].get(y, 0) + 1
+        total[y] = total.get(y, 0) + 1
+    save('launch_stats.json', {'updated': now_iso(), 'note': 'distinct launches that placed ≥1 catalogued object (CelesTrak SATCAT)',
+                               'total': total, 'bySite': by_site, 'byOwner': by_owner})
+
+
+if __name__ == '__main__':
+    only = set(sys.argv[1:])
+    ok = True
+    for name, fn in (('launches', do_launches), ('locations', do_locations), ('astronauts', do_astronauts), ('stats', do_stats)):
+        if only and name not in only:
+            continue
+        try:
+            print('==', name)
+            fn()
+        except Exception as e:  # noqa: BLE001
+            ok = False
+            print('FAILED', name, e, file=sys.stderr)
+    sys.exit(0 if ok else 1)

@@ -55,6 +55,7 @@
 | B6 | 觀測條件 | 該地點雲量、天色(天文暮光),判斷能不能看到 | Open-Meteo(免費免金鑰) |
 
 ### 階段 C:發射場與發射深度內容(約 2 週)
+> ✅ 已完成(2026-11-29)。資料改走預抓 JSON(`scripts/prefetch.py` → `data/`),排程設定見 `scripts/prefetch.workflow.yml`。
 | # | 功能 | 說明 | 資料來源 |
 |---|---|---|---|
 | C1 | 發射場資料庫擴充 | 改用完整資料:每座發射場的所有發射台(pad)、座標、歷史發射次數 | Launch Library 2 的 pad / location;GCAT |

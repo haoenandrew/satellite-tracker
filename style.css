@@ -117,3 +117,23 @@ canvas.sky{display:block;width:100%;max-width:320px;margin:6px auto;cursor:cross
 .vis.ok{background:#81c784}.vis.no{background:#64748b;color:#fff}
 .cloud{font-size:11px;color:var(--mute)}.cloud.good{color:#81c784}.cloud.mid{color:#ffb74d}.cloud.bad{color:#ef9a9a}
 .bell{margin-left:auto;background:none;border:0;cursor:pointer;font-size:14px;padding:0 4px}
+
+/* ---- 階段 C ---- */
+.tabs{flex-wrap:wrap}
+.tab{min-width:22%;font-size:13px}
+.card.click{cursor:pointer}.card.click:hover{background:rgba(255,255,255,.1)}
+canvas.chart{display:block;width:100%;height:130px;background:#0b1226;border-radius:8px;margin:6px 0}
+.muted{color:var(--mute)}.small,.muted.small{font-size:11px;margin:4px 0}
+.padrow{background:rgba(255,255,255,.05);border-radius:8px;padding:6px 10px;margin:4px 0;cursor:pointer}
+.padrow:hover{background:rgba(255,255,255,.1)}.padrow b{display:block;font-size:13px}.padrow small{color:var(--mute)}
+.wx{font-size:13px;line-height:1.6}.wxwarn{margin-top:4px;color:var(--warn)}
+.back{background:none;border:0;color:var(--acc);cursor:pointer;font:inherit;font-size:12px;padding:0 0 6px}
+.cd{font-size:22px;font-weight:600;margin:8px 0;font-variant-numeric:tabular-nums}.cd small{font-size:11px;font-weight:400;color:var(--mute);margin-right:6px}
+.tag.st-ok{background:#43a047}.tag.st-bad{background:#e53935}.tag.st-go{background:#1e88e5}.tag.st-tbd{background:#f9a825;color:#111}
+.btnrow{display:flex;gap:6px;margin:8px 0 4px;flex-wrap:wrap}
+.ldesc{font-size:13px;line-height:1.6}.ldesc a{color:var(--acc)}
+a.lnk{display:block;color:var(--acc);margin:3px 0;font-size:13px;word-break:break-all}
+.astro-g h4{margin:12px 0 4px;font-size:13px;color:var(--warn)}
+.item.astro{display:flex;gap:8px;align-items:center}
+.item.astro img,.item.astro .ph{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#16203a;flex:none}
+.item.astro small{display:block}
