@@ -35,9 +35,9 @@ const COLORS = {
 };
 const GIBS_NIGHT = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png';
 const DEFAULT_GROUPS = ['stations', 'visual'];
-// 縮小限制:鏡頭離地表最遠 30 萬公里;超過 27 萬公里時隱藏衛星、軌跡、軌道環、衛星名稱與發射場標記
-const MAX_ZOOM = 3e8, HIDE_H = 2.7e8;
-let farHidden = false;
+// 縮小限制:鏡頭離地表最遠 20 萬公里;超過 12 萬公里隱藏衛星/軌跡/名稱,超過 5 萬公里隱藏發射場標記
+const MAX_ZOOM = 2e8, HIDE_SAT_H = 1.2e8, HIDE_SITE_H = 5e7;
+let satsHidden = false, sitesHidden = false;
 const HOME_VIEW = { lon: 121, lat: 24, h: 2.4e7 };
 
 let viewer, satPoints, lines, selLabel, baseLayer, nightLayer;
@@ -389,14 +389,11 @@ function update(force) {
 }
 
 function updateFarVisibility() {
-  const hide = viewer.camera.positionCartographic.height > HIDE_H;
-  if (hide !== farHidden) {
-    farHidden = hide;
-    satPoints.show = !hide; lines.show = !hide;
-    const on = $('#optSites').checked;
-    sites.forEach((x) => (x.entity.show = on && !hide));
-  }
-  if (hide) selLabel.show = false; else if (selected) selLabel.show = true;
+  const h = viewer.camera.positionCartographic.height;
+  const hs = h > HIDE_SAT_H, hp = h > HIDE_SITE_H;
+  if (hs !== satsHidden) { satsHidden = hs; satPoints.show = !hs; lines.show = !hs; }
+  if (hp !== sitesHidden) { sitesHidden = hp; const on = $('#optSites').checked; sites.forEach((x) => (x.entity.show = on && !hp)); }
+  if (hs) selLabel.show = false; else if (selected) selLabel.show = true;
 }
 
 function trailPoints(s, date, gmst) {
@@ -882,7 +879,7 @@ function buildUI() {
   };
   $('#nowBtn').onclick = () => { viewer.clock.currentTime = C.JulianDate.now(); viewer.clock.multiplier = 1; $('#speed').value = '1'; update(true); scheduleHash(); };
   $('#optLight').onchange = (e) => { viewer.scene.globe.enableLighting = e.target.checked; if (nightLayer) nightLayer.show = e.target.checked; };
-  $('#optSites').onchange = (e) => sites.forEach((s) => (s.entity.show = e.target.checked && !farHidden));
+  $('#optSites').onchange = (e) => sites.forEach((s) => (s.entity.show = e.target.checked && !sitesHidden));
   $('#optTrails').onchange = () => update(true);
   $('#colorMode').onchange = (e) => { colorMode = e.target.value; applyVisibility(); };
   $('#fCountry').onchange = (e) => { filters.country = e.target.value; applyVisibility(); };
