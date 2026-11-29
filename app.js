@@ -52,7 +52,8 @@ let viewer, satPoints, lines, selLabel, baseLayer, nightLayer;
 const satMap = new Map();           // NORAD id -> sat
 let active = [];                    // 目前可見(通過圖層+篩選)的衛星
 let selected = null, orbit = null, following = false;
-let lastUpd = 0, lastTrail = 0;
+let lastUpd = 0, lastTrail = 0, trailCursor = 0;
+const TRAIL_MAX = 1500; // 超過這個數量(例如載入 Starlink)就不畫每顆衛星的軌跡,只畫選取的那顆
 const layerState = { custom: { on: true, loaded: true, n: 0 } };
 GROUPS.forEach((g) => (layerState[g.k] = { on: false, loaded: false, loading: false, n: 0 }));
 const filters = { country: '', type: '', from: 0, to: 0, orbits: { LEO: true, MEO: true, GEO: true, HEO: true } };
@@ -383,20 +384,27 @@ function update(force) {
 
   observerTick(date, gmst);
 
-  if (force || now - lastTrail > 1000) {
-    lastTrail = now;
-    const all = $('#optTrails').checked && active.length <= 400;
-    for (const s of active) {
-      const want = s === selected || (all && s.ok && !farHidden(s));
-      if (want) {
-        const pts = trailPoints(s, date, gmst);
-        if (pts.length > 1) {
-          if (!s.trail) s.trail = lines.add({ positions: pts, width: s === selected ? 2.5 : 1.2, material: C.Material.fromType('Color', { color: trailColor(s) }) });
-          else { s.trail.positions = pts; s.trail.material.uniforms.color = trailColor(s); }
-        }
-      } else if (s.trail) { lines.remove(s.trail); s.trail = null; }
-    }
+  // 軌跡:一次全部重算會每秒卡一下(幾百條線 × 每條 25 次軌道計算 + 更新線條),
+  // 所以平常分批更新(每次約 1/10 的衛星,大約一秒輪完一圈),只有圖層/時間大幅改變時才一次全部重算
+  const trailOn = $('#optTrails').checked && active.length <= TRAIL_MAX;
+  const refreshTrail = (s) => {
+    const want = s === selected || (trailOn && s.ok && !farHidden(s));
+    if (want) {
+      const pts = trailPoints(s, date, gmst);
+      if (pts.length > 1) {
+        if (!s.trail) s.trail = lines.add({ positions: pts, width: s === selected ? 2.5 : 1.2, material: C.Material.fromType('Color', { color: trailColor(s) }) });
+        else { s.trail.positions = pts; s.trail.material.uniforms.color = trailColor(s); }
+      }
+    } else if (s.trail) { lines.remove(s.trail); s.trail = null; }
+  };
+  if (force) {
+    for (const s of active) refreshTrail(s);
+    trailCursor = 0; lastTrail = now;
     if (selected) updateOrbit(date, gmst);
+  } else if (active.length) {
+    const batch = Math.min(active.length, Math.max(6, Math.ceil(active.length / 10)));
+    for (let k = 0; k < batch; k++) refreshTrail(active[trailCursor++ % active.length]);
+    if (selected && now - lastTrail > 1000) { lastTrail = now; updateOrbit(date, gmst); }
   }
   $('#status').textContent = statusText(date);
 }
@@ -936,7 +944,23 @@ function setLang(l) {
   scheduleHash();
 }
 
+function showPane(k) {
+  $$('#ptabs .ptab').forEach((b) => b.classList.toggle('active', b.dataset.pane === k));
+  $$('#left .pane').forEach((p) => p.classList.toggle('hidden', p.dataset.pane !== k));
+  try { localStorage.setItem('pane', k); } catch {}
+  $('#left .lbody').scrollTop = 0;
+  if (k === 'launch') renderStats();     // 統計圖在隱藏時量不到寬度,顯示後重畫
+}
+function initPanes() {
+  $$('#ptabs .ptab').forEach((b) => (b.onclick = () => showPane(b.dataset.pane)));
+  let k = 'sat';
+  try { k = localStorage.getItem('pane') || 'sat'; } catch {}
+  if (!$(`#ptabs .ptab[data-pane="${k}"]`)) k = 'sat';
+  showPane(k);
+}
+
 function buildUI() {
+  initPanes();
   $('#langBtn').onclick = () => setLang(lang === 'zh' ? 'en' : 'zh');
   $('#basemap').onchange = (e) => setBaseMap(e.target.value);
   $('#speed').onchange = (e) => { viewer.clock.multiplier = +e.target.value; scheduleHash(); };

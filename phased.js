@@ -113,7 +113,7 @@ function initTimeline() {
   const offsetMin = () => (C.JulianDate.toDate(viewer.clock.currentTime) - Date.now()) / 60000;
   const seek = (m) => {
     viewer.clock.currentTime = C.JulianDate.fromDate(new Date(Date.now() + m * 60000));
-    update(true); scheduleHash(); renderTimeLabel();
+    lastUpd = 0; update(false); scheduleHash(); renderTimeLabel(); // 拖曳時用輕量更新(軌跡分批),避免每次都全部重算
   };
   slider.oninput = () => seek(+slider.value);
   slider.onpointerdown = () => { PD.tl.dragging = true; PD.tl.resume = viewer.clock.shouldAnimate; viewer.clock.shouldAnimate = false; };

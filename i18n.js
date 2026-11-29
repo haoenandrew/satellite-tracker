@@ -36,6 +36,7 @@ const I18N = {
     notif_cancel: '已取消提醒', notif_too_late: '這次過境已經太近,來不及提醒', notif_title: '🛰 衛星即將過境',
     geo_denied: '無法取得位置(請允許定位,或改用城市/地圖選點)', geo_unsupported: '瀏覽器不支援定位',
     footprint: '可見範圍圈', p_el: '仰角', p_az: '方位', p_rng: '距離', sat_below: '在地平線下',
+    pt_sat: '衛星', pt_filter: '篩選', pt_obs: '位置', pt_launch: '發射', pt_view: '顯示',
   },
   en: {
     title: 'Global Satellite Tracker', page_title: 'Global Satellite Tracker',
@@ -71,5 +72,6 @@ const I18N = {
     notif_cancel: 'Reminder cancelled', notif_too_late: 'This pass is too close to set a reminder', notif_title: '🛰 Satellite pass soon',
     geo_denied: 'Could not get your location (allow it, or use a city / pick on globe)', geo_unsupported: 'Geolocation not supported',
     footprint: 'Coverage circle', p_el: 'Elevation', p_az: 'Azimuth', p_rng: 'Range', sat_below: 'below horizon',
+    pt_sat: 'Satellites', pt_filter: 'Filter', pt_obs: 'Location', pt_launch: 'Launches', pt_view: 'View',
   },
 };

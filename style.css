@@ -148,3 +148,27 @@ a.lnk{display:block;color:var(--acc);margin:3px 0;font-size:13px;word-break:brea
 #timebar .mini{min-width:30px}
 @media (max-width:1100px){#timebar{max-width:calc(100vw - 380px);min-width:0;flex-wrap:wrap}}
 #timebar{top:auto;max-height:none;overflow:visible}
+
+/* ---- 左側面板改版:分頁式 ---- */
+#left{display:flex;flex-direction:column;overflow:hidden;padding:12px 12px 0}
+.lhead{flex:none}
+.lbody{flex:1;min-height:0;overflow:auto;padding:4px 2px 14px;margin:0 -2px}
+.head{margin-bottom:8px}
+.hbtns{display:flex;gap:5px;align-items:center}
+.icon{background:#16203a;color:var(--fg);border:1px solid var(--line);border-radius:8px;width:30px;height:28px;cursor:pointer;font-size:14px;padding:0}
+.icon:hover{background:#1e2c52}
+#ptabs{display:flex;gap:2px;margin:2px 0 6px;border-bottom:1px solid var(--line)}
+.ptab{flex:1;display:flex;flex-direction:column;align-items:center;gap:0;background:none;border:0;color:var(--mute);padding:5px 0 4px;font:inherit;font-size:11px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.ptab i{font-style:normal;font-size:15px;line-height:1.2;filter:grayscale(.6);opacity:.8}
+.ptab:hover{color:var(--fg)}
+.ptab.active{color:var(--fg);border-color:var(--acc)}
+.ptab.active i{filter:none;opacity:1}
+.ph{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:.04em;margin:10px 0 6px;text-transform:none}
+.pane>.ph:first-child{margin-top:4px}
+.chkgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.pane details{border-top:1px solid var(--line);margin-top:10px}
+.tabbody{max-height:none;overflow:visible}
+#left .tabs{position:sticky;top:-4px;background:rgba(12,16,28,.95);z-index:2;margin-top:0}
+.head h1{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.hbtns{flex:none}
+#langBtn{min-width:38px;white-space:nowrap}
