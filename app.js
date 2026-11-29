@@ -36,14 +36,14 @@ const COLORS = {
 const GIBS_NIGHT = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png';
 const DEFAULT_GROUPS = ['stations', 'visual'];
 // 縮小限制:鏡頭離地表最遠 15 萬公里;超過 7 萬公里隱藏衛星/軌跡/名稱,超過 3 萬公里隱藏發射場標記
-const MAX_ZOOM = 3e8, HIDE_SAT_H = 7e7, HIDE_SITE_H = 4e7;
+const MAX_ZOOM = 3e8, HIDE_SAT_H = 1.2e8, HIDE_SITE_H = 4e7;
 // 各軌道類型:鏡頭高度超過此值就隱藏(低軌最早消失,同步軌道最晚)
-const HIDE_BY_ORBIT = { LEO: 2.5e7, MEO: 5e7, GEO: 7e7, HEO: 7e7 };
+const HIDE_BY_ORBIT = { LEO: 2.5e7, MEO: 1e8, GEO: 1.2e8, HEO: 1.2e8 };
 let satsHidden = false, sitesHidden = false;
-const FADE_START = 0.6; // 從門檻的 60% 開始逐漸變淡,到門檻時完全消失
+const FADE_START = 0.5; // 從門檻的 60% 開始逐漸變淡,到門檻時完全消失
 const orbAlpha = { LEO: 1, MEO: 1, GEO: 1, HEO: 1 };
 const farHidden = (s) => orbAlpha[s.cls] <= 0 && s !== selected;
-const trailFar = (s) => orbAlpha[s.cls] < 0.5 && s !== selected;
+const trailColor = (s) => s.color.withAlpha(0.55 * (s === selected ? 1 : orbAlpha[s.cls]));
 const satColor = (s) => (orbAlpha[s.cls] < 1 ? s.color.withAlpha(orbAlpha[s.cls]) : s.color);
 const HOME_VIEW = { lon: 121, lat: 24, h: 1.9e7 };
 
@@ -384,12 +384,12 @@ function update(force) {
     lastTrail = now;
     const all = $('#optTrails').checked && active.length <= 400;
     for (const s of active) {
-      const want = s === selected || (all && s.ok && !trailFar(s));
+      const want = s === selected || (all && s.ok && !farHidden(s));
       if (want) {
         const pts = trailPoints(s, date, gmst);
         if (pts.length > 1) {
-          if (!s.trail) s.trail = lines.add({ positions: pts, width: s === selected ? 2.5 : 1.2, material: C.Material.fromType('Color', { color: s.color.withAlpha(0.55) }) });
-          else s.trail.positions = pts;
+          if (!s.trail) s.trail = lines.add({ positions: pts, width: s === selected ? 2.5 : 1.2, material: C.Material.fromType('Color', { color: trailColor(s) }) });
+          else { s.trail.positions = pts; s.trail.material.uniforms.color = trailColor(s); }
         }
       } else if (s.trail) { lines.remove(s.trail); s.trail = null; }
     }
@@ -406,7 +406,7 @@ function updateFarVisibility() {
   for (const k in HIDE_BY_ORBIT) {
     const T = HIDE_BY_ORBIT[k];
     const a = h <= T * FADE_START ? 1 : h >= T ? 0 : 1 - (h - T * FADE_START) / (T * (1 - FADE_START));
-    const qa = Math.round(a * 10) / 10;
+    const qa = Math.round(a * 20) / 20;
     if (qa !== orbAlpha[k]) { orbAlpha[k] = qa; changed.add(k); }
   }
   if (changed.size) {
@@ -414,6 +414,7 @@ function updateFarVisibility() {
       if (!changed.has(s.cls)) continue;
       if (s !== selected) s.point.color = satColor(s);
       if (s.ok) s.point.show = !farHidden(s);
+      if (s.trail && s !== selected) s.trail.material.uniforms.color = trailColor(s);
     }
     lastTrail = 0; // 讓軌跡在下一次更新時重建/移除
   }
