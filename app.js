@@ -257,7 +257,7 @@ async function fetchGroup(g) {
     if (r.ok) {
       const j = await r.json();
       const d = { tle: j.tle, cat: expandSc(j.sc) };
-      if (Date.now() - Date.parse(j.updated) < 8 * 3600e3) res = d; else stale = d;
+      if (Date.now() - Date.parse(j.updated) < 24 * 3600e3) res = d; // GitHub 的排程常延遲數小時,TLE 一天內誤差仍很小 else stale = d;
     }
   } catch {}
   if (!res) { // ② 直接向 CelesTrak 要
@@ -894,7 +894,7 @@ async function loadLaunches() {
     // 優先讀預先抓取的 data/launches.json(不吃 Launch Library 的每小時 15 次限制);太舊才改打 API
     const st = await loadData('launches');
     const hasData = st && (st.upcoming?.length || st.previous?.length);
-    const fresh = hasData && Date.now() - Date.parse(st.updated) < 3 * 3600e3;
+    const fresh = hasData && Date.now() - Date.parse(st.updated) < 6 * 3600e3;
     let up, pre, from = 'static';
     if (fresh) { up = st.upcoming; pre = st.previous; }
     else {
