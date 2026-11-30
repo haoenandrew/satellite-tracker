@@ -204,6 +204,8 @@ def do_conj():
             rng, spd, prob = float(r['TCA_RANGE']), float(r['TCA_RELATIVE_SPEED']), float(r['MAX_PROB'])
         except (KeyError, ValueError):
             continue
+        if int(r['NORAD_CAT_ID_1']) > 99999 or int(r['NORAD_CAT_ID_2']) > 99999:
+            continue  # 六位數編號的新物件沒有 TLE 格式,網站無法載入軌道,先不列
         if r['OBJECT_NAME_1'].startswith('STARLINK') and r['OBJECT_NAME_2'].startswith('STARLINK'):
             continue  # 同一家營運、彼此協調的星鏈互相接近,不列入(否則會佔滿清單)
         if tca < now or spd < 0.01 or rng < 0.001:  # 已經對接在一起的成對物件,距離是 0,不算接近
