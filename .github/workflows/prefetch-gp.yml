@@ -19,9 +19,10 @@ jobs:
         env:
           PYTHONUTF8: '1'
           GP_OUT: ${{ runner.temp }}/gpout/gp
-        run: python scripts/prefetch.py gp
+        run: python scripts/prefetch.py gp conj taiwan || true   # 其中一項失敗也要發佈已成功的部分
       - name: 發佈到 gpdata 分支
         run: |
+          [ -d "${{ runner.temp }}/gpout/gp" ] || { echo "沒有任何資料,略過發佈"; exit 0; }
           cd "${{ runner.temp }}/gpout"
           git init -q -b gpdata
           git config user.name "github-actions[bot]"

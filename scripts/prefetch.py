@@ -183,7 +183,58 @@ def do_stats():
                                'total': total, 'bySite': by_site, 'byOwner': by_owner})
 
 
-GP_GROUPS = ['stations', 'visual', 'gps-ops', 'galileo', 'beidou', 'glo-ops', 'weather', 'geo', 'science', 'resource', 'oneweb', 'starlink', 'active']
+GP_GROUPS = ['stations', 'visual', 'gps-ops', 'galileo', 'beidou', 'glo-ops', 'weather', 'geo', 'science', 'resource', 'oneweb', 'starlink', 'active',
+             'fengyun-1c-debris', 'cosmos-2251-debris', 'iridium-33-debris', 'cosmos-1408-debris']
+
+
+def gp_out():
+    out = os.environ.get('GP_OUT') or os.path.join(DATA, 'gp')
+    os.makedirs(out, exist_ok=True)
+    return out
+
+
+def do_conj():
+    """CelesTrak SOCRATES 的近距離接近事件:只留未來、真正會接近的前 60 筆(最小距離最近者)。"""
+    raw = get('https://celestrak.org/SOCRATES/sort-minRange.csv', 240).decode('utf-8', 'replace')
+    now = datetime.now(timezone.utc)
+    ev = []
+    for r in csv.DictReader(io.StringIO(raw)):
+        try:
+            tca = datetime.strptime(r['TCA'][:19], '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc)
+            rng, spd, prob = float(r['TCA_RANGE']), float(r['TCA_RELATIVE_SPEED']), float(r['MAX_PROB'])
+        except (KeyError, ValueError):
+            continue
+        if tca < now or spd < 0.01 or rng < 0.001:  # 已經對接在一起的成對物件,距離是 0,不算接近
+            continue
+        ev.append({'id1': r['NORAD_CAT_ID_1'], 'n1': r['OBJECT_NAME_1'], 'id2': r['NORAD_CAT_ID_2'], 'n2': r['OBJECT_NAME_2'],
+                   'tca': tca.strftime('%Y-%m-%dT%H:%M:%SZ'), 'range': rng, 'speed': spd, 'prob': prob})
+    ev.sort(key=lambda e: e['range'])
+    with open(os.path.join(gp_out(), 'conjunctions.json'), 'w', encoding='utf-8') as f:
+        json.dump({'updated': now_iso(), 'events': ev[:60]}, f, ensure_ascii=False, separators=(',', ':'))
+    print('wrote conjunctions', len(ev[:60]), 'of', len(ev))
+
+
+def do_taiwan():
+    """台灣(SATCAT 擁有者 ROC/TWN)仍在軌的衛星與各自的 TLE。"""
+    raw = get('https://celestrak.org/pub/satcat.csv', 180).decode('utf-8', 'replace')
+    rows = [r for r in csv.DictReader(io.StringIO(raw)) if r.get('OWNER') in ('ROC', 'TWN') and not r.get('DECAY_DATE')]
+    sats = []
+    for r in rows[:80]:
+        try:
+            tle = get(f"https://celestrak.org/NORAD/elements/gp.php?CATNR={r['NORAD_CAT_ID']}&FORMAT=tle", 60).decode('utf-8', 'replace').strip()
+        except Exception as e:  # noqa: BLE001
+            print('  tle failed', r['NORAD_CAT_ID'], e, file=sys.stderr)
+            continue
+        if not tle.startswith(r['OBJECT_NAME'][:6]) and '\n1 ' not in '\n' + tle:
+            continue
+        sats.append({'id': r['NORAD_CAT_ID'], 'name': r['OBJECT_NAME'], 'launch': r['LAUNCH_DATE'], 'site': r['LAUNCH_SITE'],
+                     'ops': r['OPS_STATUS_CODE'], 'tle': tle})
+        time.sleep(0.3)
+    if not sats:
+        raise RuntimeError('no taiwan satellites')
+    with open(os.path.join(gp_out(), 'taiwan.json'), 'w', encoding='utf-8') as f:
+        json.dump({'updated': now_iso(), 'sats': sats}, f, ensure_ascii=False, separators=(',', ':'))
+    print('wrote taiwan', len(sats))
 SC_COLS = ['NORAD_CAT_ID', 'OWNER', 'OBJECT_TYPE', 'OPS_STATUS_CODE', 'LAUNCH_DATE', 'LAUNCH_SITE', 'RCS']
 
 
@@ -194,8 +245,7 @@ def do_gp():
     Starlink / 全部活躍衛星又很大,瀏覽器存不進 localStorage,使用者一重新整理就被擋。
     所以改由這裡定期抓好,網站優先讀這份(輸出位置由環境變數 GP_OUT 決定)。
     """
-    out = os.environ.get('GP_OUT') or os.path.join(DATA, 'gp')
-    os.makedirs(out, exist_ok=True)
+    out = gp_out()
     done = 0
     for g in GP_GROUPS:
         try:
@@ -222,8 +272,8 @@ def do_gp():
 if __name__ == '__main__':
     only = set(sys.argv[1:])
     ok = True
-    for name, fn in (('launches', do_launches), ('locations', do_locations), ('astronauts', do_astronauts), ('stats', do_stats), ('gp', do_gp)):
-        if (only and name not in only) or (not only and name == 'gp'):
+    for name, fn in (('launches', do_launches), ('locations', do_locations), ('astronauts', do_astronauts), ('stats', do_stats), ('gp', do_gp), ('conj', do_conj), ('taiwan', do_taiwan)):
+        if (only and name not in only) or (not only and name in ('gp', 'conj', 'taiwan')):
             continue
         try:
             print('==', name)
