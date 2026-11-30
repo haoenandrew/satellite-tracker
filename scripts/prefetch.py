@@ -204,6 +204,8 @@ def do_conj():
             rng, spd, prob = float(r['TCA_RANGE']), float(r['TCA_RELATIVE_SPEED']), float(r['MAX_PROB'])
         except (KeyError, ValueError):
             continue
+        if r['OBJECT_NAME_1'].startswith('STARLINK') and r['OBJECT_NAME_2'].startswith('STARLINK'):
+            continue  # 同一家營運、彼此協調的星鏈互相接近,不列入(否則會佔滿清單)
         if tca < now or spd < 0.01 or rng < 0.001:  # 已經對接在一起的成對物件,距離是 0,不算接近
             continue
         ev.append({'id1': r['NORAD_CAT_ID_1'], 'n1': r['OBJECT_NAME_1'], 'id2': r['NORAD_CAT_ID_2'], 'n2': r['OBJECT_NAME_2'],
