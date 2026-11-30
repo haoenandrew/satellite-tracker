@@ -181,3 +181,30 @@ a.lnk{display:block;color:var(--acc);margin:3px 0;font-size:13px;word-break:brea
 ::-webkit-scrollbar-button{display:none;width:0;height:0}
 ::-webkit-scrollbar-corner{background:transparent}
 .panel,.lbody,#info{color-scheme:dark}
+
+/* ---- 階段 E ---- */
+.acc{border-top:1px solid var(--line);margin:0 0 4px}
+.acc:first-child{border-top:0}
+.typelg{display:flex;gap:10px;margin:2px 0 6px;font-size:12px;color:var(--mute)}
+.typelg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.cj{background:rgba(255,255,255,.05);border-radius:8px;padding:7px 10px;margin:5px 0;cursor:pointer}
+.cj:hover{background:rgba(255,255,255,.1)}
+.cj b{display:block;font-size:13px;line-height:1.35}
+.cj small{display:block;color:var(--mute)}
+.cj .pr{float:right;font-size:11px;padding:0 7px;border-radius:9px;background:#3a2a16;color:var(--warn)}
+.cj .pr.hi{background:#4a1a1a;color:#ff8a80}
+.cmpt{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}
+.cmpt td,.cmpt th{padding:3px 4px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+.cmpt th{color:var(--mute);font-weight:400;text-align:left;width:30%}
+.cmpt td.nm{font-weight:600;cursor:pointer;color:var(--acc)}
+.cmpt .bar{display:block;height:3px;background:var(--acc);border-radius:2px;margin-top:2px;opacity:.7}
+.cmpt td+td .bar{background:var(--warn)}
+.slotrow{display:flex;gap:6px;margin:6px 0}.slotrow .btn{margin-bottom:0;flex:1;font-size:12px;padding:5px}
+.shell{display:flex;justify-content:space-between;gap:8px;background:rgba(255,255,255,.05);border-radius:8px;padding:5px 10px;margin:4px 0;cursor:pointer;font-size:13px}
+.shell.on{outline:1px solid var(--acc)}
+.shell small{color:var(--mute)}
+.twsat{display:flex;justify-content:space-between;gap:6px;padding:5px 2px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
+.twsat:hover{background:rgba(255,255,255,.05)}
+.twsat small{color:var(--mute)}
+.twinfo{font-size:12px;line-height:1.6;color:var(--fg);opacity:.9}
+.twinfo li{margin:2px 0}

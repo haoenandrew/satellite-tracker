@@ -46,6 +46,7 @@ const orbAlpha = { LEO: 1, MEO: 1, GEO: 1, HEO: 1 };
 const farHidden = (s) => orbAlpha[s.cls] <= 0 && s !== selected;
 const trailColor = (s) => s.color.withAlpha(0.55 * (s === selected ? 1 : orbAlpha[s.cls]));
 const satColor = (s) => (orbAlpha[s.cls] < 1 ? s.color.withAlpha(orbAlpha[s.cls]) : s.color);
+const TYPE_COLORS = { PAY: C.Color.fromCssColorString('#4fc3f7'), 'R/B': C.Color.fromCssColorString('#ffb74d'), DEB: C.Color.fromCssColorString('#ef5350'), UNK: C.Color.fromCssColorString('#bdbdbd') };
 const HOME_VIEW = { lon: 121, lat: 24, h: 1.9e7 };
 
 let viewer, satPoints, lines, selLabel, baseLayer, nightLayer;
@@ -56,7 +57,7 @@ let lastUpd = 0, lastTrail = 0, trailCursor = 0;
 const TRAIL_MAX = 1500; // 超過這個數量(例如載入 Starlink)就不畫每顆衛星的軌跡,只畫選取的那顆
 const layerState = { custom: { on: true, loaded: true, n: 0 } };
 GROUPS.forEach((g) => (layerState[g.k] = { on: false, loaded: false, loading: false, n: 0 }));
-const filters = { country: '', type: '', from: 0, to: 0, orbits: { LEO: true, MEO: true, GEO: true, HEO: true } };
+const filters = { country: '', type: '', from: 0, to: 0, starShell: '', orbits: { LEO: true, MEO: true, GEO: true, HEO: true } };
 let colorMode = 'orbit';
 let stats = { cc: { LEO: 0, MEO: 0, GEO: 0, HEO: 0 }, owners: {}, pool: {} };
 
@@ -138,7 +139,7 @@ async function init() {
   } else viewer.camera.setView({ destination: C.Cartesian3.fromDegrees(HOME_VIEW.lon, HOME_VIEW.lat, HOME_VIEW.h) });
 
   // 篩選與顯示狀態還原
-  if (H.cm === 'group') colorMode = 'group';
+  if (H.cm === 'group' || H.cm === 'type') colorMode = H.cm;
   filters.country = H.co || ''; filters.type = H.ty || '';
   filters.from = +H.yf || 0; filters.to = +H.yt || 0;
   (H.oo ? H.oo.split(',') : []).forEach((o) => { if (o in filters.orbits) filters.orbits[o] = false; });
@@ -161,6 +162,7 @@ async function init() {
   phaseCInit();
   initObserver();
   initPhaseD();
+  initPhaseE();
   clock.onTick.addEventListener(() => {
     update(false);
     updateFarVisibility();
@@ -249,6 +251,7 @@ async function idbSet(k, v) {
 const expandSc = (sc) => (sc?.rows || []).map((row) => Object.fromEntries(sc.cols.map((c, i) => [c, row[i]])));
 
 async function fetchGroup(g) {
+  if (g === 'taiwan') return taiwanGroup();   // 台灣的衛星:由預抓檔 taiwan.json 組成
   const hit = await idbGet('grp_' + g);
   if (hit && Date.now() - hit.t < 2 * 3600e3) return hit.d;
   let stale = null, res = null;
@@ -363,9 +366,11 @@ function passes(s, ignoreOrbit, ignoreCountry) {
   if (filters.type && m?.OBJECT_TYPE !== filters.type) return false;
   if (filters.from && s.year < filters.from) return false;
   if (filters.to && s.year > filters.to) return false;
+  if (filters.starShell && s.name.startsWith('STARLINK') && starShellKey(s) !== filters.starShell) return false;
   return true;
 }
 function colorOf(s) {
+  if (colorMode === 'type') return TYPE_COLORS[s.meta?.OBJECT_TYPE] || COLORS[s.cls];
   if (colorMode === 'group') {
     for (const g of GROUPS) if (s.groups.has(g.k) && layerState[g.k].on) return C.Color.fromCssColorString(g.color);
   }
@@ -586,6 +591,7 @@ function showSatPanel(s) {
       <button class="btn" id="flyBtn">${t('fly')}</button>
       <button class="btn${following ? ' on' : ''}" id="followBtn">${following ? t('unfollow') : t('follow')}</button>
     </div>
+    <button class="btn" id="cmpBtn">${t('cmp_add')}</button>
     <div class="links">
       <a target="_blank" rel="noopener" href="https://celestrak.org/satcat/records.php?CATNR=${encodeURIComponent(s.id)}">${t('link_cel')}</a>
       <a target="_blank" rel="noopener" href="https://www.n2yo.com/satellite/?s=${encodeURIComponent(s.id)}">N2YO</a>
@@ -595,6 +601,7 @@ function showSatPanel(s) {
   $('#info').querySelectorAll('.chip').forEach((c) => (c.onclick = () => { const o = satMap.get(c.dataset.id); if (o) select(o); }));
   $('#flyBtn').onclick = () => flyToSat(s);
   $('#followBtn').onclick = () => setFollow(!following);
+  $('#cmpBtn').onclick = () => cmpAdd(s);
   loadSatPhoto(s);
   bindSatPasses(s);
 }
@@ -929,7 +936,9 @@ function renderLayers() {
 }
 
 function renderLegend() {
-  $('#legend').innerHTML = ['LEO', 'MEO', 'GEO', 'HEO'].map((c) =>
+  const typeLg = colorMode === 'type'
+    ? `<div class="typelg">${['PAY', 'R/B', 'DEB'].map((k) => `<span><i style="background:${TYPE_COLORS[k].toCssColorString()}"></i>${esc(pair(OBJTYPES, k))}</span>`).join('')}</div>` : '';
+  $('#legend').innerHTML = typeLg + ['LEO', 'MEO', 'GEO', 'HEO'].map((c) =>
     `<div class="lg ${filters.orbits[c] ? '' : 'off'}" data-o="${c}"><i style="background:${COLORS[c].toCssColorString()}"></i><span>${t('o_' + c)}</span><small>${stats.cc[c]}</small></div>`
   ).join('') + `<div class="total">${t('shown', { n: active.length })}</div>`;
   $('#legend').querySelectorAll('.lg').forEach((d) => (d.onclick = () => { filters.orbits[d.dataset.o] = !filters.orbits[d.dataset.o]; applyVisibility(); }));
@@ -983,6 +992,7 @@ function setLang(l) {
   observerLangChanged();
   phaseCLangChanged();
   phaseDLangChanged();
+  phaseELangChanged();
   scheduleHash();
 }
 
@@ -992,6 +1002,7 @@ function showPane(k) {
   try { localStorage.setItem('pane', k); } catch {}
   $('#left .lbody').scrollTop = 0;
   if (k === 'launch') renderStats();     // 統計圖在隱藏時量不到寬度,顯示後重畫
+  if (k === 'more' && typeof renderStar === 'function') { renderStar(); renderTw(); renderConj(); }
 }
 function initPanes() {
   $$('#ptabs .ptab').forEach((b) => (b.onclick = () => showPane(b.dataset.pane)));

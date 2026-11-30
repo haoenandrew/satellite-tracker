@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>全球衛星追蹤 / Global Satellite Tracker</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.114.0/Build/Cesium/Widgets/widgets.css">
-<link rel="stylesheet" href="style.css?v=28">
+<link rel="stylesheet" href="style.css?v=32">
 </head>
 <body>
 <div id="cesiumContainer"></div>
@@ -30,6 +30,7 @@
       <button class="ptab" data-pane="filter"><i>🔎</i><span data-i18n="pt_filter"></span></button>
       <button class="ptab" data-pane="obs"><i>📍</i><span data-i18n="pt_obs"></span></button>
       <button class="ptab" data-pane="launch"><i>🚀</i><span data-i18n="pt_launch"></span></button>
+      <button class="ptab" data-pane="more"><i>🧭</i><span data-i18n="pt_more"></span></button>
       <button class="ptab" data-pane="view"><i>⚙</i><span data-i18n="pt_view"></span></button>
     </nav>
   </div>
@@ -43,6 +44,7 @@
         <select id="colorMode">
           <option value="orbit" data-i18n="cm_orbit"></option>
           <option value="group" data-i18n="cm_group"></option>
+          <option value="type" data-i18n="cm_type"></option>
         </select>
       </label>
       <h3 class="ph" data-i18n="legend"></h3>
@@ -103,6 +105,26 @@
       </details>
     </section>
 
+    <section class="pane hidden" data-pane="more">
+      <details class="acc" open id="secConj">
+        <summary data-i18n="conj_title"></summary>
+        <div class="muted small" data-i18n="conj_hint"></div>
+        <div id="conjList"></div>
+      </details>
+      <details class="acc" id="secCmp">
+        <summary data-i18n="cmp_title"></summary>
+        <div id="cmpBody"></div>
+      </details>
+      <details class="acc" id="secStar">
+        <summary data-i18n="star_title"></summary>
+        <div id="starBody"></div>
+      </details>
+      <details class="acc" id="secTw">
+        <summary data-i18n="tw_title"></summary>
+        <div id="twBody"></div>
+      </details>
+    </section>
+
     <section class="pane hidden" data-pane="view">
       <h3 class="ph" data-i18n="display"></h3>
       <div class="chkgrid">
@@ -157,12 +179,13 @@
 
 <script src="https://cdn.jsdelivr.net/npm/cesium@1.114.0/Build/Cesium/Cesium.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js"></script>
-<script src="i18n.js?v=28"></script>
-<script src="catalog.js?v=28"></script>
-<script src="sites.js?v=28"></script>
-<script src="observer.js?v=28"></script>
-<script src="phasec.js?v=28"></script>
-<script src="phased.js?v=28"></script>
-<script src="app.js?v=28"></script>
+<script src="i18n.js?v=32"></script>
+<script src="catalog.js?v=32"></script>
+<script src="sites.js?v=32"></script>
+<script src="observer.js?v=32"></script>
+<script src="phasec.js?v=32"></script>
+<script src="phasee.js?v=32"></script>
+<script src="phased.js?v=32"></script>
+<script src="app.js?v=32"></script>
 </body>
 </html>

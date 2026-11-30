@@ -15,6 +15,11 @@ const GROUPS = [
   { k: 'oneweb', name: 'OneWeb', nameEn: 'OneWeb', purpose: '網路通訊', purposeEn: 'Internet communications', color: '#8d6e63' },
   { k: 'starlink', name: 'Starlink(~9000,較吃效能)', nameEn: 'Starlink (~9000, heavy)', purpose: '網路通訊', purposeEn: 'Internet communications', color: '#90caf9' },
   { k: 'active', name: '全部活躍衛星(~13000,較吃效能)', nameEn: 'All active (~13000, heavy)', purpose: '活躍衛星', purposeEn: 'Active satellite', color: '#bdbdbd' },
+  { k: 'taiwan', name: '台灣的衛星', nameEn: 'Taiwan satellites', purpose: '台灣衛星(福衛等)', purposeEn: 'Taiwan satellites (FORMOSAT etc.)', color: '#ff4081' },
+  { k: 'fengyun-1c-debris', name: '碎片:風雲一號 C(2007 反衛星試驗)', nameEn: 'Debris: Fengyun-1C (2007 ASAT test)', purpose: '太空碎片', purposeEn: 'Space debris', color: '#ff8a65' },
+  { k: 'cosmos-2251-debris', name: '碎片:宇宙 2251(2009 相撞)', nameEn: 'Debris: Cosmos 2251 (2009 collision)', purpose: '太空碎片', purposeEn: 'Space debris', color: '#ef5350' },
+  { k: 'iridium-33-debris', name: '碎片:銥 33(2009 相撞)', nameEn: 'Debris: Iridium 33 (2009 collision)', purpose: '太空碎片', purposeEn: 'Space debris', color: '#ec407a' },
+  { k: 'cosmos-1408-debris', name: '碎片:宇宙 1408(2021 反衛星試驗)', nameEn: 'Debris: Cosmos 1408 (2021 ASAT test)', purpose: '太空碎片', purposeEn: 'Space debris', color: '#ffca28' },
 ];
 
 // SATCAT 的 OWNER 代碼 → [中文, English](未列出的直接顯示代碼)
