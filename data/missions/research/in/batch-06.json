@@ -1,0 +1,771 @@
+[
+ {
+  "launch_tag": "1960-U01",
+  "name": "[Luna-4]",
+  "gcat_program_name": "E-3 No. 1",
+  "launch": "1960-04-15",
+  "owner": "-",
+  "state": "SU",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "[Luna-4]",
+    "jcat": "D00014",
+    "gcat_type": "PX--D--",
+    "gcat_last_status": "R",
+    "gcat_last_date": "1960-04-19T15:00",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1964-016",
+  "name": "Zond",
+  "gcat_program_name": "3MV-1 No. 4",
+  "launch": "1964-04-02",
+  "owner": "-",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Venus"
+  ],
+  "components": [
+   {
+    "name": "Zond",
+    "jcat": "D00047",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1964-04-04",
+    "horizons": null,
+    "landings": []
+   },
+   {
+    "name": "Spuskaemiy apparat",
+    "jcat": "D00048",
+    "gcat_type": "PXARD--",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "1964-04-04",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1965-056",
+  "name": "Zond-3",
+  "gcat_program_name": "3MV-4 No. 3",
+  "launch": "1965-07-18",
+  "owner": "-",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Zond-3",
+    "jcat": "D00079",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1965-07-19",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Zond 3",
+   "url": "https://en.wikipedia.org/wiki/Zond_3",
+   "infobox": {
+    "mission_type": "Lunar science",
+    "operator": "OKB-1",
+    "cospar_id": "1965-056A",
+    "manufacturer": "OKB-1",
+    "launch_date": "July 18, 1965, 14:32&nbsp;UTC",
+    "launch_rocket": "Molniya SL-6/A-2-e",
+    "launch_site": "Baikonur LC-1/5",
+    "orbit_reference": "Heliocentric"
+   }
+  }
+ },
+ {
+  "launch_tag": "1966-073",
+  "name": "Lunar Orbiter I",
+  "gcat_program_name": "Lunar Orbiter A",
+  "launch": "1966-08-10",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Lunar Orbiter I",
+    "jcat": "D00119",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1966-08-14",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "O",
+      "I",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1967-041",
+  "name": "Lunar Orbiter 4",
+  "gcat_program_name": "Lunar Orbiter D",
+  "launch": "1967-05-04",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Lunar Orbiter 4",
+    "jcat": "D00155",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1967-05-08",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "O",
+      "I",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1968-014",
+  "name": "OGO 5",
+  "gcat_program_name": "OGO E",
+  "launch": "1968-03-04",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "OGO 5",
+    "jcat": "D00196",
+    "gcat_type": "P   D",
+    "gcat_last_status": "R",
+    "gcat_last_date": "2011-07-02",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1969-046",
+  "name": "Vela 5B",
+  "gcat_program_name": "Vela 5B",
+  "launch": "1969-05-23",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "Vela 5B",
+    "jcat": "D00646",
+    "gcat_type": "P   D",
+    "gcat_last_status": "O",
+    "gcat_last_date": "",
+    "horizons": null,
+    "landings": []
+   },
+   {
+    "name": "Vela 5A",
+    "jcat": "D00648",
+    "gcat_type": "P   D",
+    "gcat_last_status": "O",
+    "gcat_last_date": "",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1970-U01",
+  "name": "Luna-16 VA",
+  "gcat_program_name": "VA",
+  "launch": "1970-09-21",
+  "owner": "Ministry of General Machine Building",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Moon",
+   "80 SE Dzezk."
+  ],
+  "components": [
+   {
+    "name": "Luna-16 VA",
+    "jcat": "D01059",
+    "gcat_type": "PX-RX",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "1970-09-22",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1971-082",
+  "name": "Luna-19",
+  "gcat_program_name": "E-8LS No. 202",
+  "launch": "1971-09-28",
+  "owner": "IKI/BABTS",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Luna-19",
+    "jcat": "D00411",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1971-10-03",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "O",
+      "R",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1972-U03",
+  "name": "Challenger",
+  "gcat_program_name": "LM 12 Ascent Stage",
+  "launch": "1972-12-14",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Challenger",
+    "jcat": "D01071",
+    "gcat_type": "PP HX",
+    "gcat_last_status": "DK",
+    "gcat_last_date": "1972-12-15T01:04",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "AV",
+      "I",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1974-084",
+  "name": "Luna-23 KT",
+  "gcat_program_name": "E-8-5M No. 410",
+  "launch": "1974-10-28",
+  "owner": "IKI/BABTS",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Luna-23 KT",
+    "jcat": "D00522",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1974-11-02",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "L",
+      "L",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "Luna-23 VA",
+    "jcat": "D00527",
+    "gcat_type": "PX-SD--",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "1974-11-02",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "AV",
+      "LC",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1977-084",
+  "name": "Voyager 1",
+  "gcat_program_name": "Voyager 1",
+  "launch": "1977-09-05",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Jupiter",
+   "Saturn",
+   "Solar-system escape"
+  ],
+  "components": [
+   {
+    "name": "Voyager 1",
+    "jcat": "D00578",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1977-09-07T06:10",
+    "horizons": "-31",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Voyager 1",
+   "url": "https://en.wikipedia.org/wiki/Voyager_1",
+   "infobox": {
+    "mission_type": "Outer planetary, heliosphere, and interstellar medium exploration",
+    "operator": "NASA/Jet Propulsion Laboratory",
+    "cospar_id": "1977-084A",
+    "manufacturer": "Jet Propulsion Laboratory",
+    "launch_date": "September 5, 1977, 12:56:01-timezone=yes&nbsp;UTC",
+    "launch_rocket": "Titan IIIE",
+    "launch_site": "Cape Canaveral Launch Complex 41"
+   }
+  }
+ },
+ {
+  "launch_tag": "1983-051",
+  "name": "Exosat",
+  "gcat_program_name": "Exosat",
+  "launch": "1983-05-26",
+  "owner": "-",
+  "state": "I-ESA",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "Exosat",
+    "jcat": "D00636",
+    "gcat_type": "P   D",
+    "gcat_last_status": "R",
+    "gcat_last_date": "1986-05-06",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "EXOSAT",
+   "url": "https://en.wikipedia.org/wiki/EXOSAT",
+   "infobox": {
+    "mission_type": "Astronomy",
+    "operator": "ESA",
+    "cospar_id": "1983-051A",
+    "manufacturer": "MBB",
+    "launch_date": "26 May 1983, 15:18:00-timezone=yes&nbsp;UTC",
+    "launch_rocket": "Delta 3914 D169",
+    "launch_site": "Vandenberg SLC-2W",
+    "orbit_reference": "Geocentric"
+   }
+  }
+ },
+ {
+  "launch_tag": "1989-033",
+  "name": "Magellan",
+  "gcat_program_name": "Magellan",
+  "launch": "1989-05-04",
+  "owner": "NASA/JPL",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Venus"
+  ],
+  "components": [
+   {
+    "name": "Magellan",
+    "jcat": "D00677",
+    "gcat_type": "P --DS-",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1989-05-07T20:10",
+    "horizons": null,
+    "landings": [
+     [
+      "Venus",
+      "O",
+      "R",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Magellan (spacecraft)",
+   "url": "https://en.wikipedia.org/wiki/Magellan_(spacecraft)",
+   "infobox": {
+    "mission_type": "Venus orbiter",
+    "operator": "NASAJPL",
+    "cospar_id": "1989-033B",
+    "manufacturer": "Martin Marietta; Hughes Aircraft",
+    "launch_date": "May 4, 1989, 18:47:00-timezone=yes&nbsp;UTC",
+    "launch_rocket": "{{nowrap|}}; STS-30 / IUS",
+    "launch_site": "Kennedy LC-39B",
+    "decay_date": "&nbsp;UTC",
+    "orbit_reference": "Cytherocentric"
+   }
+  }
+ },
+ {
+  "launch_tag": "1996-062",
+  "name": "Mars Global Surveyor",
+  "gcat_program_name": "MGS",
+  "launch": "1996-11-07",
+  "owner": "NASA/JPL",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Mars"
+  ],
+  "components": [
+   {
+    "name": "Mars Global Surveyor",
+    "jcat": "D00723",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1996-11-12T18:42",
+    "horizons": "-530",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Mars Global Surveyor",
+   "url": "https://en.wikipedia.org/wiki/Mars_Global_Surveyor",
+   "infobox": {
+    "mission_type": "Mars orbiter",
+    "operator": "NASAJPL",
+    "cospar_id": "1996-062A",
+    "launch_date": "7 November 1996, 17:00-timezone=yes&nbsp;UTC",
+    "launch_rocket": "Delta II 7925; D-239",
+    "launch_site": "Cape Canaveral LC-17A",
+    "last_contact": "2 November 2006; <small>Last telemetry</small>; 5 November 2006; <small>Last signal received</small>",
+    "decay_date": "2050 (estimated)",
+    "orbit_reference": "Areocentric"
+   }
+  }
+ },
+ {
+  "launch_tag": "2001-027",
+  "name": "WMAP",
+  "gcat_program_name": "Microwave Anisotropy Probe",
+  "launch": "2001-06-30",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon",
+   "Sun–Earth L2"
+  ],
+  "components": [
+   {
+    "name": "WMAP",
+    "jcat": "D00778",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2001-07-29T20:11",
+    "horizons": "-165",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "2005-001",
+  "name": "DIF",
+  "gcat_program_name": "Deep Impact Flyby",
+  "launch": "2005-01-12",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "9P/Tempel 1"
+  ],
+  "components": [
+   {
+    "name": "DIF",
+    "jcat": "D00834",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2005-01-17T15:51",
+    "horizons": "-140",
+    "landings": []
+   },
+   {
+    "name": "DI Impactor",
+    "jcat": "D00838",
+    "gcat_type": "PX-SD--",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "2005-01-17T11:51",
+    "horizons": "-70",
+    "landings": [
+     [
+      "9P/Tempel 1",
+      "I",
+      "I",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "2009-011",
+  "name": "Kepler",
+  "gcat_program_name": "Kepler",
+  "launch": "2009-03-07",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "Kepler",
+    "jcat": "D00874",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2009-03-20T11:40",
+    "horizons": "-227",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "2013-070",
+  "name": "Chang'e-3",
+  "gcat_program_name": "Chang'e-3",
+  "launch": "2013-12-01",
+  "owner": "China Aerospace Corp",
+  "state": "CN",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Chang'e-3",
+    "jcat": "D00934",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2013-12-05T17:30",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "L",
+      "L",
+      "Statio Guang Han Gong"
+     ]
+    ]
+   },
+   {
+    "name": "Yutu",
+    "jcat": "D00936",
+    "gcat_type": "PX LD",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "2013-12-05T17:30",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "RO",
+      "LC",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "2018-045",
+  "name": "Queqiao",
+  "gcat_program_name": "Chang'e-4 Relay",
+  "launch": "2018-05-20",
+  "owner": "China Aerospace Corp",
+  "state": "CN",
+  "bodies_from_gcat": [
+   "Moon",
+   "Earth–Moon L2"
+  ],
+  "components": [
+   {
+    "name": "Queqiao",
+    "jcat": "D01005",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2018-05-24T20:37",
+    "horizons": null,
+    "landings": []
+   },
+   {
+    "name": "Longjiang 1",
+    "jcat": "D01006",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2018-05-24",
+    "horizons": null,
+    "landings": []
+   },
+   {
+    "name": "Longjiang 2",
+    "jcat": "D01007",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2018-05-24",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "O",
+      "I",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "2020-U02",
+  "name": "Chang'e-5 Shangsheng Qi",
+  "gcat_program_name": "CE-5 Ascender",
+  "launch": "2020-12-03",
+  "owner": "LDSE/CAST",
+  "state": "CN",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Chang'e-5 Shangsheng Qi",
+    "jcat": "D01076",
+    "gcat_type": "PX  X",
+    "gcat_last_status": "DK",
+    "gcat_last_date": "2020-12-05T21:42",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "AV",
+      "I",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "2023-132",
+  "name": "Aditya-L1",
+  "gcat_program_name": "Aditya-L1",
+  "launch": "2023-09-02",
+  "owner": "-",
+  "state": "IN",
+  "bodies_from_gcat": [
+   "Sun–Earth L1"
+  ],
+  "components": [
+   {
+    "name": "Aditya-L1",
+    "jcat": "D01130",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2024-01-06T12:30",
+    "horizons": "-156",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "2025-010",
+  "name": "Blue Ghost",
+  "gcat_program_name": "Blue Ghost 1",
+  "launch": "2025-01-15",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Blue Ghost",
+    "jcat": "D01178",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2025-02-12",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "L",
+      "L",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "Resilience",
+    "jcat": "D01176",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2025-02-13",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "L",
+      "I",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "Tenacious",
+    "jcat": "D01192",
+    "gcat_type": "PX LD",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "2025-02-13",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ }
+]

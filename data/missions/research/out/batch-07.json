@@ -1,0 +1,943 @@
+[
+ {
+  "launch_tag": "1961 GAM",
+  "name_en": "Venera 1",
+  "name_zh": "金星1號",
+  "aliases": [
+   "AMS Venera",
+   "1VA No. 2",
+   "Venera 1VA No.2",
+   "Sputnik 8"
+  ],
+  "agency": "Soviet Union (OKB-1)",
+  "kinds": [
+   "flyby"
+  ],
+  "targets": [
+   {
+    "body": "Venus",
+    "role": "flyby"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1961-02-27",
+  "end_reason": "loss of contact",
+  "naif_id": null,
+  "summary_en": "Soviet probe launched 12 Feb 1961, the first spacecraft sent toward Venus. Contact was lost in late February 1961 and it passed Venus at roughly 100,000 km in May 1961 as a silent heliocentric object.",
+  "summary_zh": "蘇聯於1961年2月12日發射的探測器，是首個飛向金星的太空船。1961年2月底失去聯繫，5月以無訊號狀態在約10萬公里外掠過金星。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Venera_1",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1961-003A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Details from background knowledge; only the Horizons lookup was queried live. GCAT end date 1961-02-14 differs from commonly cited last contact 27 Feb 1961; no Horizons entry.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1961-003A"
+  ]
+ },
+ {
+  "launch_tag": "1964-040",
+  "name_en": "Vela 2A",
+  "name_zh": "維拉2A",
+  "aliases": [
+   "Vela 2A",
+   "Vela 2B",
+   "Vela Hotel 2"
+  ],
+  "agency": "USAF/AEC/ARPA (United States)",
+  "kinds": [
+   "observatory",
+   "other"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "orbit"
+   }
+  ],
+  "status": "unknown",
+  "end_date": null,
+  "end_reason": null,
+  "naif_id": null,
+  "summary_en": "One of a pair of Vela Hotel satellites (2A and 2B) launched 17 July 1964 into high Earth orbit to detect nuclear tests in space and the atmosphere in support of the Partial Test Ban Treaty.",
+  "summary_zh": "1964年7月17日發射的維拉衛星一對（2A與2B），進入高地球軌道，用於偵測太空與大氣層中的核試爆，以監督《部分禁止核試驗條約》。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Vela_(satellite)",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1964-040A",
+   "official": null
+  },
+  "confidence": "low",
+  "notes": "Details from background knowledge; only the Horizons lookup was queried live. End of operations not verified. Two spacecraft on one launch.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1964-040A"
+  ]
+ },
+ {
+  "launch_tag": "1965-058",
+  "name_en": "Vela 3A",
+  "name_zh": "維拉3A",
+  "aliases": [
+   "Vela 3A",
+   "Vela 3B",
+   "Vela Hotel 3"
+  ],
+  "agency": "USAF/AEC/ARPA (United States)",
+  "kinds": [
+   "observatory",
+   "other"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "orbit"
+   }
+  ],
+  "status": "unknown",
+  "end_date": null,
+  "end_reason": null,
+  "naif_id": null,
+  "summary_en": "One of a pair of Vela Hotel satellites (3A and 3B) launched 20 July 1965 into high Earth orbit to detect nuclear explosions in space, and incidentally also recorded cosmic and solar X-ray and gamma-ray data.",
+  "summary_zh": "1965年7月20日發射的維拉衛星一對（3A與3B），進入高地球軌道，用於偵測太空核爆，並附帶記錄宇宙與太陽的X射線及伽瑪射線資料。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Vela_(satellite)",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1965-058A",
+   "official": null
+  },
+  "confidence": "low",
+  "notes": "Details from background knowledge; only the Horizons lookup was queried live. End of operations not verified.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1965-058A"
+  ]
+ },
+ {
+  "launch_tag": "1966-075",
+  "name_en": "Pioneer 7",
+  "name_zh": "先驅者7號",
+  "aliases": [
+   "Pioneer B",
+   "Pioneer VII"
+  ],
+  "agency": "NASA/ARC",
+  "kinds": [
+   "heliophysics"
+  ],
+  "targets": [
+   {
+    "body": "heliocentric",
+    "role": "heliocentric"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1995-03",
+  "end_reason": "mission ended; last contact 1995",
+  "naif_id": null,
+  "summary_en": "NASA spacecraft launched 17 Aug 1966 into a heliocentric orbit to study the solar wind, magnetic fields and cosmic rays. It operated for decades; routine tracking ended in the mid-1990s.",
+  "summary_zh": "美國太空總署於1966年8月17日發射、進入日心軌道的探測器，用以研究太陽風、磁場與宇宙線，運作了數十年，例行追蹤於1990年代中期結束。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Pioneer_7",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1966-075A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Details from background knowledge; only the Horizons lookup was queried live. GCAT status date (1966-08-26) is not the end of the mission; end date approximate (1995); a faint signal was reportedly detected in 2006.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1966-075A"
+  ]
+ },
+ {
+  "launch_tag": "1967-051",
+  "name_en": "IMP 4",
+  "name_zh": "IMP 4（探險者34號）",
+  "aliases": [
+   "Explorer 34",
+   "IMP F",
+   "Interplanetary Monitoring Platform 4"
+  ],
+  "agency": "NASA/GSFC",
+  "kinds": [
+   "heliophysics"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1969-05",
+  "end_reason": "reentered atmosphere",
+  "naif_id": null,
+  "summary_en": "Interplanetary Monitoring Platform satellite launched 24 May 1967 into a highly elliptical Earth orbit to measure particles and fields in interplanetary space and the magnetosphere. It reentered in May 1969.",
+  "summary_zh": "星際監測平台衛星，1967年5月24日發射至高橢圓地球軌道，量測行星際空間與磁層的粒子與場，1969年5月再入大氣層。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Explorer_34",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1967-051A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Details from background knowledge; only the Horizons lookup was queried live. Reentry per GCAT 1969-05-04.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1967-051A"
+  ]
+ },
+ {
+  "launch_tag": "1968-027",
+  "name_en": "Luna 14",
+  "name_zh": "月球14號",
+  "aliases": [
+   "Luna-14",
+   "E-6LS No. 113"
+  ],
+  "agency": "Soviet Union (OKB-1/Lavochkin)",
+  "kinds": [
+   "orbiter"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": null,
+  "end_reason": "mission completed / loss of contact",
+  "naif_id": null,
+  "summary_en": "Soviet lunar orbiter launched 7 April 1968 that entered lunar orbit on 10 April and studied the Moon's gravity field, solar wind and cosmic rays, and tested communications for later missions.",
+  "summary_zh": "蘇聯月球軌道器，1968年4月7日發射，4月10日進入繞月軌道，研究月球重力場、太陽風與宇宙線，並測試通訊系統。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Luna_14",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1968-027A",
+   "official": null
+  },
+  "confidence": "low",
+  "notes": "Details from background knowledge; only the Horizons lookup was queried live. End date not verified; GCAT status 'O' (orbit).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1968-027A"
+  ]
+ },
+ {
+  "launch_tag": "1969-053",
+  "name_en": "IMP 5",
+  "name_zh": "IMP 5（探險者41號）",
+  "aliases": [
+   "Explorer 41",
+   "IMP G",
+   "Interplanetary Monitoring Platform 5"
+  ],
+  "agency": "NASA/GSFC",
+  "kinds": [
+   "heliophysics"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1972-12",
+  "end_reason": "reentered atmosphere",
+  "naif_id": null,
+  "summary_en": "Interplanetary Monitoring Platform satellite launched 21 June 1969 into a highly elliptical Earth orbit to study cosmic rays, solar wind and magnetospheric particles and fields.",
+  "summary_zh": "星際監測平台衛星，1969年6月21日發射至高橢圓地球軌道，研究宇宙線、太陽風及磁層粒子與場。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Explorer_41",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1969-053A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Details from background knowledge; only the Horizons lookup was queried live. End date from GCAT reentry record (1972-12-23).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1969-053A"
+  ]
+ },
+ {
+  "launch_tag": "1970-088",
+  "name_en": "Zond 8",
+  "name_zh": "探測器8號",
+  "aliases": [
+   "Zond-8",
+   "L-1 No. 14",
+   "7K-L1 No. 14"
+  ],
+  "agency": "Soviet Union (TsKBEM)",
+  "kinds": [
+   "flyby"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "flyby"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1970-10-27",
+  "end_reason": "splashdown after circumlunar return",
+  "naif_id": null,
+  "summary_en": "Uncrewed Soviet circumlunar test flight of the Zond/L1 spacecraft launched 20 Oct 1970; it photographed the Moon and Earth and returned to splash down in the Indian Ocean on 27 Oct 1970.",
+  "summary_zh": "蘇聯無人環月測試任務，1970年10月20日發射，拍攝月球與地球，10月27日於印度洋濺落返回。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Zond_8",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1970-088A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Details from background knowledge; only the Horizons lookup was queried live. GCAT date 1970-10-23 is not the end of the mission.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1970-088A"
+  ]
+ },
+ {
+  "launch_tag": "1972-005",
+  "name_en": "HEOS 2",
+  "name_zh": "HEOS 2",
+  "aliases": [
+   "HEOS A2",
+   "Highly Eccentric Orbit Satellite 2"
+  ],
+  "agency": "ESRO",
+  "kinds": [
+   "heliophysics"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1974-08-02",
+  "end_reason": "reentered atmosphere",
+  "naif_id": null,
+  "summary_en": "ESRO satellite launched 31 Jan 1972 into a highly eccentric polar orbit to study interplanetary magnetic fields, solar wind and cosmic rays, including over the polar regions. It reentered in August 1974.",
+  "summary_zh": "歐洲太空研究組織（ESRO）衛星，1972年1月31日發射至高偏心率極軌道，研究行星際磁場、太陽風與宇宙線，1974年8月再入大氣層。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/HEOS-2",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1972-005A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Details from background knowledge; only the Horizons lookup was queried live. Reentry date from GCAT.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1972-005A"
+  ]
+ },
+ {
+  "launch_tag": "1973-001",
+  "name_en": "Luna 21 / Lunokhod 2",
+  "name_zh": "月球21號",
+  "aliases": [
+   "Luna-21",
+   "Lunokhod-2",
+   "E-8 No. 204"
+  ],
+  "agency": "Soviet Union (Lavochkin)",
+  "kinds": [
+   "lander",
+   "rover"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "landing"
+   },
+   {
+    "body": "Moon",
+    "role": "rover"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1973-05-11",
+  "end_reason": "rover ceased operating (overheating/loss of contact)",
+  "naif_id": null,
+  "summary_en": "Soviet lander launched 8 Jan 1973 that landed in Le Monnier crater on 15 Jan and deployed the Lunokhod 2 rover, which travelled about 39 km before operations ended in May 1973.",
+  "summary_zh": "蘇聯月球著陸器，1973年1月8日發射，1月15日降落於勒蒙尼耶隕石坑並釋放月球車2號，行駛約39公里，1973年5月結束運作。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Luna_21",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1973-001A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Details from background knowledge; only the Horizons lookup was queried live. Lunokhod 2 end date varies by source (about 11 May 1973); GCAT 1973-01-12 date is wrong for mission end.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1973-001A"
+  ]
+ },
+ {
+  "launch_tag": "1974-097",
+  "name_en": "Helios 1",
+  "name_zh": "太陽神1號",
+  "aliases": [
+   "Helios-A",
+   "Helios A"
+  ],
+  "agency": "NASA/DLR (West Germany)",
+  "kinds": [
+   "heliophysics"
+  ],
+  "targets": [
+   {
+    "body": "Sun",
+    "role": "observe"
+   },
+   {
+    "body": "heliocentric",
+    "role": "heliocentric"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1985",
+  "end_reason": "end of data transmission",
+  "naif_id": null,
+  "summary_en": "German-American solar probe launched 10 Dec 1974 into a heliocentric orbit reaching about 0.31 AU, studying the solar wind, magnetic fields and cosmic rays closer to the Sun than any earlier spacecraft.",
+  "summary_zh": "德美合作的太陽探測器，1974年12月10日發射至日心軌道，近日點約0.31天文單位，研究太陽風、磁場與宇宙線。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Helios_1",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1974-097A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Details from background knowledge; only the Horizons lookup was queried live. GCAT date 1974-12-12 is not the end of mission; end year approximate.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1974-097A"
+  ]
+ },
+ {
+  "launch_tag": "1977-093",
+  "name_en": "Prognoz 6",
+  "name_zh": "Prognoz 6",
+  "aliases": [
+   "Prognoz-6",
+   "SO-M No. 506"
+  ],
+  "agency": "Soviet Union (IKI)",
+  "kinds": [
+   "heliophysics"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": null,
+  "end_reason": "mission completed",
+  "naif_id": null,
+  "summary_en": "Soviet solar-terrestrial research satellite launched 22 Sep 1977 into a highly elliptical Earth orbit to study solar activity and its effects on near-Earth space. It remained in orbit for decades before reentry.",
+  "summary_zh": "蘇聯太陽與地球物理研究衛星，1977年9月22日發射至高橢圓地球軌道，研究太陽活動及其對近地空間的影響，之後在軌道上存在數十年才再入。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Prognoz",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1977-093A",
+   "official": null
+  },
+  "confidence": "low",
+  "notes": "Details from background knowledge; only the Horizons lookup was queried live. Operational end date not verified; GCAT lists reentry 2019-01-16. Wikipedia page is a series article.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1977-093A"
+  ]
+ },
+ {
+  "launch_tag": "1983-053",
+  "name_en": "Venera 15",
+  "name_zh": "金星15號",
+  "aliases": [
+   "Venera-15",
+   "4V-2 No. 860"
+  ],
+  "agency": "Soviet Union (NPO Lavochkin)",
+  "kinds": [
+   "orbiter"
+  ],
+  "targets": [
+   {
+    "body": "Venus",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1984",
+  "end_reason": "end of mission",
+  "naif_id": null,
+  "summary_en": "Soviet radar-mapping orbiter launched 2 June 1983 that entered Venus orbit in October 1983 and, together with Venera 16, mapped the northern hemisphere of Venus with synthetic-aperture radar.",
+  "summary_zh": "蘇聯雷達測繪軌道器，1983年6月2日發射，同年10月進入金星軌道，與金星16號合作以合成孔徑雷達測繪金星北半球。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Venera_15",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1983-053A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Details from background knowledge; only the Horizons lookup was queried live. GCAT date 1983-06-08 is wrong for mission end; end year approximate (1984).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1983-053A"
+  ]
+ },
+ {
+  "launch_tag": "1989-084",
+  "name_en": "Galileo",
+  "name_zh": "伽利略號",
+  "aliases": [
+   "Galileo Orbiter",
+   "Galileo Probe",
+   "Galileo (spacecraft)"
+  ],
+  "agency": "NASA/JPL",
+  "kinds": [
+   "orbiter",
+   "atmospheric-probe",
+   "flyby"
+  ],
+  "targets": [
+   {
+    "body": "Venus",
+    "role": "flyby"
+   },
+   {
+    "body": "Earth",
+    "role": "flyby"
+   },
+   {
+    "body": "951 Gaspra",
+    "role": "flyby"
+   },
+   {
+    "body": "243 Ida",
+    "role": "flyby"
+   },
+   {
+    "body": "Jupiter",
+    "role": "orbit"
+   },
+   {
+    "body": "Jupiter",
+    "role": "impact"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2003-09-21",
+  "end_reason": "deliberately plunged into Jupiter",
+  "naif_id": -77,
+  "summary_en": "NASA's Jupiter orbiter launched 18 Oct 1989 that dropped an atmospheric probe into Jupiter in Dec 1995 and studied the planet and its Galilean moons for eight years. It was deliberately sent into Jupiter's atmosphere on 21 Sep 2003.",
+  "summary_zh": "美國太空總署木星軌道器，1989年10月18日發射，1995年12月釋放探測器進入木星大氣，並對木星及其伽利略衛星進行八年研究，2003年9月21日刻意墜入木星大氣層。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Galileo_(spacecraft)",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1989-084B",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": "Horizons: Galileo -77, Galileo Probe -344 (1989-084E). Earth flybys 1990 and 1992.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1989-084B"
+  ]
+ },
+ {
+  "launch_tag": "1996-068",
+  "name_en": "Mars Pathfinder",
+  "name_zh": "火星探路者號",
+  "aliases": [
+   "Sagan Memorial Station",
+   "MPF",
+   "Sojourner"
+  ],
+  "agency": "NASA/JPL",
+  "kinds": [
+   "lander",
+   "rover",
+   "technology"
+  ],
+  "targets": [
+   {
+    "body": "Mars",
+    "role": "landing"
+   },
+   {
+    "body": "Mars",
+    "role": "rover"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1997-09-27",
+  "end_reason": "loss of contact",
+  "naif_id": -530,
+  "summary_en": "NASA lander launched 4 Dec 1996 that landed in Ares Vallis on 4 Jul 1997 and deployed the Sojourner rover, the first wheeled rover on Mars. Contact was lost on 27 Sep 1997.",
+  "summary_zh": "美國太空總署著陸器，1996年12月4日發射，1997年7月4日降落於阿瑞斯谷並釋放旅居者號火星車，是首輛在火星上行駛的輪式火星車，1997年9月27日失去聯繫。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Mars_Pathfinder",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1996-068A",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": "Horizons: -530 Mars Pathfinder (1996-068A). GCAT 1996-12-09 date is not the mission end.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1996-068A"
+  ]
+ },
+ {
+  "launch_tag": "2001-034",
+  "name_en": "Genesis",
+  "name_zh": "起源號",
+  "aliases": [
+   "Genesis SRC"
+  ],
+  "agency": "NASA/JPL",
+  "kinds": [
+   "sample-return"
+  ],
+  "targets": [
+   {
+    "body": "Sun–Earth L1",
+    "role": "orbit"
+   },
+   {
+    "body": "Earth",
+    "role": "sample-return"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2004-09-08",
+  "end_reason": "sample capsule crash-landed in Utah (parachute failure); samples partly recovered",
+  "naif_id": -47,
+  "summary_en": "NASA solar-wind sample-return mission launched 8 Aug 2001 that collected solar wind particles at Sun-Earth L1. The capsule's parachute failed and it crashed in Utah on 8 Sep 2004, though much scientifically useful material was recovered.",
+  "summary_zh": "美國太空總署太陽風樣本返回任務，2001年8月8日發射，在日地L1點收集太陽風粒子。2004年9月8日返回艙降落傘未打開而墜毀於猶他州，但仍回收大量可用樣本。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Genesis_(spacecraft)",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2001-034A",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": "Horizons: -47 bus, -47900 sample return capsule.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2001-034A"
+  ]
+ },
+ {
+  "launch_tag": "2005-029",
+  "name_en": "Mars Reconnaissance Orbiter",
+  "name_zh": "火星偵察軌道衛星",
+  "aliases": [
+   "MRO"
+  ],
+  "agency": "NASA/JPL",
+  "kinds": [
+   "orbiter",
+   "relay"
+  ],
+  "targets": [
+   {
+    "body": "Mars",
+    "role": "orbit"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "still operating",
+  "naif_id": -74,
+  "summary_en": "NASA Mars orbiter launched 12 Aug 2005 that entered Mars orbit in March 2006. It carries the HiRISE camera and other instruments, and serves as a communications relay for surface missions.",
+  "summary_zh": "美國太空總署火星軌道器，2005年8月12日發射，2006年3月進入火星軌道，搭載HiRISE高解析度相機等儀器，並為地表任務提供通訊中繼。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Mars_Reconnaissance_Orbiter",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2005-029A",
+   "official": "https://mars.nasa.gov/mro/"
+  },
+  "confidence": "high",
+  "notes": "Status assumed active from background knowledge; Horizons -74.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2005-029A"
+  ]
+ },
+ {
+  "launch_tag": "2009-026",
+  "name_en": "Herschel Space Observatory",
+  "name_zh": "赫歇爾太空望遠鏡",
+  "aliases": [
+   "Herschel",
+   "Planck (co-launched)"
+  ],
+  "agency": "ESA",
+  "kinds": [
+   "observatory"
+  ],
+  "targets": [
+   {
+    "body": "Sun–Earth L2",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2013-06-17",
+  "end_reason": "coolant exhausted; spacecraft passivated",
+  "naif_id": -486,
+  "summary_en": "ESA far-infrared and submillimetre space telescope launched 14 May 2009 with Planck on one Ariane 5, operating at Sun-Earth L2 until its liquid helium coolant ran out in April 2013. It was shut down on 17 June 2013.",
+  "summary_zh": "歐洲太空總署遠紅外線及次毫米波太空望遠鏡，2009年5月14日與普朗克衛星共乘發射，運作於日地L2點，液氦冷卻劑於2013年4月耗盡，2013年6月17日關閉。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Herschel_Space_Observatory",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2009-026A",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": "GCAT lists Planck (-489, 2009-026B) as a second component of this launch; consider a separate record. Horizons: -486.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2009-026A"
+  ]
+ },
+ {
+  "launch_tag": "2013-074",
+  "name_en": "Gaia",
+  "name_zh": "蓋亞太空望遠鏡",
+  "aliases": [
+   "Gaia (spacecraft)"
+  ],
+  "agency": "ESA",
+  "kinds": [
+   "observatory"
+  ],
+  "targets": [
+   {
+    "body": "Sun–Earth L2",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2025-03-27",
+  "end_reason": "retired and passivated after science operations",
+  "naif_id": -139479,
+  "summary_en": "ESA astrometry observatory launched 19 Dec 2013 that mapped positions, distances and motions of about two billion stars from Sun-Earth L2. Science observations ended in January 2025 and it was switched off on 27 March 2025.",
+  "summary_zh": "歐洲太空總署天體測量太空望遠鏡，2013年12月19日發射，在日地L2點測量約二十億顆恆星的位置、距離與運動，2025年1月結束科學觀測，3月27日關機。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Gaia_(spacecraft)",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2013-074A",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": "End date from background knowledge; Horizons -139479.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2013-074A"
+  ]
+ },
+ {
+  "launch_tag": "2018-065",
+  "name_en": "Parker Solar Probe",
+  "name_zh": "帕克太陽探測器",
+  "aliases": [
+   "PSP",
+   "Solar Probe Plus"
+  ],
+  "agency": "NASA/APL",
+  "kinds": [
+   "heliophysics",
+   "flyby"
+  ],
+  "targets": [
+   {
+    "body": "Venus",
+    "role": "flyby"
+   },
+   {
+    "body": "Sun",
+    "role": "observe"
+   },
+   {
+    "body": "heliocentric",
+    "role": "heliocentric"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "still operating",
+  "naif_id": -96,
+  "summary_en": "NASA probe launched 12 Aug 2018 that uses repeated Venus flybys to fly through the Sun's corona, becoming the closest human-made object to the Sun at about 6.1 million km in December 2024.",
+  "summary_zh": "美國太空總署探測器，2018年8月12日發射，藉由多次金星重力助推穿越太陽日冕，2024年12月以約610萬公里的距離成為最接近太陽的人造物體。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Parker_Solar_Probe",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2018-065A",
+   "official": "https://www.nasa.gov/content/goddard/parker-solar-probe"
+  },
+  "confidence": "high",
+  "notes": "Status assumed active from background knowledge; Horizons -96.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2018-065A"
+  ]
+ },
+ {
+  "launch_tag": "2021-093",
+  "name_en": "Lucy",
+  "name_zh": "露西號",
+  "aliases": [
+   "Lucy"
+  ],
+  "agency": "NASA/GSFC/SwRI",
+  "kinds": [
+   "flyby"
+  ],
+  "targets": [
+   {
+    "body": "152830 Dinkinesh",
+    "role": "flyby"
+   },
+   {
+    "body": "52246 Donaldjohanson",
+    "role": "flyby"
+   },
+   {
+    "body": "3548 Eurybates",
+    "role": "flyby"
+   },
+   {
+    "body": "15094 Polymele",
+    "role": "flyby"
+   },
+   {
+    "body": "11351 Leucus",
+    "role": "flyby"
+   },
+   {
+    "body": "21900 Orus",
+    "role": "flyby"
+   },
+   {
+    "body": "617 Patroclus",
+    "role": "flyby"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "still operating",
+  "naif_id": -49,
+  "summary_en": "NASA mission launched 16 Oct 2021 to visit a main-belt asteroid and several Jupiter Trojan asteroids, including the Patroclus-Menoetius binary, between 2023 and 2033.",
+  "summary_zh": "美國太空總署任務，2021年10月16日發射，於2023至2033年間造訪一顆主帶小行星與多顆木星特洛伊小行星，包括帕特羅克洛斯-墨諾提俄斯雙小行星。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Lucy_(spacecraft)",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2021-093A",
+   "official": "https://science.nasa.gov/mission/lucy/"
+  },
+  "confidence": "high",
+  "notes": "Target list and schedule from background knowledge; Horizons -49.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2021-093A"
+  ]
+ },
+ {
+  "launch_tag": "2023-137",
+  "name_en": "SLIM",
+  "name_zh": "智慧型月球著陸器",
+  "aliases": [
+   "Smart Lander for Investigating Moon",
+   "Moon Sniper",
+   "LEV-1",
+   "LEV-2"
+  ],
+  "agency": "JAXA",
+  "kinds": [
+   "lander",
+   "technology",
+   "rover"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "landing"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2024-04-28",
+  "end_reason": "final contact after surviving lunar nights; mission concluded",
+  "naif_id": -240,
+  "summary_en": "JAXA's technology demonstrator launched 6 Sep 2023 that made Japan's first lunar landing on 19 Jan 2024 with pinpoint accuracy near Shioli crater, deploying the LEV-1 and LEV-2 mini-probes. It survived several lunar nights before contact ended.",
+  "summary_zh": "日本宇宙航空研究開發機構（JAXA）技術驗證任務，2023年9月6日發射，2024年1月19日於潮汐隕石坑附近精準登月，是日本首次登月，並釋放LEV-1與LEV-2小型探測器，歷經數次月夜後結束聯繫。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Smart_Lander_for_Investigating_Moon",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2023-137D",
+   "official": "https://www.isas.jaxa.jp/en/missions/spacecraft/current/slim.html"
+  },
+  "confidence": "medium",
+  "notes": "End date from background knowledge. Horizons -240 (2023-137D). LEV-1/LEV-2 have no Horizons id.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2023-137D"
+  ]
+ },
+ {
+  "launch_tag": "2025-038",
+  "name_en": "IM-2 Athena",
+  "name_zh": "IM-2 雅典娜號",
+  "aliases": [
+   "IM-2",
+   "Athena",
+   "Athena lander",
+   "Nova-D"
+  ],
+  "agency": "Intuitive Machines (NASA CLPS)",
+  "kinds": [
+   "lander",
+   "rover"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "landing"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2025-03-07",
+  "end_reason": "tipped over on landing; batteries depleted",
+  "naif_id": null,
+  "summary_en": "Commercial lunar lander launched 27 Feb 2025 under NASA's CLPS programme. It landed near Mons Mouton in the south polar region on 6 Mar 2025 but ended up on its side, ending the mission about a day later.",
+  "summary_zh": "美國直覺機器公司的商業登月器，2025年2月27日依NASA商業月球酬載服務計畫發射，3月6日降落於南極區域蒙頓山附近但側翻，約一天後任務結束。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/IM-2",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2025-038A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Details from background knowledge. Rideshare payloads in GCAT (Lunar Trailblazer -242, Odin, Chimera GEO 1, Orbit Guard 2) and rovers (MAPP, Yaoki, Grace hopper) are separate. No Horizons entry found for IM-2.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2025-038A"
+  ]
+ }
+]

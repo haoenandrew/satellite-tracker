@@ -1,0 +1,820 @@
+[
+ {
+  "launch_tag": "1959 THE",
+  "name": "AMS Luna-3",
+  "gcat_program_name": "E-2A",
+  "launch": "1959-10-04",
+  "owner": "-",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "AMS Luna-3",
+    "jcat": "D00009",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1959-10-06T01:45",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1963-046",
+  "name": "IMP 1",
+  "gcat_program_name": "IMP A",
+  "launch": "1963-11-27",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "IMP 1",
+    "jcat": "D00040",
+    "gcat_type": "P   D",
+    "gcat_last_status": "R",
+    "gcat_last_date": "1965-11-30",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1965-042",
+  "name": "IMP 3",
+  "gcat_program_name": "IMP C",
+  "launch": "1965-05-29",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "IMP 3",
+    "jcat": "D00069",
+    "gcat_type": "P   D",
+    "gcat_last_status": "R",
+    "gcat_last_date": "1968-07-05",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1966-045",
+  "name": "Surveyor 1",
+  "gcat_program_name": "Surveyor SC-1",
+  "launch": "1966-05-30",
+  "owner": "NASA/JPL",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Surveyor 1",
+    "jcat": "D00110",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1966-06-02",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "L",
+      "L",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1967-035",
+  "name": "Surveyor 3",
+  "gcat_program_name": "Surveyor SC-3",
+  "launch": "1967-04-17",
+  "owner": "NASA/JPL",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Surveyor 3",
+    "jcat": "D00150",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1967-04-19T11:07",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "L",
+      "L",
+      "Surveyor Base"
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Surveyor 3",
+   "url": "https://en.wikipedia.org/wiki/Surveyor_3",
+   "infobox": {
+    "mission_type": "Lunar lander",
+    "operator": "NASA",
+    "manufacturer": "Hughes Aircraft",
+    "launch_date": "April 17, 1967, 07:05:01-timezone=yes&nbsp;UTC",
+    "launch_rocket": "Atlas LV-3C Centaur-D AC-12",
+    "launch_site": "Cape Canaveral, LC36B"
+   }
+  }
+ },
+ {
+  "launch_tag": "1968-001",
+  "name": "Surveyor 7",
+  "gcat_program_name": "Surveyor SC-7",
+  "launch": "1968-01-07",
+  "owner": "NASA/JPL",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Surveyor 7",
+    "jcat": "D00190",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1968-01-09",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "L",
+      "L",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Surveyor 7",
+   "url": "https://en.wikipedia.org/wiki/Surveyor_7",
+   "infobox": {
+    "mission_type": "Lunar lander",
+    "operator": "NASA",
+    "cospar_id": "1968-001A",
+    "manufacturer": "Hughes Aircraft",
+    "launch_date": "January 7, 1968, 06:30:00-timezone=yes&nbsp;UTC",
+    "launch_rocket": "Atlas SLV-3C Centaur-D AC-15",
+    "launch_site": "Cape Canaveral LC-36A",
+    "last_contact": "February 21, 1968"
+   }
+  }
+ },
+ {
+  "launch_tag": "1969-030",
+  "name": "Mariner 7",
+  "gcat_program_name": "Mariner 69-2",
+  "launch": "1969-03-27",
+  "owner": "NASA/JPL",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Mars"
+  ],
+  "components": [
+   {
+    "name": "Mariner 7",
+    "jcat": "D00240",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1969-04-01",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1970-060",
+  "name": "Venera-7",
+  "gcat_program_name": "4V-1 No. 630",
+  "launch": "1970-08-17",
+  "owner": "IKI/BABTS",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Venus"
+  ],
+  "components": [
+   {
+    "name": "Venera-7",
+    "jcat": "D00329",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1970-08-20",
+    "horizons": null,
+    "landings": [
+     [
+      "Venus",
+      "C",
+      "I",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "SA Veneri-7",
+    "jcat": "D00331",
+    "gcat_type": "PX-RD--",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "1970-08-20",
+    "horizons": null,
+    "landings": [
+     [
+      "Venus",
+      "LP",
+      "L",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Venera 7",
+   "url": "https://en.wikipedia.org/wiki/Venera_7",
+   "infobox": {
+    "mission_type": "Venus lander",
+    "operator": "Lavochkin",
+    "cospar_id": "1970-060A",
+    "manufacturer": "Lavochkin",
+    "launch_date": "17 August 1970, 05:38:22-timezone=yes&nbsp;UTC",
+    "launch_rocket": "Molniya-M",
+    "launch_site": "Baikonur 31/6",
+    "last_contact": "&nbsp;UTC",
+    "orbit_reference": "Heliocentric"
+   }
+  }
+ },
+ {
+  "launch_tag": "1971-U02",
+  "name": "Falcon",
+  "gcat_program_name": "LM 10 Ascent Stage",
+  "launch": "1971-08-02",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Falcon",
+    "jcat": "D01063",
+    "gcat_type": "PP HX",
+    "gcat_last_status": "DK",
+    "gcat_last_date": "1971-08-02T19:09",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "AV",
+      "I",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1972-073",
+  "name": "IMP 7",
+  "gcat_program_name": "IMP H",
+  "launch": "1972-09-23",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "IMP 7",
+    "jcat": "D00983",
+    "gcat_type": "P   D",
+    "gcat_last_status": "O",
+    "gcat_last_date": "",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1973-085",
+  "name": "Mariner 10",
+  "gcat_program_name": "Mariner 73J",
+  "launch": "1973-11-03",
+  "owner": "NASA/JPL",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Mercury",
+   "Venus"
+  ],
+  "components": [
+   {
+    "name": "Mariner 10",
+    "jcat": "D00516",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1973-11-05T14:00",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Mariner 10",
+   "url": "https://en.wikipedia.org/wiki/Mariner_10",
+   "infobox": {
+    "mission_type": "Planetary exploration",
+    "operator": "NASA / JPL",
+    "cospar_id": "1973-085A",
+    "manufacturer": "Jet Propulsion Laboratory",
+    "launch_date": "3 November 1973, 05:45:00-timezone=yes UTC",
+    "launch_rocket": "Atlas SLV-3D Centaur-D1A",
+    "launch_site": "Cape Canaveral, LC-36B"
+   }
+  }
+ },
+ {
+  "launch_tag": "1976-112",
+  "name": "Prognoz-5",
+  "gcat_program_name": "SO-M No. 505",
+  "launch": "1976-11-25",
+  "owner": "IKI/BABTS",
+  "state": "SU",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "Prognoz-5",
+    "jcat": "D00572",
+    "gcat_type": "P   D",
+    "gcat_last_status": "R",
+    "gcat_last_date": "1979-07-12",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1981-110",
+  "name": "Venera-14",
+  "gcat_program_name": "4V-1M No. 761",
+  "launch": "1981-11-04",
+  "owner": "IKI/BABTS",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Venus"
+  ],
+  "components": [
+   {
+    "name": "Venera-14",
+    "jcat": "D00629",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1981-11-08T16:30",
+    "horizons": null,
+    "landings": []
+   },
+   {
+    "name": "SA Veneri-14",
+    "jcat": "D00630",
+    "gcat_type": "PX-SD--",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "1981-11-08T16:30",
+    "horizons": null,
+    "landings": [
+     [
+      "Venus",
+      "LP",
+      "L",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Venera 14",
+   "url": "https://en.wikipedia.org/wiki/Venera_14",
+   "infobox": {
+    "operator": "Soviet Academy of Sciences",
+    "cospar_id": "1981-110A; 1981-110D",
+    "manufacturer": "NPO Lavochkin",
+    "launch_rocket": "Proton-K/D-1",
+    "launch_site": "Baikonur 200/39",
+    "last_contact": "lander: 5 March 1982 / carrier: 9 April 1983"
+   }
+  }
+ },
+ {
+  "launch_tag": "1988-058",
+  "name": "Fobos-1",
+  "gcat_program_name": "1F No. 101",
+  "launch": "1988-07-07",
+  "owner": "IKI/BABTS",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Mars",
+   "Phobos"
+  ],
+  "components": [
+   {
+    "name": "Fobos-1",
+    "jcat": "D00670",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1988-07-12",
+    "horizons": null,
+    "landings": []
+   },
+   {
+    "name": "DAS",
+    "jcat": "D00672",
+    "gcat_type": "PXA D",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "1988-07-12",
+    "horizons": null,
+    "landings": [
+     [
+      "Phobos",
+      "LI",
+      "F",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1995-065",
+  "name": "SOHO",
+  "gcat_program_name": "SOHO",
+  "launch": "1995-12-02",
+  "owner": "-",
+  "state": "I-ESA",
+  "bodies_from_gcat": [
+   "Sun–Earth L1"
+  ],
+  "components": [
+   {
+    "name": "SOHO",
+    "jcat": "D00717",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1995-12-23T07:50",
+    "horizons": "-21",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1999-003",
+  "name": "Stardust",
+  "gcat_program_name": "Stardust",
+  "launch": "1999-02-07",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "81P/Wild 2",
+   "9P/Tempel 1",
+   "UTTR"
+  ],
+  "components": [
+   {
+    "name": "Stardust",
+    "jcat": "D00770",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1999-02-11T03:53",
+    "horizons": "-29",
+    "landings": []
+   },
+   {
+    "name": "Sample Return Capsule",
+    "jcat": "D00772",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "1999-02-11T03:53",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Stardust (spacecraft)",
+   "url": "https://en.wikipedia.org/wiki/Stardust_(spacecraft)",
+   "infobox": {
+    "mission_type": "Sample return",
+    "operator": "NASAJPL",
+    "cospar_id": "1999-003A",
+    "manufacturer": "Lockheed Martin; University of Washington",
+    "launch_date": "7 February 1999, 21:04:15.238&nbsp;UTC",
+    "launch_rocket": "Delta II 7426-9.5; D-266",
+    "launch_site": "Cape Canaveral SLC-17",
+    "landing_date": "Capsule: 15 January 2006, 10:12&nbsp;UTC"
+   }
+  }
+ },
+ {
+  "launch_tag": "2004-006",
+  "name": "Rosetta",
+  "gcat_program_name": "Rosetta",
+  "launch": "2004-03-02",
+  "owner": "-",
+  "state": "I-ESA",
+  "bodies_from_gcat": [
+   "Mars",
+   "Steins",
+   "Lutetia",
+   "67P/Churyumov–Gerasimenko"
+  ],
+  "components": [
+   {
+    "name": "Rosetta",
+    "jcat": "D00826",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2004-03-06T22:11",
+    "horizons": "-226",
+    "landings": [
+     [
+      "67P/",
+      "LO",
+      "L",
+      "Sais"
+     ]
+    ]
+   },
+   {
+    "name": "Philae",
+    "jcat": "D00828",
+    "gcat_type": "PX  D",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "2004-03-06T22:11",
+    "horizons": null,
+    "landings": [
+     [
+      "67P/",
+      "LI",
+      "L",
+      "Agilkia"
+     ],
+     [
+      "67P/",
+      "LI",
+      "L",
+      "Abydos"
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Rosetta (spacecraft)",
+   "url": "https://en.wikipedia.org/wiki/Rosetta_(spacecraft)",
+   "infobox": {
+    "mission_type": "Comet orbiter/lander",
+    "operator": "ESA",
+    "cospar_id": "2004-006A",
+    "manufacturer": "Astrium",
+    "launch_date": "2 March 2004, 07:17:51&nbsp;UTC",
+    "launch_rocket": "Ariane 5G+ V-158",
+    "launch_site": "Kourou ELA-3",
+    "last_contact": "&nbsp;UTC&nbsp;SCET"
+   }
+  }
+ },
+ {
+  "launch_tag": "2008-051",
+  "name": "IBEX",
+  "gcat_program_name": "IBEX",
+  "launch": "2008-10-19",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "IBEX",
+    "jcat": "D00870",
+    "gcat_type": "P   D",
+    "gcat_last_status": "O",
+    "gcat_last_date": "",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "2013-060",
+  "name": "Mars Orbiter Mission",
+  "gcat_program_name": "Mars Orbiter Spacecraft",
+  "launch": "2013-11-05",
+  "owner": "-",
+  "state": "IN",
+  "bodies_from_gcat": [
+   "Mars"
+  ],
+  "components": [
+   {
+    "name": "Mars Orbiter Mission",
+    "jcat": "D00930",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2013-12-05T20:56",
+    "horizons": "-3",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Mars Orbiter Mission",
+   "url": "https://en.wikipedia.org/wiki/Mars_Orbiter_Mission",
+   "infobox": {
+    "mission_type": "Mars orbiter",
+    "operator": "ISRO",
+    "cospar_id": "2013-060A",
+    "manufacturer": "U. R. Rao Satellite Centre",
+    "launch_date": "5 November 2013, 09:08&nbsp;UTC (14:38 IST)",
+    "launch_rocket": "PSLV-XL C25",
+    "launch_site": "Satish Dhawan Space Centre, FLP",
+    "last_contact": "April 2022"
+   }
+  }
+ },
+ {
+  "launch_tag": "2018-038",
+  "name": "TESS",
+  "gcat_program_name": "TESS",
+  "launch": "2018-04-18",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "TESS",
+    "jcat": "D00995",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2018-05-16T12:19",
+    "horizons": "-95",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "2020-052",
+  "name": "Perseverance",
+  "gcat_program_name": "Mars 2020 Rover",
+  "launch": "2020-07-30",
+  "owner": "NASA/JPL",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Mars",
+   "Jezero"
+  ],
+  "components": [
+   {
+    "name": "Perseverance",
+    "jcat": "D01038",
+    "gcat_type": "P  LD",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "2020-08-03T19:00",
+    "horizons": "-168",
+    "landings": [
+     [
+      "Mars",
+      "RO",
+      "LC",
+      "Octavia E. Butler Landing"
+     ]
+    ]
+   },
+   {
+    "name": "Ingenuity",
+    "jcat": "D01043",
+    "gcat_type": "P",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "2020-08-03T19:00",
+    "horizons": "-168",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Perseverance (rover)",
+   "url": "https://en.wikipedia.org/wiki/Perseverance_(rover)",
+   "infobox": {
+    "manufacturer": "Jet Propulsion Laboratory"
+   }
+  }
+ },
+ {
+  "launch_tag": "2023-098",
+  "name": "Chandrayaan-3 PM",
+  "gcat_program_name": "Chandrayaan-3 Orbiter",
+  "launch": "2023-07-14",
+  "owner": "-",
+  "state": "IN",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Chandrayaan-3 PM",
+    "jcat": "D01125",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2023-08-04T20:40",
+    "horizons": null,
+    "landings": []
+   },
+   {
+    "name": "Chandrayaan-3",
+    "jcat": "D01126",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "2023-08-04T20:40",
+    "horizons": "-158",
+    "landings": [
+     [
+      "Luna",
+      "L",
+      "L",
+      "Statio Shiv Shakti"
+     ]
+    ]
+   },
+   {
+    "name": "Pragyan",
+    "jcat": "D01127",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "2023-08-04T20:40",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "RO",
+      "LC",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "2024-180",
+  "name": "HERA",
+  "gcat_program_name": "HERA",
+  "launch": "2024-10-07",
+  "owner": "-",
+  "state": "I-ESA",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "HERA",
+    "jcat": "D01170",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2024-10-10T15:15",
+    "horizons": "-91",
+    "landings": []
+   },
+   {
+    "name": "Juventas",
+    "jcat": "D01172",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "2024-10-10T15:15",
+    "horizons": null,
+    "landings": []
+   },
+   {
+    "name": "Milani",
+    "jcat": "D01173",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "2024-10-10T15:15",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ }
+]

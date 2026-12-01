@@ -1,0 +1,854 @@
+[
+ {
+  "launch_tag": "1961 GAM",
+  "name": "AMS Venera",
+  "gcat_program_name": "1VA No. 2",
+  "launch": "1961-02-12",
+  "owner": "-",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Venus"
+  ],
+  "components": [
+   {
+    "name": "AMS Venera",
+    "jcat": "D00016",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1961-02-14T19:00",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1964-040",
+  "name": "Vela 2A",
+  "gcat_program_name": "Vela 2A",
+  "launch": "1964-07-17",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "Vela 2A",
+    "jcat": "D00415",
+    "gcat_type": "P   D",
+    "gcat_last_status": "O",
+    "gcat_last_date": "",
+    "horizons": null,
+    "landings": []
+   },
+   {
+    "name": "Vela 2B",
+    "jcat": "D00227",
+    "gcat_type": "P   D",
+    "gcat_last_status": "O",
+    "gcat_last_date": "",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1965-058",
+  "name": "Vela 3A",
+  "gcat_program_name": "Vela 3A",
+  "launch": "1965-07-20",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "Vela 3A",
+    "jcat": "D00416",
+    "gcat_type": "P   D",
+    "gcat_last_status": "O",
+    "gcat_last_date": "",
+    "horizons": null,
+    "landings": []
+   },
+   {
+    "name": "Vela 3B",
+    "jcat": "D00284",
+    "gcat_type": "P   D",
+    "gcat_last_status": "O",
+    "gcat_last_date": "",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1966-075",
+  "name": "Pioneer 7",
+  "gcat_program_name": "Pioneer B",
+  "launch": "1966-08-17",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "Pioneer 7",
+    "jcat": "D00122",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1966-08-26",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1967-051",
+  "name": "IMP 4",
+  "gcat_program_name": "IMP F",
+  "launch": "1967-05-24",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "IMP 4",
+    "jcat": "D00156",
+    "gcat_type": "P   D",
+    "gcat_last_status": "R",
+    "gcat_last_date": "1969-05-04",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1968-027",
+  "name": "Luna-14",
+  "gcat_program_name": "E-6LS No. 113",
+  "launch": "1968-04-07",
+  "owner": "IKI/BABTS",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Luna-14",
+    "jcat": "D00199",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1968-04-10",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "O",
+      "R",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1969-053",
+  "name": "IMP 5",
+  "gcat_program_name": "IMP G",
+  "launch": "1969-06-21",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "IMP 5",
+    "jcat": "D00254",
+    "gcat_type": "P   D",
+    "gcat_last_status": "R",
+    "gcat_last_date": "1972-12-23",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1970-088",
+  "name": "Zond-8",
+  "gcat_program_name": "L-1 No. 14",
+  "launch": "1970-10-20",
+  "owner": "Central KB for Experimental Machine Building",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Zond-8",
+    "jcat": "D00339",
+    "gcat_type": "PP HD",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1970-10-23",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1972-005",
+  "name": "HEOS 2",
+  "gcat_program_name": "HEOS A2",
+  "launch": "1972-01-31",
+  "owner": "European Space Research Organization",
+  "state": "I-ESRO",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "HEOS 2",
+    "jcat": "D00421",
+    "gcat_type": "P   D",
+    "gcat_last_status": "R",
+    "gcat_last_date": "1974-08-02",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1973-001",
+  "name": "Luna-21",
+  "gcat_program_name": "E-8 No. 204",
+  "launch": "1973-01-08",
+  "owner": "IKI/BABTS",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Luna-21",
+    "jcat": "D00482",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1973-01-12",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "L",
+      "L",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "Lunokhod-2",
+    "jcat": "D00486",
+    "gcat_type": "PX-LD--",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "1973-01-12",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "RO",
+      "LC",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Luna 21",
+   "url": "https://en.wikipedia.org/wiki/Luna_21",
+   "infobox": {
+    "mission_type": "Planetary Science",
+    "operator": "Soviet space program",
+    "cospar_id": "1973-001A",
+    "manufacturer": "GSMZ Lavochkin",
+    "launch_date": "1973-01-08-06-55-38-7=Z-df=yes",
+    "launch_rocket": "Proton-K/D",
+    "launch_site": "Baikonur 81/23"
+   }
+  }
+ },
+ {
+  "launch_tag": "1974-097",
+  "name": "Helios 1",
+  "gcat_program_name": "Helios 1",
+  "launch": "1974-12-10",
+  "owner": "-",
+  "state": "D",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "Helios 1",
+    "jcat": "D00528",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1974-12-12T03:21",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1977-093",
+  "name": "Prognoz-6",
+  "gcat_program_name": "SO-M No. 506",
+  "launch": "1977-09-22",
+  "owner": "IKI/BABTS",
+  "state": "SU",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "Prognoz-6",
+    "jcat": "D00582",
+    "gcat_type": "P   D",
+    "gcat_last_status": "R",
+    "gcat_last_date": "2019-01-16T11:44",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1983-053",
+  "name": "Venera-15",
+  "gcat_program_name": "4V-2 No. 860",
+  "launch": "1983-06-02",
+  "owner": "IKI/NPOL",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Venus"
+  ],
+  "components": [
+   {
+    "name": "Venera-15",
+    "jcat": "D00640",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1983-06-08T06:15",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1989-084",
+  "name": "Galileo",
+  "gcat_program_name": "Galileo",
+  "launch": "1989-10-18",
+  "owner": "NASA/JPL",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Venus",
+   "Jupiter",
+   "Io",
+   "Ganymede",
+   "Callisto",
+   "Europa",
+   "(951) Gaspra",
+   "(243) Ida"
+  ],
+  "components": [
+   {
+    "name": "Galileo",
+    "jcat": "D00680",
+    "gcat_type": "P --DS-",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1989-10-23T04:10",
+    "horizons": "-77",
+    "landings": [
+     [
+      "Jupiter",
+      "O",
+      "I",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "Galileo Probe",
+    "jcat": "D00683",
+    "gcat_type": "PX RD",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "1989-10-23T04:10",
+    "horizons": "-344",
+    "landings": [
+     [
+      "Jupiter",
+      "P",
+      "I",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Galileo (spacecraft)",
+   "url": "https://en.wikipedia.org/wiki/Galileo_(spacecraft)",
+   "infobox": {
+    "mission_type": "Jupiter orbiter",
+    "operator": "NASA",
+    "cospar_id": "1989-084B",
+    "launch_date": "October 18, 1989, 16:53:40&nbsp;UTC",
+    "launch_rocket": "STS-34/IUS",
+    "launch_site": "Kennedy LC-39B",
+    "decay_date": "UTC"
+   }
+  }
+ },
+ {
+  "launch_tag": "1996-068",
+  "name": "Sagan Memorial Station",
+  "gcat_program_name": "MPF Lander",
+  "launch": "1996-12-04",
+  "owner": "NASA/JPL",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Mars"
+  ],
+  "components": [
+   {
+    "name": "Sagan Memorial Station",
+    "jcat": "D00727",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "1996-12-09T09:40",
+    "horizons": null,
+    "landings": [
+     [
+      "Mars",
+      "LA",
+      "L",
+      "Sagan Memorial Station"
+     ]
+    ]
+   },
+   {
+    "name": "MPF Cruise Stage",
+    "jcat": "D00729",
+    "gcat_type": "PX-SD--",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1996-12-09T09:40",
+    "horizons": null,
+    "landings": [
+     [
+      "Mars",
+      "C",
+      "I",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "Sojourner",
+    "jcat": "D00734",
+    "gcat_type": "PX-LD--",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "1996-12-09T09:40",
+    "horizons": null,
+    "landings": [
+     [
+      "Mars",
+      "RO",
+      "LC",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "2001-034",
+  "name": "Genesis",
+  "gcat_program_name": "Genesis",
+  "launch": "2001-08-08",
+  "owner": "NASA/JPL",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Sun–Earth L1",
+   "Sun–Earth L2",
+   "UTTR"
+  ],
+  "components": [
+   {
+    "name": "Genesis",
+    "jcat": "D00782",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2001-08-29T01:00",
+    "horizons": "-47",
+    "landings": []
+   },
+   {
+    "name": "Genesis SRC",
+    "jcat": "D00784",
+    "gcat_type": "PX-RD-U",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "2001-08-29T01:00",
+    "horizons": "-47900",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Genesis (spacecraft)",
+   "url": "https://en.wikipedia.org/wiki/Genesis_(spacecraft)",
+   "infobox": {
+    "mission_type": "Sample-return mission",
+    "operator": "NASAJPL",
+    "cospar_id": "2001-034A",
+    "manufacturer": "Lockheed Martin Space Systems",
+    "launch_date": "August 8, 2001, 16:13:40&nbsp;UTC ; <small>( ago)</small>",
+    "launch_rocket": "Delta II 7326-9.5 (D287)",
+    "launch_site": "Cape Canaveral SLC-17A",
+    "landing_date": "September 8, 2004, 15:58&nbsp;UTC ; <small>( ago)</small>"
+   }
+  }
+ },
+ {
+  "launch_tag": "2005-029",
+  "name": "Mars Reconnaissance Orbiter",
+  "gcat_program_name": "MRO",
+  "launch": "2005-08-12",
+  "owner": "NASA/JPL",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Mars"
+  ],
+  "components": [
+   {
+    "name": "Mars Reconnaissance Orbiter",
+    "jcat": "D00839",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2005-08-16T13:30",
+    "horizons": "-74",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Mars Reconnaissance Orbiter",
+   "url": "https://en.wikipedia.org/wiki/Mars_Reconnaissance_Orbiter",
+   "infobox": {
+    "mission_type": "Mars orbiter",
+    "operator": "NASAJet Propulsion Laboratory",
+    "cospar_id": "2005-029A",
+    "manufacturer": "Lockheed MartinUniversity of ArizonaApplied Physics LaboratoryItalian Space AgencyMalin Space Science Systems",
+    "launch_date": "August 12, 2005, 11:43:00-timezone=yes&nbsp;UTC",
+    "launch_rocket": "Atlas V 401",
+    "launch_site": "Cape Canaveral SLC-41",
+    "orbit_reference": "Areocentric"
+   }
+  }
+ },
+ {
+  "launch_tag": "2009-026",
+  "name": "Herschel",
+  "gcat_program_name": "Herschel",
+  "launch": "2009-05-14",
+  "owner": "-",
+  "state": "I-ESA",
+  "bodies_from_gcat": [
+   "Sun–Earth L2"
+  ],
+  "components": [
+   {
+    "name": "Herschel",
+    "jcat": "D00879",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2009-06-05T04:55",
+    "horizons": "-486",
+    "landings": []
+   },
+   {
+    "name": "Planck",
+    "jcat": "D00880",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2009-06-09T20:41",
+    "horizons": "-489",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "2013-074",
+  "name": "Gaia",
+  "gcat_program_name": "Gaia",
+  "launch": "2013-12-19",
+  "owner": "-",
+  "state": "I-ESA",
+  "bodies_from_gcat": [
+   "Sun–Earth L2"
+  ],
+  "components": [
+   {
+    "name": "Gaia",
+    "jcat": "D00937",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2014-01-13T02:34",
+    "horizons": "-139479",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Gaia (spacecraft)",
+   "url": "https://en.wikipedia.org/wiki/Gaia_(spacecraft)",
+   "infobox": {
+    "operator": "ESA",
+    "cospar_id": "2013-074A",
+    "launch_rocket": "Soyuz ST-B/Fregat-MT",
+    "launch_site": "Kourou ELS",
+    "orbit_reference": "Sun–Earth L<sub>2</sub>"
+   }
+  }
+ },
+ {
+  "launch_tag": "2018-065",
+  "name": "Parker Solar Probe",
+  "gcat_program_name": "Parker Solar Probe",
+  "launch": "2018-08-12",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Venus"
+  ],
+  "components": [
+   {
+    "name": "Parker Solar Probe",
+    "jcat": "D01008",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2018-08-13T17:31",
+    "horizons": "-96",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Parker Solar Probe",
+   "url": "https://en.wikipedia.org/wiki/Parker_Solar_Probe",
+   "infobox": {
+    "mission_type": "Heliophysics",
+    "manufacturer": "Applied Physics Laboratory",
+    "launch_date": "12 August 2018, 07:31UTC",
+    "launch_rocket": "Delta IV Heavy / Star48BV",
+    "launch_site": "Cape Canaveral, SLC37",
+    "orbit_reference": "Heliocentric orbit"
+   }
+  }
+ },
+ {
+  "launch_tag": "2021-093",
+  "name": "Lucy",
+  "gcat_program_name": "Lucy",
+  "launch": "2021-10-16",
+  "owner": "GSFC/SWRI",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Sun"
+  ],
+  "components": [
+   {
+    "name": "Lucy",
+    "jcat": "D01087",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2021-10-19T12:50",
+    "horizons": "-49",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "2023-137",
+  "name": "SLIM",
+  "gcat_program_name": "SLIM",
+  "launch": "2023-09-06",
+  "owner": "JAXA/ISASJ",
+  "state": "J",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "SLIM",
+    "jcat": "D01131",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2023-10-03T12:17",
+    "horizons": "-240",
+    "landings": [
+     [
+      "Luna",
+      "L",
+      "L",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "LEV-1",
+    "jcat": "D01132",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "2023-10-03T12:17",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "RO",
+      "LC",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "LEV-2",
+    "jcat": "D01133",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "2023-10-03T12:17",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "RO",
+      "LC",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "2025-038",
+  "name": "IM-2 Athena",
+  "gcat_program_name": "IM-2",
+  "launch": "2025-02-27",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon",
+   "Mons Mouton"
+  ],
+  "components": [
+   {
+    "name": "IM-2 Athena",
+    "jcat": "D01180",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2025-03-02T18:30",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "L",
+      "L",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "Chimera GEO 1",
+    "jcat": "D01183",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2025-03-02T18:30",
+    "horizons": null,
+    "landings": []
+   },
+   {
+    "name": "Lunar Trailblazer",
+    "jcat": "D01182",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2025-03-02T18:37",
+    "horizons": "-242",
+    "landings": []
+   },
+   {
+    "name": "Odin",
+    "jcat": "D01181",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2025-03-02T18:44",
+    "horizons": "-10001001",
+    "landings": []
+   },
+   {
+    "name": "Grace",
+    "jcat": "D01186",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "2025-03-02T18:30",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "RO",
+      "LC",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "Orbit Guard 2",
+    "jcat": "D01197",
+    "gcat_type": "P F D",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "2025-03-02T19:05",
+    "horizons": null,
+    "landings": []
+   },
+   {
+    "name": "MAPP",
+    "jcat": "D01187",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "2025-03-02T18:30",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "RO",
+      "LC",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "Yaoki",
+    "jcat": "D01188",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "2025-03-02T18:30",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "RO",
+      "LC",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ }
+]

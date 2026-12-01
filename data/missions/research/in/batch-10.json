@@ -1,0 +1,853 @@
+[
+ {
+  "launch_tag": "1962 MU",
+  "name": "Ranger 4",
+  "gcat_program_name": "Ranger 4",
+  "launch": "1962-04-23",
+  "owner": "NASA/JPL",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Ranger 4",
+    "jcat": "D00024",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1962-04-26",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "C",
+      "I",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "Ranger Capsule 13",
+    "jcat": "D00026",
+    "gcat_type": "PXARD--",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "1962-04-26",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "LI",
+      "I",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Ranger 4",
+   "url": "https://en.wikipedia.org/wiki/Ranger_4",
+   "infobox": {
+    "mission_type": "Lunar impactor",
+    "operator": "NASA",
+    "cospar_id": "1962-012A",
+    "manufacturer": "Jet Propulsion Laboratory",
+    "launch_date": "April 23, 1962, 20:50:00-timezone=yes&nbsp;UTC",
+    "launch_rocket": "Atlas LV-3 Agena-B",
+    "launch_site": "Cape Canaveral LC-12"
+   }
+  }
+ },
+ {
+  "launch_tag": "1964-073",
+  "name": "Mariner 3",
+  "gcat_program_name": "Mariner C-2",
+  "launch": "1964-11-05",
+  "owner": "NASA/JPL",
+  "state": "US",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "Mariner 3",
+    "jcat": "D00055",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1964-11-13T01:00",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Mariner 3",
+   "url": "https://en.wikipedia.org/wiki/Mariner_3",
+   "infobox": {
+    "mission_type": "Mars flyby",
+    "operator": "NASA / JPL",
+    "cospar_id": "1964-073A",
+    "manufacturer": "Jet Propulsion Laboratory",
+    "launch_date": "November 5, 1964, 19:22:05-timezone=yes&nbsp;UTC",
+    "launch_rocket": "Atlas LV-3 Agena-D",
+    "launch_site": "Cape Canaveral LC-13",
+    "orbit_reference": "Heliocentric"
+   }
+  }
+ },
+ {
+  "launch_tag": "1965-091",
+  "name": "Venera-2",
+  "gcat_program_name": "3MV-4 No. 4",
+  "launch": "1965-11-12",
+  "owner": "-",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Venus"
+  ],
+  "components": [
+   {
+    "name": "Venera-2",
+    "jcat": "D00088",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1965-11-13",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1966-094",
+  "name": "Luna-12",
+  "gcat_program_name": "E-6LF No. 102",
+  "launch": "1966-10-22",
+  "owner": "IKI/BABTS",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Luna-12",
+    "jcat": "D00132",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1966-10-25",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1967-068",
+  "name": "Surveyor 4",
+  "gcat_program_name": "Surveyor SC-4",
+  "launch": "1967-07-14",
+  "owner": "NASA/JPL",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Surveyor 4",
+    "jcat": "D00166",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1967-07-16",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "L",
+      "I",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1968-101",
+  "name": "Zond-6",
+  "gcat_program_name": "L-1 No. 12L",
+  "launch": "1968-11-10",
+  "owner": "Central KB for Experimental Machine Building",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Zond-6",
+    "jcat": "D00208",
+    "gcat_type": "PP HD",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1968-11-13",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Zond 6",
+   "url": "https://en.wikipedia.org/wiki/Zond_6",
+   "infobox": {
+    "mission_type": "Planetary Science",
+    "operator": "Lavochkin",
+    "cospar_id": "1968-101A",
+    "manufacturer": "NPO Energia Company",
+    "launch_date": "df=yes-1968-11-10-19-11-31-7=Z",
+    "launch_rocket": "Proton-K/11S824",
+    "launch_site": "Baikonur 81/26",
+    "landing_date": "df=yes-1968-11-17 14:10 UT"
+   }
+  }
+ },
+ {
+  "launch_tag": "1969-U01",
+  "name": "Eagle",
+  "gcat_program_name": "LM 5 Ascent Stage",
+  "launch": "1969-07-21",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Eagle",
+    "jcat": "D01052",
+    "gcat_type": "PP HX",
+    "gcat_last_status": "DK",
+    "gcat_last_date": "1969-07-21T21:35",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "AV",
+      "R",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1971-U01",
+  "name": "Antares",
+  "gcat_program_name": "LM 8 Ascent Stage",
+  "launch": "1971-02-06",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Antares",
+    "jcat": "D01060",
+    "gcat_type": "PP HX",
+    "gcat_last_status": "DK",
+    "gcat_last_date": "1971-02-06T20:35",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "AV",
+      "I",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1972-012",
+  "name": "Pioneer 10",
+  "gcat_program_name": "Pioneer F",
+  "launch": "1972-03-03",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Jupiter",
+   "Solar-system escape"
+  ],
+  "components": [
+   {
+    "name": "Pioneer 10",
+    "jcat": "D00431",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1972-03-04T22:45",
+    "horizons": "-23",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Pioneer 10",
+   "url": "https://en.wikipedia.org/wiki/Pioneer_10",
+   "infobox": {
+    "mission_type": "Planetary / Heliosphere exploration",
+    "operator": "NASA / Ames",
+    "cospar_id": "1972-012A",
+    "manufacturer": "TRW",
+    "launch_date": "1972-03-03, 01:49:04 UTC",
+    "launch_site": "Cape Canaveral LC-36A",
+    "last_contact": "April 27, 2002; <small>Last telemetry</small>; January 23, 2003; <small>Last signal received</small>"
+   }
+  }
+ },
+ {
+  "launch_tag": "1973-039",
+  "name": "RAE 2",
+  "gcat_program_name": "RAE B",
+  "launch": "1973-06-10",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "RAE 2",
+    "jcat": "D00492",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1973-06-13T06:00",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1975-075",
+  "name": "Viking Orbiter 1",
+  "gcat_program_name": "Viking Orbiter 1",
+  "launch": "1975-08-20",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Mars"
+  ],
+  "components": [
+   {
+    "name": "Viking Orbiter 1",
+    "jcat": "D00544",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1975-08-24T12:20",
+    "horizons": null,
+    "landings": []
+   },
+   {
+    "name": "Viking Lander 1",
+    "jcat": "D00545",
+    "gcat_type": "P  LD",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "1975-08-24T12:20",
+    "horizons": null,
+    "landings": [
+     [
+      "Mars",
+      "L",
+      "L",
+      "Mutch Memorial Station"
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1978-079",
+  "name": "ISEE 3",
+  "gcat_program_name": "ISEE C",
+  "launch": "1978-08-12",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon",
+   "Sun–Earth L1",
+   "Sun–Earth L2"
+  ],
+  "components": [
+   {
+    "name": "ISEE 3",
+    "jcat": "D00604",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1978-11-20",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1984-125",
+  "name": "Vega-1",
+  "gcat_program_name": "5VK No. 901",
+  "launch": "1984-12-15",
+  "owner": "IKI/BABTS",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Venus"
+  ],
+  "components": [
+   {
+    "name": "Vega-1",
+    "jcat": "D00650",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1984-12-20T17:30",
+    "horizons": null,
+    "landings": []
+   },
+   {
+    "name": "SA Vega-1",
+    "jcat": "D00652",
+    "gcat_type": "PX-SD--",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "1984-12-20T17:30",
+    "horizons": null,
+    "landings": [
+     [
+      "Venus",
+      "LP",
+      "L",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "AZ Vega-1",
+    "jcat": "D00653",
+    "gcat_type": "PX-SD--",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "1984-12-20T17:30",
+    "horizons": null,
+    "landings": [
+     [
+      "Venus",
+      "AX",
+      "I",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1990-090",
+  "name": "Ulysses",
+  "gcat_program_name": "Ulysses",
+  "launch": "1990-10-06",
+  "owner": "-",
+  "state": "I-ESA",
+  "bodies_from_gcat": [
+   "Jupiter"
+  ],
+  "components": [
+   {
+    "name": "Ulysses",
+    "jcat": "D00697",
+    "gcat_type": "P --DS-",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1990-10-08T07:13",
+    "horizons": "-55",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Ulysses (spacecraft)",
+   "url": "https://en.wikipedia.org/wiki/Ulysses_(spacecraft)",
+   "infobox": {
+    "mission_type": "High-inclination solar orbiter",
+    "operator": "NASA / ESA",
+    "cospar_id": "1990-090B",
+    "manufacturer": "Astrium GmbH, Friedrichshafen; (formerly Dornier Systems)",
+    "launch_date": "6 October 1990, 11:47:16 UTC",
+    "launch_rocket": "Space Shuttle Discovery (STS-41) with Inertial Upper Stage and PAM-S",
+    "launch_site": "Kennedy Space Center, LC-39B",
+    "orbit_reference": "Heliocentric orbit"
+   }
+  }
+ },
+ {
+  "launch_tag": "1997-086",
+  "name": "HGS-1",
+  "gcat_program_name": "Asiasat 3",
+  "launch": "1997-12-24",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "HGS-1",
+    "jcat": "D00750",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1998-05-12",
+    "horizons": "-125126",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "2003-019",
+  "name": "Hayabusa",
+  "gcat_program_name": "MUSES C",
+  "launch": "2003-05-09",
+  "owner": "Institute of Space and Astronautical Sci",
+  "state": "J",
+  "bodies_from_gcat": [
+   "Itokawa",
+   "Woomera"
+  ],
+  "components": [
+   {
+    "name": "Hayabusa",
+    "jcat": "D00793",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2003-05-13T22:00",
+    "horizons": "-130",
+    "landings": [
+     [
+      "Itokawa",
+      "L",
+      "L",
+      ""
+     ],
+     [
+      "Itokawa",
+      "L",
+      "L",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "Minerva",
+    "jcat": "D00797",
+    "gcat_type": "PX-RD--",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "2003-05-13T22:00",
+    "horizons": null,
+    "landings": [
+     [
+      "Itokawa",
+      "RO",
+      "LC",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "Hayabusa Return Capsule",
+    "jcat": "D00801",
+    "gcat_type": "PX RD",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "2003-05-13T22:00",
+    "horizons": "-130",
+    "landings": [
+     [
+      "Itokawa",
+      "C",
+      "LC",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Hayabusa",
+   "url": "https://en.wikipedia.org/wiki/Hayabusa",
+   "infobox": {
+    "mission_type": "sample return",
+    "operator": "JAXA",
+    "cospar_id": "2003-019A",
+    "launch_date": "2003-05-09-04-29-25-7=Z-df=y",
+    "launch_rocket": "M-V",
+    "launch_site": "Uchinoura Space Center",
+    "last_contact": "Minerva: 12 November 2005",
+    "decay_date": "spacecraft: 13 June 2010",
+    "landing_date": "sample capsule: 2010-06-13-df=y 14:12 UT"
+   }
+  }
+ },
+ {
+  "launch_tag": "2006-047",
+  "name": "STEREO A",
+  "gcat_program_name": "STEREO Ahead",
+  "launch": "2006-10-26",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "STEREO A",
+    "jcat": "D00848",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2006-12-15T04:35",
+    "horizons": "-234900",
+    "landings": []
+   },
+   {
+    "name": "STEREO B",
+    "jcat": "D00849",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2006-12-15T04:01",
+    "horizons": "-234900",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "2010-050",
+  "name": "Chang'e-2",
+  "gcat_program_name": "chang'e erhao weixing",
+  "launch": "2010-10-01",
+  "owner": "China Aerospace Corp",
+  "state": "CN",
+  "bodies_from_gcat": [
+   "Moon",
+   "Sun–Earth L2",
+   "Toutatis"
+  ],
+  "components": [
+   {
+    "name": "Chang'e-2",
+    "jcat": "D00902",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2010-10-05T22:00",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Chang'e 2",
+   "url": "https://en.wikipedia.org/wiki/Chang%27e_2",
+   "infobox": {
+    "mission_type": "Lunar orbiter; Asteroid flyby; Technology demonstration",
+    "operator": "CNSA",
+    "cospar_id": "2010-050A",
+    "launch_date": "1 October 2010, 10:59-timezone=yes&nbsp;UTC",
+    "launch_rocket": "Chang Zheng 3C",
+    "launch_site": "Xichang LC-2",
+    "last_contact": "2014",
+    "orbit_reference": "Heliocentric"
+   }
+  }
+ },
+ {
+  "launch_tag": "2015-007",
+  "name": "DSCOVR",
+  "gcat_program_name": "Deep Space Climate Obsy.",
+  "launch": "2015-02-11",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Sun–Earth L1"
+  ],
+  "components": [
+   {
+    "name": "DSCOVR",
+    "jcat": "D00965",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2015-03-04T08:52",
+    "horizons": "-78",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "2019-009",
+  "name": "B'reshit",
+  "gcat_program_name": "Beresheet",
+  "launch": "2019-02-22",
+  "owner": "-",
+  "state": "IL",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "B'reshit",
+    "jcat": "D01020",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2019-04-03T21:00",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "L",
+      "I",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Beresheet",
+   "url": "https://en.wikipedia.org/wiki/Beresheet",
+   "infobox": {
+    "mission_type": "Technology demonstration",
+    "operator": "Israel Aerospace Industries and SpaceIL",
+    "cospar_id": "2019-009B",
+    "manufacturer": "SpaceIL and Israel Aerospace Industries",
+    "launch_date": "22 February 2019, 01:45 UTC",
+    "launch_rocket": "Falcon 9 B5",
+    "launch_site": "CCAFS, SLC-40"
+   }
+  }
+ },
+ {
+  "launch_tag": "2022-070",
+  "name": "CAPSTONE",
+  "gcat_program_name": "CAPSTONE",
+  "launch": "2022-06-28",
+  "owner": "ADVSP/ARC",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon",
+   "Sun–Earth L1"
+  ],
+  "components": [
+   {
+    "name": "CAPSTONE",
+    "jcat": "D01095",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2022-08",
+    "horizons": "-1176",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "CAPSTONE",
+   "url": "https://en.wikipedia.org/wiki/CAPSTONE",
+   "infobox": {
+    "mission_type": "Technology demonstration",
+    "operator": "Advanced Space",
+    "manufacturer": "Advanced Space (management); Tyvak Nano-Satellite Systems (bus); Stellar Exploration, Inc (propulsion)",
+    "launch_date": "28 June 2022, 09:55 UTC",
+    "launch_rocket": "Electron/Photon HyperCurie",
+    "launch_site": "Mahia, LC-1B"
+   }
+  }
+ },
+ {
+  "launch_tag": "2024-030",
+  "name": "IM-1",
+  "gcat_program_name": "Odysseus",
+  "launch": "2024-02-15",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "IM-1",
+    "jcat": "D01149",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2024-02-20T20:14",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "L",
+      "L",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "EagleCam",
+    "jcat": "D01151",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "2024-02-20T20:14",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "C",
+      "LC",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "IM-1",
+   "url": "https://en.wikipedia.org/wiki/IM-1",
+   "infobox": {
+    "mission_type": "Lunar landing",
+    "operator": "Intuitive Machines",
+    "manufacturer": "Intuitive Machines",
+    "launch_date": "February 15, 2024, 06:05:37-timezone=yes&nbsp;UTC (1:05:37&nbsp;am&nbsp;EST)",
+    "launch_rocket": "Falcon 9 Block 5 (B106018), Flight&nbsp;299",
+    "launch_site": "Kennedy, LC-39A",
+    "last_contact": "February 29, 2024"
+   }
+  }
+ },
+ {
+  "launch_tag": "2025-260",
+  "name": "Viasat CPS Demo",
+  "gcat_program_name": "Viasat CPS Demo",
+  "launch": "2025-11-13",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "Viasat CPS Demo",
+    "jcat": "D01201",
+    "gcat_type": "PXA",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "2025-11-28T12:00",
+    "horizons": null,
+    "landings": []
+   },
+   {
+    "name": "ESCAPADE Blue",
+    "jcat": "D01198",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2026-11-12T11:30",
+    "horizons": "-9901495",
+    "landings": []
+   },
+   {
+    "name": "ESCAPADE Gold",
+    "jcat": "D01199",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2026-11-14T09:40",
+    "horizons": "-9901495",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ }
+]

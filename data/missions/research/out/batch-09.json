@@ -1,0 +1,979 @@
+[
+ {
+  "launch_tag": "1962 ALP",
+  "name_en": "Ranger 3",
+  "name_zh": "遊騎兵3號",
+  "aliases": [
+   "Ranger 3",
+   "NASA P-34"
+  ],
+  "agency": "NASA/JPL",
+  "kinds": [
+   "impactor"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "failed-to-reach"
+   },
+   {
+    "body": "heliocentric",
+    "role": "heliocentric"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1962-01-28",
+  "end_reason": "missed the Moon; last data transmitted",
+  "naif_id": null,
+  "summary_en": "Ranger 3 was meant to impact the Moon and deploy a seismometer capsule, but a launch-vehicle guidance error sent it past the Moon (about 36,800 km) into heliocentric orbit.",
+  "summary_zh": "遊騎兵3號原定撞擊月球並釋放地震儀艙，但因發射導引誤差而錯過月球，進入繞日軌道。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Ranger_3",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/遊騎兵3號",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1962-001A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Chinese name and exact miss distance from memory; not verified on zh wiki. No Horizons entry.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Ranger_3",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1962-001A"
+  ]
+ },
+ {
+  "launch_tag": "1964-054",
+  "name_en": "OGO 1",
+  "name_zh": "軌道地球物理觀測衛星1號",
+  "aliases": [
+   "OGO 1",
+   "OGO A",
+   "Orbiting Geophysical Observatory 1",
+   "EGO"
+  ],
+  "agency": "NASA",
+  "kinds": [
+   "observatory",
+   "heliophysics"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1969-11",
+  "end_reason": "deactivated; reentered 2020-08-29",
+  "naif_id": null,
+  "summary_en": "OGO 1 was the first Orbiting Geophysical Observatory, launched 1964 into a highly elliptical Earth orbit to study the magnetosphere and near-Earth space. It returned data for several years and reentered in August 2020.",
+  "summary_zh": "OGO 1是第一顆軌道地球物理觀測衛星，1964年發射進入高橢圓地球軌道，研究磁層與近地太空，數年後停止運作，並於2020年8月再入大氣層。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/OGO-1",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1964-054A",
+   "official": null
+  },
+  "confidence": "low",
+  "notes": "Name_zh is an unverified rendering; end date (deactivation ~Nov 1969) from memory; GCAT reentry 2020-08-29. Not web-verified.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/OGO-1",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1964-054A"
+  ]
+ },
+ {
+  "launch_tag": "1965-077",
+  "name_en": "Luna 7",
+  "name_zh": "月球7號",
+  "aliases": [
+   "Luna-7",
+   "E-6 No. 11",
+   "Luna 1965C"
+  ],
+  "agency": "Soviet Union (OKB-1)",
+  "kinds": [
+   "lander"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "impact"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1965-10-07",
+  "end_reason": "crashed on the Moon after retrorocket failure",
+  "naif_id": null,
+  "summary_en": "Luna 7 was a Soviet soft-lander attempt; the retrorocket fired too early and it crashed in Oceanus Procellarum on 7 Oct 1965.",
+  "summary_zh": "月球7號是蘇聯軟著陸嘗試，反推火箭過早點火，於1965年10月7日墜毀在風暴洋。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Luna_7",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1965-077A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Impact location from memory.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Luna_7",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1965-077A"
+  ]
+ },
+ {
+  "launch_tag": "1966-084",
+  "name_en": "Surveyor 2",
+  "name_zh": "勘測者2號",
+  "aliases": [
+   "Surveyor 2",
+   "Surveyor SC-2"
+  ],
+  "agency": "NASA/JPL",
+  "kinds": [
+   "lander"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "impact"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1966-09-23",
+  "end_reason": "crashed on the Moon after failed midcourse correction",
+  "naif_id": null,
+  "summary_en": "Surveyor 2 lost control after one vernier engine failed during the midcourse correction, tumbled, and crashed near Copernicus crater on the Moon.",
+  "summary_zh": "勘測者2號在中途修正時一具微調發動機失效而失控翻滾，最終墜毀於月球哥白尼坑附近。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Surveyor_2",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1966-084A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Impact date 1966-09-23 from memory (GCAT end 09-22 is contact loss).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Surveyor_2",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1966-084A"
+  ]
+ },
+ {
+  "launch_tag": "1967-060",
+  "name_en": "Mariner 5",
+  "name_zh": "水手5號",
+  "aliases": [
+   "Mariner 5",
+   "Mariner 67-2",
+   "Mariner V"
+  ],
+  "agency": "NASA/JPL",
+  "kinds": [
+   "flyby"
+  ],
+  "targets": [
+   {
+    "body": "Venus",
+    "role": "flyby"
+   },
+   {
+    "body": "heliocentric",
+    "role": "heliocentric"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1967-12-04",
+  "end_reason": "loss of contact (briefly regained Oct 1968)",
+  "naif_id": null,
+  "summary_en": "Mariner 5 flew past Venus on 19 Oct 1967 at about 4,000 km, measuring its atmosphere, ionosphere and magnetic field by radio occultation.",
+  "summary_zh": "水手5號於1967年10月19日飛掠金星，距離約4,000公里，以無線電掩星等方式測量金星大氣、電離層與磁場。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Mariner_5",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/水手5號",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1967-060A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "End date from en.wiki infobox in input; flyby date/distance from memory.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Mariner_5",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1967-060A"
+  ]
+ },
+ {
+  "launch_tag": "1968-100",
+  "name_en": "Pioneer 9",
+  "name_zh": "先驅者9號",
+  "aliases": [
+   "Pioneer 9",
+   "Pioneer D"
+  ],
+  "agency": "NASA/Ames",
+  "kinds": [
+   "heliophysics"
+  ],
+  "targets": [
+   {
+    "body": "heliocentric",
+    "role": "heliocentric"
+   },
+   {
+    "body": "Sun",
+    "role": "observe"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1983-05",
+  "end_reason": "loss of contact",
+  "naif_id": null,
+  "summary_en": "Pioneer 9 was a spin-stabilised solar-monitoring spacecraft in heliocentric orbit near 1 AU, studying the solar wind, magnetic field and cosmic rays. Contact was lost in the early 1980s.",
+  "summary_zh": "先驅者9號是處於約1天文單位繞日軌道的自旋穩定太陽監測探測器，研究太陽風、磁場與宇宙線，1980年代初失去聯繫。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Pioneer_9",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1968-100A",
+   "official": null
+  },
+  "confidence": "low",
+  "notes": "End date from memory; no Horizons id found. GCAT end 1968-11-10 is only a launch-tracking artifact.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Pioneer_9",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1968-100A"
+  ]
+ },
+ {
+  "launch_tag": "1969-059",
+  "name_en": "Apollo 11",
+  "name_zh": "阿波羅11號",
+  "aliases": [
+   "Columbia",
+   "Eagle",
+   "Apollo CM-107",
+   "Apollo 11"
+  ],
+  "agency": "NASA",
+  "kinds": [
+   "crewed",
+   "lander"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "landing"
+   },
+   {
+    "body": "Moon",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1969-07-24",
+  "end_reason": "mission completed; splashdown",
+  "naif_id": null,
+  "summary_en": "Apollo 11 made the first crewed lunar landing on 20 July 1969, with Armstrong and Aldrin landing LM Eagle in the Sea of Tranquility while Collins orbited in CM Columbia.",
+  "summary_zh": "阿波羅11號於1969年7月20日完成人類首次載人登月，阿姆斯壯與艾德林駕鷹號登月艙降落寧靜海，柯林斯留在哥倫比亞號指令艙繞月。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Apollo_11",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/阿波羅11號",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1969-059A",
+   "official": "https://www.nasa.gov/mission/apollo-11/"
+  },
+  "confidence": "high",
+  "notes": "Horizons only has the S-IVB (-399110), not the crewed craft, so null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Apollo_11",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1969-059A"
+  ]
+ },
+ {
+  "launch_tag": "1971-008",
+  "name_en": "Apollo 14",
+  "name_zh": "阿波羅14號",
+  "aliases": [
+   "Kitty Hawk",
+   "Antares",
+   "Apollo CM-110",
+   "Apollo 14"
+  ],
+  "agency": "NASA",
+  "kinds": [
+   "crewed",
+   "lander"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "landing"
+   },
+   {
+    "body": "Moon",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1971-02-09",
+  "end_reason": "mission completed; splashdown",
+  "naif_id": null,
+  "summary_en": "Apollo 14 landed LM Antares at Fra Mauro on 5 Feb 1971 with Shepard and Mitchell, while Roosa orbited in CM Kitty Hawk; ALSEP experiments were deployed.",
+  "summary_zh": "阿波羅14號於1971年2月5日由謝潑德與米契爾駕天蠍座登月艙降落弗拉毛羅高地，羅薩在小鷹號指令艙中繞月，並部署ALSEP實驗裝置。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Apollo_14",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/阿波羅14號",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1971-008A",
+   "official": "https://www.nasa.gov/mission/apollo-14/"
+  },
+  "confidence": "high",
+  "notes": "No Horizons entry for the crewed craft.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Apollo_14",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1971-008A"
+  ]
+ },
+ {
+  "launch_tag": "1972-U01",
+  "name_en": "Luna 20 (return capsule VA)",
+  "name_zh": "月球20號",
+  "aliases": [
+   "Luna-20 VA",
+   "Luna 20",
+   "E-8-5 No. 408"
+  ],
+  "agency": "Soviet Union (Lavochkin)",
+  "kinds": [
+   "sample-return"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "sample-return"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1972-02-25",
+  "end_reason": "mission completed; capsule landed in Kazakhstan",
+  "naif_id": null,
+  "summary_en": "GCAT lists the Luna 20 sample return capsule (VA) separately; Luna 20 landed on the Moon on 21 Feb 1972 and returned about 55 g of lunar soil to Earth on 25 Feb.",
+  "summary_zh": "GCAT將月球20號的返回艙（VA）另列；月球20號於1972年2月21日降落月球並於2月25日帶回約55克月壤樣本。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Luna_20",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/月球20號",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1972-007A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Interpreted as the Luna 20 return capsule (Luna 20 launched 1972-02-14; the 02-22 date is the ascent from the Moon). A web search found no separate 1972-02 Luna launch failure. Inference.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Luna_20",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1972-007A"
+  ]
+ },
+ {
+  "launch_tag": "1973-019",
+  "name_en": "Pioneer 11",
+  "name_zh": "先驅者11號",
+  "aliases": [
+   "Pioneer 11",
+   "Pioneer G"
+  ],
+  "agency": "NASA/Ames",
+  "kinds": [
+   "flyby"
+  ],
+  "targets": [
+   {
+    "body": "Jupiter",
+    "role": "flyby"
+   },
+   {
+    "body": "Saturn",
+    "role": "flyby"
+   },
+   {
+    "body": "interstellar",
+    "role": "escape"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1995-11-24",
+  "end_reason": "loss of contact",
+  "naif_id": -24,
+  "summary_en": "Pioneer 11 flew by Jupiter in Dec 1974 and Saturn on 1 Sep 1979, the first spacecraft to visit Saturn, then headed out of the solar system; last contact was in November 1995.",
+  "summary_zh": "先驅者11號於1974年12月飛掠木星、1979年9月1日飛掠土星，是首個造訪土星的探測器，之後飛向太陽系外，1995年11月失去聯繫。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Pioneer_11",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/先驅者11號",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1973-019A",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": "Horizons -24 confirmed (pdes 1973-019A).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Pioneer_11",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1973-019A"
+  ]
+ },
+ {
+  "launch_tag": "1975-054",
+  "name_en": "Venera 10",
+  "name_zh": "金星10號",
+  "aliases": [
+   "Venera-10",
+   "4V-1 No. 661"
+  ],
+  "agency": "Soviet Union (Lavochkin)",
+  "kinds": [
+   "orbiter",
+   "lander"
+  ],
+  "targets": [
+   {
+    "body": "Venus",
+    "role": "orbit"
+   },
+   {
+    "body": "Venus",
+    "role": "landing"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1975-10-25",
+  "end_reason": "lander operated about an hour on surface",
+  "naif_id": null,
+  "summary_en": "Venera 10 consisted of an orbiter and a lander; the lander touched down on Venus on 25 Oct 1975 and returned black-and-white images from the surface.",
+  "summary_zh": "金星10號由軌道器與著陸器組成，著陸器於1975年10月25日降落金星並傳回地表黑白影像。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Venera_10",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/金星10號",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1975-054A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Orbiter end date not verified; used lander date. No Horizons entry.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Venera_10",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1975-054A"
+  ]
+ },
+ {
+  "launch_tag": "1978-078",
+  "name_en": "Pioneer Venus Multiprobe",
+  "name_zh": "先驅者金星2號",
+  "aliases": [
+   "Pioneer Venus 2",
+   "Pioneer Venus Multiprobe",
+   "Sounder Probe",
+   "Large Probe"
+  ],
+  "agency": "NASA/Ames",
+  "kinds": [
+   "atmospheric-probe"
+  ],
+  "targets": [
+   {
+    "body": "Venus",
+    "role": "landing"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1978-12-09",
+  "end_reason": "entered Venus atmosphere; probes transmitted until impact",
+  "naif_id": null,
+  "summary_en": "Pioneer Venus 2 carried one large and three small atmospheric probes plus a bus, all released to enter Venus' atmosphere on 9 Dec 1978; the Day probe survived on the surface for about an hour.",
+  "summary_zh": "先驅者金星2號攜帶一個大型與三個小型大氣探測器及母艦，於1978年12月9日進入金星大氣，其中白晝探測器在地表又運作約一小時。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Pioneer_Venus_Multiprobe",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1978-078A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "GCAT 'Sounder Probe' is the Large Probe component; mission name per NASA is Pioneer Venus 2. zh name unverified.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Pioneer_Venus_Multiprobe",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1978-078A"
+  ]
+ },
+ {
+  "launch_tag": "1983-067",
+  "name_en": "Prognoz 9 (Relikt-2)",
+  "name_zh": "預報9號",
+  "aliases": [
+   "Prognoz-9",
+   "Prognoz 9",
+   "Relikt-2",
+   "SO-M No. 509"
+  ],
+  "agency": "Soviet Union (IKI)",
+  "kinds": [
+   "observatory"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "orbit"
+   }
+  ],
+  "status": "unknown",
+  "end_date": null,
+  "end_reason": null,
+  "naif_id": null,
+  "summary_en": "Prognoz 9 was a Soviet highly elliptical Earth-orbit astrophysics satellite launched in 1983, carrying the Relikt-2 cosmic microwave background experiment.",
+  "summary_zh": "預報9號是蘇聯於1983年發射的高橢圓地球軌道天文衛星，搭載Relikt-2宇宙微波背景實驗。",
+  "links": {
+   "wikipedia_en": null,
+   "wikipedia_zh": null,
+   "nssdca": null,
+   "official": null
+  },
+  "confidence": "low",
+  "notes": "Not verified on the web; end date unknown; zh name not established. GCAT 'CLO' body is a heuristic.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api"
+  ]
+ },
+ {
+  "launch_tag": "1990-007",
+  "name_en": "Hiten (MUSES-A)",
+  "name_zh": "飛天號",
+  "aliases": [
+   "Hiten",
+   "MUSES-A",
+   "Hagoromo"
+  ],
+  "agency": "ISAS (Japan)",
+  "kinds": [
+   "technology",
+   "orbiter"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "flyby"
+   },
+   {
+    "body": "Moon",
+    "role": "impact"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1993-04-10",
+  "end_reason": "deliberately crashed into the Moon",
+  "naif_id": null,
+  "summary_en": "Hiten was Japan's first lunar probe, testing lunar swing-by and aerobraking techniques; it released the Hagoromo orbiter in 1990 and was crashed into the Moon on 10 Apr 1993.",
+  "summary_zh": "飛天號是日本首個月球探測器，測試月球擺盪飛掠與氣動煞車技術，1990年釋放羽衣號小衛星，並於1993年4月10日撞擊月球結束任務。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Hiten_(spacecraft)",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/飛天號",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1990-007A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "GCAT bodies EML2/SEL2 are heuristic noise. Impact date from input infobox; zh name from memory.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Hiten_(spacecraft)",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1990-007A"
+  ]
+ },
+ {
+  "launch_tag": "1997-061",
+  "name_en": "Cassini–Huygens",
+  "name_zh": "卡西尼-惠更斯號",
+  "aliases": [
+   "Cassini",
+   "Huygens",
+   "Cassini-Huygens"
+  ],
+  "agency": "NASA/JPL, ESA, ASI",
+  "kinds": [
+   "orbiter",
+   "atmospheric-probe",
+   "lander"
+  ],
+  "targets": [
+   {
+    "body": "Saturn",
+    "role": "orbit"
+   },
+   {
+    "body": "Titan",
+    "role": "landing"
+   },
+   {
+    "body": "Jupiter",
+    "role": "flyby"
+   },
+   {
+    "body": "Venus",
+    "role": "flyby"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2017-09-15",
+  "end_reason": "deliberately plunged into Saturn",
+  "naif_id": -82,
+  "summary_en": "Cassini orbited Saturn from 2004 to 2017 and delivered the ESA Huygens probe to Titan on 14 Jan 2005; it ended by plunging into Saturn's atmosphere on 15 Sep 2017.",
+  "summary_zh": "卡西尼號於2004至2017年環繞土星，並於2005年1月14日釋放歐洲太空總署惠更斯號登陸土衛六，最終於2017年9月15日投入土星大氣層結束任務。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Cassini–Huygens",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/卡西尼-惠更斯號",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1997-061A",
+   "official": "https://science.nasa.gov/mission/cassini/"
+  },
+  "confidence": "high",
+  "notes": "Horizons: Cassini -82, Huygens -150 (both verified).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Cassini–Huygens",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1997-061A"
+  ]
+ },
+ {
+  "launch_tag": "2002-048",
+  "name_en": "INTEGRAL",
+  "name_zh": "國際伽瑪射線天文台",
+  "aliases": [
+   "Integral",
+   "International Gamma-Ray Astrophysics Laboratory"
+  ],
+  "agency": "ESA",
+  "kinds": [
+   "observatory"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2025-02",
+  "end_reason": "science operations ended",
+  "naif_id": -198,
+  "summary_en": "INTEGRAL was ESA's gamma-ray observatory in a highly elliptical Earth orbit, observing gamma-ray bursts, black holes and neutron stars from 2002; science operations ended in early 2025.",
+  "summary_zh": "INTEGRAL是歐洲太空總署位於高橢圓地球軌道的伽瑪射線天文台，自2002年起觀測伽瑪射線暴、黑洞與中子星，科學運作於2025年初結束。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/INTEGRAL",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2002-048A",
+   "official": "https://www.esa.int/Science_Exploration/Space_Science/Integral"
+  },
+  "confidence": "medium",
+  "notes": "End of science ops (28 Feb 2025) from memory; GCAT still lists O. Horizons -198 verified. zh name unverified.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/INTEGRAL",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2002-048A"
+  ]
+ },
+ {
+  "launch_tag": "2006-001",
+  "name_en": "New Horizons",
+  "name_zh": "新視野號",
+  "aliases": [
+   "New Horizons"
+  ],
+  "agency": "NASA/JHU APL",
+  "kinds": [
+   "flyby"
+  ],
+  "targets": [
+   {
+    "body": "Jupiter",
+    "role": "flyby"
+   },
+   {
+    "body": "Pluto",
+    "role": "flyby"
+   },
+   {
+    "body": "Arrokoth",
+    "role": "flyby"
+   },
+   {
+    "body": "heliocentric",
+    "role": "escape"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "still operating (extended mission)",
+  "naif_id": -98,
+  "summary_en": "New Horizons made the first flyby of Pluto on 14 Jul 2015 and of Kuiper Belt object Arrokoth on 1 Jan 2019, and continues in the extended mission through the outer solar system.",
+  "summary_zh": "新視野號於2015年7月14日首度飛掠冥王星，2019年1月1日飛掠古柏帶天體阿羅科斯，目前仍在外太陽系執行延伸任務。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/New_Horizons",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/新視野號",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2006-001A",
+   "official": "https://science.nasa.gov/mission/new-horizons/"
+  },
+  "confidence": "high",
+  "notes": "Horizons -98 verified. Active status not re-checked for late 2026.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/New_Horizons",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2006-001A"
+  ]
+ },
+ {
+  "launch_tag": "2010-020",
+  "name_en": "Akatsuki (PLANET-C)",
+  "name_zh": "破曉號",
+  "aliases": [
+   "Akatsuki",
+   "PLANET-C",
+   "VCO",
+   "Venus Climate Orbiter"
+  ],
+  "agency": "JAXA",
+  "kinds": [
+   "orbiter"
+  ],
+  "targets": [
+   {
+    "body": "Venus",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2024-04",
+  "end_reason": "loss of contact",
+  "naif_id": -5,
+  "summary_en": "Akatsuki is JAXA's Venus Climate Orbiter; after a failed 2010 orbit insertion it entered Venus orbit in December 2015 and studied the atmosphere until contact was lost in 2024.",
+  "summary_zh": "破曉號是JAXA的金星氣候探測器，2010年入軌失敗後於2015年12月成功進入金星軌道，研究金星大氣，2024年失去聯繫。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Akatsuki_(spacecraft)",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2010-020D",
+   "official": "https://www.isas.jaxa.jp/en/missions/spacecraft/current/akatsuki.html"
+  },
+  "confidence": "medium",
+  "notes": "zh name '破曉號' is an unverified rendering; set wikipedia_zh null. Launch also carried IKAROS and Shin'en. Horizons -5 verified (pdes 2010-020D).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Akatsuki_(spacecraft)",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2010-020D"
+  ]
+ },
+ {
+  "launch_tag": "2014-076",
+  "name_en": "Hayabusa2",
+  "name_zh": "隼鳥2號",
+  "aliases": [
+   "Hayabusa 2",
+   "Hayabusa-2"
+  ],
+  "agency": "JAXA",
+  "kinds": [
+   "sample-return",
+   "lander",
+   "rover"
+  ],
+  "targets": [
+   {
+    "body": "Ryugu",
+    "role": "sample-return"
+   },
+   {
+    "body": "Ryugu",
+    "role": "landing"
+   },
+   {
+    "body": "Ryugu",
+    "role": "rover"
+   },
+   {
+    "body": "2001 CC21",
+    "role": "flyby"
+   },
+   {
+    "body": "1998 KY26",
+    "role": "flyby"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "extended mission continuing",
+  "naif_id": -37,
+  "summary_en": "Hayabusa2 studied asteroid Ryugu, deployed rovers and the MASCOT lander, and returned samples to Earth in Dec 2020; it is now on an extended mission to other asteroids including 1998 KY26.",
+  "summary_zh": "隼鳥2號探查小行星龍宮，部署漫遊車與MASCOT著陸器，並於2020年12月帶回樣本，目前延伸任務前往包括1998 KY26在內的其他小行星。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Hayabusa2",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/隼鳥2號",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2014-076A",
+   "official": "https://www.hayabusa2.jaxa.jp/en/"
+  },
+  "confidence": "medium",
+  "notes": "Horizons -37 verified (pdes 2014-076K). Extended-mission flyby status (2001 CC21 / Torifune) not verified.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Hayabusa2",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2014-076A"
+  ]
+ },
+ {
+  "launch_tag": "2018-103",
+  "name_en": "Chang'e-4",
+  "name_zh": "嫦娥四號",
+  "aliases": [
+   "Chang'e 4",
+   "Yutu-2",
+   "Queqiao"
+  ],
+  "agency": "CNSA",
+  "kinds": [
+   "lander",
+   "rover"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "landing"
+   },
+   {
+    "body": "Moon",
+    "role": "rover"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "still operating (as of last known)",
+  "naif_id": null,
+  "summary_en": "Chang'e-4 made the first soft landing on the Moon's far side on 3 Jan 2019 in Von Karman crater, deploying the Yutu-2 rover.",
+  "summary_zh": "嫦娥四號於2019年1月3日在月球背面馮·卡門撞擊坑完成人類首次月背軟著陸，並釋放玉兔二號月球車。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Chang'e_4",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/嫦娥四號",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2018-103A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Status unverified for 2026; Horizons has no entry.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Chang'e_4",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2018-103A"
+  ]
+ },
+ {
+  "launch_tag": "2021-130",
+  "name_en": "James Webb Space Telescope",
+  "name_zh": "詹姆斯·韋伯太空望遠鏡",
+  "aliases": [
+   "JWST",
+   "Webb"
+  ],
+  "agency": "NASA/ESA/CSA",
+  "kinds": [
+   "observatory"
+  ],
+  "targets": [
+   {
+    "body": "Sun–Earth L2",
+    "role": "orbit"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "still operating",
+  "naif_id": -170,
+  "summary_en": "JWST is a large infrared space telescope launched Dec 2021 and operating in orbit around Sun-Earth L2.",
+  "summary_zh": "詹姆斯·韋伯太空望遠鏡是2021年12月發射的大型紅外線太空望遠鏡，運行於日地第二拉格朗日點附近。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/James_Webb_Space_Telescope",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/詹姆斯·韋伯太空望遠鏡",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2021-130A",
+   "official": "https://science.nasa.gov/webb/"
+  },
+  "confidence": "high",
+  "notes": "Horizons -170 verified.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/James_Webb_Space_Telescope",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2021-130A"
+  ]
+ },
+ {
+  "launch_tag": "2024-006",
+  "name_en": "Peregrine Mission One",
+  "name_zh": "隼號登月艙",
+  "aliases": [
+   "Peregrine",
+   "Peregrine Mission One"
+  ],
+  "agency": "Astrobotic Technology",
+  "kinds": [
+   "lander"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "failed-to-reach"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2024-01-18",
+  "end_reason": "propellant leak; reentered Earth's atmosphere",
+  "naif_id": null,
+  "summary_en": "Astrobotic's Peregrine lander launched on Vulcan Centaur's debut but suffered a propellant leak, could not land, and was destroyed in reentry over the Pacific on 18 Jan 2024.",
+  "summary_zh": "Astrobotic的隼號登月艙搭乘火神半人馬座首飛升空，但推進劑洩漏無法登月，於2024年1月18日再入大氣層焚毀。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Peregrine_Mission_One",
+   "wikipedia_zh": null,
+   "nssdca": null,
+   "official": "https://www.astrobotic.com/"
+  },
+  "confidence": "medium",
+  "notes": "name_zh is an unverified translation, not an established Taiwan name. No Horizons entry.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Peregrine_Mission_One"
+  ]
+ },
+ {
+  "launch_tag": "2025-215",
+  "name_en": "IMAP",
+  "name_zh": "星際測繪與加速探測器",
+  "aliases": [
+   "Interstellar Mapping and Acceleration Probe",
+   "IMAP"
+  ],
+  "agency": "NASA/APL",
+  "kinds": [
+   "heliophysics"
+  ],
+  "targets": [
+   {
+    "body": "Sun–Earth L1",
+    "role": "orbit"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "still operating",
+  "naif_id": null,
+  "summary_en": "IMAP maps the heliosphere's boundary and studies particle acceleration from the Sun-Earth L1 point; it launched on 24 Sep 2025 alongside Carruthers and SWFO-L1.",
+  "summary_zh": "IMAP自日地第一拉格朗日點測繪太陽圈邊界並研究粒子加速，2025年9月24日與卡魯瑟斯與SWFO-L1共同發射。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Interstellar_Mapping_and_Acceleration_Probe",
+   "wikipedia_zh": null,
+   "nssdca": null,
+   "official": "https://science.nasa.gov/mission/imap/"
+  },
+  "confidence": "medium",
+  "notes": "Horizons lists IMAP as -43 but with null COSPAR id, so not accepted. zh name unverified. Rideshares: SWFO-L1 (-231), Carruthers (-171).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Interstellar_Mapping_and_Acceleration_Probe"
+  ]
+ }
+]

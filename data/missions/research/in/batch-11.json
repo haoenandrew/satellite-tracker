@@ -1,0 +1,863 @@
+[
+ {
+  "launch_tag": "1962 A RHO",
+  "name": "Mariner 2",
+  "gcat_program_name": "Mariner R-2",
+  "launch": "1962-08-27",
+  "owner": "NASA/JPL",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Venus"
+  ],
+  "components": [
+   {
+    "name": "Mariner 2",
+    "jcat": "D00028",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1962-09-01T13:00",
+    "horizons": "-2",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Mariner 2",
+   "url": "https://en.wikipedia.org/wiki/Mariner_2",
+   "infobox": {
+    "mission_type": "Venus flyby",
+    "operator": "NASA / JPL",
+    "cospar_id": "1962-041A",
+    "manufacturer": "JPL",
+    "launch_date": "August 27, 1962, 06:53:14-timezone=yes&nbsp;UTC",
+    "launch_rocket": "Atlas LV-3 Agena-B",
+    "launch_site": "Cape Canaveral LC-12",
+    "last_contact": "January 3, 1963 7:00 UTC",
+    "orbit_reference": "Heliocentric"
+   }
+  }
+ },
+ {
+  "launch_tag": "1964-077",
+  "name": "Mariner 4",
+  "gcat_program_name": "Mariner C-3",
+  "launch": "1964-11-28",
+  "owner": "NASA/JPL",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Mars"
+  ],
+  "components": [
+   {
+    "name": "Mariner 4",
+    "jcat": "D00057",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1964-12-03T18:00",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Mariner 4",
+   "url": "https://en.wikipedia.org/wiki/Mariner_4",
+   "infobox": {
+    "mission_type": "Mars flyby",
+    "operator": "NASA / JPL",
+    "cospar_id": "1964-077A",
+    "manufacturer": "Jet Propulsion Laboratory",
+    "launch_date": "1964-11-28-14-22-01-Z",
+    "launch_rocket": "Atlas LV-3 Agena-D",
+    "launch_site": "Cape Canaveral LC-12",
+    "last_contact": "December 21, 1967",
+    "orbit_reference": "Heliocentric"
+   }
+  }
+ },
+ {
+  "launch_tag": "1965-092",
+  "name": "Venera-3",
+  "gcat_program_name": "3MV-3 No. 1",
+  "launch": "1965-11-16",
+  "owner": "-",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Venus"
+  ],
+  "components": [
+   {
+    "name": "Venera-3",
+    "jcat": "D00090",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1965-11-18",
+    "horizons": null,
+    "landings": [
+     [
+      "Venus",
+      "C",
+      "I",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "Spuskaemiy apparat",
+    "jcat": "D00091",
+    "gcat_type": "PXARD--",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "1965-11-18",
+    "horizons": null,
+    "landings": [
+     [
+      "Venus",
+      "LP",
+      "I",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Venera 3",
+   "url": "https://en.wikipedia.org/wiki/Venera_3",
+   "infobox": {
+    "mission_type": "Venus atmospheric probe with flyby spacecraft",
+    "operator": "OKB-1",
+    "cospar_id": "1965-092A",
+    "manufacturer": "Lavochkin",
+    "launch_date": "16 November 1965, 04:19-timezone=yes&nbsp;UTC",
+    "launch_rocket": "Molniya",
+    "launch_site": "Baikonur 31/6",
+    "orbit_reference": "Heliocentric"
+   }
+  }
+ },
+ {
+  "launch_tag": "1966-095",
+  "name": "Surveyor Model 3",
+  "gcat_program_name": "Surveyor SM-3",
+  "launch": "1966-10-26",
+  "owner": "NASA/JPL",
+  "state": "US",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "Surveyor Model 3",
+    "jcat": "D00136",
+    "gcat_type": "P   D",
+    "gcat_last_status": "R",
+    "gcat_last_date": "1966-11-09T03:50",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1967-070",
+  "name": "Explorer 35",
+  "gcat_program_name": "AIMP E",
+  "launch": "1967-07-19",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Explorer 35",
+    "jcat": "D00172",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1967-07-22",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1968-109",
+  "name": "HEOS 1",
+  "gcat_program_name": "HEOS A1",
+  "launch": "1968-12-05",
+  "owner": "European Space Research Organization",
+  "state": "I-ESRO",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "HEOS 1",
+    "jcat": "D00210",
+    "gcat_type": "P   D",
+    "gcat_last_status": "R",
+    "gcat_last_date": "1975-10-28",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1969-067",
+  "name": "Zond-7",
+  "gcat_program_name": "L-1 No. 11",
+  "launch": "1969-08-07",
+  "owner": "Central KB for Experimental Machine Building",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Moon",
+   "Kustanai"
+  ],
+  "components": [
+   {
+    "name": "Zond-7",
+    "jcat": "D00282",
+    "gcat_type": "PP HD",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1969-08-10",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Zond 7",
+   "url": "https://en.wikipedia.org/wiki/Zond_7",
+   "infobox": {
+    "mission_type": "Lunar flyby; Spacecraft test",
+    "operator": "OKB-1",
+    "cospar_id": "1969-067A",
+    "manufacturer": "OKB-1",
+    "launch_date": "August 7, 1969, 23:48:06 UTC",
+    "launch_rocket": "Proton-K D",
+    "launch_site": "Baikonur 81/23",
+    "landing_date": "1969-08-14 at 20:13 UTC"
+   }
+  }
+ },
+ {
+  "launch_tag": "1971-019",
+  "name": "IMP 6",
+  "gcat_program_name": "IMP I",
+  "launch": "1971-03-13",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "IMP 6",
+    "jcat": "D00364",
+    "gcat_type": "P   D",
+    "gcat_last_status": "R",
+    "gcat_last_date": "1974-10-02",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1972-021",
+  "name": "Venera-8",
+  "gcat_program_name": "4V-1 No. 670",
+  "launch": "1972-03-27",
+  "owner": "IKI/BABTS",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Venus"
+  ],
+  "components": [
+   {
+    "name": "Venera-8",
+    "jcat": "D00434",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1972-03-30",
+    "horizons": null,
+    "landings": [
+     [
+      "Venus",
+      "C",
+      "I",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "SA Veneri-8",
+    "jcat": "D00436",
+    "gcat_type": "PX-RD--",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "1972-03-30",
+    "horizons": null,
+    "landings": [
+     [
+      "Venus",
+      "LP",
+      "L",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1973-047",
+  "name": "Mars-4",
+  "gcat_program_name": "3MS No. 52S",
+  "launch": "1973-07-21",
+  "owner": "IKI/BABTS",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Mars"
+  ],
+  "components": [
+   {
+    "name": "Mars-4",
+    "jcat": "D00497",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1973-07-25",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1975-083",
+  "name": "Viking Orbiter 2",
+  "gcat_program_name": "Viking Orbiter 2",
+  "launch": "1975-09-09",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Mars"
+  ],
+  "components": [
+   {
+    "name": "Viking Orbiter 2",
+    "jcat": "D00551",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1975-09-14T00:10",
+    "horizons": null,
+    "landings": []
+   },
+   {
+    "name": "Viking Lander 2",
+    "jcat": "D00552",
+    "gcat_type": "P  LD",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "1975-09-14T00:10",
+    "horizons": null,
+    "landings": [
+     [
+      "Mars",
+      "L",
+      "L",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1978-084",
+  "name": "Venera-11",
+  "gcat_program_name": "4V-1 No. 360",
+  "launch": "1978-09-09",
+  "owner": "IKI/BABTS",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Venus"
+  ],
+  "components": [
+   {
+    "name": "Venera-11",
+    "jcat": "D00608",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1978-09-13T14:30",
+    "horizons": null,
+    "landings": []
+   },
+   {
+    "name": "SA Veneri-11",
+    "jcat": "D00609",
+    "gcat_type": "PX-SD--",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "1978-09-13T14:30",
+    "horizons": null,
+    "landings": [
+     [
+      "Venus",
+      "LP",
+      "L",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Venera 11",
+   "url": "https://en.wikipedia.org/wiki/Venera_11",
+   "infobox": {
+    "operator": "Soviet Academy of Sciences",
+    "cospar_id": "1978-084A; 1978-084D",
+    "launch_date": "1978-09-09, 03:25:39 UTC",
+    "launch_rocket": "Proton-K/D-1 8K82K",
+    "launch_site": "Baikonur 81/23",
+    "last_contact": "February 1, 1980",
+    "orbit_reference": "Geocentric"
+   }
+  }
+ },
+ {
+  "launch_tag": "1984-128",
+  "name": "Vega-2",
+  "gcat_program_name": "5VK No. 902",
+  "launch": "1984-12-21",
+  "owner": "IKI/BABTS",
+  "state": "SU",
+  "bodies_from_gcat": [
+   "Venus"
+  ],
+  "components": [
+   {
+    "name": "Vega-2",
+    "jcat": "D00656",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1984-12-26T17:30",
+    "horizons": null,
+    "landings": []
+   },
+   {
+    "name": "SA Vega-2",
+    "jcat": "D00658",
+    "gcat_type": "PX-SD--",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "1984-12-26T17:30",
+    "horizons": null,
+    "landings": [
+     [
+      "Venus",
+      "LP",
+      "L",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "AZ Vega-2",
+    "jcat": "D00659",
+    "gcat_type": "PX-SD--",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "1984-12-26T17:30",
+    "horizons": null,
+    "landings": [
+     [
+      "Venus",
+      "AX",
+      "I",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "1992-044",
+  "name": "Geotail",
+  "gcat_program_name": "Geotail",
+  "launch": "1992-07-24",
+  "owner": "Institute of Space and Astronautical Sci",
+  "state": "J",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Geotail",
+    "jcat": "D00705",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1992-09-07T20:30",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Geotail",
+   "url": "https://en.wikipedia.org/wiki/Geotail",
+   "infobox": {
+    "mission_type": "Earth observation",
+    "operator": "ISASNASA",
+    "cospar_id": "1992-044A",
+    "launch_date": "24 July 1992, 14:26:00-timezone=yes&nbsp;UTC",
+    "launch_rocket": "Delta II 6925",
+    "launch_site": "Cape Canaveral LC-17A",
+    "orbit_reference": "Geocentric"
+   }
+  }
+ },
+ {
+  "launch_tag": "1998-001",
+  "name": "Lunar Prospector",
+  "gcat_program_name": "LP",
+  "launch": "1998-01-07",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Lunar Prospector",
+    "jcat": "D00747",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "1998-01-10T18:12",
+    "horizons": "-25",
+    "landings": [
+     [
+      "Luna",
+      "O",
+      "I",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "Celestis-02",
+    "jcat": "D00748",
+    "gcat_type": "PXA D",
+    "gcat_last_status": "EAO",
+    "gcat_last_date": "1998-01-10T18:12",
+    "horizons": null,
+    "landings": [
+     [
+      "Luna",
+      "C",
+      "IC",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Lunar Prospector",
+   "url": "https://en.wikipedia.org/wiki/Lunar_Prospector",
+   "infobox": {
+    "mission_type": "Lunar orbiter",
+    "operator": "NASA",
+    "cospar_id": "1998-001A",
+    "manufacturer": "Lockheed Martin",
+    "launch_date": "January 7, 1998, 02:28:44-timezone=yes&nbsp;UTC",
+    "launch_rocket": "Athena II",
+    "launch_site": "Cape Canaveral SLC-46",
+    "decay_date": "&nbsp;UTC",
+    "orbit_reference": "Selenocentric"
+   }
+  }
+ },
+ {
+  "launch_tag": "2003-022",
+  "name": "Mars Express",
+  "gcat_program_name": "Mars Express",
+  "launch": "2003-06-02",
+  "owner": "-",
+  "state": "I-ESA",
+  "bodies_from_gcat": [
+   "Mars"
+  ],
+  "components": [
+   {
+    "name": "Mars Express",
+    "jcat": "D00802",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2003-06-08T03:15",
+    "horizons": "-41",
+    "landings": []
+   },
+   {
+    "name": "Beagle 2",
+    "jcat": "D00804",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2003-06-08T03:15",
+    "horizons": null,
+    "landings": [
+     [
+      "Mars",
+      "LA",
+      "I",
+      ""
+     ]
+    ]
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Mars Express",
+   "url": "https://en.wikipedia.org/wiki/Mars_Express",
+   "infobox": {
+    "mission_type": "Mars orbiter",
+    "operator": "ESA",
+    "cospar_id": "2003-022A",
+    "launch_date": "June 2, 2003, 17:45-timezone=yes&nbsp;UTC",
+    "launch_rocket": "Soyuz-FG/Fregat",
+    "launch_site": "Baikonur 31/6",
+    "orbit_reference": "Areocentric"
+   }
+  }
+ },
+ {
+  "launch_tag": "2007-004",
+  "name": "THEMIS B",
+  "gcat_program_name": "THEMIS P1",
+  "launch": "2007-02-17",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon",
+   "Sun–Earth L1",
+   "Earth–Moon L2",
+   "Earth–Moon L1",
+   "Sun–Earth L2"
+  ],
+  "components": [
+   {
+    "name": "THEMIS B",
+    "jcat": "D00868",
+    "gcat_type": "P   D",
+    "gcat_last_status": "N",
+    "gcat_last_date": "2009-07-20",
+    "horizons": null,
+    "landings": []
+   },
+   {
+    "name": "ARTEMIS P2",
+    "jcat": "D00888",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2010-03-01T02:41",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "2011-037",
+  "name": "Spektr-R",
+  "gcat_program_name": "RadioAstron",
+  "launch": "2011-07-18",
+  "owner": "BABTS/FIAN",
+  "state": "RU",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "Spektr-R",
+    "jcat": "D00905",
+    "gcat_type": "P   D",
+    "gcat_last_status": "O",
+    "gcat_last_date": "",
+    "horizons": "-557",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Spektr-R",
+   "url": "https://en.wikipedia.org/wiki/Spektr-R",
+   "infobox": {
+    "mission_type": "Radio telescope",
+    "operator": "Russian Astro Space Center",
+    "cospar_id": "2011-037A",
+    "manufacturer": "NPO Lavochkin",
+    "launch_date": "18 July 2011, 02:31&nbsp;UTC",
+    "launch_rocket": "Zenit-3F",
+    "launch_site": "Baikonur Cosmodrome Pad 45/1",
+    "last_contact": "11 January 2019",
+    "orbit_reference": "Geocentric"
+   }
+  }
+ },
+ {
+  "launch_tag": "2015-011",
+  "name": "MMS 1",
+  "gcat_program_name": "Magnetospheric Multiscale",
+  "launch": "2015-03-13",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [],
+  "components": [
+   {
+    "name": "MMS 1",
+    "jcat": "D00979",
+    "gcat_type": "P   D",
+    "gcat_last_status": "O",
+    "gcat_last_date": "",
+    "horizons": null,
+    "landings": []
+   },
+   {
+    "name": "MMS 4",
+    "jcat": "D00980",
+    "gcat_type": "P   D",
+    "gcat_last_status": "O",
+    "gcat_last_date": "",
+    "horizons": null,
+    "landings": []
+   },
+   {
+    "name": "MMS 3",
+    "jcat": "D00981",
+    "gcat_type": "P   D",
+    "gcat_last_status": "O",
+    "gcat_last_date": "",
+    "horizons": null,
+    "landings": []
+   },
+   {
+    "name": "MMS 2",
+    "jcat": "D00982",
+    "gcat_type": "P   D",
+    "gcat_last_status": "O",
+    "gcat_last_date": "",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "2019-040",
+  "name": "Spektr-RG",
+  "gcat_program_name": "Spectrum X-Gamma",
+  "launch": "2019-07-13",
+  "owner": "-",
+  "state": "RU",
+  "bodies_from_gcat": [
+   "Sun–Earth L2"
+  ],
+  "components": [
+   {
+    "name": "Spektr-RG",
+    "jcat": "D01021",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2019-10-21T16:00",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Spektr-RG",
+   "url": "https://en.wikipedia.org/wiki/Spektr-RG",
+   "infobox": {
+    "mission_type": "X-ray astronomy",
+    "operator": "Russian Space Research Institute, German Aerospace Center",
+    "cospar_id": "2019-040A",
+    "manufacturer": "NPO Lavochkin, Max Planck Institute for Extraterrestrial Physics",
+    "launch_date": "13 July 2019, 12:31&nbsp;UTC",
+    "launch_rocket": "Proton-M",
+    "launch_site": "Baikonur Site 81/24",
+    "orbit_reference": "Sun–Earth L<sub>2</sub>"
+   }
+  }
+ },
+ {
+  "launch_tag": "2022-094",
+  "name": "Danuri",
+  "gcat_program_name": "KPLO",
+  "launch": "2022-08-04",
+  "owner": "Korea Aerospace Research Institute",
+  "state": "KR",
+  "bodies_from_gcat": [
+   "Moon",
+   "Sun–Earth L1"
+  ],
+  "components": [
+   {
+    "name": "Danuri",
+    "jcat": "D01097",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2022-08",
+    "horizons": "-155",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "2024-048",
+  "name": "DRO-A",
+  "gcat_program_name": "DRO-A",
+  "launch": "2024-03-13",
+  "owner": "CASC/CSUCAS",
+  "state": "CN",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "DRO-A",
+    "jcat": "D01156",
+    "gcat_type": "P   D   ?",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2024-04-04",
+    "horizons": null,
+    "landings": []
+   },
+   {
+    "name": "DRO-B",
+    "jcat": "D01167",
+    "gcat_type": "P       ?",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2024-08",
+    "horizons": null,
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": null
+ },
+ {
+  "launch_tag": "2026-069",
+  "name": "Artemis II",
+  "gcat_program_name": "Orion CM003",
+  "launch": "2026-04-01",
+  "owner": "-",
+  "state": "US",
+  "bodies_from_gcat": [
+   "Moon"
+  ],
+  "components": [
+   {
+    "name": "Artemis II",
+    "jcat": "D01204",
+    "gcat_type": "P   D",
+    "gcat_last_status": "EO",
+    "gcat_last_date": "2026-04-06T04:38",
+    "horizons": "-1024",
+    "landings": []
+   }
+  ],
+  "wikipedia_auto": {
+   "title": "Artemis II",
+   "url": "https://en.wikipedia.org/wiki/Artemis_II",
+   "infobox": {
+    "mission_type": "Crewed lunar flyby",
+    "operator": "NASA",
+    "launch_date": "April 1, 2026, 22:35:12&nbsp;UTC (6:35:12&nbsp;p.m.&nbsp;EDT)",
+    "launch_rocket": "Space Launch System",
+    "launch_site": "Kennedy, LC-39B",
+    "landing_date": "April 11, 2026, 00:07:27&nbsp;UTC (April&nbsp;10, 5:07:27&nbsp;p.m.&nbsp;PDT)"
+   }
+  }
+ }
+]

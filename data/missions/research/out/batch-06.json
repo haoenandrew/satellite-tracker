@@ -1,0 +1,923 @@
+[
+ {
+  "launch_tag": "1960-U01",
+  "name_en": "Luna E-3 No. 1 (failed launch)",
+  "name_zh": null,
+  "aliases": [
+   "[Luna-4]",
+   "E-3 No. 1",
+   "Luna 1960A"
+  ],
+  "agency": "Soviet Union (OKB-1)",
+  "kinds": [
+   "flyby"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "failed-to-reach"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1960-04-19",
+  "end_reason": "launch failure; upper stage failed",
+  "naif_id": null,
+  "summary_en": "Soviet E-3 probe intended to photograph the lunar far side, launched 15 April 1960; the upper stage failed and the probe never left Earth's vicinity.",
+  "summary_zh": "蘇聯E-3型月球探測器，原計畫拍攝月球背面，1960年4月15日發射，但上面級故障，未能脫離地球附近。",
+  "links": {
+   "wikipedia_en": null,
+   "wikipedia_zh": null,
+   "nssdca": null,
+   "official": null
+  },
+  "confidence": "low",
+  "notes": "GCAT name '[Luna-4]' is a placeholder; the real Luna 4 is 1963-008B. Failure details and date taken from GCAT only. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api"
+  ]
+ },
+ {
+  "launch_tag": "1964-016",
+  "name_en": "Zond 1964A",
+  "name_zh": null,
+  "aliases": [
+   "Zond",
+   "3MV-1 No. 4",
+   "Zond 1964A"
+  ],
+  "agency": "Soviet Union (OKB-1)",
+  "kinds": [
+   "flyby",
+   "atmospheric-probe"
+  ],
+  "targets": [
+   {
+    "body": "Venus",
+    "role": "failed-to-reach"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1964-04-04",
+  "end_reason": "failed to leave Earth orbit",
+  "naif_id": null,
+  "summary_en": "Soviet 3MV-1A Venus probe test launched 2 April 1964; the escape stage failed to fire and the craft decayed from Earth orbit within days.",
+  "summary_zh": "蘇聯3MV-1A型金星探測器測試，1964年4月2日發射，逃逸級未能點火，數日後自地球軌道衰減。",
+  "links": {
+   "wikipedia_en": null,
+   "wikipedia_zh": null,
+   "nssdca": null,
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "'Zond 1964A' is the Western designation; verify naming. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api"
+  ]
+ },
+ {
+  "launch_tag": "1965-056",
+  "name_en": "Zond 3",
+  "name_zh": "探測器3號",
+  "aliases": [
+   "Zond-3",
+   "3MV-4 No. 3"
+  ],
+  "agency": "Soviet Union (OKB-1)",
+  "kinds": [
+   "flyby",
+   "technology"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "flyby"
+   },
+   {
+    "body": "heliocentric",
+    "role": "heliocentric"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1966-03",
+  "end_reason": "loss of contact",
+  "naif_id": null,
+  "summary_en": "Soviet probe that photographed the lunar far side on 20 July 1965 and then continued into heliocentric orbit as a deep-space communications test.",
+  "summary_zh": "蘇聯探測器，1965年7月20日飛掠月球並拍攝背面，之後進入繞日軌道，作為深空通訊測試。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Zond_3",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1965-056A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "End date (~March 1966) from memory; verify. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Zond_3",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1965-056A"
+  ]
+ },
+ {
+  "launch_tag": "1966-073",
+  "name_en": "Lunar Orbiter 1",
+  "name_zh": "月球軌道器1號",
+  "aliases": [
+   "Lunar Orbiter I",
+   "Lunar Orbiter A"
+  ],
+  "agency": "NASA",
+  "kinds": [
+   "orbiter"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "orbit"
+   },
+   {
+    "body": "Moon",
+    "role": "impact"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1966-10-29",
+  "end_reason": "commanded impact on the Moon",
+  "naif_id": null,
+  "summary_en": "First of five NASA Lunar Orbiters, launched 10 August 1966 to photograph candidate Apollo landing sites; it was crashed into the Moon on 29 October 1966.",
+  "summary_zh": "NASA五艘月球軌道器中的第一艘，1966年8月10日發射，拍攝阿波羅登月候選地點，1966年10月29日受控撞擊月球。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Lunar_Orbiter_1",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1966-073A",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": " Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Lunar_Orbiter_1",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1966-073A"
+  ]
+ },
+ {
+  "launch_tag": "1967-041",
+  "name_en": "Lunar Orbiter 4",
+  "name_zh": "月球軌道器4號",
+  "aliases": [
+   "Lunar Orbiter D"
+  ],
+  "agency": "NASA",
+  "kinds": [
+   "orbiter"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1967-07-17",
+  "end_reason": "loss of contact",
+  "naif_id": null,
+  "summary_en": "Fourth Lunar Orbiter, launched 4 May 1967 into polar lunar orbit to map the near side at moderate resolution.",
+  "summary_zh": "第四艘月球軌道器，1967年5月4日發射，進入月球極軌道，以中等解析度測繪月球正面。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Lunar_Orbiter_4",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1967-041A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Contact lost 17 July 1967 from memory; later impact date uncertain. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Lunar_Orbiter_4",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1967-041A"
+  ]
+ },
+ {
+  "launch_tag": "1968-014",
+  "name_en": "OGO-5",
+  "name_zh": "軌道地球物理觀測衛星5號",
+  "aliases": [
+   "OGO 5",
+   "OGO E",
+   "Orbiting Geophysical Observatory 5"
+  ],
+  "agency": "NASA",
+  "kinds": [
+   "observatory",
+   "heliophysics"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "observe"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2011-07-02",
+  "end_reason": "reentered Earth's atmosphere",
+  "naif_id": null,
+  "summary_en": "NASA Orbiting Geophysical Observatory launched 4 March 1968 into a highly elliptical Earth orbit to study the magnetosphere and near-Earth space environment.",
+  "summary_zh": "NASA軌道地球物理觀測衛星，1968年3月4日發射至高橢圓地球軌道，研究磁層與近地太空環境。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Orbiting_Geophysical_Observatory",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1968-014A",
+   "official": null
+  },
+  "confidence": "low",
+  "notes": "Date is GCAT reentry; science operations ended years earlier (about 1971, unverified). Chinese name not established; zh given is a literal translation. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Orbiting_Geophysical_Observatory",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1968-014A"
+  ]
+ },
+ {
+  "launch_tag": "1969-046",
+  "name_en": "Vela 5B",
+  "name_zh": null,
+  "aliases": [
+   "Vela 5A",
+   "Vela 5B"
+  ],
+  "agency": "US Air Force/AEC/NASA",
+  "kinds": [
+   "observatory"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "observe"
+   }
+  ],
+  "status": "ended",
+  "end_date": null,
+  "end_reason": null,
+  "naif_id": null,
+  "summary_en": "One of two Vela 5 satellites launched together 23 May 1969 to monitor for nuclear detonations; they also detected cosmic gamma-ray bursts.",
+  "summary_zh": "Vela 5系列兩顆衛星之一，1969年5月23日同時發射，用於監測核爆，也偵測到宇宙伽瑪射線暴。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Vela_(satellite)",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1969-046A",
+   "official": null
+  },
+  "confidence": "low",
+  "notes": "End of operations not verified. Tag covers Vela 5A and 5B. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Vela_(satellite)",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1969-046A"
+  ]
+ },
+ {
+  "launch_tag": "1970-U01",
+  "name_en": "Luna 16",
+  "name_zh": "月球16號",
+  "aliases": [
+   "Luna-16 VA",
+   "Luna 16 return capsule"
+  ],
+  "agency": "Soviet Union (OKB-1)",
+  "kinds": [
+   "sample-return"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "sample-return"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1970-09-24",
+  "end_reason": "mission completed",
+  "naif_id": null,
+  "summary_en": "First robotic lunar sample return: Luna 16 drilled about 100 g of regolith from Mare Fecunditatis and its capsule landed in Kazakhstan on 24 September 1970.",
+  "summary_zh": "首次無人月球取樣返回任務：月球16號在豐富海鑽取約100公克月壤，返回艙於1970年9月24日降落於哈薩克。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Luna_16",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1970-072A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "GCAT entry is the return capsule (VA) with ascent date 1970-09-21; launch was 12 Sept 1970 under tag 1970-072. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Luna_16",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1970-072A"
+  ]
+ },
+ {
+  "launch_tag": "1971-082",
+  "name_en": "Luna 19",
+  "name_zh": "月球19號",
+  "aliases": [
+   "Luna-19",
+   "E-8LS No. 202"
+  ],
+  "agency": "Soviet Union (OKB-1)",
+  "kinds": [
+   "orbiter"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1972-10",
+  "end_reason": "mission completed",
+  "naif_id": null,
+  "summary_en": "Soviet lunar orbiter launched 28 September 1971 that mapped the Moon's gravity field and made surface and space measurements for about a year.",
+  "summary_zh": "蘇聯月球軌道器，1971年9月28日發射，約一年期間測繪月球重力場並進行月面與太空測量。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Luna_19",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1971-082A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "End date (October 1972) from memory. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Luna_19",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1971-082A"
+  ]
+ },
+ {
+  "launch_tag": "1972-U03",
+  "name_en": "Apollo 17 Lunar Module Challenger (ascent stage)",
+  "name_zh": "挑戰者號登月艙",
+  "aliases": [
+   "Challenger",
+   "LM-12 Ascent Stage"
+  ],
+  "agency": "NASA",
+  "kinds": [
+   "lander",
+   "crewed"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "impact"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1972-12-15",
+  "end_reason": "ascent stage deliberately crashed on the Moon",
+  "naif_id": null,
+  "summary_en": "Ascent stage of Apollo 17's LM Challenger lifted off the Moon on 14 December 1972 carrying Cernan and Schmitt, docked with the command module, then was impacted on the Moon.",
+  "summary_zh": "阿波羅17號登月艙挑戰者號上升級於1972年12月14日載著塞爾南與施密特離開月面，與指令艙對接後被撞向月球。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Apollo_17",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1972-096A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Impact date from GCAT/memory; main Apollo 17 mission is tag 1972-096. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Apollo_17",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1972-096A"
+  ]
+ },
+ {
+  "launch_tag": "1974-084",
+  "name_en": "Luna 23",
+  "name_zh": "月球23號",
+  "aliases": [
+   "Luna-23 KT",
+   "E-8-5M No. 410"
+  ],
+  "agency": "Soviet Union (OKB-1)",
+  "kinds": [
+   "lander",
+   "sample-return"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "landing"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1974-11-09",
+  "end_reason": "drill damaged on landing; sample return abandoned",
+  "naif_id": null,
+  "summary_en": "Soviet sample-return attempt launched 28 October 1974 that landed in Mare Crisium on 6 November but damaged its drill, so no samples were returned.",
+  "summary_zh": "蘇聯月球取樣返回任務，1974年10月28日發射，11月6日降落危海，但鑽取裝置受損，未能取回樣本。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Luna_23",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1974-084A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Last-contact date from memory. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Luna_23",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1974-084A"
+  ]
+ },
+ {
+  "launch_tag": "1977-084",
+  "name_en": "Voyager 1",
+  "name_zh": "旅行者1號",
+  "aliases": [
+   "Voyager 1"
+  ],
+  "agency": "NASA/JPL",
+  "kinds": [
+   "flyby"
+  ],
+  "targets": [
+   {
+    "body": "Jupiter",
+    "role": "flyby"
+   },
+   {
+    "body": "Saturn",
+    "role": "flyby"
+   },
+   {
+    "body": "interstellar",
+    "role": "escape"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "still operating",
+  "naif_id": -31,
+  "summary_en": "Launched 5 September 1977, Voyager 1 flew past Jupiter and Saturn and in 2012 became the first spacecraft to enter interstellar space.",
+  "summary_zh": "旅行者1號於1977年9月5日發射，飛掠木星與土星，並於2012年成為首個進入星際空間的探測器。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Voyager_1",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1977-084A",
+   "official": "https://science.nasa.gov/mission/voyager/"
+  },
+  "confidence": "high",
+  "notes": "GCAT end status 1977 refers to a launch-phase component; the spacecraft is still operating. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Voyager_1",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1977-084A"
+  ]
+ },
+ {
+  "launch_tag": "1983-051",
+  "name_en": "EXOSAT",
+  "name_zh": "歐洲X射線天文衛星",
+  "aliases": [
+   "Exosat"
+  ],
+  "agency": "ESA",
+  "kinds": [
+   "observatory"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "observe"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1986-04",
+  "end_reason": "mission completed (propellant exhausted)",
+  "naif_id": null,
+  "summary_en": "ESA X-ray observatory launched 26 May 1983 into a highly elliptical orbit; it operated until April 1986 and reentered 6 May 1986.",
+  "summary_zh": "歐洲太空總署X射線天文台，1983年5月26日發射至高橢圓軌道，運作至1986年4月，1986年5月6日再入大氣層。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/EXOSAT",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1983-051A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Chinese name not established; zh is descriptive. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/EXOSAT",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1983-051A"
+  ]
+ },
+ {
+  "launch_tag": "1989-033",
+  "name_en": "Magellan",
+  "name_zh": "麥哲倫號",
+  "aliases": [
+   "Magellan"
+  ],
+  "agency": "NASA/JPL",
+  "kinds": [
+   "orbiter"
+  ],
+  "targets": [
+   {
+    "body": "Venus",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1994-10-12",
+  "end_reason": "deliberately plunged into Venus atmosphere",
+  "naif_id": null,
+  "summary_en": "NASA Venus radar-mapping orbiter launched 4 May 1989 from the Shuttle; it mapped about 98% of the surface before being sent into Venus's atmosphere in October 1994.",
+  "summary_zh": "NASA金星雷達測繪軌道器，1989年5月4日由太空梭發射，繪製約98%金星表面後於1994年10月墜入金星大氣。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Magellan_(spacecraft)",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1989-033B",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": "Horizons lookup finds no entry (-18 is LCROSS). COSPAR 1989-033B. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Magellan_(spacecraft)",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1989-033B"
+  ]
+ },
+ {
+  "launch_tag": "1996-062",
+  "name_en": "Mars Global Surveyor",
+  "name_zh": "火星全球探勘者號",
+  "aliases": [
+   "MGS"
+  ],
+  "agency": "NASA/JPL",
+  "kinds": [
+   "orbiter"
+  ],
+  "targets": [
+   {
+    "body": "Mars",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2006-11-02",
+  "end_reason": "loss of contact",
+  "naif_id": null,
+  "summary_en": "NASA Mars orbiter launched 7 November 1996 that mapped the surface for nearly a decade; contact was lost in November 2006.",
+  "summary_zh": "NASA火星軌道器，1996年11月7日發射，測繪火星近十年，2006年11月失去聯絡。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Mars_Global_Surveyor",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1996-062A",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": "GCAT/input horizons id -530 is actually Mars Pathfinder, so not used; Horizons lookup finds no MGS entry. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Mars_Global_Surveyor",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1996-062A"
+  ]
+ },
+ {
+  "launch_tag": "2001-027",
+  "name_en": "WMAP",
+  "name_zh": "威爾金森微波各向異性探測器",
+  "aliases": [
+   "Microwave Anisotropy Probe",
+   "MAP"
+  ],
+  "agency": "NASA",
+  "kinds": [
+   "observatory"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "flyby"
+   },
+   {
+    "body": "Sun–Earth L2",
+    "role": "observe"
+   },
+   {
+    "body": "heliocentric",
+    "role": "heliocentric"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2010-09-20",
+  "end_reason": "mission completed; moved to graveyard heliocentric orbit",
+  "naif_id": -165,
+  "summary_en": "NASA cosmic microwave background mission launched 30 June 2001; after a lunar swingby it operated at Sun-Earth L2 until retirement in 2010.",
+  "summary_zh": "NASA宇宙微波背景輻射任務，2001年6月30日發射，經月球借力後在日地L2點運作，2010年退役。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Wilkinson_Microwave_Anisotropy_Probe",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2001-027A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "End date from memory (passivated Sept 2010). Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Wilkinson_Microwave_Anisotropy_Probe",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2001-027A"
+  ]
+ },
+ {
+  "launch_tag": "2005-001",
+  "name_en": "Deep Impact",
+  "name_zh": "深度撞擊號",
+  "aliases": [
+   "DIF",
+   "Deep Impact Flyby",
+   "EPOXI",
+   "DI Impactor"
+  ],
+  "agency": "NASA/JPL",
+  "kinds": [
+   "flyby",
+   "impactor"
+  ],
+  "targets": [
+   {
+    "body": "9P/Tempel 1",
+    "role": "impact"
+   },
+   {
+    "body": "9P/Tempel 1",
+    "role": "flyby"
+   },
+   {
+    "body": "103P/Hartley 2",
+    "role": "flyby"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2013-08",
+  "end_reason": "loss of contact",
+  "naif_id": -140,
+  "summary_en": "NASA mission launched 12 January 2005 whose impactor struck comet 9P/Tempel 1 on 4 July 2005; the flyby craft later flew by comet Hartley 2 as EPOXI before contact was lost in 2013.",
+  "summary_zh": "NASA任務，2005年1月12日發射，撞擊器於7月4日撞擊坦普爾1號彗星；飛掠器之後以EPOXI任務飛掠哈特雷2號彗星，2013年失去聯絡。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Deep_Impact_(spacecraft)",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2005-001A",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": "Impactor has separate Horizons id -70 (2005-001D); flyby is -140. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Deep_Impact_(spacecraft)",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2005-001A"
+  ]
+ },
+ {
+  "launch_tag": "2009-011",
+  "name_en": "Kepler",
+  "name_zh": "克卜勒太空望遠鏡",
+  "aliases": [
+   "Kepler Space Telescope"
+  ],
+  "agency": "NASA",
+  "kinds": [
+   "observatory"
+  ],
+  "targets": [
+   {
+    "body": "heliocentric",
+    "role": "observe"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2018-10-30",
+  "end_reason": "mission completed (fuel exhausted)",
+  "naif_id": -227,
+  "summary_en": "NASA planet-hunting space telescope launched 7 March 2009 into an Earth-trailing heliocentric orbit; it discovered thousands of exoplanets and was retired in October 2018.",
+  "summary_zh": "NASA系外行星探測太空望遠鏡，2009年3月7日發射至繞日軌道，發現數千顆系外行星，2018年10月退役。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Kepler_space_telescope",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2009-011A",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": " Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Kepler_space_telescope",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2009-011A"
+  ]
+ },
+ {
+  "launch_tag": "2013-070",
+  "name_en": "Chang'e-3",
+  "name_zh": "嫦娥三號",
+  "aliases": [
+   "Yutu",
+   "Chang'e 3"
+  ],
+  "agency": "CNSA",
+  "kinds": [
+   "lander",
+   "rover"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "landing"
+   },
+   {
+    "body": "Moon",
+    "role": "rover"
+   }
+  ],
+  "status": "unknown",
+  "end_date": null,
+  "end_reason": null,
+  "naif_id": null,
+  "summary_en": "China's first lunar soft landing, launched 1 December 2013, landed 14 December in Mare Imbrium and deployed the Yutu rover.",
+  "summary_zh": "中國首次月球軟著陸任務，2013年12月1日發射，12月14日降落雨海並釋放玉兔號月球車。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Chang%27e_3",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2013-070A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Yutu rover ended around 2016; lander end status unverified. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Chang%27e_3",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2013-070A"
+  ]
+ },
+ {
+  "launch_tag": "2018-045",
+  "name_en": "Queqiao",
+  "name_zh": "鵲橋號",
+  "aliases": [
+   "Chang'e-4 Relay",
+   "Longjiang 1",
+   "Longjiang 2"
+  ],
+  "agency": "CNSA",
+  "kinds": [
+   "relay"
+  ],
+  "targets": [
+   {
+    "body": "Earth–Moon L2",
+    "role": "orbit"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "still operating",
+  "naif_id": null,
+  "summary_en": "Relay satellite launched 20 May 2018 into a halo orbit at Earth-Moon L2 to support Chang'e-4 on the lunar far side; launched with microsatellites Longjiang 1 and 2.",
+  "summary_zh": "中繼衛星，2018年5月20日發射至地月L2點暈軌道，支援嫦娥四號登陸月球背面，並搭載龍江一號與二號微衛星。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Queqiao_Relay_Satellite",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2018-045A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Active status assumed from memory; Longjiang 1 failed to enter lunar orbit. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Queqiao_Relay_Satellite",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2018-045A"
+  ]
+ },
+ {
+  "launch_tag": "2020-U02",
+  "name_en": "Chang'e-5 ascender",
+  "name_zh": "嫦娥五號上升器",
+  "aliases": [
+   "CE-5 Ascender",
+   "Chang'e-5 Shangsheng Qi"
+  ],
+  "agency": "CNSA",
+  "kinds": [
+   "sample-return"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "sample-return"
+   },
+   {
+    "body": "Moon",
+    "role": "impact"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2020-12",
+  "end_reason": "deorbited onto the Moon after sample transfer",
+  "naif_id": null,
+  "summary_en": "Ascent stage of Chang'e-5 that lifted lunar samples from the Moon on 3 December 2020 and transferred them to the orbiter before being deorbited.",
+  "summary_zh": "嫦娥五號上升器於2020年12月3日攜帶月球樣本離開月面，將樣本轉交軌道器後離軌。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Chang%27e_5",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2020-087A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Exact impact date uncertain; NSSDCA id for the main mission is 2020-087. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Chang%27e_5",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2020-087A"
+  ]
+ },
+ {
+  "launch_tag": "2023-132",
+  "name_en": "Aditya-L1",
+  "name_zh": "阿迪蒂亞-L1號",
+  "aliases": [
+   "Aditya-L1"
+  ],
+  "agency": "ISRO",
+  "kinds": [
+   "heliophysics",
+   "observatory"
+  ],
+  "targets": [
+   {
+    "body": "Sun–Earth L1",
+    "role": "orbit"
+   },
+   {
+    "body": "Sun",
+    "role": "observe"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "still operating",
+  "naif_id": -156,
+  "summary_en": "India's first solar observatory, launched 2 September 2023 and placed in a halo orbit around Sun-Earth L1 in January 2024.",
+  "summary_zh": "印度首個太陽觀測衛星，2023年9月2日發射，2024年1月進入日地L1點暈軌道。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Aditya-L1",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2023-132A",
+   "official": "https://www.isro.gov.in/Aditya_L1.html"
+  },
+  "confidence": "medium",
+  "notes": "Chinese name is a transliteration, not established. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Aditya-L1",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2023-132A"
+  ]
+ },
+ {
+  "launch_tag": "2025-010",
+  "name_en": "Blue Ghost Mission 1",
+  "name_zh": "藍色幽靈1號",
+  "aliases": [
+   "Blue Ghost",
+   "Blue Ghost 1",
+   "Ghost Riders in the Sky"
+  ],
+  "agency": "Firefly Aerospace (NASA CLPS)",
+  "kinds": [
+   "lander"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "landing"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2025-03-16",
+  "end_reason": "mission completed after lunar sunset",
+  "naif_id": null,
+  "summary_en": "Firefly's Blue Ghost lander, launched 15 January 2025 under NASA's CLPS, landed in Mare Crisium on 2 March 2025 and operated for about two weeks.",
+  "summary_zh": "螢火蟲航太的藍色幽靈登月器，2025年1月15日在NASA商業月球酬載服務下發射，3月2日降落危海並運作約兩週。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Blue_Ghost_Mission_1",
+   "wikipedia_zh": null,
+   "nssdca": null,
+   "official": "https://fireflyspace.com/missions/blue-ghost-mission-1/"
+  },
+  "confidence": "medium",
+  "notes": "GCAT components include ispace Resilience/Tenacious rideshare (crashed June 2025). Chinese name unverified. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Blue_Ghost_Mission_1"
+  ]
+ }
+]

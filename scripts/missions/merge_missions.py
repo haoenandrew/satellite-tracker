@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""最後一步:把 GCAT 事實(stage2.json)和逐筆上網查證的結果(research/out/batch-*.json)合併成 data/missions.json,
+並做交叉檢查,輸出報告 docs/missions-report.md(列出衝突、低信心、缺漏的任務,方便人工複查)。
+
+用法:python scripts/missions/merge_missions.py
+"""
+import glob
+import json
+import os
+import re
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from collections import Counter
+from datetime import datetime, timezone
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+S2 = os.path.join(ROOT, 'data', 'missions', 'stage2.json')
+RES = os.path.join(ROOT, 'data', 'missions', 'research', 'out', 'batch-*.json')
+OUT = os.path.join(ROOT, 'data', 'missions.json')
+REPORT = os.path.join(ROOT, 'docs', 'missions-report.md')
+
+KINDS = {'flyby', 'orbiter', 'lander', 'rover', 'sample-return', 'impactor', 'observatory', 'heliophysics', 'technology', 'relay', 'atmospheric-probe', 'crewed', 'other'}
+ROLES = {'impact', 'flyby', 'orbit', 'landing', 'rover', 'sample-return', 'observe', 'escape', 'heliocentric', 'failed-to-reach'}
+DATE_RE = re.compile(r'^\d{4}(-\d{2}(-\d{2})?)?$')
+
+
+LINKCACHE = os.path.join(ROOT, 'data', 'raw', 'linkcheck.json')
+UA = {'User-Agent': 'satellite-tracker-missions/1.0 (hobby project)'}
+
+
+def url_ok(u):
+    """網址真的打得開才算數(代理有時會「憑印象」拼出網址,必須實際檢查)。"""
+    if not isinstance(u, str) or not u.startswith('http'):
+        return False
+    for method in ('HEAD', 'GET'):
+        try:
+            req = urllib.request.Request(u, headers=UA, method=method)
+            with urllib.request.urlopen(req, timeout=25) as r:
+                if r.status < 400:
+                    return True
+        except Exception:  # noqa: BLE001
+            continue
+    return False
+
+
+def wiki_exists(urls):
+    """維基百科連結改用官方 API 批次檢查(一次最多 50 個標題);直接連網頁常被擋(403/429),會誤判成打不開。"""
+    res = {}
+    by_host = {}
+    for u in urls:
+        m = re.match(r'^https?://([a-z\-]+)\.wikipedia\.org/wiki/(.+)$', u)
+        if m:
+            by_host.setdefault(m.group(1), []).append((u, urllib.parse.unquote(m.group(2)).replace('_', ' ')))
+    for host, items in by_host.items():
+        for i in range(0, len(items), 40):
+            chunk = items[i:i + 40]
+            api = f'https://{host}.wikipedia.org/w/api.php?action=query&format=json&redirects=1&titles=' + urllib.parse.quote('|'.join(t for _, t in chunk))
+            try:
+                with urllib.request.urlopen(urllib.request.Request(api, headers=UA), timeout=40) as r:
+                    q = json.loads(r.read().decode('utf-8')).get('query', {})
+            except Exception:  # noqa: BLE001
+                continue
+            alias = {}
+            for n in q.get('normalized', []) or []:
+                alias[n['from']] = n['to']
+            for n in q.get('redirects', []) or []:
+                alias[n['from']] = n['to']
+            pages = {p['title']: ('missing' not in p) for p in (q.get('pages') or {}).values()}
+            for u, title in chunk:
+                t = title
+                for _ in range(3):
+                    t = alias.get(t, t)
+                res[u] = pages.get(t, False)
+    return res
+
+
+def check_urls(urls):
+    cache = json.load(open(LINKCACHE, encoding='utf-8')) if os.path.exists(LINKCACHE) else {}
+    wiki = [u for u in set(urls) if 'wikipedia.org/wiki/' in u]
+    cache.update(wiki_exists(wiki))                       # 維基百科:每次都重新用 API 檢查
+    todo = [u for u in set(urls) if u not in cache and 'wikipedia.org/wiki/' not in u]
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        for u, ok in zip(todo, ex.map(url_ok, todo)):
+            cache[u] = ok
+    os.makedirs(os.path.dirname(LINKCACHE), exist_ok=True)
+    json.dump(cache, open(LINKCACHE, 'w', encoding='utf-8'))
+    return cache
+
+
+def slug(s):
+    return re.sub(r'-+', '-', re.sub(r'[^a-z0-9]+', '-', s.lower())).strip('-')
+
+
+def main():
+    doc = json.load(open(S2, encoding='utf-8'))
+    research = {}
+    for f in sorted(glob.glob(RES)):
+        try:
+            for r in json.load(open(f, encoding='utf-8')):
+                research[r['launch_tag']] = r
+        except Exception as e:  # noqa: BLE001
+            print('cannot read', f, e)
+    # 先把所有研究結果裡出現的網址一次檢查完
+    all_urls = [u for r in research.values() for u in list((r.get('links') or {}).values()) + list(r.get('sources') or []) if isinstance(u, str)]
+    ok_url = check_urls(all_urls)
+    problems = []                         # (launch_tag, name, message)
+    out, used = [], set()
+    for m in doc['missions']:
+        r = research.get(m['launch_tag'])
+        w = m.get('wiki') or {}
+        name = (r or {}).get('name_en') or m['name']
+        mid = slug(name) + '-' + m['launch'][:4]
+        while mid in used:
+            mid += 'b'
+        used.add(mid)
+        # Horizons 自動比對只在「名稱幾乎完全一樣」時才採用;用名字第一個字的備援查詢可能配錯(例如把 Mars Global Surveyor 配成 Mars Pathfinder)
+        def _nm(x):
+            return re.sub(r'[^a-z0-9]', '', re.sub(r'\(spacecraft\)', '', x.lower()))
+        spk_auto = next((c['horizons']['spkid'] for c in m['components'] if c.get('horizons') and _nm(c['horizons']['name']) == _nm(c['name'])), None)
+        spk_loose = next((c['horizons']['spkid'] for c in m['components'] if c.get('horizons')), None)
+        naif = (r or {}).get('naif_id')
+        if naif is not None and not isinstance(naif, int):
+            problems.append((m['launch_tag'], name, f'naif_id 不是整數: {naif!r}')); naif = None
+        if spk_auto is not None and naif is not None and str(naif) != str(spk_auto):
+            problems.append((m['launch_tag'], name, f'NAIF 編號不一致:研究 {naif} / Horizons 自動比對 {spk_auto}'))
+        if naif is None and spk_auto is not None:
+            naif = int(spk_auto)          # 研究沒填、但 Horizons 名稱完全相符
+        elif naif is None and spk_loose is not None:
+            problems.append((m['launch_tag'], name, f'Horizons 只有寬鬆比對到 {spk_loose},未採用,需要人工確認'))
+        kinds = [k for k in ((r or {}).get('kinds') or []) if k in KINDS]
+        for k in ((r or {}).get('kinds') or []):
+            if k not in KINDS:
+                problems.append((m['launch_tag'], name, f'未知的類型 {k!r}'))
+        targets = []
+        for t in (r or {}).get('targets') or []:
+            if isinstance(t, dict) and t.get('body'):
+                if t.get('role') not in ROLES:
+                    problems.append((m['launch_tag'], name, f'未知的角色 {t.get("role")!r}({t.get("body")})'))
+                targets.append({'body': t['body'], 'role': t.get('role')})
+        status = (r or {}).get('status') or 'unknown'
+        if status not in ('active', 'ended', 'unknown'):
+            problems.append((m['launch_tag'], name, f'未知的狀態 {status!r}')); status = 'unknown'
+        end = (r or {}).get('end_date')
+        if end and not DATE_RE.match(str(end)):
+            problems.append((m['launch_tag'], name, f'結束日期格式不對: {end!r}')); end = None
+        # 交叉檢查:GCAT 說已降落 / 撞擊 / 重返大氣,但研究說還在運作
+        last = [c['last_status'] for c in m['components']]
+        if status == 'active' and any(s in ('L', 'I', 'R', 'D', 'LC') for s in last[:1]):
+            problems.append((m['launch_tag'], name, f'狀態衝突:研究說運作中,但 GCAT 主組件狀態為 {last[0]}'))
+        if end and end < m['launch'][:len(end)]:
+            problems.append((m['launch_tag'], name, f'結束日期 {end} 早於發射日期 {m["launch"]}'))
+        conf = (r or {}).get('confidence') or ('low' if not r else 'medium')
+        if r and not [u for u in ((r or {}).get('sources') or []) if ok_url.get(u)] and conf == 'high':
+            conf = 'medium'                # 沒有可驗證的來源網址 → 信心最高只到「中」
+            problems.append((m['launch_tag'], name, '沒有可驗證的來源網址,信心降為 medium'))
+        if not r:
+            problems.append((m['launch_tag'], name, '沒有網路研究結果(只有 GCAT 資料)'))
+        elif conf == 'low':
+            problems.append((m['launch_tag'], name, '低信心:' + str((r or {}).get('notes') or '')[:140]))
+        links = dict((r or {}).get('links') or {})
+        for lk, lv in list(links.items()):
+            if lv and not ok_url.get(lv):
+                problems.append((m['launch_tag'], name, f'連結打不開,已移除 {lk}: {lv}')); del links[lk]
+        srcs = [u for u in ((r or {}).get('sources') or []) if ok_url.get(u)]
+        verified = bool(srcs)             # 至少有一個實際打得開的來源網址,才算「有查證依據」
+        if w.get('url') and not links.get('wikipedia_en'):
+            links['wikipedia_en'] = w['url']
+        if w.get('zh_url') and not links.get('wikipedia_zh'):
+            links['wikipedia_zh'] = w['zh_url']
+        out.append({
+            'id': mid, 'name': name, 'name_zh': (r or {}).get('name_zh') or w.get('zh_name') or None,
+            'aliases': sorted({a for a in ((r or {}).get('aliases') or []) + [m['name']] if a and a != name}),
+            'launch': m['launch'], 'launch_tag': m['launch_tag'], 'agency': (r or {}).get('agency') or m['owner'], 'state': m['state'],
+            'kinds': kinds, 'targets': targets, 'status': status, 'end_date': end, 'end_reason': (r or {}).get('end_reason'),
+            'naif_id': naif, 'summary_en': (r or {}).get('summary_en') or w.get('summary') or None, 'summary_zh': (r or {}).get('summary_zh') or w.get('zh_summary') or None,
+            'links': {k: v for k, v in links.items() if v}, 'confidence': conf, 'notes': (r or {}).get('notes') or '', 'sources': srcs, 'verified': verified,
+            'components': [{'name': c['name'], 'jcat': c['jcat'], 'norad': c['norad'], 'mass_kg': c['mass_kg'], 'naif_id': int(c['horizons']['spkid']) if c.get('horizons') else None,
+                            'landings': c.get('landings', [])} for c in m['components']],
+            'gcat': {'bodies': [b['en'] for b in m['bodies']], 'last_status': last[0] if last else None, 'last_date': m['components'][0]['last_date'] if m['components'] else None},
+        })
+    final = {'version': 1, 'generated': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'gcat_updated': doc.get('gcat_updated'), 'count': len(out),
+             'sources': ['GCAT — Jonathan C. McDowell (CC BY 4.0)', 'JPL Horizons lookup API', 'NASA NSSDCA', 'Wikipedia (CC BY-SA)', 'agency pages'], 'missions': out}
+    with open(OUT, 'w', encoding='utf-8') as f:
+        json.dump(final, f, ensure_ascii=False, separators=(',', ':'))
+    print('wrote', OUT, os.path.getsize(OUT), 'bytes,', len(out), 'missions')
+
+    # ---- 報告 ----
+    st = Counter(x['status'] for x in out); cf = Counter(x['confidence'] for x in out)
+    has_zh = sum(1 for x in out if x['name_zh']); has_naif = sum(1 for x in out if x['naif_id'] is not None)
+    bodies = Counter(t['body'] for x in out for t in x['targets'])
+    kinds = Counter(k for x in out for k in x['kinds'])
+    L = ['# 任務清單(missions.json)報告', '', f'產生時間 {final["generated"]} · GCAT 資料 {doc.get("gcat_updated")}', '',
+         f'- 任務數:**{len(out)}**(深空任務,以「一次發射」為單位;組件另列)', f'- 有網路研究結果:{sum(1 for x in out if x["launch_tag"] in research)} / {len(out)}',
+         f'- 狀態:' + '、'.join(f'{k} {v}' for k, v in st.most_common()), f'- 信心:' + '、'.join(f'{k} {v}' for k, v in cf.most_common()),
+         f'- 有可驗證來源網址的:{sum(1 for x in out if x["verified"])} / {len(out)}(其餘主要來自代理的背景知識 + Horizons 編號比對)',
+         f'- 有中文名稱:{has_zh};有 NAIF 編號(可向 Horizons 要星曆):{has_naif}', '',
+         '## 目標天體(前 15)', ''] + [f'- {b}: {n}' for b, n in bodies.most_common(15)] + ['', '## 任務類型', ''] + [f'- {k}: {n}' for k, n in kinds.most_common()]
+    L += ['', f'## 需要人工複查({len(problems)} 項)', '']
+    cat = {}
+    for tag, nm, msg in problems:
+        cat.setdefault(msg.split(':')[0].split('(')[0][:20], []).append((tag, nm, msg))
+    for k, v in sorted(cat.items(), key=lambda kv: -len(kv[1])):
+        L.append(f'### {k}({len(v)})')
+        L += [f'- `{tag}` {nm}:{msg}' for tag, nm, msg in v[:60]]
+        L.append('')
+    os.makedirs(os.path.dirname(REPORT), exist_ok=True)
+    with open(REPORT, 'w', encoding='utf-8') as f:
+        f.write('\n'.join(L))
+    print('report:', REPORT, '| problems:', len(problems))
+
+
+if __name__ == '__main__':
+    main()

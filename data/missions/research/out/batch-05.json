@@ -1,0 +1,916 @@
+[
+ {
+  "launch_tag": "1960 ALP",
+  "name_en": "Pioneer 5",
+  "name_zh": "先驅者5號",
+  "aliases": [
+   "Pioneer V",
+   "P-2"
+  ],
+  "agency": "NASA",
+  "kinds": [
+   "other"
+  ],
+  "targets": [
+   {
+    "body": "heliocentric",
+    "role": "heliocentric"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1960-04-26",
+  "end_reason": "loss of contact",
+  "naif_id": null,
+  "summary_en": "Pioneer 5 was a NASA interplanetary probe launched on 1960-03-11 into a heliocentric orbit between Earth and Venus to study interplanetary space. It returned data until contact was lost at about 36 million km on 1960-04-26.",
+  "summary_zh": "先驅者5號是美國太空總署於1960年3月11日發射的行星際探測器，進入介於地球與金星間的繞日軌道研究行星際空間，並於1960年4月26日在約3,600萬公里處失去聯繫。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Pioneer_5",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1960-001A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Facts from general knowledge of well-documented missions; Wikipedia pages not fetched this run (only Horizons lookup was). GCAT date 1960-03-17 is not end of operations; last contact date from memory. Horizons: none. NSSDCA link assumes id 1960-001A. Chinese name not verified.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Pioneer_5"
+  ]
+ },
+ {
+  "launch_tag": "1964-007",
+  "name_en": "Ranger 6",
+  "name_zh": "漫遊者6號",
+  "aliases": [
+   "RA-6"
+  ],
+  "agency": "NASA/JPL",
+  "kinds": [
+   "impactor"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "impact"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1964-02-02",
+  "end_reason": "impacted the Moon (TV cameras failed)",
+  "naif_id": null,
+  "summary_en": "Ranger 6 was a NASA lunar impactor meant to photograph the surface before impact. It hit Mare Tranquillitatis on 1964-02-02, but its television cameras failed and returned no images.",
+  "summary_zh": "漫遊者6號是美國太空總署的月球撞擊探測器，原定在撞擊前拍攝月面，1964年2月2日撞上寧靜海，但電視攝影機故障，未傳回影像。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Ranger_6",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1964-007A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Facts from general knowledge of well-documented missions; Wikipedia pages not fetched this run (only Horizons lookup was). Chinese name not verified (Taiwan usage varies).",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Ranger_6"
+  ]
+ },
+ {
+  "launch_tag": "1965-044",
+  "name_en": "Luna 6",
+  "name_zh": "月球6號",
+  "aliases": [
+   "Luna-6",
+   "E-6 No. 7"
+  ],
+  "agency": "Soviet Union (OKB-1)",
+  "kinds": [
+   "lander",
+   "flyby"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "failed-to-reach"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1965-06-12",
+  "end_reason": "missed the Moon after failed course correction",
+  "naif_id": null,
+  "summary_en": "Luna 6 was a Soviet soft-lander attempt that missed the Moon by about 160,000 km after a midcourse correction engine failed to cut off. It continued into heliocentric space.",
+  "summary_zh": "月球6號是蘇聯軟著陸嘗試，因中途軌道修正引擎未能關閉而與月球擦肩而過約16萬公里，之後進入繞日軌道。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Luna_6",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1965-044A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Facts from general knowledge of well-documented missions; Wikipedia pages not fetched this run (only Horizons lookup was). 1965-06-12 is the Moon passage date.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Luna_6"
+  ]
+ },
+ {
+  "launch_tag": "1966-058",
+  "name_en": "Explorer 33",
+  "name_zh": "探險者33號",
+  "aliases": [
+   "AIMP D",
+   "Anchored IMP-D"
+  ],
+  "agency": "NASA",
+  "kinds": [
+   "other"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "failed-to-reach"
+   },
+   {
+    "body": "Earth",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1971-09-21",
+  "end_reason": "end of mission (last contact)",
+  "naif_id": null,
+  "summary_en": "Explorer 33 (AIMP-D) was meant to enter lunar orbit but, with excess velocity, was left in a highly elliptical Earth orbit. It still measured the interplanetary and magnetospheric environment until 1971.",
+  "summary_zh": "探險者33號（AIMP-D）原定進入環月軌道，但因速度過大而留在高橢圓地球軌道，仍持續測量行星際與磁層環境至1971年。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Explorer_33",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1966-058A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Last contact 1971-09-21 from the Wikipedia infobox in the input.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Explorer_33"
+  ]
+ },
+ {
+  "launch_tag": "1967-040",
+  "name_en": "Vela 4B",
+  "name_zh": "維拉4B",
+  "aliases": [
+   "Vela 4A/4B"
+  ],
+  "agency": "USA (US Air Force/AEC, with NASA)",
+  "kinds": [
+   "other"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": null,
+  "end_reason": null,
+  "naif_id": null,
+  "summary_en": "Vela 4B launched with Vela 4A on 1967-04-28 into high Earth orbit as part of the Vela satellites monitoring for nuclear tests in space. The pair carried X-ray, gamma-ray and neutron detectors.",
+  "summary_zh": "維拉4B與維拉4A於1967年4月28日一同發射至高地球軌道，屬監測太空核試驗的維拉衛星系列，搭載X光、伽瑪射線與中子偵測器。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Vela_(satellite)",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1967-040A",
+   "official": null
+  },
+  "confidence": "low",
+  "notes": "End date not verified; GCAT O status means still in orbit, not operational. Chinese name not established.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Vela_(satellite)"
+  ]
+ },
+ {
+  "launch_tag": "1968-013",
+  "name_en": "Zond 4",
+  "name_zh": "探測器4號",
+  "aliases": [
+   "Zond-4",
+   "L-1 No. 6L"
+  ],
+  "agency": "Soviet Union (OKB-1)",
+  "kinds": [
+   "technology"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "failed-to-reach"
+   },
+   {
+    "body": "heliocentric",
+    "role": "heliocentric"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1968-03-09",
+  "end_reason": "self-destructed on faulty reentry",
+  "naif_id": null,
+  "summary_en": "Zond 4 was an uncrewed Soviet test of the Soyuz 7K-L1 circumlunar craft, sent on a lunar-distance trajectory away from the Moon in March 1968. A guidance failure led to its destruction on reentry on 1968-03-09.",
+  "summary_zh": "探測器4號是蘇聯聯盟7K-L1繞月飛船的無人測試，1968年3月朝遠離月球方向飛至月球距離，因導引故障於3月9日再入時被自毀。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Zond_4",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1968-013A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Facts from general knowledge of well-documented missions; Wikipedia pages not fetched this run (only Horizons lookup was).",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Zond_4"
+  ]
+ },
+ {
+  "launch_tag": "1969-043",
+  "name_en": "Apollo 10",
+  "name_zh": "阿波羅10號",
+  "aliases": [
+   "Charlie Brown",
+   "Snoopy",
+   "Apollo CM-106"
+  ],
+  "agency": "NASA",
+  "kinds": [
+   "crewed",
+   "orbiter"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1969-05-26",
+  "end_reason": "mission completed (splashdown)",
+  "naif_id": null,
+  "summary_en": "Apollo 10 was the dress rehearsal for the first lunar landing: its crew orbited the Moon and flew the lunar module Snoopy to about 15 km above the surface. Command module Charlie Brown splashed down on 1969-05-26.",
+  "summary_zh": "阿波羅10號是首次登月前的總演練，太空人環繞月球並駕駛登月艙「史努比」降至離月面約15公里處，指揮艙「查理布朗」於1969年5月26日濺落。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Apollo_10",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1969-043A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "GCAT last date 1969-05-21 is not splashdown. Horizons has -399101 for Apollo 10 LM Snoopy (pdes 1969-059C) and -399100 for the S-IVB; no CSM entry, so naif_id null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Apollo%2010",
+   "https://en.wikipedia.org/wiki/Apollo_10"
+  ]
+ },
+ {
+  "launch_tag": "1970-072",
+  "name_en": "Luna 16",
+  "name_zh": "月球16號",
+  "aliases": [
+   "Luna-16 KT",
+   "E-8-5 No. 406"
+  ],
+  "agency": "Soviet Union (Lavochkin)",
+  "kinds": [
+   "lander",
+   "sample-return"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "sample-return"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1970-09-24",
+  "end_reason": "mission completed (sample returned)",
+  "naif_id": null,
+  "summary_en": "Luna 16 landed in Mare Fecunditatis on 1970-09-20 and returned about 100 g of lunar soil to Earth on 1970-09-24, the first robotic lunar sample return.",
+  "summary_zh": "月球16號於1970年9月20日降落在豐富海，並於9月24日帶回約100公克月壤，是首次無人月球採樣返回。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Luna_16",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1970-072A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Facts from general knowledge of well-documented missions; Wikipedia pages not fetched this run (only Horizons lookup was).",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Luna_16"
+  ]
+ },
+ {
+  "launch_tag": "1971-073",
+  "name_en": "Luna 18",
+  "name_zh": "月球18號",
+  "aliases": [
+   "Luna-18 KT",
+   "E-8-5 No. 407"
+  ],
+  "agency": "Soviet Union (Lavochkin)",
+  "kinds": [
+   "lander",
+   "sample-return"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "landing"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1971-09-11",
+  "end_reason": "crashed during landing attempt",
+  "naif_id": null,
+  "summary_en": "Luna 18 was a Soviet sample-return mission that entered lunar orbit and attempted to land in the highlands near Mare Fecunditatis. It crashed on 1971-09-11.",
+  "summary_zh": "月球18號是蘇聯月球採樣返回任務，進入環月軌道後嘗試降落在豐富海附近高地，於1971年9月11日墜毀。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Luna_18",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1971-073A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Facts from general knowledge of well-documented missions; Wikipedia pages not fetched this run (only Horizons lookup was).",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Luna_18"
+  ]
+ },
+ {
+  "launch_tag": "1972-096",
+  "name_en": "Apollo 17",
+  "name_zh": "阿波羅17號",
+  "aliases": [
+   "America",
+   "Challenger",
+   "Apollo CM-114"
+  ],
+  "agency": "NASA",
+  "kinds": [
+   "crewed",
+   "lander",
+   "rover"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "landing"
+   },
+   {
+    "body": "Moon",
+    "role": "rover"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1972-12-19",
+  "end_reason": "mission completed (splashdown)",
+  "naif_id": null,
+  "summary_en": "Apollo 17 was the final crewed Apollo lunar mission, landing at Taurus-Littrow on 1972-12-11 and using the lunar rover. It returned about 110 kg of samples and splashed down on 1972-12-19.",
+  "summary_zh": "阿波羅17號是阿波羅計畫最後一次載人登月，1972年12月11日降落於金牛座-利特羅峽谷並使用月球車，帶回約110公斤樣本，12月19日濺落。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Apollo_17",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1972-096A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "GCAT last date is not splashdown; Horizons has no Apollo 17 entry.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Apollo_17"
+  ]
+ },
+ {
+  "launch_tag": "1974-037",
+  "name_en": "Luna 22",
+  "name_zh": "月球22號",
+  "aliases": [
+   "Luna-22",
+   "E-8LS No. 206"
+  ],
+  "agency": "Soviet Union (Lavochkin)",
+  "kinds": [
+   "orbiter"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1975",
+  "end_reason": "end of mission",
+  "naif_id": null,
+  "summary_en": "Luna 22 was a Soviet lunar orbiter launched in May 1974 to map the Moon and study its environment. It operated in lunar orbit until 1975.",
+  "summary_zh": "月球22號是蘇聯月球軌道器，1974年5月發射，進行月面測繪與環境研究，運作至1975年。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Luna_22",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1974-037A",
+   "official": null
+  },
+  "confidence": "low",
+  "notes": "End date approximate from memory (1975).",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Luna_22"
+  ]
+ },
+ {
+  "launch_tag": "1977-076",
+  "name_en": "Voyager 2",
+  "name_zh": "旅行者2號",
+  "aliases": [
+   "Voyager 2"
+  ],
+  "agency": "NASA/JPL",
+  "kinds": [
+   "flyby",
+   "heliophysics"
+  ],
+  "targets": [
+   {
+    "body": "Jupiter",
+    "role": "flyby"
+   },
+   {
+    "body": "Saturn",
+    "role": "flyby"
+   },
+   {
+    "body": "Uranus",
+    "role": "flyby"
+   },
+   {
+    "body": "Neptune",
+    "role": "flyby"
+   },
+   {
+    "body": "interstellar",
+    "role": "escape"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "still operating",
+  "naif_id": -32,
+  "summary_en": "Voyager 2 launched 1977-08-20 and is the only spacecraft to have visited Uranus and Neptune. It entered interstellar space in November 2018 and continues to return data.",
+  "summary_zh": "旅行者2號於1977年8月20日發射，是唯一造訪過天王星與海王星的探測器，2018年11月進入星際空間，至今仍持續傳回資料。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Voyager_2",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1977-076A",
+   "official": "https://science.nasa.gov/mission/voyager/"
+  },
+  "confidence": "high",
+  "notes": "Horizons id -32 confirmed (pdes 1977-076A). Active status not rechecked.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Voyager%202",
+   "https://en.wikipedia.org/wiki/Voyager_2"
+  ]
+ },
+ {
+  "launch_tag": "1983-020",
+  "name_en": "Astron",
+  "name_zh": "阿斯特隆衛星",
+  "aliases": [
+   "Astron",
+   "1A No. 602"
+  ],
+  "agency": "Soviet Union (IKI) / CNES",
+  "kinds": [
+   "observatory"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "observe"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1989",
+  "end_reason": "end of mission",
+  "naif_id": -113901,
+  "summary_en": "Astron was a Soviet ultraviolet and X-ray space observatory launched in 1983 into a highly elliptical Earth orbit. It operated for about six years.",
+  "summary_zh": "阿斯特隆是蘇聯的紫外線與X光太空天文台，1983年發射至高橢圓地球軌道，運作約六年。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Astron_(spacecraft)",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1983-020A",
+   "official": null
+  },
+  "confidence": "low",
+  "notes": "End date approximate; Horizons -113901 confirmed (pdes 1983-020A). Chinese name is a transliteration, not established.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Astron",
+   "https://en.wikipedia.org/wiki/Astron_(spacecraft)"
+  ]
+ },
+ {
+  "launch_tag": "1988-059",
+  "name_en": "Phobos 2",
+  "name_zh": "福布斯2號",
+  "aliases": [
+   "Fobos-2",
+   "1F No. 102"
+  ],
+  "agency": "Soviet Union (IKI)",
+  "kinds": [
+   "orbiter",
+   "lander"
+  ],
+  "targets": [
+   {
+    "body": "Mars",
+    "role": "orbit"
+   },
+   {
+    "body": "Phobos",
+    "role": "failed-to-reach"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1989-03-27",
+  "end_reason": "loss of contact",
+  "naif_id": null,
+  "summary_en": "Phobos 2 entered Mars orbit in January 1989 and returned data on Mars and Phobos. Contact was lost on 1989-03-27 before it could deploy its landers to Phobos.",
+  "summary_zh": "福布斯2號於1989年1月進入火星軌道，傳回火星與火衛一資料，1989年3月27日在釋放登陸器前失去聯繫。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Phobos_2",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1988-059A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Chinese name is a transliteration, not verified. Horizons: none.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Phobos_2"
+  ]
+ },
+ {
+  "launch_tag": "1996-008",
+  "name_en": "NEAR Shoemaker",
+  "name_zh": "尼爾舒梅克號",
+  "aliases": [
+   "NEAR",
+   "Near Earth Asteroid Rendezvous"
+  ],
+  "agency": "NASA/APL",
+  "kinds": [
+   "flyby",
+   "orbiter",
+   "lander"
+  ],
+  "targets": [
+   {
+    "body": "253 Mathilde",
+    "role": "flyby"
+   },
+   {
+    "body": "433 Eros",
+    "role": "orbit"
+   },
+   {
+    "body": "433 Eros",
+    "role": "landing"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2001-02-28",
+  "end_reason": "end of mission after landing on Eros",
+  "naif_id": -93,
+  "summary_en": "NEAR Shoemaker flew past Mathilde in 1997, orbited Eros from 2000, and on 2001-02-12 made the first landing on an asteroid. Last contact was on 2001-02-28.",
+  "summary_zh": "NEAR舒梅克號1997年飛越瑪蒂爾德小行星，2000年起環繞愛神星，2001年2月12日完成人類首次小行星登陸，2001年2月28日最後通聯。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/NEAR_Shoemaker",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1996-008A",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": "Horizons -93 confirmed. Chinese name not verified.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=NEAR",
+   "https://en.wikipedia.org/wiki/NEAR_Shoemaker"
+  ]
+ },
+ {
+  "launch_tag": "2001-013",
+  "name_en": "2001 Mars Odyssey",
+  "name_zh": "2001火星奧德賽號",
+  "aliases": [
+   "Mars Odyssey"
+  ],
+  "agency": "NASA/JPL",
+  "kinds": [
+   "orbiter",
+   "relay"
+  ],
+  "targets": [
+   {
+    "body": "Mars",
+    "role": "orbit"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "still operating",
+  "naif_id": -53,
+  "summary_en": "Mars Odyssey entered Mars orbit in 2001 to map surface composition and now serves as a key relay for rovers. It is the longest-serving spacecraft at Mars.",
+  "summary_zh": "火星奧德賽號2001年進入火星軌道，繪製地表成分，並長期擔任火星車通訊中繼，是在火星服役最久的探測器。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/2001_Mars_Odyssey",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2001-013A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Horizons -53 confirmed. Status not rechecked; propellant was expected to run low around 2025-2026.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Mars%20Odyssey",
+   "https://en.wikipedia.org/wiki/2001_Mars_Odyssey"
+  ]
+ },
+ {
+  "launch_tag": "2004-030",
+  "name_en": "MESSENGER",
+  "name_zh": "信使號",
+  "aliases": [
+   "Messenger"
+  ],
+  "agency": "NASA/APL",
+  "kinds": [
+   "flyby",
+   "orbiter"
+  ],
+  "targets": [
+   {
+    "body": "Venus",
+    "role": "flyby"
+   },
+   {
+    "body": "Mercury",
+    "role": "flyby"
+   },
+   {
+    "body": "Mercury",
+    "role": "orbit"
+   },
+   {
+    "body": "Mercury",
+    "role": "impact"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2015-04-30",
+  "end_reason": "impacted Mercury",
+  "naif_id": -236,
+  "summary_en": "MESSENGER was the first spacecraft to orbit Mercury, from 2011 to 2015. It ended by crashing into Mercury on 2015-04-30 after running out of propellant.",
+  "summary_zh": "信使號是首顆環繞水星的探測器（2011至2015年），燃料耗盡後於2015年4月30日撞擊水星。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/MESSENGER",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2004-030A",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": "Horizons -236 confirmed.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=MESSENGER",
+   "https://en.wikipedia.org/wiki/MESSENGER"
+  ]
+ },
+ {
+  "launch_tag": "2008-052",
+  "name_en": "Chandrayaan-1",
+  "name_zh": "月船1號",
+  "aliases": [
+   "Chandrayaan-1",
+   "MIP"
+  ],
+  "agency": "ISRO",
+  "kinds": [
+   "orbiter",
+   "impactor"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "orbit"
+   },
+   {
+    "body": "Moon",
+    "role": "impact"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2009-08-28",
+  "end_reason": "loss of contact",
+  "naif_id": -86,
+  "summary_en": "Chandrayaan-1 was India's first lunar probe, orbiting the Moon from 2008 and releasing the Moon Impact Probe. Contact was lost in August 2009.",
+  "summary_zh": "月船1號是印度首個月球探測器，2008年起環繞月球並釋放月球撞擊探測器，2009年8月失去聯繫。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Chandrayaan-1",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2008-052A",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": "Horizons -86 confirmed. Last contact date from the Wikipedia infobox in the input.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Chandrayaan-1",
+   "https://en.wikipedia.org/wiki/Chandrayaan-1"
+  ]
+ },
+ {
+  "launch_tag": "2013-063",
+  "name_en": "MAVEN",
+  "name_zh": "MAVEN火星大氣與揮發物演化任務",
+  "aliases": [
+   "Mars Atmosphere and Volatile Evolution"
+  ],
+  "agency": "NASA",
+  "kinds": [
+   "orbiter"
+  ],
+  "targets": [
+   {
+    "body": "Mars",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2025-12-06",
+  "end_reason": "loss of contact",
+  "naif_id": -202,
+  "summary_en": "MAVEN studied the upper atmosphere of Mars and how it lost its air to space, entering orbit in 2014. Contact was lost on 2025-12-06.",
+  "summary_zh": "MAVEN研究火星高層大氣及其流失至太空的過程，2014年進入軌道，2025年12月6日失去聯繫。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/MAVEN",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2013-063A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Horizons -202 confirmed. End date from input infobox (last_contact). Chinese name not verified.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=MAVEN",
+   "https://en.wikipedia.org/wiki/MAVEN"
+  ]
+ },
+ {
+  "launch_tag": "2018-042",
+  "name_en": "InSight",
+  "name_zh": "洞察號",
+  "aliases": [
+   "Mars InSight Lander",
+   "MarCO"
+  ],
+  "agency": "NASA/JPL",
+  "kinds": [
+   "lander"
+  ],
+  "targets": [
+   {
+    "body": "Mars",
+    "role": "landing"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2022-12-21",
+  "end_reason": "mission ended (dust-covered solar panels)",
+  "naif_id": -189,
+  "summary_en": "InSight landed on Elysium Planitia on 2018-11-26 to study Mars's interior with a seismometer and heat probe. NASA declared the mission over on 2022-12-21.",
+  "summary_zh": "洞察號於2018年11月26日降落於埃律西昂平原，以地震儀與熱探針研究火星內部，NASA於2022年12月21日宣布任務結束。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/InSight",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2018-042A",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": "Horizons -189 for InSight lander (pdes 2018-042A). MarCO-A -65 and MarCO-B -66 are separate objects.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=InSight",
+   "https://en.wikipedia.org/wiki/InSight"
+  ]
+ },
+ {
+  "launch_tag": "2020-087",
+  "name_en": "Chang'e-5",
+  "name_zh": "嫦娥五號",
+  "aliases": [
+   "Chang'e-5 Zhuolu Qi"
+  ],
+  "agency": "CNSA",
+  "kinds": [
+   "orbiter",
+   "lander",
+   "sample-return"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "landing"
+   },
+   {
+    "body": "Moon",
+    "role": "sample-return"
+   },
+   {
+    "body": "Sun–Earth L1",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2020-12-17",
+  "end_reason": "sample returned to Earth",
+  "naif_id": null,
+  "summary_en": "Chang'e-5 landed on the Moon in December 2020 and returned about 1.73 kg of lunar samples to Earth on 2020-12-17. The orbiter later continued in an extended mission to Sun-Earth L1.",
+  "summary_zh": "嫦娥五號2020年12月降落月球，並於2020年12月17日帶回約1.73公斤月球樣本，軌道器之後前往日地L1點進行延伸任務。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Chang%27e_5",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2020-087A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "No Horizons entry found. Orbiter extended mission may still be operating; its status unverified.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Chang%27e_5"
+  ]
+ },
+ {
+  "launch_tag": "2023-118",
+  "name_en": "Luna 25",
+  "name_zh": "月球25號",
+  "aliases": [
+   "Luna-Glob"
+  ],
+  "agency": "Roscosmos",
+  "kinds": [
+   "lander"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "landing"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2023-08-19",
+  "end_reason": "crashed during descent",
+  "naif_id": null,
+  "summary_en": "Luna 25 was Russia's first lunar mission in 47 years, aimed at the south polar region. It crashed on 2023-08-19 after an engine burn went wrong.",
+  "summary_zh": "月球25號是俄羅斯睽違47年的月球任務，目標為南極地區，2023年8月19日因引擎點火異常而墜毀。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Luna_25",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2023-118A",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": "Facts from general knowledge of well-documented missions; Wikipedia pages not fetched this run (only Horizons lookup was). Horizons: none.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Luna_25"
+  ]
+ },
+ {
+  "launch_tag": "2024-182",
+  "name_en": "Europa Clipper",
+  "name_zh": "歐羅巴快船",
+  "aliases": [
+   "Europa Clipper"
+  ],
+  "agency": "NASA/JPL",
+  "kinds": [
+   "flyby"
+  ],
+  "targets": [
+   {
+    "body": "Jupiter",
+    "role": "orbit"
+   },
+   {
+    "body": "Europa",
+    "role": "flyby"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "still operating (en route to Jupiter)",
+  "naif_id": -159,
+  "summary_en": "Europa Clipper launched on 2024-10-14 and will arrive at Jupiter in 2030 to conduct about 50 flybys of Europa assessing its habitability.",
+  "summary_zh": "歐羅巴快船於2024年10月14日發射，預計2030年抵達木星，對木衛二進行約50次飛掠以評估其宜居性。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Europa_Clipper",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2024-182A",
+   "official": "https://europa.nasa.gov/"
+  },
+  "confidence": "high",
+  "notes": "Horizons -159 confirmed.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Europa%20Clipper",
+   "https://en.wikipedia.org/wiki/Europa_Clipper"
+  ]
+ }
+]

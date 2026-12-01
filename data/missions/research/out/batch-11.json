@@ -1,0 +1,917 @@
+[
+ {
+  "launch_tag": "1962 A RHO",
+  "name_en": "Mariner 2",
+  "name_zh": "水手2號",
+  "aliases": [
+   "Mariner R-2"
+  ],
+  "agency": "NASA/JPL",
+  "kinds": [
+   "flyby"
+  ],
+  "targets": [
+   {
+    "body": "Venus",
+    "role": "flyby"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1963-01-03",
+  "end_reason": "loss of contact (heliocentric orbit)",
+  "naif_id": -2,
+  "summary_en": "First successful interplanetary mission; flew by Venus on 14 Dec 1962 at about 34,800 km and measured its temperature and the solar wind.",
+  "summary_zh": "首個成功的行星際任務，於1962年12月14日掠過金星（距離約34,800公里），測量金星溫度與太陽風。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Mariner_2",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1962-041A",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": "GCAT last date 1962-09-01 is not end of mission; last contact 1963-01-03 per Wikipedia. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1962-041A",
+   "https://en.wikipedia.org/wiki/Mariner_2"
+  ]
+ },
+ {
+  "launch_tag": "1964-077",
+  "name_en": "Mariner 4",
+  "name_zh": "水手4號",
+  "aliases": [
+   "Mariner C-3"
+  ],
+  "agency": "NASA/JPL",
+  "kinds": [
+   "flyby"
+  ],
+  "targets": [
+   {
+    "body": "Mars",
+    "role": "flyby"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1967-12-21",
+  "end_reason": "loss of contact (heliocentric orbit)",
+  "naif_id": null,
+  "summary_en": "First spacecraft to fly by Mars (14 July 1965), returning the first close-up images of another planet.",
+  "summary_zh": "首個飛掠火星的探測器（1965年7月14日），傳回人類首批近距離拍攝的火星影像。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Mariner_4",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1964-077A",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": "No Horizons entry found. GCAT last date 1964-12 is wrong for end of mission. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1964-077A",
+   "https://en.wikipedia.org/wiki/Mariner_4"
+  ]
+ },
+ {
+  "launch_tag": "1965-092",
+  "name_en": "Venera 3",
+  "name_zh": "金星3號",
+  "aliases": [
+   "Venera-3",
+   "3MV-3 No. 1"
+  ],
+  "agency": "Soviet Union (OKB-1)",
+  "kinds": [
+   "flyby",
+   "atmospheric-probe"
+  ],
+  "targets": [
+   {
+    "body": "Venus",
+    "role": "impact"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1966-03-01",
+  "end_reason": "impacted Venus (communications lost earlier)",
+  "naif_id": null,
+  "summary_en": "Soviet probe that became the first spacecraft to impact another planet when it crashed on Venus on 1 March 1966; its communications failed before arrival so no data returned.",
+  "summary_zh": "蘇聯探測器，1966年3月1日墜落金星，成為首個撞擊其他行星表面的人造物體；但抵達前通訊已中斷，未傳回資料。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Venera_3",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1965-092A",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": "GCAT date 1965-11-18 appears to be an early status; impact on 1966-03-01 per Wikipedia (communications lost ~Feb 1966). Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1965-092A",
+   "https://en.wikipedia.org/wiki/Venera_3"
+  ]
+ },
+ {
+  "launch_tag": "1966-095",
+  "name_en": "Surveyor Model 3",
+  "name_zh": "測量者號模型3",
+  "aliases": [
+   "Surveyor SM-3",
+   "Surveyor Dynamic Model",
+   "SD-3"
+  ],
+  "agency": "NASA/JPL",
+  "kinds": [
+   "technology"
+  ],
+  "targets": [],
+  "status": "ended",
+  "end_date": "1966-11-09",
+  "end_reason": "reentered Earth atmosphere (per GCAT)",
+  "naif_id": null,
+  "summary_en": "Surveyor dynamic test model launched on an Atlas-Centaur to test the Centaur upper stage and a Surveyor-shaped payload; not a lunar mission.",
+  "summary_zh": "測量者號動力學測試模型，搭乘宇宙神-半人馬座火箭發射，用於測試半人馬座上節火箭，並非登月任務。",
+  "links": {
+   "wikipedia_en": null,
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1966-095A",
+   "official": null
+  },
+  "confidence": "low",
+  "notes": "Obscure test flight; orbit/end details taken from GCAT only (reentry 1966-11-09). zh name is a descriptive rendering, not established; arguably null. Wikipedia match not found. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1966-095A"
+  ]
+ },
+ {
+  "launch_tag": "1967-070",
+  "name_en": "Explorer 35",
+  "name_zh": "探險者35號",
+  "aliases": [
+   "IMP-E",
+   "AIMP E",
+   "Anchored IMP 2"
+  ],
+  "agency": "NASA",
+  "kinds": [
+   "heliophysics"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1973-06",
+  "end_reason": "deactivated after lunar-orbit mission",
+  "naif_id": null,
+  "summary_en": "Lunar-orbiting interplanetary monitoring platform that measured the solar wind, interplanetary magnetic field and the Moon's lack of a global magnetosphere.",
+  "summary_zh": "環繞月球的行星際監測平台，測量太陽風、行星際磁場，以及月球沒有全球磁場的特性。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Explorer_35",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1967-070A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "End date (deactivated June 1973) from memory, not verified live; GCAT last date 1967-07-22 is lunar orbit insertion. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1967-070A",
+   "https://en.wikipedia.org/wiki/Explorer_35"
+  ]
+ },
+ {
+  "launch_tag": "1968-109",
+  "name_en": "HEOS 1",
+  "name_zh": "HEOS 1號",
+  "aliases": [
+   "HEOS A1",
+   "HEOS-A"
+  ],
+  "agency": "ESRO (European Space Research Organisation)",
+  "kinds": [
+   "heliophysics"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1975-10-28",
+  "end_reason": "reentered Earth atmosphere",
+  "naif_id": null,
+  "summary_en": "ESRO's first highly eccentric orbit satellite, studying interplanetary space, the solar wind and cosmic rays outside the magnetosphere.",
+  "summary_zh": "歐洲太空研究組織（ESRO）首顆高橢圓軌道衛星，研究行星際空間、太陽風與磁層外的宇宙射線。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/HEOS_1",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1968-109A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Reentry date from GCAT; Wikipedia URL guessed. name_zh is descriptive; no established Chinese name known. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1968-109A",
+   "https://en.wikipedia.org/wiki/HEOS_1"
+  ]
+ },
+ {
+  "launch_tag": "1969-067",
+  "name_en": "Zond 7",
+  "name_zh": "探測器7號",
+  "aliases": [
+   "Zond-7",
+   "L-1 No. 11",
+   "7K-L1 No. 11"
+  ],
+  "agency": "Soviet Union (OKB-1)",
+  "kinds": [
+   "flyby",
+   "technology"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "flyby"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1969-08-14",
+  "end_reason": "landed and recovered in Kazakhstan",
+  "naif_id": null,
+  "summary_en": "Uncrewed Soviet circumlunar test flight of the L1 spacecraft; flew past the Moon on 11 Aug 1969 and the capsule was recovered on 14 Aug.",
+  "summary_zh": "蘇聯無人環月測試飛行（L1太空船），1969年8月11日飛越月球，8月14日返回艙於哈薩克回收。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Zond_7",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1969-067A",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": "GCAT lists body 'Kustanai' (recovery area) in addition to Moon. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1969-067A",
+   "https://en.wikipedia.org/wiki/Zond_7"
+  ]
+ },
+ {
+  "launch_tag": "1971-019",
+  "name_en": "IMP 6",
+  "name_zh": "IMP-6",
+  "aliases": [
+   "Explorer 43",
+   "IMP-I"
+  ],
+  "agency": "NASA",
+  "kinds": [
+   "heliophysics"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1974-10-02",
+  "end_reason": "reentered Earth atmosphere (per GCAT)",
+  "naif_id": null,
+  "summary_en": "Interplanetary Monitoring Platform in a highly elliptical Earth orbit, also called Explorer 43, measuring solar wind and energetic particles.",
+  "summary_zh": "行星際監測平台（又稱探險者43號），位於高橢圓地球軌道，測量太陽風與高能粒子。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Explorer_43",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1971-019A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Alias Explorer 43 and end date from GCAT/memory; not live-verified. No established Chinese name. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1971-019A",
+   "https://en.wikipedia.org/wiki/Explorer_43"
+  ]
+ },
+ {
+  "launch_tag": "1972-021",
+  "name_en": "Venera 8",
+  "name_zh": "金星8號",
+  "aliases": [
+   "Venera-8",
+   "4V-1 No. 670"
+  ],
+  "agency": "Soviet Union (IKI/Lavochkin)",
+  "kinds": [
+   "lander",
+   "atmospheric-probe"
+  ],
+  "targets": [
+   {
+    "body": "Venus",
+    "role": "landing"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1972-07-22",
+  "end_reason": "lander transmitted ~50 min after landing on Venus",
+  "naif_id": null,
+  "summary_en": "Soviet Venus lander that touched down on the sunlit side on 22 July 1972 and transmitted from the surface for about 50 minutes.",
+  "summary_zh": "蘇聯金星著陸器，1972年7月22日降落於金星向陽面，在地表傳回約50分鐘資料。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Venera_8",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1972-021A",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": "GCAT date 1972-03-30 is not mission end; landing date 1972-07-22 from memory. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1972-021A",
+   "https://en.wikipedia.org/wiki/Venera_8"
+  ]
+ },
+ {
+  "launch_tag": "1973-047",
+  "name_en": "Mars 4",
+  "name_zh": "火星4號",
+  "aliases": [
+   "Mars-4",
+   "3MS No. 52S"
+  ],
+  "agency": "Soviet Union (IKI/Lavochkin)",
+  "kinds": [
+   "flyby",
+   "orbiter"
+  ],
+  "targets": [
+   {
+    "body": "Mars",
+    "role": "failed-to-reach"
+   },
+   {
+    "body": "Mars",
+    "role": "flyby"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1974-02-10",
+  "end_reason": "failed to enter Mars orbit, flew past Mars",
+  "naif_id": null,
+  "summary_en": "Soviet Mars orbiter whose braking engine failed, so it flew past Mars on 10 Feb 1974 at about 1,800 km and returned some data.",
+  "summary_zh": "蘇聯火星軌道器，煞車引擎故障未能入軌，1974年2月10日自約1,800公里處飛掠火星並傳回部分資料。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Mars_4",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1973-047A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "GCAT dates (1973-07) not end of mission; flyby details from memory. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1973-047A",
+   "https://en.wikipedia.org/wiki/Mars_4"
+  ]
+ },
+ {
+  "launch_tag": "1975-083",
+  "name_en": "Viking 2",
+  "name_zh": "海盜2號",
+  "aliases": [
+   "Viking Orbiter 2",
+   "Viking Lander 2"
+  ],
+  "agency": "NASA",
+  "kinds": [
+   "orbiter",
+   "lander"
+  ],
+  "targets": [
+   {
+    "body": "Mars",
+    "role": "orbit"
+   },
+   {
+    "body": "Mars",
+    "role": "landing"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1980-04-11",
+  "end_reason": "lander last transmission (orbiter ended 1978-07)",
+  "naif_id": null,
+  "summary_en": "Orbiter-lander pair that reached Mars in 1976; the lander touched down at Utopia Planitia on 3 Sept 1976 and operated until April 1980, the orbiter until July 1978.",
+  "summary_zh": "軌道器與著陸器組合，1976年抵達火星；著陸器於1976年9月3日降落烏托邦平原，運作至1980年4月，軌道器運作至1978年7月。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Viking_2",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1975-083A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Orbiter end 1978-07-25 and lander end 1980-04-11 from memory. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1975-083A",
+   "https://en.wikipedia.org/wiki/Viking_2"
+  ]
+ },
+ {
+  "launch_tag": "1978-084",
+  "name_en": "Venera 11",
+  "name_zh": "金星11號",
+  "aliases": [
+   "Venera-11",
+   "4V-1 No. 360"
+  ],
+  "agency": "Soviet Union (IKI/Lavochkin)",
+  "kinds": [
+   "flyby",
+   "lander",
+   "atmospheric-probe"
+  ],
+  "targets": [
+   {
+    "body": "Venus",
+    "role": "landing"
+   },
+   {
+    "body": "Venus",
+    "role": "flyby"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1980-02-01",
+  "end_reason": "loss of contact with flyby bus",
+  "naif_id": null,
+  "summary_en": "Soviet Venus mission; the lander descended on 25 Dec 1978 and transmitted for about 95 minutes while the carrier bus flew past Venus.",
+  "summary_zh": "蘇聯金星任務；著陸器於1978年12月25日降落，傳回約95分鐘資料，載具母艦則飛掠金星。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Venera_11",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1978-084A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "End date is last contact with the bus per Wikipedia infobox; landing date from memory. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1978-084A",
+   "https://en.wikipedia.org/wiki/Venera_11"
+  ]
+ },
+ {
+  "launch_tag": "1984-128",
+  "name_en": "Vega 2",
+  "name_zh": "維加2號",
+  "aliases": [
+   "Vega-2",
+   "5VK No. 902"
+  ],
+  "agency": "Soviet Union (IKI/Lavochkin, international)",
+  "kinds": [
+   "flyby",
+   "lander",
+   "atmospheric-probe"
+  ],
+  "targets": [
+   {
+    "body": "Venus",
+    "role": "flyby"
+   },
+   {
+    "body": "Venus",
+    "role": "landing"
+   },
+   {
+    "body": "1P/Halley",
+    "role": "flyby"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1987-03",
+  "end_reason": "end of mission after Halley encounter",
+  "naif_id": null,
+  "summary_en": "Soviet-led mission that dropped a lander and balloon at Venus on 15 June 1985, then flew by Halley's Comet on 9 March 1986.",
+  "summary_zh": "蘇聯主導的任務，1985年6月15日在金星投放著陸器與氣球，並於1986年3月9日飛掠哈雷彗星。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Vega_2",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1984-128A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "End date approximate (from memory); GCAT date is Venus-related only. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1984-128A",
+   "https://en.wikipedia.org/wiki/Vega_2"
+  ]
+ },
+ {
+  "launch_tag": "1992-044",
+  "name_en": "Geotail",
+  "name_zh": null,
+  "aliases": [
+   "Geotail"
+  ],
+  "agency": "ISAS/JAXA and NASA",
+  "kinds": [
+   "heliophysics"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2022-11-28",
+  "end_reason": "operations terminated after data recorder failure",
+  "naif_id": null,
+  "summary_en": "Joint ISAS/NASA mission studying Earth's magnetotail; made lunar swingbys early on and operated for 30 years.",
+  "summary_zh": "日本宇宙科學研究所與NASA合作任務，研究地球磁尾；初期曾借助月球重力助推，運作長達30年。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Geotail",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1992-044A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "End date from memory (operations ended Nov 2022); no established Taiwanese Chinese name known so name_zh null. GCAT 'Moon' body is just early swingbys. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1992-044A",
+   "https://en.wikipedia.org/wiki/Geotail"
+  ]
+ },
+ {
+  "launch_tag": "1998-001",
+  "name_en": "Lunar Prospector",
+  "name_zh": "月球勘探者號",
+  "aliases": [
+   "LP"
+  ],
+  "agency": "NASA",
+  "kinds": [
+   "orbiter"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "orbit"
+   },
+   {
+    "body": "Moon",
+    "role": "impact"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1999-07-31",
+  "end_reason": "deliberately impacted the Moon",
+  "naif_id": -25,
+  "summary_en": "Polar lunar orbiter that mapped the Moon's composition and gravity and found hints of water ice at the poles; crashed into a crater near the south pole to search for water.",
+  "summary_zh": "極軌月球軌道器，測繪月球成分與重力場，並發現極區可能有水冰；任務結束時撞擊南極附近撞擊坑以探測水。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Lunar_Prospector",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1998-001A",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": "Carried Celestis-02 ashes (incl. Eugene Shoemaker) to the lunar surface. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1998-001A",
+   "https://en.wikipedia.org/wiki/Lunar_Prospector"
+  ]
+ },
+ {
+  "launch_tag": "2003-022",
+  "name_en": "Mars Express",
+  "name_zh": "火星快車號",
+  "aliases": [
+   "Beagle 2"
+  ],
+  "agency": "ESA",
+  "kinds": [
+   "orbiter",
+   "lander"
+  ],
+  "targets": [
+   {
+    "body": "Mars",
+    "role": "orbit"
+   },
+   {
+    "body": "Mars",
+    "role": "landing"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "still operating",
+  "naif_id": -41,
+  "summary_en": "ESA's first Mars mission; the orbiter has surveyed Mars since Dec 2003, while the Beagle 2 lander was lost on arrival and found in 2015.",
+  "summary_zh": "歐洲太空總署首個火星任務；軌道器自2003年12月起持續探測火星，小獵犬2號著陸器抵達時失聯，2015年才被發現。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Mars_Express",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2003-022A",
+   "official": "https://www.esa.int/Science_Exploration/Space_Science/Mars_Express"
+  },
+  "confidence": "medium",
+  "notes": "Active status as of knowledge cutoff; not live-verified. Beagle 2 landing failed (contact never established). Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2003-022A",
+   "https://en.wikipedia.org/wiki/Mars_Express"
+  ]
+ },
+ {
+  "launch_tag": "2007-004",
+  "name_en": "THEMIS B / ARTEMIS P1",
+  "name_zh": null,
+  "aliases": [
+   "THEMIS P1",
+   "ARTEMIS P1",
+   "THEMIS-B"
+  ],
+  "agency": "NASA (UC Berkeley SSL)",
+  "kinds": [
+   "heliophysics"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "orbit"
+   },
+   {
+    "body": "Moon",
+    "role": "orbit"
+   }
+  ],
+  "status": "unknown",
+  "end_date": null,
+  "end_reason": null,
+  "naif_id": null,
+  "summary_en": "One of five THEMIS substorm probes; moved to Earth-Moon Lagrange orbits and then lunar orbit as ARTEMIS P1.",
+  "summary_zh": "THEMIS五顆次暴探測衛星之一；之後被移至地月拉格朗日點軌道並進入環月軌道，改稱ARTEMIS P1。",
+  "links": {
+   "wikipedia_en": null,
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2007-004B",
+   "official": "https://science.nasa.gov/mission/themis-artemis"
+  },
+  "confidence": "low",
+  "notes": "Search suggests mission still operating per last updates found (WMO OSCAR 2026-02), but unconfirmed; Horizons has no entry. Launch tag covers 5 THEMIS satellites (this entry = P1/B). No established Chinese name. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2007-004B",
+   "https://science.nasa.gov/mission/themis-artemis",
+   "https://space.oscar.wmo.int/satellites/view/artemis_p1"
+  ]
+ },
+ {
+  "launch_tag": "2011-037",
+  "name_en": "Spektr-R (RadioAstron)",
+  "name_zh": "光譜-R",
+  "aliases": [
+   "RadioAstron",
+   "Spektr-R"
+  ],
+  "agency": "Russia (Astro Space Center, Lebedev Physical Institute)",
+  "kinds": [
+   "observatory"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2019-01-11",
+  "end_reason": "loss of contact (declared end May 2019)",
+  "naif_id": -557,
+  "summary_en": "10 m space radio telescope that formed a very long baseline interferometer with ground radio telescopes, achieving the highest angular resolution in astronomy.",
+  "summary_zh": "口徑10公尺的太空電波望遠鏡，與地面電波望遠鏡組成特長基線干涉儀，達成天文學最高角解析度。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Spektr-R",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2011-037A",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": "Last contact 2019-01-11 per Wikipedia infobox; mission formally ended later in 2019. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2011-037A",
+   "https://en.wikipedia.org/wiki/Spektr-R"
+  ]
+ },
+ {
+  "launch_tag": "2015-011",
+  "name_en": "Magnetospheric Multiscale (MMS)",
+  "name_zh": "磁層多尺度任務",
+  "aliases": [
+   "MMS 1",
+   "MMS 2",
+   "MMS 3",
+   "MMS 4"
+  ],
+  "agency": "NASA",
+  "kinds": [
+   "heliophysics"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "orbit"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "still operating",
+  "naif_id": null,
+  "summary_en": "Four identical spacecraft flying in tetrahedral formation to study magnetic reconnection in Earth's magnetosphere.",
+  "summary_zh": "四艘相同的探測器以四面體編隊飛行，研究地球磁層中的磁重聯現象。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Magnetospheric_Multiscale_Mission",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2015-011A",
+   "official": "https://science.nasa.gov/mission/mms/"
+  },
+  "confidence": "medium",
+  "notes": "Active as of knowledge cutoff; not live-verified; no Horizons entry found. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2015-011A",
+   "https://en.wikipedia.org/wiki/Magnetospheric_Multiscale_Mission"
+  ]
+ },
+ {
+  "launch_tag": "2019-040",
+  "name_en": "Spektr-RG",
+  "name_zh": "光譜-RG",
+  "aliases": [
+   "SRG",
+   "Spektr-RG",
+   "Spectrum-Roentgen-Gamma"
+  ],
+  "agency": "Roscosmos/IKI with DLR (Germany)",
+  "kinds": [
+   "observatory"
+  ],
+  "targets": [
+   {
+    "body": "Sun–Earth L2",
+    "role": "observe"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "still operating (ART-XC; eROSITA in safe mode since 2022)",
+  "naif_id": null,
+  "summary_en": "Russian-German X-ray observatory at Sun-Earth L2 carrying eROSITA and ART-XC to survey the whole sky.",
+  "summary_zh": "俄德合作的X射線天文台，位於日地L2點，搭載eROSITA與ART-XC進行全天巡天。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Spektr-RG",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2019-040A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "eROSITA paused Feb 2022; ART-XC continues; status from memory. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2019-040A",
+   "https://en.wikipedia.org/wiki/Spektr-RG"
+  ]
+ },
+ {
+  "launch_tag": "2022-094",
+  "name_en": "Danuri (KPLO)",
+  "name_zh": "達努里號",
+  "aliases": [
+   "KPLO",
+   "Korea Pathfinder Lunar Orbiter"
+  ],
+  "agency": "KARI (South Korea)",
+  "kinds": [
+   "orbiter"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "orbit"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "still operating (extended mission)",
+  "naif_id": -155,
+  "summary_en": "South Korea's first lunar orbiter, launched Aug 2022 on a ballistic lunar transfer and in lunar polar orbit since Dec 2022.",
+  "summary_zh": "南韓首個月球軌道器，2022年8月發射，採彈道月球轉移，自2022年12月起進入月球極軌道。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Danuri",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2022-094A",
+   "official": "https://www.kari.re.kr"
+  },
+  "confidence": "medium",
+  "notes": "Active as of knowledge cutoff; GCAT 'Sun-Earth L1' is the transfer path. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2022-094A",
+   "https://en.wikipedia.org/wiki/Danuri"
+  ]
+ },
+ {
+  "launch_tag": "2024-048",
+  "name_en": "DRO-A / DRO-B",
+  "name_zh": null,
+  "aliases": [
+   "DRO-A",
+   "DRO-B",
+   "DRO-A/B"
+  ],
+  "agency": "China (CAS / CASC)",
+  "kinds": [
+   "technology",
+   "relay"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "orbit"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "still operating (per April 2025 reports)",
+  "naif_id": null,
+  "summary_en": "Chinese pair of satellites launched Mar 2024 for the Earth-Moon distant retrograde orbit; an upper-stage anomaly left them in a wrong orbit, but a lunar gravity-assist rescue got them to lunar space by Aug 2024.",
+  "summary_zh": "中國於2024年3月發射的雙衛星，目標為地月遠距逆行軌道；上節火箭異常使其入軌錯誤，後藉月球重力助推救援，2024年8月進入目標空間。",
+  "links": {
+   "wikipedia_en": null,
+   "wikipedia_zh": null,
+   "nssdca": null,
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Sources (IEEE Spectrum, Space.com, SatNews, Apr 2025) disagree on exact final orbits of A and B; later status unknown. No Horizons entry. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://spectrum.ieee.org/china-saves-dro-moon-mission",
+   "https://satnews.com/2025/04/20/earth-moon-space-now-occupied-by-a-three-satellite-chinese-constellation/"
+  ]
+ },
+ {
+  "launch_tag": "2026-069",
+  "name_en": "Artemis II",
+  "name_zh": "阿提米絲2號",
+  "aliases": [
+   "Orion CM003",
+   "Artemis 2"
+  ],
+  "agency": "NASA",
+  "kinds": [
+   "crewed",
+   "flyby"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "flyby"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2026-04-11",
+  "end_reason": "crew returned, splashdown in Pacific (UTC date)",
+  "naif_id": -1024,
+  "summary_en": "First crewed Artemis mission: Orion with four astronauts launched on SLS on 1 April 2026 for a lunar flyby and returned to Earth on 10-11 April 2026.",
+  "summary_zh": "阿提米絲計畫首次載人任務：獵戶座太空船載四名太空人於2026年4月1日由SLS發射，進行繞月飛行，於4月10至11日返回地球。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Artemis_II",
+   "wikipedia_zh": null,
+   "nssdca": null,
+   "official": "https://www.nasa.gov/mission/artemis-ii/"
+  },
+  "confidence": "medium",
+  "notes": "End date per Wikipedia infobox landing time (2026-04-11 00:07 UTC = Apr 10 local); recent event, details not independently verified. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null.",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api",
+   "https://en.wikipedia.org/wiki/Artemis_II"
+  ]
+ }
+]

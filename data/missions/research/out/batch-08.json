@@ -1,0 +1,865 @@
+[
+ {
+  "launch_tag": "1961 KAP",
+  "name_en": "Explorer 10",
+  "name_zh": "探險者10號",
+  "aliases": [
+   "P-14",
+   "Explorer X"
+  ],
+  "agency": "NASA/GSFC",
+  "kinds": [
+   "heliophysics"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1961-03-27",
+  "end_reason": "batteries depleted after about 60 hours",
+  "naif_id": null,
+  "summary_en": "Explorer 10 was a small NASA probe in a highly elliptical Earth orbit that measured magnetic fields and plasma in the Earth's magnetotail and the solar wind. It operated for about two days before its batteries died.",
+  "summary_zh": "探險者10號是美國NASA發射的小型探測器，進入高橢圓地球軌道，量測地球磁尾與太陽風的磁場與電漿，約兩天後電池耗盡停止運作。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Explorer_10",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1961-010A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Horizons lookup returned no entry. GCAT last date 1968-06 is the orbital decay; end_date is last contact. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Explorer%2010"
+  ]
+ },
+ {
+  "launch_tag": "1964-041",
+  "name_en": "Ranger 7",
+  "name_zh": null,
+  "aliases": [
+   "Ranger-7"
+  ],
+  "agency": "NASA/JPL",
+  "kinds": [
+   "impactor"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "impact"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1964-07-31",
+  "end_reason": "impacted the Moon",
+  "naif_id": null,
+  "summary_en": "Ranger 7 was the first successful US lunar impactor, returning more than 4,300 close-up TV images before crashing into Mare Cognitum. It supported site selection for Apollo.",
+  "summary_zh": "遊騎兵7號是美國首次成功的月球撞擊探測器，在撞擊雲海前傳回四千多張特寫電視影像，為阿波羅計畫選址提供資料。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Ranger_7",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1964-041A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Impact on 1964-07-31 (about 13:25 UTC); GCAT date 07-30 appears to differ. No settled zh name known to me, so name_zh null (summary uses a common transliteration). Horizons lookup returned no entry. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Ranger%207"
+  ]
+ },
+ {
+  "launch_tag": "1965-064",
+  "name_en": "Surveyor D-2 (Surveyor SD-2)",
+  "name_zh": null,
+  "aliases": [
+   "Surveyor SD-2",
+   "Surveyor Dynamic Model 2"
+  ],
+  "agency": "NASA/JPL",
+  "kinds": [
+   "technology"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1967-11",
+  "end_reason": "orbital decay",
+  "naif_id": null,
+  "summary_en": "Surveyor SD-2 was a dynamic test model of the Surveyor lunar lander launched on an Atlas-Centaur to check launch vehicle performance. It stayed in Earth orbit and decayed in late 1967.",
+  "summary_zh": "測量員SD-2是測量員月球登陸器的動力學測試模型，用來測試擎天神-半人馬火箭性能，留在地球軌道並於1967年底衰減再入。",
+  "links": {
+   "wikipedia_en": null,
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1965-064A",
+   "official": null
+  },
+  "confidence": "low",
+  "notes": "Obscure test flight, no Wikipedia match found; decay date from GCAT. Horizons lookup returned no entry. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Surveyor%20D"
+  ]
+ },
+ {
+  "launch_tag": "1966-078",
+  "name_en": "Luna 11",
+  "name_zh": "月球11號",
+  "aliases": [
+   "Luna-11",
+   "E-6LF No. 101"
+  ],
+  "agency": "Soviet Union (OKB-1)",
+  "kinds": [
+   "orbiter"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1966-10-01",
+  "end_reason": "loss of contact (power exhausted)",
+  "naif_id": null,
+  "summary_en": "Luna 11 was a Soviet lunar orbiter that studied lunar gamma radiation, magnetic fields and gravity and attempted imaging. Contact ended on 1 October 1966 when batteries ran out.",
+  "summary_zh": "月球11號是蘇聯月球軌道器，研究月球伽瑪輻射、磁場與重力，並嘗試拍攝月面，1966年10月1日因電力耗盡失去聯繫。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Luna_11",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1966-078A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "GCAT last date 08-26 differs from Wikipedia last contact 1966-10-01. Horizons lookup returned no entry. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Luna%2011"
+  ]
+ },
+ {
+  "launch_tag": "1967-058",
+  "name_en": "Venera 4",
+  "name_zh": "金星4號",
+  "aliases": [
+   "Venera-4",
+   "4V-1 No. 310"
+  ],
+  "agency": "Soviet Union (Lavochkin)",
+  "kinds": [
+   "atmospheric-probe",
+   "flyby"
+  ],
+  "targets": [
+   {
+    "body": "Venus",
+    "role": "flyby"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1967-10-18",
+  "end_reason": "entered Venus atmosphere; probe stopped transmitting during descent",
+  "naif_id": null,
+  "summary_en": "Venera 4 was the first probe to return direct measurements from another planet's atmosphere, transmitting data during descent on 18 October 1967. The capsule stopped transmitting at roughly 25 km altitude.",
+  "summary_zh": "金星4號是首個直接傳回他星大氣資料的探測器，1967年10月18日下降途中傳回數據，約在25公里高度停止傳輸。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Venera_4",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1967-058A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "GCAT end 1967-06-14 is wrong; real arrival was 1967-10-18. Horizons lookup returned no entry. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Venera%204"
+  ]
+ },
+ {
+  "launch_tag": "1968-076",
+  "name_en": "Zond 5",
+  "name_zh": "探測器5號",
+  "aliases": [
+   "Zond-5",
+   "L-1 No. 9L"
+  ],
+  "agency": "Soviet Union (OKB-1)",
+  "kinds": [
+   "flyby",
+   "other"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "flyby"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1968-09-21",
+  "end_reason": "capsule recovered from Indian Ocean",
+  "naif_id": null,
+  "summary_en": "Zond 5 was the first spacecraft to fly around the Moon and return to Earth, carrying tortoises and other biological specimens. The capsule splashed down in the Indian Ocean on 21 September 1968.",
+  "summary_zh": "探測器5號是首個繞月並返回地球的太空船，載有烏龜等生物樣本，1968年9月21日在印度洋濺落回收。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Zond_5",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1968-076A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Horizons lookup returned no entry. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Zond%205"
+  ]
+ },
+ {
+  "launch_tag": "1969-058",
+  "name_en": "Luna 15",
+  "name_zh": "月球15號",
+  "aliases": [
+   "Luna-15",
+   "E-8-5 No. 401"
+  ],
+  "agency": "Soviet Union (Lavochkin)",
+  "kinds": [
+   "orbiter",
+   "lander",
+   "sample-return"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "landing"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1969-07-21",
+  "end_reason": "crashed on the Moon during landing attempt",
+  "naif_id": null,
+  "summary_en": "Luna 15 was a Soviet automated sample-return attempt launched just before Apollo 11. It orbited the Moon and crashed into Mare Crisium on 21 July 1969 during descent.",
+  "summary_zh": "月球15號是蘇聯的無人月球取樣返回嘗試，在阿波羅11號前不久發射，1969年7月21日下降時墜毀於危海。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Luna_15",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1969-058A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "GCAT gives 1969-07-17; actual crash 1969-07-21. Wikipedia URL assumed, auto match was null. Horizons lookup returned no entry. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Luna%2015"
+  ]
+ },
+ {
+  "launch_tag": "1970-095",
+  "name_en": "Luna 17 / Lunokhod 1",
+  "name_zh": "月球17號",
+  "aliases": [
+   "Luna-17",
+   "Lunokhod-1",
+   "E-8 No. 203"
+  ],
+  "agency": "Soviet Union (Lavochkin)",
+  "kinds": [
+   "lander",
+   "rover"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "landing"
+   },
+   {
+    "body": "Moon",
+    "role": "rover"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1971-09-14",
+  "end_reason": "loss of contact (rover power exhausted)",
+  "naif_id": null,
+  "summary_en": "Luna 17 delivered Lunokhod 1, the first remotely controlled rover on another world, to Mare Imbrium on 17 November 1970. The rover operated for about 11 months, covering roughly 10.5 km.",
+  "summary_zh": "月球17號於1970年11月17日將月球車1號送上雨海，這是首輛在他星球上遙控運作的月球車，運作約11個月，行駛約10.5公里。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Luna_17",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1970-095A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "End date is last contact (Sept 1971). Horizons lookup returned no entry. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Luna%2017"
+  ]
+ },
+ {
+  "launch_tag": "1972-007",
+  "name_en": "Luna 20",
+  "name_zh": "月球20號",
+  "aliases": [
+   "Luna-20",
+   "E-8-5 No. 408"
+  ],
+  "agency": "Soviet Union (Lavochkin)",
+  "kinds": [
+   "lander",
+   "sample-return"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "sample-return"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1972-02-25",
+  "end_reason": "sample capsule returned to Earth",
+  "naif_id": null,
+  "summary_en": "Luna 20 landed in the Apollonius highlands on 21 February 1972, drilled about 30 g of regolith and returned it to Earth on 25 February. It was the second Soviet robotic lunar sample return.",
+  "summary_zh": "月球20號於1972年2月21日降落在阿波羅尼烏斯高地，鑽取約30克月壤，並於2月25日送返地球，是蘇聯第二次無人月球取樣返回。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Luna_20",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1972-007A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Horizons lookup returned no entry. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Luna%2020"
+  ]
+ },
+ {
+  "launch_tag": "1973-009",
+  "name_en": "Prognoz 3",
+  "name_zh": null,
+  "aliases": [
+   "Prognoz-3",
+   "SO-M No. 502"
+  ],
+  "agency": "Soviet Union (IKI)",
+  "kinds": [
+   "heliophysics"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1977-12-10",
+  "end_reason": "orbital decay",
+  "naif_id": null,
+  "summary_en": "Prognoz 3 was a Soviet solar-terrestrial physics satellite in a highly elliptical Earth orbit studying solar wind, cosmic rays and solar X-rays. It reentered in late 1977.",
+  "summary_zh": "預報3號是蘇聯日地物理衛星，位於高橢圓地球軌道，研究太陽風、宇宙線與太陽X射線，1977年底再入大氣層。",
+  "links": {
+   "wikipedia_en": null,
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1973-009A",
+   "official": null
+  },
+  "confidence": "low",
+  "notes": "Operating end date not verified; used GCAT decay date. No Wikipedia page confirmed. Horizons lookup returned no entry. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Prognoz%203"
+  ]
+ },
+ {
+  "launch_tag": "1975-050",
+  "name_en": "Venera 9",
+  "name_zh": "金星9號",
+  "aliases": [
+   "Venera-9",
+   "4V-1 No. 660"
+  ],
+  "agency": "Soviet Union (Lavochkin)",
+  "kinds": [
+   "orbiter",
+   "lander"
+  ],
+  "targets": [
+   {
+    "body": "Venus",
+    "role": "orbit"
+   },
+   {
+    "body": "Venus",
+    "role": "landing"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1975-10-22",
+  "end_reason": "lander operated about 53 min on surface; orbiter operated into 1976",
+  "naif_id": null,
+  "summary_en": "Venera 9 consisted of an orbiter and a lander; the lander touched down on 22 October 1975 and returned the first photographs from the surface of Venus. The orbiter studied the clouds and atmosphere.",
+  "summary_zh": "金星9號由軌道器與登陸器組成，登陸器於1975年10月22日著陸，傳回首批金星地表照片；軌道器研究雲層與大氣。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Venera_9",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1975-050A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "end_date is the lander touchdown; orbiter operated longer. GCAT date 1975-06-13 is wrong. Horizons lookup returned no entry. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Venera%209"
+  ]
+ },
+ {
+  "launch_tag": "1978-051",
+  "name_en": "Pioneer Venus Orbiter",
+  "name_zh": "先鋒者金星軌道器",
+  "aliases": [
+   "Pioneer Venus 1",
+   "Pioneer 12"
+  ],
+  "agency": "NASA/Ames",
+  "kinds": [
+   "orbiter"
+  ],
+  "targets": [
+   {
+    "body": "Venus",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1992-10-08",
+  "end_reason": "fuel exhausted, burned up in Venus atmosphere",
+  "naif_id": null,
+  "summary_en": "Pioneer Venus Orbiter entered Venus orbit in December 1978, mapped the planet by radar and studied its atmosphere and ionosphere for 14 years. It was lost to atmospheric entry in October 1992.",
+  "summary_zh": "先鋒者金星軌道器於1978年12月進入金星軌道，以雷達測繪並研究金星大氣與電離層達14年，1992年10月墜入金星大氣燒毀。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Pioneer_Venus_Orbiter",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1978-051A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Horizons lookup returned no entry. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Pioneer%20Venus"
+  ]
+ },
+ {
+  "launch_tag": "1983-054",
+  "name_en": "Venera 16",
+  "name_zh": "金星16號",
+  "aliases": [
+   "Venera-16",
+   "4V-2 No. 861"
+  ],
+  "agency": "Soviet Union (Lavochkin)",
+  "kinds": [
+   "orbiter"
+  ],
+  "targets": [
+   {
+    "body": "Venus",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1984-07",
+  "end_reason": "end of mission",
+  "naif_id": null,
+  "summary_en": "Venera 16 was a Soviet radar-mapping orbiter that, with Venera 15, mapped Venus's northern hemisphere in 1983-84. Its operations ended in 1984.",
+  "summary_zh": "金星16號是蘇聯雷達測繪軌道器，與金星15號合作在1983至1984年測繪金星北半球，任務於1984年結束。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Venera_15",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1983-054A",
+   "official": null
+  },
+  "confidence": "low",
+  "notes": "Wikipedia article is the shared 'Venera 15' page (covers 15 and 16); end date approximate, not verified. Horizons lookup returned no entry. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Venera%2016"
+  ]
+ },
+ {
+  "launch_tag": "1989-096",
+  "name_en": "Granat",
+  "name_zh": "格拉納特",
+  "aliases": [
+   "Granat",
+   "1AS No. 1"
+  ],
+  "agency": "Soviet Union / Roscosmos (IKI)",
+  "kinds": [
+   "observatory"
+  ],
+  "targets": [
+   {
+    "body": "Earth",
+    "role": "observe"
+   }
+  ],
+  "status": "ended",
+  "end_date": "1998-11-27",
+  "end_reason": "loss of contact; reentered 1999-05-25",
+  "naif_id": null,
+  "summary_en": "Granat was a Soviet-French high-energy X-ray and gamma-ray observatory in a highly elliptical Earth orbit. It operated until late 1998 and reentered in May 1999.",
+  "summary_zh": "格拉納特是蘇聯與法國合作的高能X射線與伽瑪射線天文台，位於高橢圓地球軌道，運作至1998年底，1999年5月再入大氣層。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Granat",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1989-096A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Horizons lookup returned no entry. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Granat"
+  ]
+ },
+ {
+  "launch_tag": "1997-045",
+  "name_en": "Advanced Composition Explorer",
+  "name_zh": "先進成分探測器",
+  "aliases": [
+   "ACE",
+   "Explorer 71"
+  ],
+  "agency": "NASA",
+  "kinds": [
+   "heliophysics"
+  ],
+  "targets": [
+   {
+    "body": "Sun–Earth L1",
+    "role": "observe"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "still operating",
+  "naif_id": -92,
+  "summary_en": "ACE measures the composition of solar wind and energetic particles from a halo orbit about the Sun-Earth L1 point, and provides real-time space weather data. It has operated since 1997.",
+  "summary_zh": "ACE從日地L1點附近的暈軌道量測太陽風與高能粒子的成分，並提供即時太空天氣資料，自1997年起持續運作。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Advanced_Composition_Explorer",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1997-045A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Status active per last known info; Horizons id -92 matches 1997-045A. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=ACE"
+  ]
+ },
+ {
+  "launch_tag": "2002-034",
+  "name_en": "CONTOUR",
+  "name_zh": null,
+  "aliases": [
+   "Comet Nucleus Tour",
+   "Contour"
+  ],
+  "agency": "NASA/APL",
+  "kinds": [
+   "flyby"
+  ],
+  "targets": [
+   {
+    "body": "2P/Encke",
+    "role": "failed-to-reach"
+   },
+   {
+    "body": "73P/Schwassmann-Wachmann",
+    "role": "failed-to-reach"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2002-08-15",
+  "end_reason": "spacecraft lost during solid rocket motor burn",
+  "naif_id": null,
+  "summary_en": "CONTOUR was a NASA Discovery mission to fly by comets Encke and Schwassmann-Wachmann 3. It was lost after a solid rocket motor burn on 15 August 2002 that sent it out of Earth orbit.",
+  "summary_zh": "CONTOUR是NASA發現計畫任務，原定飛掠恩克彗星與施瓦斯曼-瓦赫曼3號彗星，2002年8月15日點燃固態火箭發動機後失去聯繫。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/CONTOUR",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2002-034A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Horizons lookup returned no entry. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=CONTOUR"
+  ]
+ },
+ {
+  "launch_tag": "2005-045",
+  "name_en": "Venus Express",
+  "name_zh": "金星快車號",
+  "aliases": [
+   "VEX"
+  ],
+  "agency": "ESA",
+  "kinds": [
+   "orbiter"
+  ],
+  "targets": [
+   {
+    "body": "Venus",
+    "role": "orbit"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2014-12",
+  "end_reason": "fuel exhausted, contact lost",
+  "naif_id": -248,
+  "summary_en": "Venus Express was ESA's first Venus mission, orbiting from 2006 to study the atmosphere, clouds and plasma environment. Contact was lost in late 2014 after propellant ran out.",
+  "summary_zh": "金星快車號是ESA首個金星任務，2006年起環繞金星研究大氣、雲層與電漿環境，2014年底燃料耗盡後失去聯繫。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Venus_Express",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2005-045A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "End date approximate (contact lost Nov 2014, mission declared ended Dec 2014). Horizons id -248 matches. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Venus%20Express"
+  ]
+ },
+ {
+  "launch_tag": "2009-031",
+  "name_en": "Lunar Reconnaissance Orbiter",
+  "name_zh": "月球偵察軌道器",
+  "aliases": [
+   "LRO",
+   "LCROSS shepherding spacecraft"
+  ],
+  "agency": "NASA/GSFC",
+  "kinds": [
+   "orbiter",
+   "impactor"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "orbit"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "still operating",
+  "naif_id": -85,
+  "summary_en": "LRO maps the Moon from polar orbit with high-resolution imaging, altimetry and other instruments. It launched together with LCROSS, whose impactors struck Cabeus crater in October 2009.",
+  "summary_zh": "LRO自極軌道以高解析度影像與雷射測高等儀器測繪月球。它與LCROSS同箭發射，LCROSS於2009年10月撞擊卡比厄斯撞擊坑。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Lunar_Reconnaissance_Orbiter",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2009-031A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "GCAT lists LCROSS shepherding spacecraft (Horizons -18) as second component; it impacted the Moon 2009-10-09. LRO status active per last known info. Horizons -85 matches. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=LRO"
+  ]
+ },
+ {
+  "launch_tag": "2014-065",
+  "name_en": "Chang'e 5-T1 (Chang'e-5 flight test vehicle)",
+  "name_zh": "嫦娥五號飛行試驗器",
+  "aliases": [
+   "Chang'e-5 FTD",
+   "Chang'e 5-T1",
+   "CE-5T1"
+  ],
+  "agency": "CNSA",
+  "kinds": [
+   "flyby",
+   "technology"
+  ],
+  "targets": [
+   {
+    "body": "Moon",
+    "role": "flyby"
+   }
+  ],
+  "status": "unknown",
+  "end_date": "2014-10-31",
+  "end_reason": "return capsule landed in Inner Mongolia; service module continued extended mission",
+  "naif_id": null,
+  "summary_en": "Chang'e 5-T1 was a Chinese test mission that flew around the Moon and returned its capsule to Earth on 31 October 2014 to test reentry for Chang'e 5. The service module afterward went to Earth-Moon L2 and lunar orbit on an extended mission.",
+  "summary_zh": "嫦娥五號飛行試驗器是中國測試任務，繞月飛行後於2014年10月31日將返回器送回地球，驗證嫦娥五號再入技術；服務艙之後前往地月L2點與環月軌道進行延伸任務。",
+  "links": {
+   "wikipedia_en": null,
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2014-065A",
+   "official": null
+  },
+  "confidence": "low",
+  "notes": "Final status of the service module not verified; Wikipedia title not checked. Horizons lookup returned no entry. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Change%205"
+  ]
+ },
+ {
+  "launch_tag": "2018-080",
+  "name_en": "BepiColombo",
+  "name_zh": "貝比科倫坡號",
+  "aliases": [
+   "BepiColombo MPO",
+   "Mio",
+   "MMO"
+  ],
+  "agency": "ESA/JAXA",
+  "kinds": [
+   "orbiter",
+   "flyby"
+  ],
+  "targets": [
+   {
+    "body": "Mercury",
+    "role": "orbit"
+   },
+   {
+    "body": "Venus",
+    "role": "flyby"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "still operating (Mercury arrival phase)",
+  "naif_id": null,
+  "summary_en": "BepiColombo is a joint ESA-JAXA mission carrying two orbiters, MPO and Mio, to Mercury via Earth, Venus and Mercury flybys. Mercury orbit insertion was planned for late 2026.",
+  "summary_zh": "貝比科倫坡號是ESA與JAXA合作的水星任務，攜帶MPO與Mio兩顆軌道器，經地球、金星與水星飛掠前往水星，預定2026年底入軌。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/BepiColombo",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2018-080A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Whether orbit insertion has occurred as of Dec 2026 not verified. Horizons lookup returned nothing, so naif null (MPO is believed to be -121 but unverified). Single launch tag covers MPO and Mio. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=BepiColombo"
+  ]
+ },
+ {
+  "launch_tag": "2021-110",
+  "name_en": "DART",
+  "name_zh": "雙小行星重定向測試",
+  "aliases": [
+   "Double Asteroid Redirection Test",
+   "LICIACube"
+  ],
+  "agency": "NASA/APL",
+  "kinds": [
+   "impactor",
+   "technology"
+  ],
+  "targets": [
+   {
+    "body": "Dimorphos",
+    "role": "impact"
+   },
+   {
+    "body": "Didymos",
+    "role": "observe"
+   }
+  ],
+  "status": "ended",
+  "end_date": "2022-09-26",
+  "end_reason": "impacted Dimorphos",
+  "naif_id": -135,
+  "summary_en": "DART was the first planetary defense test, deliberately crashing into the asteroid moonlet Dimorphos on 26 September 2022 and measurably shortening its orbit. It carried the Italian LICIACube cubesat (Horizons -210).",
+  "summary_zh": "DART是首次行星防禦測試，2022年9月26日撞擊小行星衛星Dimorphos，並成功縮短其繞行週期；攜帶義大利LICIACube立方衛星。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Double_Asteroid_Redirection_Test",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2021-110A",
+   "official": null
+  },
+  "confidence": "high",
+  "notes": "Horizons id -135 matches 2021-110A. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=DART"
+  ]
+ },
+ {
+  "launch_tag": "2023-157",
+  "name_en": "Psyche",
+  "name_zh": "賽姬號探測器",
+  "aliases": [
+   "Psyche spacecraft"
+  ],
+  "agency": "NASA/JPL",
+  "kinds": [
+   "orbiter"
+  ],
+  "targets": [
+   {
+    "body": "16 Psyche",
+    "role": "orbit"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "still operating (cruise)",
+  "naif_id": -255,
+  "summary_en": "Psyche is a NASA orbiter heading to the metal-rich asteroid 16 Psyche, with arrival planned in 2029 after a Mars gravity assist. It uses solar-electric propulsion.",
+  "summary_zh": "賽姬號是NASA前往富含金屬的小行星16 Psyche的軌道器，預定2029年抵達，途中以火星重力助推，採用太陽能電推進。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Psyche_(spacecraft)",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2023-157A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "zh name unverified. Horizons id -255 matches 2023-157A. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Psyche"
+  ]
+ },
+ {
+  "launch_tag": "2025-114",
+  "name_en": "Tianwen-2",
+  "name_zh": "天問二號",
+  "aliases": [
+   "Tianwen 2"
+  ],
+  "agency": "CNSA",
+  "kinds": [
+   "sample-return",
+   "orbiter"
+  ],
+  "targets": [
+   {
+    "body": "469219 Kamoʻoalewa",
+    "role": "sample-return"
+   },
+   {
+    "body": "311P/PANSTARRS",
+    "role": "orbit"
+   }
+  ],
+  "status": "active",
+  "end_date": null,
+  "end_reason": "still operating",
+  "naif_id": null,
+  "summary_en": "Tianwen-2 is a Chinese mission to collect samples from near-Earth asteroid Kamoʻoalewa, return them to Earth, and then continue to main-belt comet 311P/PANSTARRS. It launched in May 2025.",
+  "summary_zh": "天問二號是中國的小行星取樣返回任務，目標為近地小行星Kamoʻoalewa，取樣送返地球後再前往主帶彗星311P/PANSTARRS，2025年5月發射。",
+  "links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Tianwen-2",
+   "wikipedia_zh": null,
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2025-114A",
+   "official": null
+  },
+  "confidence": "medium",
+  "notes": "Current progress (sampling/return) not verified as of Dec 2026. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked).",
+  "sources": [
+   "https://ssd.jpl.nasa.gov/api/horizons_lookup.api?format=json&group=sct&sstr=Tianwen-2"
+  ]
+ }
+]
