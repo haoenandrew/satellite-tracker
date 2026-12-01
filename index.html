@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>全球衛星追蹤 / Global Satellite Tracker</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.114.0/Build/Cesium/Widgets/widgets.css">
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=34">
 </head>
 <body>
 <div id="cesiumContainer"></div>
@@ -174,18 +174,26 @@
   <select id="tlRange"></select>
   <button id="tlNow" class="mini" data-i18n="tl_now"></button>
 </div>
+<div id="fileWarn" class="hidden">
+  <b>⚠ 你是直接開啟檔案(file://),地球無法顯示</b><br>
+  瀏覽器不允許這種方式載入 3D 引擎的背景工作程式。請改用:<br>
+  ① 線上版 <a href="https://haoenandrew.github.io/satellite-tracker/">haoenandrew.github.io/satellite-tracker</a><br>
+  ② 雙擊資料夾裡的 <code>start-local.bat</code> 啟動本機版(網址 http://localhost:8123/)<br>
+  <small>You opened the page as a local file (file://); the 3D engine's web workers are blocked, so the globe cannot render. Use the online version above, or run start-local.bat.</small>
+</div>
 <div id="loading" data-i18n="loading">載入中…</div>
 <div id="status"></div>
 
+<script>if (location.protocol === "file:") document.getElementById("fileWarn").classList.remove("hidden");</script>
 <script src="https://cdn.jsdelivr.net/npm/cesium@1.114.0/Build/Cesium/Cesium.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js"></script>
-<script src="i18n.js?v=32"></script>
-<script src="catalog.js?v=32"></script>
-<script src="sites.js?v=32"></script>
-<script src="observer.js?v=32"></script>
-<script src="phasec.js?v=32"></script>
-<script src="phasee.js?v=32"></script>
-<script src="phased.js?v=32"></script>
-<script src="app.js?v=32"></script>
+<script src="i18n.js?v=34"></script>
+<script src="catalog.js?v=34"></script>
+<script src="sites.js?v=34"></script>
+<script src="observer.js?v=34"></script>
+<script src="phasec.js?v=34"></script>
+<script src="phasee.js?v=34"></script>
+<script src="phased.js?v=34"></script>
+<script src="app.js?v=34"></script>
 </body>
 </html>

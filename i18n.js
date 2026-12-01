@@ -37,6 +37,7 @@ const I18N = {
     geo_denied: '無法取得位置(請允許定位,或改用城市/地圖選點)', geo_unsupported: '瀏覽器不支援定位',
     footprint: '可見範圍圈', p_el: '仰角', p_az: '方位', p_rng: '距離', sat_below: '在地平線下',
     err_403: 'CelesTrak 限制同一份資料 2 小時內只能下載一次,請稍後再試(已改用預先抓取的資料時會自動恢復)',
+    err_tiles: '高解析地圖載入失敗(網路或瀏覽器擋住),已改用離線地球',
     pt_sat: '衛星', pt_filter: '篩選', pt_obs: '位置', pt_launch: '發射', pt_view: '顯示',
   },
   en: {
@@ -74,6 +75,7 @@ const I18N = {
     geo_denied: 'Could not get your location (allow it, or use a city / pick on globe)', geo_unsupported: 'Geolocation not supported',
     footprint: 'Coverage circle', p_el: 'Elevation', p_az: 'Azimuth', p_rng: 'Range', sat_below: 'below horizon',
     err_403: 'CelesTrak allows each dataset to be downloaded only once per 2 hours; please try again later',
+    err_tiles: 'Could not load the high-res map (blocked or offline); switched to the offline globe',
     pt_sat: 'Satellites', pt_filter: 'Filter', pt_obs: 'Location', pt_launch: 'Launches', pt_view: 'View',
   },
 };

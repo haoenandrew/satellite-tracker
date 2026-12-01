@@ -191,9 +191,14 @@ async function init() {
   writeHash();
 }
 
+let underLayer = null, tileErrs = 0;
 async function setBaseMap(kind) {
   const ne = () => C.TileMapServiceImageryProvider.fromUrl(C.buildModuleUrl('Assets/Textures/NaturalEarthII'));
-  let p;
+  // 最底層永遠放一張離線地球(Natural Earth,隨 Cesium 附帶):就算高解析底圖載入失敗,地球也不會整顆消失
+  if (!underLayer) {
+    try { underLayer = viewer.imageryLayers.addImageryProvider(await ne(), 0); underLayer.nightAlpha = 1; } catch (e) { console.warn('離線地球載入失敗', e); }
+  }
+  let p = null;
   try {
     if (kind === 'esri') {
       p = new C.UrlTemplateImageryProvider({
@@ -201,10 +206,20 @@ async function setBaseMap(kind) {
         maximumLevel: 19, credit: 'Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community',
       });
     } else if (kind === 'osm') p = new C.OpenStreetMapImageryProvider({ url: 'https://tile.openstreetmap.org/' });
-    else p = await ne();
-  } catch (e) { console.warn('底圖載入失敗,改用離線地球', e); p = await ne(); }
-  const layer = viewer.imageryLayers.addImageryProvider(p, 0);
-  layer.nightAlpha = 1;
+  } catch (e) { console.warn('底圖載入失敗,改用離線地球', e); p = null; }
+  let layer = null;
+  if (p) {
+    tileErrs = 0;
+    p.errorEvent?.addEventListener(() => {   // 連續載不到圖磚(網路擋住、離線等)就自動改用離線地球
+      if (++tileErrs === 8 && baseLayer && baseLayer.imageryProvider === p) {
+        setStatus(t('err_tiles'), 8000);
+        baseLayer.show = false;
+        const sel = $('#basemap'); if (sel) sel.value = 'ne';
+      }
+    });
+    layer = viewer.imageryLayers.addImageryProvider(p, underLayer ? 1 : 0);
+    layer.nightAlpha = 1;
+  }
   if (baseLayer) viewer.imageryLayers.remove(baseLayer);
   baseLayer = layer;
 }

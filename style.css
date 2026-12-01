@@ -208,3 +208,6 @@ a.lnk{display:block;color:var(--acc);margin:3px 0;font-size:13px;word-break:brea
 .twsat small{color:var(--mute)}
 .twinfo{font-size:12px;line-height:1.6;color:var(--fg);opacity:.9}
 .twinfo li{margin:2px 0}
+
+#fileWarn{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:30;max-width:560px;background:rgba(60,20,20,.94);border:1px solid #ff8a80;border-radius:12px;padding:14px 18px;font-size:13px;line-height:1.7}
+#fileWarn a{color:var(--acc)}#fileWarn code{background:#000;padding:1px 6px;border-radius:4px}#fileWarn small{color:var(--mute)}
