@@ -183,6 +183,66 @@ def do_stats():
                                'total': total, 'bySite': by_site, 'byOwner': by_owner})
 
 
+def do_catalog():
+    """整個 SATCAT 目錄的統計(儀表板用):在軌物件數、類型、國家、高度/傾角分布、歷年新增物件、地球以外的物件。"""
+    import math, re
+    raw = get('https://celestrak.org/pub/satcat.csv', 180).decode('utf-8', 'replace')
+    rows = list(csv.DictReader(io.StringIO(raw)))
+    live = [r for r in rows if not r.get('DECAY_DATE')]
+    by_type, by_owner, center = {}, {}, {}
+    active_codes = set('+PBSX')
+    NB = 70
+    lo, hi = math.log10(150), math.log10(150000)
+    edges = [round(10 ** (lo + (hi - lo) * i / NB)) for i in range(NB + 1)]
+    alt_p, alt_o, inc_p, inc_o = [0] * NB, [0] * NB, [0] * 90, [0] * 90
+    deep = []
+    cons_re = [('Starlink', r'^STARLINK'), ('OneWeb', r'^ONEWEB'), ('Iridium', r'^IRIDIUM'), ('Globalstar', r'^GLOBALSTAR'), ('Orbcomm', r'^ORBCOMM'),
+               ('Flock (Planet)', r'^FLOCK'), ('Lemur (Spire)', r'^LEMUR'), ('Kuiper', r'^KUIPER'), ('GPS', r'^NAVSTAR|^GPS '), ('北斗 BeiDou', r'^BEIDOU'),
+               ('Galileo', r'^GALILEO|^GSAT'), ('Qianfan 千帆', r'^QIANFAN')]
+    cons = {k: 0 for k, _ in cons_re}
+    for r in live:
+        ty, ow = r['OBJECT_TYPE'] or 'UNK', r['OWNER'] or 'UNK'
+        by_type[ty] = by_type.get(ty, 0) + 1
+        o = by_owner.setdefault(ow, [0, 0, 0])
+        o[2] += 1
+        if ty == 'PAY':
+            o[1] += 1
+            if r['OPS_STATUS_CODE'] in active_codes:
+                o[0] += 1
+            for k, rx in cons_re:
+                if re.search(rx, r['OBJECT_NAME']):
+                    cons[k] += 1
+        c = r['ORBIT_CENTER'] or 'EA'
+        c = 'EA' if c.isdigit() else c  # 繞著太空站(例如 25544)的物件視為地球軌道
+        center[c] = center.get(c, 0) + 1
+        if c != 'EA':
+            deep.append([r['OBJECT_NAME'], c, ow, r['LAUNCH_DATE'], ty, r['OPS_STATUS_CODE']])
+            continue
+        try:
+            ap, pe, inc = float(r['APOGEE']), float(r['PERIGEE']), float(r['INCLINATION'])
+        except ValueError:
+            continue
+        mean = min(max(150.0, (ap + pe) / 2), 149999.0)  # 平均高度(km)
+        b = next((i for i in range(NB) if edges[i] <= mean < edges[i + 1]), NB - 1)
+        ib = min(89, int(inc // 2))
+        (alt_p if ty == 'PAY' else alt_o)[b] += 1
+        (inc_p if ty == 'PAY' else inc_o)[ib] += 1
+    by_year = {}
+    for r in rows:
+        y = (r['LAUNCH_DATE'] or '')[:4]
+        if len(y) == 4:
+            a = by_year.setdefault(y, [0, 0, 0, 0])
+            a[{'PAY': 0, 'R/B': 1, 'DEB': 2}.get(r['OBJECT_TYPE'], 3)] += 1
+    active_pay = sum(v[0] for v in by_owner.values())
+    by_owner = {k: v for k, v in sorted(by_owner.items(), key=lambda kv: -kv[1][2])[:60]}
+    deep.sort(key=lambda d: d[3])
+    save('catalog_stats.json', {
+        'updated': now_iso(), 'total_catalog': len(rows), 'total_live': len(live), 'byType': by_type,
+        'activePay': active_pay, 'byOwner': by_owner, 'byCenter': center, 'constellations': cons,
+        'altEdges': edges, 'altPay': alt_p, 'altOther': alt_o, 'incPay': inc_p, 'incOther': inc_o, 'byYear': by_year, 'deep': deep[:400],
+    })
+
+
 GP_GROUPS = ['stations', 'visual', 'gps-ops', 'galileo', 'beidou', 'glo-ops', 'weather', 'geo', 'science', 'resource', 'oneweb', 'starlink', 'active',
              'fengyun-1c-debris', 'cosmos-2251-debris', 'iridium-33-debris', 'cosmos-1408-debris']
 
@@ -276,7 +336,7 @@ def do_gp():
 if __name__ == '__main__':
     only = set(sys.argv[1:])
     ok = True
-    for name, fn in (('launches', do_launches), ('locations', do_locations), ('astronauts', do_astronauts), ('stats', do_stats), ('gp', do_gp), ('conj', do_conj), ('taiwan', do_taiwan)):
+    for name, fn in (('launches', do_launches), ('locations', do_locations), ('astronauts', do_astronauts), ('stats', do_stats), ('catalog', do_catalog), ('gp', do_gp), ('conj', do_conj), ('taiwan', do_taiwan)):
         if (only and name not in only) or (not only and name in ('gp', 'conj', 'taiwan')):
             continue
         try:

@@ -77,6 +77,7 @@ async function loadKp() {
     const rows = await (await fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json')).json();
     const last = rows[rows.length - 1];
     PD.kp = { kp: +last.Kp ?? +last[1], time: last.time_tag ?? last[0] };
+    PD.kpRows = rows.filter((r) => r && typeof r === 'object' && !Array.isArray(r) && r.time_tag);
   } catch { PD.kp = null; }
   renderSpaceWx();
 }

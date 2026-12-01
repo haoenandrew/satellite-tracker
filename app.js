@@ -83,6 +83,7 @@ function buildHash() {
   if (filters.to) add('yt', filters.to);
   const off = Object.keys(filters.orbits).filter((o) => !filters.orbits[o]);
   if (off.length) add('oo', off.join(','));
+  if (dashOpen()) add('dash', 1);
   if (selected) { add('sat', selected.id); if (following) add('f', 1); }
   const m = viewer.clock.multiplier, simT = C.JulianDate.toDate(viewer.clock.currentTime);
   if (m !== 1 || Math.abs(simT - Date.now()) > 60000) { add('t', simT.toISOString()); add('x', m); }
@@ -163,6 +164,7 @@ async function init() {
   initObserver();
   initPhaseD();
   initPhaseE();
+  initDash();
   clock.onTick.addEventListener(() => {
     update(false);
     updateFarVisibility();
@@ -188,6 +190,7 @@ async function init() {
       else if (!H.c) flyToSat(s);
     }
   }
+  if (H.dash === '1') openDash();
   writeHash();
 }
 
@@ -1008,6 +1011,7 @@ function setLang(l) {
   phaseCLangChanged();
   phaseDLangChanged();
   phaseELangChanged();
+  dashLangChanged();
   scheduleHash();
 }
 
