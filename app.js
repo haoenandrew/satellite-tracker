@@ -581,7 +581,7 @@ function showSatPanel(s) {
     <button class="close" id="closeInfo">×</button>
     <h2>${esc(s.name)}</h2>
     <span class="tag" style="background:${COLORS[s.cls].toCssColorString()}">${t('o_' + s.cls)}</span>
-    <div id="photo" class="photo">${satIcon(s)}<div class="cap">${t('ph_note')}</div></div>
+    ${satMissionHtml()}
     <dl>
       ${row('p_norad', esc(s.id))}
       ${row('p_intl', esc(s.intl))}
@@ -620,7 +620,7 @@ function showSatPanel(s) {
   $('#flyBtn').onclick = () => flyToSat(s);
   $('#followBtn').onclick = () => setFollow(!following);
   $('#cmpBtn').onclick = () => cmpAdd(s);
-  loadSatPhoto(s);
+  fillSatMission(s);
   bindSatPasses(s);
 }
 
