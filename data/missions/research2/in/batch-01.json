@@ -1,0 +1,195 @@
+[
+ {
+  "launch_tag": "1960-U01",
+  "name": "Luna E-3 No. 1 (failed launch)",
+  "name_zh_current": null,
+  "launch": "1960-04-15",
+  "agency": "Soviet Union (OKB-1)",
+  "current": {
+   "status": "ended",
+   "end_date": "1960-04-19",
+   "end_reason": "launch failure; upper stage failed",
+   "naif_id": null,
+   "kinds": [
+    "flyby"
+   ],
+   "targets": [
+    {
+     "body": "Moon",
+     "role": "failed-to-reach"
+    }
+   ],
+   "summary_en": "Soviet E-3 probe intended to photograph the lunar far side, launched 15 April 1960; the upper stage failed and the probe never left Earth's vicinity."
+  },
+  "known_links": {},
+  "why_selected": [
+   "low confidence: GCAT name '[Luna-4]' is a placeholder; the real Luna 4 is 1963-008B. Failure details and date taken from GCAT only. Facts from background knowledge cross-checked against GCAT input; NAIF id checked vi",
+   "no verifiable source URL yet"
+  ],
+  "previous_notes": "GCAT name '[Luna-4]' is a placeholder; the real Luna 4 is 1963-008B. Failure details and date taken from GCAT only. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched."
+ },
+ {
+  "launch_tag": "1963-039",
+  "name": "Vela 1A",
+  "name_zh_current": null,
+  "launch": "1963-10-17",
+  "agency": "USAF / ARPA / AEC",
+  "current": {
+   "status": "unknown",
+   "end_date": null,
+   "end_reason": null,
+   "naif_id": null,
+   "kinds": [
+    "observatory",
+    "other"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "One of a pair (with Vela 1B) of first Vela Hotel satellites launched together to detect nuclear tests in space, in a high Earth orbit of about 100,000 km altitude."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Vela_1A",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1963-039A"
+  },
+  "why_selected": [
+   "status unknown",
+   "low confidence: End of operations not verified; GCAT still lists as in orbit. Operating orbit/purpose from general knowledge. Wikipedia infobox confirmed operator USAF and COSPAR id."
+  ],
+  "previous_notes": "End of operations not verified; GCAT still lists as in orbit. Operating orbit/purpose from general knowledge. Wikipedia infobox confirmed operator USAF and COSPAR id."
+ },
+ {
+  "launch_tag": "1964-040",
+  "name": "Vela 2A",
+  "name_zh_current": "維拉2A",
+  "launch": "1964-07-17",
+  "agency": "USAF/AEC/ARPA (United States)",
+  "current": {
+   "status": "unknown",
+   "end_date": null,
+   "end_reason": null,
+   "naif_id": null,
+   "kinds": [
+    "observatory",
+    "other"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "One of a pair of Vela Hotel satellites (2A and 2B) launched 17 July 1964 into high Earth orbit to detect nuclear tests in space and the atmosphere in support of the Partial Test Ban Treaty."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Vela_(satellite)",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1964-040A"
+  },
+  "why_selected": [
+   "status unknown",
+   "low confidence: Details from background knowledge; only the Horizons lookup was queried live. End of operations not verified. Two spacecraft on one launch.",
+   "NAIF id conflict / loose match"
+  ],
+  "previous_notes": "Details from background knowledge; only the Horizons lookup was queried live. End of operations not verified. Two spacecraft on one launch."
+ },
+ {
+  "launch_tag": "1964-054",
+  "name": "OGO 1",
+  "name_zh_current": "軌道地球物理觀測衛星1號",
+  "launch": "1964-09-05",
+  "agency": "NASA",
+  "current": {
+   "status": "ended",
+   "end_date": "1969-11",
+   "end_reason": "deactivated; reentered 2020-08-29",
+   "naif_id": null,
+   "kinds": [
+    "observatory",
+    "heliophysics"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "OGO 1 was the first Orbiting Geophysical Observatory, launched 1964 into a highly elliptical Earth orbit to study the magnetosphere and near-Earth space. It returned data for several years and reentered in August 2020."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/OGO-1",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1964-054A"
+  },
+  "why_selected": [
+   "low confidence: Name_zh is an unverified rendering; end date (deactivation ~Nov 1969) from memory; GCAT reentry 2020-08-29. Not web-verified."
+  ],
+  "previous_notes": "Name_zh is an unverified rendering; end date (deactivation ~Nov 1969) from memory; GCAT reentry 2020-08-29. Not web-verified."
+ },
+ {
+  "launch_tag": "1965-058",
+  "name": "Vela 3A",
+  "name_zh_current": "維拉3A",
+  "launch": "1965-07-20",
+  "agency": "USAF/AEC/ARPA (United States)",
+  "current": {
+   "status": "unknown",
+   "end_date": null,
+   "end_reason": null,
+   "naif_id": null,
+   "kinds": [
+    "observatory",
+    "other"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "One of a pair of Vela Hotel satellites (3A and 3B) launched 20 July 1965 into high Earth orbit to detect nuclear explosions in space, and incidentally also recorded cosmic and solar X-ray and gamma-ray data."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Vela_(satellite)",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1965-058A"
+  },
+  "why_selected": [
+   "status unknown",
+   "low confidence: Details from background knowledge; only the Horizons lookup was queried live. End of operations not verified.",
+   "NAIF id conflict / loose match"
+  ],
+  "previous_notes": "Details from background knowledge; only the Horizons lookup was queried live. End of operations not verified."
+ },
+ {
+  "launch_tag": "1965-064",
+  "name": "Surveyor D-2 (Surveyor SD-2)",
+  "name_zh_current": null,
+  "launch": "1965-08-11",
+  "agency": "NASA/JPL",
+  "current": {
+   "status": "ended",
+   "end_date": "1967-11",
+   "end_reason": "orbital decay",
+   "naif_id": null,
+   "kinds": [
+    "technology"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Surveyor SD-2 was a dynamic test model of the Surveyor lunar lander launched on an Atlas-Centaur to check launch vehicle performance. It stayed in Earth orbit and decayed in late 1967."
+  },
+  "known_links": {
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1965-064A"
+  },
+  "why_selected": [
+   "low confidence: Obscure test flight, no Wikipedia match found; decay date from GCAT. Horizons lookup returned no entry. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was q",
+   "NAIF id conflict / loose match"
+  ],
+  "previous_notes": "Obscure test flight, no Wikipedia match found; decay date from GCAT. Horizons lookup returned no entry. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked)."
+ }
+]

@@ -1,0 +1,194 @@
+[
+ {
+  "launch_tag": "2023-092",
+  "name": "Euclid",
+  "name_zh_current": "歐幾里得太空望遠鏡",
+  "launch": "2023-07-01",
+  "agency": "ESA",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -680,
+   "kinds": [
+    "observatory"
+   ],
+   "targets": [
+    {
+     "body": "Sun–Earth L2",
+     "role": "observe"
+    }
+   ],
+   "summary_en": "ESA space telescope launched 1 July 2023 to L2 to map the geometry of the dark universe by surveying billions of galaxies in visible and near-infrared light."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Euclid_(space_telescope)",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/歐幾里得太空望遠鏡",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2023-092A"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Horizons id -680 confirmed. zh title unverified. Status as of last known info."
+ },
+ {
+  "launch_tag": "2023-132",
+  "name": "Aditya-L1",
+  "name_zh_current": "阿迪蒂亞-L1號",
+  "launch": "2023-09-02",
+  "agency": "ISRO",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -156,
+   "kinds": [
+    "heliophysics",
+    "observatory"
+   ],
+   "targets": [
+    {
+     "body": "Sun–Earth L1",
+     "role": "orbit"
+    },
+    {
+     "body": "Sun",
+     "role": "observe"
+    }
+   ],
+   "summary_en": "India's first solar observatory, launched 2 September 2023 and placed in a halo orbit around Sun-Earth L1 in January 2024."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Aditya-L1",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2023-132A",
+   "official": "https://www.isro.gov.in/Aditya_L1.html"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Chinese name is a transliteration, not established. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched."
+ },
+ {
+  "launch_tag": "2023-157",
+  "name": "Psyche",
+  "name_zh_current": "賽姬號探測器",
+  "launch": "2023-10-13",
+  "agency": "NASA/JPL",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating (cruise)",
+   "naif_id": -255,
+   "kinds": [
+    "orbiter"
+   ],
+   "targets": [
+    {
+     "body": "16 Psyche",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Psyche is a NASA orbiter heading to the metal-rich asteroid 16 Psyche, with arrival planned in 2029 after a Mars gravity assist. It uses solar-electric propulsion."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Psyche_(spacecraft)",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2023-157A"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "zh name unverified. Horizons id -255 matches 2023-157A. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked)."
+ },
+ {
+  "launch_tag": "2024-048",
+  "name": "DRO-A / DRO-B",
+  "name_zh_current": null,
+  "launch": "2024-03-13",
+  "agency": "China (CAS / CASC)",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating (per April 2025 reports)",
+   "naif_id": null,
+   "kinds": [
+    "technology",
+    "relay"
+   ],
+   "targets": [
+    {
+     "body": "Moon",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Chinese pair of satellites launched Mar 2024 for the Earth-Moon distant retrograde orbit; an upper-stage anomaly left them in a wrong orbit, but a lunar gravity-assist rescue got them to lunar space by Aug 2024."
+  },
+  "known_links": {},
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Sources (IEEE Spectrum, Space.com, SatNews, Apr 2025) disagree on exact final orbits of A and B; later status unknown. No Horizons entry. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; "
+ },
+ {
+  "launch_tag": "2024-051",
+  "name": "Queqiao-2",
+  "name_zh_current": "鵲橋二號",
+  "launch": "2024-03-20",
+  "agency": "CNSA (CLEP)",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": null,
+   "kinds": [
+    "relay"
+   ],
+   "targets": [
+    {
+     "body": "Moon",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Queqiao-2 is a Chinese lunar communications relay satellite in an elliptical frozen orbit around the Moon, supporting Chang'e-4, Chang'e-6 and later missions. It launched in March 2024 together with the Tiandu-1 and Tiandu-2 technology satellites."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Queqiao-2",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2024-051A"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)",
+   "no verifiable source URL yet"
+  ],
+  "previous_notes": "No Horizons entry found for Queqiao. Status assumed operating, not re-checked for late 2026."
+ },
+ {
+  "launch_tag": "2024-U02",
+  "name": "Chang'e-6 ascent vehicle",
+  "name_zh_current": "嫦娥六號上升器",
+  "launch": "2024-06-03",
+  "agency": "CNSA",
+  "current": {
+   "status": "ended",
+   "end_date": null,
+   "end_reason": "rendezvoused and docked with orbiter on 6 June 2024; later disposal not verified",
+   "naif_id": null,
+   "kinds": [
+    "sample-return"
+   ],
+   "targets": [
+    {
+     "body": "Moon",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "The Chang'e-6 ascent vehicle lifted off from the far side of the Moon on 3 June 2024 carrying lunar samples, and docked with the orbiter in lunar orbit on 6 June."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Chang%27e_6"
+  },
+  "why_selected": [
+   "low confidence: Subcomponent record of the Chang'e-6 mission; final fate of the ascender after sample transfer not verified. Horizons: no entry.",
+   "NAIF id conflict / loose match"
+  ],
+  "previous_notes": "Subcomponent record of the Chang'e-6 mission; final fate of the ascender after sample transfer not verified. Horizons: no entry."
+ }
+]

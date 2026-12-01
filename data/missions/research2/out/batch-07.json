@@ -1,0 +1,36 @@
+[
+ {"launch_tag":"1995-065","status":"active","status_source_date":"2026-01-09","end_date":null,"end_reason":null,"name_zh":"太陽和太陽圈探測器","launch_date_check":"matches","naif_id":-21,"corrections":[],
+  "evidence":[
+   {"claim":"status","url":"https://science.nasa.gov/mission/soho/","quote":"SOHO's mission at L1 has been extended several times and continues to provide valuable information about the Sun."},
+   {"claim":"name_zh","url":"https://zh.wikipedia.org/wiki/太陽和太陽圈探測器","quote":"太陽和太陽圈探測器（Solar and Heliospheric Observatory，SOHO）"},
+   {"claim":"launch","url":"https://science.nasa.gov/mission/soho/","quote":"Dec. 2, 1995"}],
+  "confidence":"high"},
+ {"launch_tag":"1996-062","status":"ended","status_source_date":"2026","end_date":"2006-11-02","end_reason":"lost contact after commanding solar panel adjustment; mission officially ended January 2007","name_zh":"火星全球探勘者號","launch_date_check":"matches","naif_id":null,"corrections":["Horizons lookup returns no MGS entry, so naif_id stays null; Wikipedia gives 2 Nov 2006 as last contact (official end Jan 2007)."],
+  "evidence":[
+   {"claim":"end_date","url":"https://en.wikipedia.org/wiki/Mars_Global_Surveyor","quote":"On 2 November 2006, NASA lost contact with the spacecraft after commanding it to adjust its solar panels."},
+   {"claim":"status","url":"https://en.wikipedia.org/wiki/Mars_Global_Surveyor","quote":"It was launched on 7 November 1996, and collected data in orbit around Mars from 1997 to 2006."},
+   {"claim":"launch","url":"https://en.wikipedia.org/wiki/Mars_Global_Surveyor","quote":"It was launched on 7 November 1996"}],
+  "confidence":"medium"},
+ {"launch_tag":"1997-045","status":"active","status_source_date":"2026-11-10","end_date":null,"end_reason":null,"name_zh":"先進成分探測器","launch_date_check":"matches","naif_id":-92,"corrections":["SEPICA instrument has not sent data since 2005, but spacecraft remains operating."],
+  "evidence":[
+   {"claim":"status","url":"https://science.nasa.gov/mission/ace/","quote":"all instruments on ACE remain operational"},
+   {"claim":"launch","url":"https://en.wikipedia.org/wiki/Advanced_Composition_Explorer","quote":"On 25 August 1997, ACE was successfully launched from Cape Canaveral Air Force Station by a Delta II launch vehicle."}],
+  "confidence":"medium"},
+ {"launch_tag":"1997-086","status":"ended","status_source_date":"2002-07","end_date":"2002-07","end_reason":"deactivated and moved to graveyard orbit","name_zh":null,"launch_date_check":"differs: Wikipedia says launched 24 December 1997 (matches record 1997-12-24)","naif_id":-125126,"corrections":["Status is ended, not unknown: Wikipedia says it was deactivated in July 2002 and moved to a graveyard orbit."],
+  "evidence":[
+   {"claim":"end_date","url":"https://en.wikipedia.org/wiki/AsiaSat_3","quote":"It was deactivated in July 2002 and moved to a graveyard orbit."},
+   {"claim":"status","url":"https://en.wikipedia.org/wiki/AsiaSat_3","quote":"It was deactivated in July 2002 and moved to a graveyard orbit."}],
+  "confidence":"medium"},
+ {"launch_tag":"2001-013","status":"active","status_source_date":"2026-11-07","end_date":null,"end_reason":null,"name_zh":"2001火星奧德賽號","launch_date_check":"matches","naif_id":-53,"corrections":[],
+  "evidence":[
+   {"claim":"status","url":"https://science.nasa.gov/mission/odyssey/","quote":"Odyssey continues its work today."},
+   {"claim":"name_zh","url":"https://zh.wikipedia.org/wiki/2001火星奧德賽號","quote":"2001火星奧德賽號（英語：2001 Mars Odyssey）是美國國家航空暨太空總署的火星探測衛星"},
+   {"claim":"launch","url":"https://en.wikipedia.org/wiki/2001_Mars_Odyssey","quote":"Mars Odyssey launched from Cape Canaveral on April 7, 2001"}],
+  "confidence":"medium"},
+ {"launch_tag":"2001-034","status":"ended","status_source_date":"2004-09","end_date":"2004-09-08","end_reason":"sample return capsule crash-landed in Utah (parachute failure)","name_zh":"起源號","launch_date_check":"matches","naif_id":-47,"corrections":[],
+  "evidence":[
+   {"claim":"end_date","url":"https://en.wikipedia.org/wiki/Genesis_(spacecraft)","quote":"the sample return capsule crash-landed in Utah on September 8, 2004."},
+   {"claim":"launch","url":"https://en.wikipedia.org/wiki/Genesis_(spacecraft)","quote":"NASA launched the craft on a Delta II 7326 rocket on August 8, 2001"},
+   {"claim":"status","url":"https://en.wikipedia.org/wiki/Genesis_(spacecraft)","quote":"the sample return capsule crash-landed in Utah on September 8, 2004."}],
+  "confidence":"medium"}
+]

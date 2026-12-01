@@ -1,0 +1,111 @@
+[
+ {
+  "launch_tag": "2014-076",
+  "status": "active",
+  "status_source_date": "2026-06",
+  "end_date": null,
+  "end_reason": "extended mission continuing",
+  "name_zh": "隼鳥2號",
+  "launch_date_check": "matches",
+  "naif_id": -37,
+  "corrections": [
+    "1998 KY26 flyby was abandoned: JAXA announced in Nov 2026 it dropped the plan due to engine problems; a flyby of 2015 BM510 is now planned for 2028.",
+    "Flyby of Torifune (2001 CC21, 98943 Torifune) actually happened in July 2026."
+  ],
+  "evidence": [
+    {"claim": "status", "url": "https://en.wikipedia.org/wiki/Hayabusa2", "quote": "flew by the contact binary asteroid 98943 Torifune in July 2026."},
+    {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Hayabusa2", "quote": "was launched on 3 December 2014"}
+  ],
+  "confidence": "medium"
+ },
+ {
+  "launch_tag": "2015-007",
+  "status": "unknown",
+  "status_source_date": "2025-10",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": null,
+  "launch_date_check": "matches",
+  "naif_id": -78,
+  "corrections": [
+    "Wikipedia reports a July 2025 software bus anomaly that put DSCOVR offline; current 2026 operating status could not be confirmed from a fetched page (search snippets suggest NOAA ended solar-wind support around mid-2026)."
+  ],
+  "evidence": [
+    {"claim": "status", "url": "https://en.wikipedia.org/wiki/Deep_Space_Climate_Observatory", "quote": "On 16 July 2025, DSCOVR suffered a software bus anomaly, which put it offline without an estimated date for recovery."},
+    {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Deep_Space_Climate_Observatory", "quote": "The launch of DSCOVR took place on 11 February 2015, following two scrubbed launches."}
+  ],
+  "confidence": "low"
+ },
+ {
+  "launch_tag": "2015-011",
+  "status": "active",
+  "status_source_date": "2025",
+  "end_date": null,
+  "end_reason": "still operating",
+  "name_zh": null,
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": [
+    "NASA page gives launch as March 12, 2015 (local date); Wikipedia gives 13 March 2015 UTC."
+  ],
+  "evidence": [
+    {"claim": "status", "url": "https://science.nasa.gov/mission/mms/", "quote": "NASA's Record-Shattering, Theory-Breaking MMS Mission Turns 10"},
+    {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Magnetospheric_Multiscale_Mission", "quote": "The spacecraft were launched on 13 March 2015 at 02:44 UTC."}
+  ],
+  "confidence": "medium"
+ },
+ {
+  "launch_tag": "2016-017",
+  "status": "active",
+  "status_source_date": "2026",
+  "end_date": null,
+  "end_reason": "still operating",
+  "name_zh": null,
+  "launch_date_check": "matches",
+  "naif_id": -143,
+  "corrections": [
+    "Schiaparelli crashed on 19 Oct 2016 (consistent with record)."
+  ],
+  "evidence": [
+    {"claim": "status", "url": "https://en.wikipedia.org/wiki/ExoMars_Trace_Gas_Orbiter", "quote": "TGO has been orbiting Mars since 19 October 2016 and performing science observations of the planet since April 2018."},
+    {"claim": "launch", "url": "https://en.wikipedia.org/wiki/ExoMars_Trace_Gas_Orbiter", "quote": "The launch occurred at 09:31 UTC on 14 March 2016."}
+  ],
+  "confidence": "medium"
+ },
+ {
+  "launch_tag": "2016-055",
+  "status": "active",
+  "status_source_date": "2025-11",
+  "end_date": null,
+  "end_reason": "still operating (extended mission as OSIRIS-APEX)",
+  "name_zh": "歐西里斯號",
+  "launch_date_check": "matches",
+  "naif_id": -64,
+  "corrections": [
+    "Apophis rendezvous is listed by NASA for June 2029 (Wikipedia: 21 April 2029); Chinese name 歐西里斯號 appears on zh.wikipedia, not a firmly established Taiwan name."
+  ],
+  "evidence": [
+    {"claim": "status", "url": "https://science.nasa.gov/mission/osiris-apex/", "quote": "At 1:00 p.m. EDT on Tuesday, Sept. 23, 2025, OSIRIS-APEX spacecraft flew within 2,136 miles (3,438 kilometers) of Earth."},
+    {"claim": "launch", "url": "https://en.wikipedia.org/wiki/OSIRIS-REx", "quote": "8 September 2016, 23:05 UTC"}
+  ],
+  "confidence": "medium"
+ },
+ {
+  "launch_tag": "2018-017",
+  "status": "ended",
+  "status_source_date": "2018-02",
+  "end_date": "2018-02-07",
+  "end_reason": "Roadster deactivated; ceased transmitting telemetry (inert payload now in heliocentric orbit)",
+  "name_zh": "特斯拉Roadster",
+  "launch_date_check": "matches",
+  "naif_id": -143205,
+  "corrections": [
+    "Informal zh name suffix '（星人）' is not an established name; zh.wikipedia uses 特斯拉Roadster."
+  ],
+  "evidence": [
+    {"claim": "status", "url": "https://en.wikipedia.org/wiki/Elon_Musk%27s_Tesla_Roadster", "quote": "The Roadster is in a heliocentric orbit that crosses the orbit of Mars and reaches a distance of 1.66 au from the Sun."},
+    {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Elon_Musk%27s_Tesla_Roadster", "quote": "The rocket lifted off from Launch Complex 39A at Kennedy Space Center at 15:45 EST (20:45 UTC) on February 6."}
+  ],
+  "confidence": "medium"
+ }
+]

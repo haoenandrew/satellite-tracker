@@ -1,0 +1,958 @@
+{
+ "1960-U01": {
+  "claims": {
+   "launch": true,
+   "status": true,
+   "end_date": true
+  },
+  "n_ok": 3,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1963-039": {
+  "claims": {
+   "launch": true
+  },
+  "n_ok": 1,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1964-040": {
+  "claims": {
+   "launch": true
+  },
+  "n_ok": 1,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1964-054": {
+  "claims": {
+   "end_date": true,
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 3,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1965-058": {
+  "claims": {
+   "launch": true
+  },
+  "n_ok": 1,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1965-064": {
+  "claims": {
+   "launch": true
+  },
+  "n_ok": 1,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1966-095": {
+  "claims": {
+   "launch": true
+  },
+  "n_ok": 1,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1967-040": {
+  "claims": {
+   "launch": true
+  },
+  "n_ok": 1,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1968-014": {
+  "claims": {
+   "end_date": true,
+   "launch": true
+  },
+  "n_ok": 3,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1968-027": {
+  "claims": {
+   "end_date": true,
+   "name_zh": false
+  },
+  "n_ok": 1,
+  "n_bad": 1,
+  "bad": [
+   {
+    "claim": "name_zh",
+    "url": "https://zh.wikipedia.org/wiki/月球14號",
+    "why": "page unreachable or quote not found"
+   }
+  ]
+ },
+ "1968-100": {
+  "claims": {
+   "end_date": true,
+   "status": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1968-118": {
+  "claims": {
+   "end_date": true,
+   "launch": true,
+   "name_zh": true
+  },
+  "n_ok": 3,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1969-043": {
+  "claims": {
+   "launch": true,
+   "end_date": true,
+   "status": true
+  },
+  "n_ok": 3,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1969-046": {
+  "claims": {
+   "launch": true,
+   "status": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1969-099": {
+  "claims": {
+   "launch": true,
+   "end_date": true,
+   "status": true,
+   "name_zh": true
+  },
+  "n_ok": 4,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1970-027": {
+  "claims": {
+   "launch": true,
+   "end_date": true,
+   "status": true
+  },
+  "n_ok": 3,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1972-029": {
+  "claims": {
+   "launch": true
+  },
+  "n_ok": 1,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1972-U02": {
+  "claims": {
+   "end_date": true,
+   "status": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1972-046": {
+  "claims": {
+   "end_date": true,
+   "launch": true,
+   "status": true
+  },
+  "n_ok": 3,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1972-073": {
+  "claims": {
+   "end_date": true,
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 3,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1973-009": {
+  "claims": {
+   "end_date": true,
+   "status": false,
+   "launch": false
+  },
+  "n_ok": 1,
+  "n_bad": 2,
+  "bad": [
+   {
+    "claim": "status",
+    "url": "https://orbitalradar.com/register/1977-0505",
+    "why": "quote not found on page"
+   },
+   {
+    "claim": "launch",
+    "url": "https://en.wikipedia.org/wiki/Prognoz_(satellite)",
+    "why": "quote not found on page"
+   }
+  ]
+ },
+ "1973-039": {
+  "claims": {
+   "end_date": true,
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 3,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1974-037": {
+  "claims": {
+   "end_date": true,
+   "status": true,
+   "launch": true,
+   "name_zh": true
+  },
+  "n_ok": 4,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1975-122": {
+  "claims": {
+   "launch": false,
+   "status": false
+  },
+  "n_ok": 0,
+  "n_bad": 2,
+  "bad": [
+   {
+    "claim": "launch",
+    "url": "https://en.wikipedia.org/wiki/Prognoz_(satellite)",
+    "why": "quote not found on page"
+   },
+   {
+    "claim": "status",
+    "url": "https://keeptrack.space/satellite/08510",
+    "why": "quote not found on page"
+   }
+  ]
+ },
+ "1976-112": {
+  "claims": {
+   "launch": false
+  },
+  "n_ok": 0,
+  "n_bad": 1,
+  "bad": [
+   {
+    "claim": "launch",
+    "url": "https://en.wikipedia.org/wiki/Prognoz_programme",
+    "why": "quote not found on page"
+   }
+  ]
+ },
+ "1977-076": {
+  "claims": {
+   "status": true,
+   "name_zh": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1977-084": {
+  "claims": {
+   "status": true
+  },
+  "n_ok": 1,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1977-093": {
+  "claims": {
+   "end_date": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1978-101": {
+  "claims": {
+   "end_date": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1980-103": {
+  "claims": {
+   "launch": false
+  },
+  "n_ok": 0,
+  "n_bad": 1,
+  "bad": [
+   {
+    "claim": "launch",
+    "url": "https://en.wikipedia.org/wiki/Prognoz_programme",
+    "why": "quote not found on page"
+   }
+  ]
+ },
+ "1983-020": {
+  "claims": {
+   "end_date": true,
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 3,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1983-054": {
+  "claims": {
+   "end_date": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1983-067": {
+  "claims": {
+   "end_date": true,
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 3,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1985-033": {
+  "claims": {
+   "end_date": true,
+   "launch": false
+  },
+  "n_ok": 1,
+  "n_bad": 1,
+  "bad": [
+   {
+    "claim": "launch",
+    "url": "https://en.wikipedia.org/wiki/Prognoz_programme",
+    "why": "quote not found on page"
+   }
+  ]
+ },
+ "1994-071": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 3,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1995-039": {
+  "claims": {
+   "end_date": false,
+   "launch": true
+  },
+  "n_ok": 1,
+  "n_bad": 1,
+  "bad": [
+   {
+    "claim": "end_date",
+    "url": "https://opac.geologie.ac.at/ais312/dokumente/copernicus.org/angeo-20-289-2002.pdf",
+    "why": "page unreachable or quote not found"
+   }
+  ]
+ },
+ "1995-065": {
+  "claims": {
+   "status": true,
+   "name_zh": true,
+   "launch": false
+  },
+  "n_ok": 2,
+  "n_bad": 1,
+  "bad": [
+   {
+    "claim": "launch",
+    "url": "https://science.nasa.gov/mission/soho/",
+    "why": "quote not found on page"
+   }
+  ]
+ },
+ "1996-062": {
+  "claims": {
+   "end_date": true,
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 3,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1997-045": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "1997-086": {
+  "claims": {
+   "end_date": true,
+   "status": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2001-013": {
+  "claims": {
+   "status": true,
+   "name_zh": true,
+   "launch": true
+  },
+  "n_ok": 3,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2001-034": {
+  "claims": {
+   "end_date": true,
+   "launch": true,
+   "status": true
+  },
+  "n_ok": 3,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2003-022": {
+  "claims": {
+   "status": true
+  },
+  "n_ok": 1,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2005-029": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2006-001": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2006-047": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2007-004": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2008-051": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2009-031": {
+  "claims": {
+   "status": true
+  },
+  "n_ok": 1,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2010-050": {
+  "claims": {
+   "end_date": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2011-040": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2011-070": {
+  "claims": {
+   "status": true
+  },
+  "n_ok": 1,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2013-070": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2014-065": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2014-076": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2015-007": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2015-011": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2016-017": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2016-055": {
+  "claims": {
+   "status": true,
+   "launch": false
+  },
+  "n_ok": 1,
+  "n_bad": 1,
+  "bad": [
+   {
+    "claim": "launch",
+    "url": "https://en.wikipedia.org/wiki/OSIRIS-REx",
+    "why": "quote not found on page"
+   }
+  ]
+ },
+ "2018-017": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2018-038": {
+  "claims": {
+   "status": true,
+   "launch": false,
+   "name_zh": true
+  },
+  "n_ok": 2,
+  "n_bad": 1,
+  "bad": [
+   {
+    "claim": "launch",
+    "url": "https://science.nasa.gov/mission/tess/",
+    "why": "quote not found on page"
+   }
+  ]
+ },
+ "2018-042": {
+  "claims": {
+   "end_date": true,
+   "status": true,
+   "launch": true,
+   "name_zh": true
+  },
+  "n_ok": 4,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2018-045": {
+  "claims": {},
+  "n_ok": 0,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2018-065": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 3,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2018-080": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2018-103": {
+  "claims": {},
+  "n_ok": 0,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2019-040": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2019-042": {
+  "claims": {
+   "status": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2020-010": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2020-047": {
+  "claims": {
+   "status": true
+  },
+  "n_ok": 1,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2020-049": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2020-052": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2021-093": {
+  "claims": {
+   "status": false,
+   "name_zh": true
+  },
+  "n_ok": 1,
+  "n_bad": 1,
+  "bad": [
+   {
+    "claim": "status",
+    "url": "https://science.nasa.gov/mission/lucy/",
+    "why": "quote not found on page"
+   }
+  ]
+ },
+ "2021-130": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2022-070": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2022-094": {
+  "claims": {
+   "status": true,
+   "launch": true,
+   "name_zh": true
+  },
+  "n_ok": 3,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2022-156": {
+  "claims": {
+   "end_date": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2023-053": {
+  "claims": {
+   "status": true,
+   "launch": true,
+   "name_zh": false
+  },
+  "n_ok": 2,
+  "n_bad": 1,
+  "bad": [
+   {
+    "claim": "name_zh",
+    "url": "https://zh.wikipedia.org/wiki/木星冰衛星探測器",
+    "why": "page unreachable or quote not found"
+   }
+  ]
+ },
+ "2023-092": {
+  "claims": {
+   "status": true,
+   "launch": true,
+   "name_zh": true
+  },
+  "n_ok": 3,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2023-132": {
+  "claims": {
+   "status": true,
+   "launch": true,
+   "name_zh": false
+  },
+  "n_ok": 2,
+  "n_bad": 1,
+  "bad": [
+   {
+    "claim": "name_zh",
+    "url": "https://zh.wikipedia.org/wiki/太陽神-L1",
+    "why": "page unreachable or quote not found"
+   }
+  ]
+ },
+ "2023-157": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2024-048": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2024-051": {
+  "claims": {
+   "status": false,
+   "launch": false,
+   "name_zh": false
+  },
+  "n_ok": 0,
+  "n_bad": 3,
+  "bad": [
+   {
+    "claim": "status",
+    "url": "https://en.wikipedia.org/wiki/Queqiao-2",
+    "why": "quote not found on page"
+   },
+   {
+    "claim": "launch",
+    "url": "https://en.wikipedia.org/wiki/Queqiao-2",
+    "why": "quote not found on page"
+   },
+   {
+    "claim": "name_zh",
+    "url": "https://zh.wikipedia.org/wiki/鵲橋二號",
+    "why": "page unreachable or quote not found"
+   }
+  ]
+ },
+ "2024-U02": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2024-179": {
+  "claims": {},
+  "n_ok": 0,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2024-180": {
+  "claims": {
+   "status": false,
+   "launch": true,
+   "name_zh": true
+  },
+  "n_ok": 2,
+  "n_bad": 1,
+  "bad": [
+   {
+    "claim": "status",
+    "url": "https://www.dlr.de/en/latest/news/2026/hera-spots-its-target-a-first-glimpse-into-the-study-of-the-didymos-binary-asteroid-system",
+    "why": "page unreachable or quote not found"
+   }
+  ]
+ },
+ "2024-182": {
+  "claims": {
+   "status": true,
+   "launch": true,
+   "name_zh": false
+  },
+  "n_ok": 2,
+  "n_bad": 1,
+  "bad": [
+   {
+    "claim": "name_zh",
+    "url": "https://zh.wikipedia.org/wiki/歐羅巴快船",
+    "why": "page unreachable or quote not found"
+   }
+  ]
+ },
+ "2025-114": {
+  "claims": {
+   "status": true,
+   "launch": true,
+   "name_zh": false
+  },
+  "n_ok": 2,
+  "n_bad": 1,
+  "bad": [
+   {
+    "claim": "name_zh",
+    "url": "https://zh.wikipedia.org/wiki/天問二號",
+    "why": "quote not found on page"
+   }
+  ]
+ },
+ "2025-215": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2025-260": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2026-199": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ },
+ "2026-236": {
+  "claims": {
+   "status": true,
+   "launch": true
+  },
+  "n_ok": 2,
+  "n_bad": 0,
+  "bad": []
+ }
+}

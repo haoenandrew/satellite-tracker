@@ -1,0 +1,233 @@
+[
+ {
+  "launch_tag": "2003-022",
+  "name": "Mars Express",
+  "name_zh_current": "火星快車號",
+  "launch": "2003-06-02",
+  "agency": "ESA",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -41,
+   "kinds": [
+    "orbiter",
+    "lander"
+   ],
+   "targets": [
+    {
+     "body": "Mars",
+     "role": "orbit"
+    },
+    {
+     "body": "Mars",
+     "role": "landing"
+    }
+   ],
+   "summary_en": "ESA's first Mars mission; the orbiter has surveyed Mars since Dec 2003, while the Beagle 2 lander was lost on arrival and found in 2015."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Mars_Express",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/%E7%81%AB%E6%98%9F%E5%BF%AB%E8%BB%8A%E8%99%9F",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2003-022A"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Active status as of knowledge cutoff; not live-verified. Beagle 2 landing failed (contact never established). Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verifi"
+ },
+ {
+  "launch_tag": "2005-029",
+  "name": "Mars Reconnaissance Orbiter",
+  "name_zh_current": "火星偵察軌道衛星",
+  "launch": "2005-08-12",
+  "agency": "NASA/JPL",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -74,
+   "kinds": [
+    "orbiter",
+    "relay"
+   ],
+   "targets": [
+    {
+     "body": "Mars",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "NASA Mars orbiter launched 12 Aug 2005 that entered Mars orbit in March 2006. It carries the HiRISE camera and other instruments, and serves as a communications relay for surface missions."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Mars_Reconnaissance_Orbiter",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/%E7%81%AB%E6%98%9F%E4%BE%A6%E5%AF%9F%E8%BD%A8%E9%81%93%E5%99%A8",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2005-029A",
+   "official": "https://mars.nasa.gov/mro/"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Status assumed active from background knowledge; Horizons -74."
+ },
+ {
+  "launch_tag": "2006-001",
+  "name": "New Horizons",
+  "name_zh_current": "新視野號",
+  "launch": "2006-01-19",
+  "agency": "NASA/JHU APL",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating (extended mission)",
+   "naif_id": -98,
+   "kinds": [
+    "flyby"
+   ],
+   "targets": [
+    {
+     "body": "Jupiter",
+     "role": "flyby"
+    },
+    {
+     "body": "Pluto",
+     "role": "flyby"
+    },
+    {
+     "body": "Arrokoth",
+     "role": "flyby"
+    },
+    {
+     "body": "heliocentric",
+     "role": "escape"
+    }
+   ],
+   "summary_en": "New Horizons made the first flyby of Pluto on 14 Jul 2015 and of Kuiper Belt object Arrokoth on 1 Jan 2019, and continues in the extended mission through the outer solar system."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/New_Horizons",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/新視野號",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2006-001A",
+   "official": "https://science.nasa.gov/mission/new-horizons/"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Horizons -98 verified. Active status not re-checked for late 2026."
+ },
+ {
+  "launch_tag": "2006-047",
+  "name": "STEREO (Solar Terrestrial Relations Observatory)",
+  "name_zh_current": "日地關係天文台",
+  "launch": "2006-10-26",
+  "agency": "NASA",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "STEREO-A still operating; STEREO-B lost contact 2014-10-01",
+   "naif_id": -234,
+   "kinds": [
+    "heliophysics",
+    "observatory"
+   ],
+   "targets": [
+    {
+     "body": "Sun",
+     "role": "observe"
+    },
+    {
+     "body": "heliocentric",
+     "role": "heliocentric"
+    },
+    {
+     "body": "Moon",
+     "role": "flyby"
+    }
+   ],
+   "summary_en": "STEREO is a pair of NASA solar observatories launched together in October 2006 into heliocentric orbits ahead of and behind Earth to give stereoscopic views of the Sun. STEREO-A is still operating; contact with STEREO-B was lost in October 2014."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/STEREO",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2006-047A",
+   "official": "https://stereo.gsfc.nasa.gov/"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "One launch tag covers both spacecraft. naif_id -234 is STEREO-A (confirmed via Horizons header: 'STEREO-A Spacecraft -234'); STEREO-B is -235. GCAT input 'horizons -234900' is the third stage. zh name is a recollected rendering, not verified."
+ },
+ {
+  "launch_tag": "2007-004",
+  "name": "THEMIS B / ARTEMIS P1",
+  "name_zh_current": null,
+  "launch": "2007-02-17",
+  "agency": "NASA (UC Berkeley SSL)",
+  "current": {
+   "status": "unknown",
+   "end_date": null,
+   "end_reason": null,
+   "naif_id": null,
+   "kinds": [
+    "heliophysics"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "orbit"
+    },
+    {
+     "body": "Moon",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "One of five THEMIS substorm probes; moved to Earth-Moon Lagrange orbits and then lunar orbit as ARTEMIS P1."
+  },
+  "known_links": {
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2007-004B",
+   "official": "https://science.nasa.gov/mission/themis-artemis"
+  },
+  "why_selected": [
+   "status unknown",
+   "low confidence: Search suggests mission still operating per last updates found (WMO OSCAR 2026-02), but unconfirmed; Horizons has no entry. Launch tag covers 5 THEMIS satellites (this entry = P1/B). No established Ch",
+   "NAIF id conflict / loose match"
+  ],
+  "previous_notes": "Search suggests mission still operating per last updates found (WMO OSCAR 2026-02), but unconfirmed; Horizons has no entry. Launch tag covers 5 THEMIS satellites (this entry = P1/B). No established Chinese name. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in "
+ },
+ {
+  "launch_tag": "2008-051",
+  "name": "IBEX",
+  "name_zh_current": null,
+  "launch": "2008-10-19",
+  "agency": "NASA",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": null,
+   "kinds": [
+    "heliophysics",
+    "observatory"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "orbit"
+    },
+    {
+     "body": "heliocentric",
+     "role": "observe"
+    }
+   ],
+   "summary_en": "Small NASA satellite in a high Earth orbit that maps energetic neutral atoms from the boundary of the heliosphere."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Interstellar_Boundary_Explorer",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2008-051A"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)",
+   "no verifiable source URL yet"
+  ],
+  "previous_notes": "Operating status from memory; no Horizons entry found."
+ }
+]

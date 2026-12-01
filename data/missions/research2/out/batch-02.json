@@ -1,0 +1,111 @@
+[
+ {
+  "launch_tag": "1966-095",
+  "status": "ended",
+  "status_source_date": "1966",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": null,
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": [
+   "NSSDCA lists this object as 'Atlas Centaur 9', a launch vehicle development flight; 'Surveyor Model 3' is not an established name.",
+   "End date 1966-11-09 (GCAT reentry) could not be verified on any fetched page; set to null.",
+   "Zh name is a descriptive rendering, not established; set to null."
+  ],
+  "evidence": [
+   {"claim": "launch", "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1966-095A", "quote": "Atlas Centaur 9 was a launch vehicle development flight. It carried a Surveyor model that was injected into simulated lunar transfer orbit."}
+  ],
+  "confidence": "low"
+ },
+ {
+  "launch_tag": "1967-040",
+  "status": "ended",
+  "status_source_date": "1967",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": null,
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": [
+   "End date not found in any fetched authoritative source; a single catalogue site claims reentry 1970-01-01 but that is implausible for a ~110,000 km orbit and was not used.",
+   "Chinese name not established."
+  ],
+  "evidence": [
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Vela_(satellite)", "quote": "Three more sets were launched on 28 April 1967, 23 May 1969, and 8 April 1970."}
+  ],
+  "confidence": "low"
+ },
+ {
+  "launch_tag": "1968-014",
+  "status": "ended",
+  "status_source_date": "1972",
+  "end_date": "1972-07-14",
+  "end_reason": "operations terminated (reentered 2011-07-02)",
+  "name_zh": null,
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": [
+   "end_date 2011-07-02 is reentry; science operations ended 1972-07-14 (attitude control failed Aug 1971, standby Oct 1971, reactivated Jun-Jul 1972)."
+  ],
+  "evidence": [
+   {"claim": "end_date", "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1968-014A", "quote": "The spacecraft attitude control failed on August 6, 1971, after 41 months of normal operation."},
+   {"claim": "end_date", "url": "https://en.wikipedia.org/wiki/Orbiting_Geophysical_Observatory", "quote": "operations stopping on July 14, 1972"},
+   {"claim": "launch", "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1968-014A", "quote": "Launch Date: 1968-03-04"}
+  ],
+  "confidence": "medium"
+ },
+ {
+  "launch_tag": "1968-027",
+  "status": "ended",
+  "status_source_date": "1968",
+  "end_date": "1968-06-24",
+  "end_reason": "last contact; mission lasted 75 days",
+  "name_zh": "月球14號",
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": [
+   "end_date should be last contact 1968-06-24 per Wikipedia infobox (about 75 days)."
+  ],
+  "evidence": [
+   {"claim": "end_date", "url": "https://en.wikipedia.org/wiki/Luna_14", "quote": "The mission lasted 75 days."},
+   {"claim": "name_zh", "url": "https://zh.wikipedia.org/wiki/月球14號", "quote": "月球14号是苏联发射的最后一颗第二代月球探测器，主要用于探测月球引力场。"}
+  ],
+  "confidence": "medium"
+ },
+ {
+  "launch_tag": "1968-100",
+  "status": "ended",
+  "status_source_date": "2026",
+  "end_date": "1983-05-19",
+  "end_reason": "loss of contact; declared inactive after failed SETI contact attempt",
+  "name_zh": "先驅者9號",
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": [
+   "end_date refined to 1983-05-19 (last contact)."
+  ],
+  "evidence": [
+   {"claim": "end_date", "url": "https://science.nasa.gov/mission/pioneer-9/", "quote": "NASA maintained contact with Pioneer 9 until May 19, 1983."},
+   {"claim": "status", "url": "https://science.nasa.gov/mission/pioneer-9/", "quote": "Attempts to use SETI equipment to contact the probe failed and NASA officially declared the spacecraft inactive."}
+  ],
+  "confidence": "high"
+ },
+ {
+  "launch_tag": "1968-118",
+  "status": "ended",
+  "status_source_date": "2026",
+  "end_date": "1968-12-27",
+  "end_reason": "mission completed; splashdown in the Pacific",
+  "name_zh": "阿波羅8號",
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": [],
+  "evidence": [
+   {"claim": "end_date", "url": "https://en.wikipedia.org/wiki/Apollo_8", "quote": "The Apollo 8 astronauts returned to Earth on December 27, 1968"},
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Apollo_8", "quote": "Apollo 8 launched on December 21, 1968"},
+   {"claim": "name_zh", "url": "https://zh.wikipedia.org/wiki/阿波羅8號", "quote": "阿波罗8号（Apollo 8）是阿波罗计划中的第二次载人飞行任务"}
+  ],
+  "confidence": "high"
+ }
+]

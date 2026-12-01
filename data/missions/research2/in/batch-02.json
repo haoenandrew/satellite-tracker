@@ -1,0 +1,190 @@
+[
+ {
+  "launch_tag": "1966-095",
+  "name": "Surveyor Model 3",
+  "name_zh_current": "測量者號模型3",
+  "launch": "1966-10-26",
+  "agency": "NASA/JPL",
+  "current": {
+   "status": "ended",
+   "end_date": "1966-11-09",
+   "end_reason": "reentered Earth atmosphere (per GCAT)",
+   "naif_id": null,
+   "kinds": [
+    "technology"
+   ],
+   "targets": [],
+   "summary_en": "Surveyor dynamic test model launched on an Atlas-Centaur to test the Centaur upper stage and a Surveyor-shaped payload; not a lunar mission."
+  },
+  "known_links": {
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1966-095A"
+  },
+  "why_selected": [
+   "low confidence: Obscure test flight; orbit/end details taken from GCAT only (reentry 1966-11-09). zh name is a descriptive rendering, not established; arguably null. Wikipedia match not found. Facts largely from back"
+  ],
+  "previous_notes": "Obscure test flight; orbit/end details taken from GCAT only (reentry 1966-11-09). zh name is a descriptive rendering, not established; arguably null. Wikipedia match not found. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and se"
+ },
+ {
+  "launch_tag": "1967-040",
+  "name": "Vela 4B",
+  "name_zh_current": "維拉4B",
+  "launch": "1967-04-28",
+  "agency": "USA (US Air Force/AEC, with NASA)",
+  "current": {
+   "status": "ended",
+   "end_date": null,
+   "end_reason": null,
+   "naif_id": null,
+   "kinds": [
+    "other"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Vela 4B launched with Vela 4A on 1967-04-28 into high Earth orbit as part of the Vela satellites monitoring for nuclear tests in space. The pair carried X-ray, gamma-ray and neutron detectors."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Vela_(satellite)",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1967-040A"
+  },
+  "why_selected": [
+   "low confidence: End date not verified; GCAT O status means still in orbit, not operational. Chinese name not established."
+  ],
+  "previous_notes": "End date not verified; GCAT O status means still in orbit, not operational. Chinese name not established."
+ },
+ {
+  "launch_tag": "1968-014",
+  "name": "OGO-5",
+  "name_zh_current": "軌道地球物理觀測衛星5號",
+  "launch": "1968-03-04",
+  "agency": "NASA",
+  "current": {
+   "status": "ended",
+   "end_date": "2011-07-02",
+   "end_reason": "reentered Earth's atmosphere",
+   "naif_id": null,
+   "kinds": [
+    "observatory",
+    "heliophysics"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "observe"
+    }
+   ],
+   "summary_en": "NASA Orbiting Geophysical Observatory launched 4 March 1968 into a highly elliptical Earth orbit to study the magnetosphere and near-Earth space environment."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Orbiting_Geophysical_Observatory",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1968-014A"
+  },
+  "why_selected": [
+   "low confidence: Date is GCAT reentry; science operations ended years earlier (about 1971, unverified). Chinese name not established; zh given is a literal translation. Facts from background knowledge cross-checked ag"
+  ],
+  "previous_notes": "Date is GCAT reentry; science operations ended years earlier (about 1971, unverified). Chinese name not established; zh given is a literal translation. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched."
+ },
+ {
+  "launch_tag": "1968-027",
+  "name": "Luna 14",
+  "name_zh_current": "月球14號",
+  "launch": "1968-04-07",
+  "agency": "Soviet Union (OKB-1/Lavochkin)",
+  "current": {
+   "status": "ended",
+   "end_date": null,
+   "end_reason": "mission completed / loss of contact",
+   "naif_id": null,
+   "kinds": [
+    "orbiter"
+   ],
+   "targets": [
+    {
+     "body": "Moon",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Soviet lunar orbiter launched 7 April 1968 that entered lunar orbit on 10 April and studied the Moon's gravity field, solar wind and cosmic rays, and tested communications for later missions."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Luna_14",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1968-027A"
+  },
+  "why_selected": [
+   "low confidence: Details from background knowledge; only the Horizons lookup was queried live. End date not verified; GCAT status 'O' (orbit).",
+   "NAIF id conflict / loose match"
+  ],
+  "previous_notes": "Details from background knowledge; only the Horizons lookup was queried live. End date not verified; GCAT status 'O' (orbit)."
+ },
+ {
+  "launch_tag": "1968-100",
+  "name": "Pioneer 9",
+  "name_zh_current": "先驅者9號",
+  "launch": "1968-11-08",
+  "agency": "NASA/Ames",
+  "current": {
+   "status": "ended",
+   "end_date": "1983-05",
+   "end_reason": "loss of contact",
+   "naif_id": null,
+   "kinds": [
+    "heliophysics"
+   ],
+   "targets": [
+    {
+     "body": "heliocentric",
+     "role": "heliocentric"
+    },
+    {
+     "body": "Sun",
+     "role": "observe"
+    }
+   ],
+   "summary_en": "Pioneer 9 was a spin-stabilised solar-monitoring spacecraft in heliocentric orbit near 1 AU, studying the solar wind, magnetic field and cosmic rays. Contact was lost in the early 1980s."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Pioneer_9",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1968-100A"
+  },
+  "why_selected": [
+   "low confidence: End date from memory; no Horizons id found. GCAT end 1968-11-10 is only a launch-tracking artifact.",
+   "NAIF id conflict / loose match"
+  ],
+  "previous_notes": "End date from memory; no Horizons id found. GCAT end 1968-11-10 is only a launch-tracking artifact."
+ },
+ {
+  "launch_tag": "1968-118",
+  "name": "Apollo 8",
+  "name_zh_current": "阿波羅8號",
+  "launch": "1968-12-21",
+  "agency": "NASA",
+  "current": {
+   "status": "ended",
+   "end_date": "1968-12-27",
+   "end_reason": "mission completed; splashdown in the Pacific",
+   "naif_id": null,
+   "kinds": [
+    "crewed"
+   ],
+   "targets": [
+    {
+     "body": "Moon",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Apollo 8 was the first crewed mission to leave low Earth orbit and orbit the Moon, completing ten lunar orbits in December 1968. The crew returned to Earth on 27 December 1968."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Apollo_8",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/阿波羅8號",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1968-118A"
+  },
+  "why_selected": [
+   "NAIF id conflict / loose match"
+  ],
+  "previous_notes": "Horizons only has the S-IVB (-399080, 1968-118B), not the CSM, so naif_id is null. GCAT end date 1968-12-23 is the TEI-related value; splashdown per Wikipedia infobox is 27 Dec. zh link constructed, unverified."
+ }
+]

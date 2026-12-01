@@ -1,0 +1,212 @@
+[
+ {
+  "launch_tag": "2018-038",
+  "name": "TESS",
+  "name_zh_current": "凌日系外行星巡天衛星",
+  "launch": "2018-04-18",
+  "agency": "NASA",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -95,
+   "kinds": [
+    "observatory"
+   ],
+   "targets": [
+    {
+     "body": "Moon",
+     "role": "flyby"
+    },
+    {
+     "body": "Earth",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "NASA space telescope surveying the sky for exoplanets using transits, in a 13.7-day lunar-resonant high Earth orbit reached after a lunar flyby in May 2018."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Transiting_Exoplanet_Survey_Satellite",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2018-038A"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)",
+   "no verifiable source URL yet"
+  ],
+  "previous_notes": "Horizons -95 verified. GCAT 'Moon' body is the gravity-assist flyby only. Chinese name uncertain."
+ },
+ {
+  "launch_tag": "2018-042",
+  "name": "InSight",
+  "name_zh_current": "洞察號",
+  "launch": "2018-05-05",
+  "agency": "NASA/JPL",
+  "current": {
+   "status": "ended",
+   "end_date": "2022-12-21",
+   "end_reason": "mission ended (dust-covered solar panels)",
+   "naif_id": -189,
+   "kinds": [
+    "lander"
+   ],
+   "targets": [
+    {
+     "body": "Mars",
+     "role": "landing"
+    }
+   ],
+   "summary_en": "InSight landed on Elysium Planitia on 2018-11-26 to study Mars's interior with a seismometer and heat probe. NASA declared the mission over on 2022-12-21."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/InSight",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2018-042A"
+  },
+  "why_selected": [
+   "NAIF id conflict / loose match"
+  ],
+  "previous_notes": "Horizons -189 for InSight lander (pdes 2018-042A). MarCO-A -65 and MarCO-B -66 are separate objects."
+ },
+ {
+  "launch_tag": "2018-045",
+  "name": "Queqiao",
+  "name_zh_current": "鵲橋號",
+  "launch": "2018-05-20",
+  "agency": "CNSA",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": null,
+   "kinds": [
+    "relay"
+   ],
+   "targets": [
+    {
+     "body": "Earth–Moon L2",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Relay satellite launched 20 May 2018 into a halo orbit at Earth-Moon L2 to support Chang'e-4 on the lunar far side; launched with microsatellites Longjiang 1 and 2."
+  },
+  "known_links": {
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2018-045A"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Active status assumed from memory; Longjiang 1 failed to enter lunar orbit. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched."
+ },
+ {
+  "launch_tag": "2018-065",
+  "name": "Parker Solar Probe",
+  "name_zh_current": "帕克太陽探測器",
+  "launch": "2018-08-12",
+  "agency": "NASA/APL",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -96,
+   "kinds": [
+    "heliophysics",
+    "flyby"
+   ],
+   "targets": [
+    {
+     "body": "Venus",
+     "role": "flyby"
+    },
+    {
+     "body": "Sun",
+     "role": "observe"
+    },
+    {
+     "body": "heliocentric",
+     "role": "heliocentric"
+    }
+   ],
+   "summary_en": "NASA probe launched 12 Aug 2018 that uses repeated Venus flybys to fly through the Sun's corona, becoming the closest human-made object to the Sun at about 6.1 million km in December 2024."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Parker_Solar_Probe",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2018-065A",
+   "official": "https://www.nasa.gov/content/goddard/parker-solar-probe"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Status assumed active from background knowledge; Horizons -96."
+ },
+ {
+  "launch_tag": "2018-080",
+  "name": "BepiColombo",
+  "name_zh_current": "貝比科倫坡號",
+  "launch": "2018-10-20",
+  "agency": "ESA/JAXA",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating (Mercury arrival phase)",
+   "naif_id": null,
+   "kinds": [
+    "orbiter",
+    "flyby"
+   ],
+   "targets": [
+    {
+     "body": "Mercury",
+     "role": "orbit"
+    },
+    {
+     "body": "Venus",
+     "role": "flyby"
+    }
+   ],
+   "summary_en": "BepiColombo is a joint ESA-JAXA mission carrying two orbiters, MPO and Mio, to Mercury via Earth, Venus and Mercury flybys. Mercury orbit insertion was planned for late 2026."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/BepiColombo",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2018-080A"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Whether orbit insertion has occurred as of Dec 2026 not verified. Horizons lookup returned nothing, so naif null (MPO is believed to be -121 but unverified). Single launch tag covers MPO and Mio. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. "
+ },
+ {
+  "launch_tag": "2018-103",
+  "name": "Chang'e-4",
+  "name_zh_current": "嫦娥四號",
+  "launch": "2018-12-07",
+  "agency": "CNSA",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating (as of last known)",
+   "naif_id": null,
+   "kinds": [
+    "lander",
+    "rover"
+   ],
+   "targets": [
+    {
+     "body": "Moon",
+     "role": "landing"
+    },
+    {
+     "body": "Moon",
+     "role": "rover"
+    }
+   ],
+   "summary_en": "Chang'e-4 made the first soft landing on the Moon's far side on 3 Jan 2019 in Von Karman crater, deploying the Yutu-2 rover."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Chang'e_4",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2018-103A"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Status unverified for 2026; Horizons has no entry."
+ }
+]

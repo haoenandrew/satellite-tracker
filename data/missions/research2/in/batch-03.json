@@ -1,0 +1,192 @@
+[
+ {
+  "launch_tag": "1969-043",
+  "name": "Apollo 10",
+  "name_zh_current": "阿波羅10號",
+  "launch": "1969-05-18",
+  "agency": "NASA",
+  "current": {
+   "status": "ended",
+   "end_date": "1969-05-26",
+   "end_reason": "mission completed (splashdown)",
+   "naif_id": null,
+   "kinds": [
+    "crewed",
+    "orbiter"
+   ],
+   "targets": [
+    {
+     "body": "Moon",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Apollo 10 was the dress rehearsal for the first lunar landing: its crew orbited the Moon and flew the lunar module Snoopy to about 15 km above the surface. Command module Charlie Brown splashed down on 1969-05-26."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Apollo_10",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1969-043A"
+  },
+  "why_selected": [
+   "NAIF id conflict / loose match"
+  ],
+  "previous_notes": "GCAT last date 1969-05-21 is not splashdown. Horizons has -399101 for Apollo 10 LM Snoopy (pdes 1969-059C) and -399100 for the S-IVB; no CSM entry, so naif_id null."
+ },
+ {
+  "launch_tag": "1969-046",
+  "name": "Vela 5B",
+  "name_zh_current": null,
+  "launch": "1969-05-23",
+  "agency": "US Air Force/AEC/NASA",
+  "current": {
+   "status": "ended",
+   "end_date": null,
+   "end_reason": null,
+   "naif_id": null,
+   "kinds": [
+    "observatory"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "observe"
+    }
+   ],
+   "summary_en": "One of two Vela 5 satellites launched together 23 May 1969 to monitor for nuclear detonations; they also detected cosmic gamma-ray bursts."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Vela_(satellite)",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1969-046A"
+  },
+  "why_selected": [
+   "low confidence: End of operations not verified. Tag covers Vela 5A and 5B. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetch",
+   "NAIF id conflict / loose match"
+  ],
+  "previous_notes": "End of operations not verified. Tag covers Vela 5A and 5B. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched."
+ },
+ {
+  "launch_tag": "1969-099",
+  "name": "Apollo 12",
+  "name_zh_current": "阿波羅12號",
+  "launch": "1969-11-14",
+  "agency": "NASA",
+  "current": {
+   "status": "ended",
+   "end_date": "1969-11-24",
+   "end_reason": "mission completed; splashdown in the Pacific",
+   "naif_id": null,
+   "kinds": [
+    "crewed",
+    "lander"
+   ],
+   "targets": [
+    {
+     "body": "Moon",
+     "role": "orbit"
+    },
+    {
+     "body": "Moon",
+     "role": "landing"
+    }
+   ],
+   "summary_en": "Apollo 12 was the second crewed Moon landing, with the Intrepid lunar module landing in Oceanus Procellarum near Surveyor 3 on 19 November 1969. The crew deployed the ALSEP and returned to Earth on 24 November."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Apollo_12",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/阿波羅12號",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1969-099A"
+  },
+  "why_selected": [
+   "NAIF id conflict / loose match",
+   "no verifiable source URL yet"
+  ],
+  "previous_notes": "GCAT lists the CSM name 'Yankee Clipper'; the mission is Apollo 12. Horizons only has the S-IVB (-399120), so naif_id null. Dates from background knowledge."
+ },
+ {
+  "launch_tag": "1970-027",
+  "name": "Vela 6A/6B",
+  "name_zh_current": null,
+  "launch": "1970-04-08",
+  "agency": "US Air Force / AEC (Vela Hotel program)",
+  "current": {
+   "status": "unknown",
+   "end_date": null,
+   "end_reason": null,
+   "naif_id": null,
+   "kinds": [
+    "other"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "observe"
+    }
+   ],
+   "summary_en": "Vela 6A and 6B were a pair of US satellites launched together in April 1970 into high Earth orbit to detect nuclear detonations and monitor treaty compliance."
+  },
+  "known_links": {},
+  "why_selected": [
+   "status unknown",
+   "low confidence: GCAT groups two satellites (6A=D00689, 6B=D00690) under one tag. Operational end dates not verified. Vela program ended 1984 from background knowledge."
+  ],
+  "previous_notes": "GCAT groups two satellites (6A=D00689, 6B=D00690) under one tag. Operational end dates not verified. Vela program ended 1984 from background knowledge."
+ },
+ {
+  "launch_tag": "1972-029",
+  "name": "Prognoz 1",
+  "name_zh_current": null,
+  "launch": "1972-04-14",
+  "agency": "Soviet Union (IKI)",
+  "current": {
+   "status": "ended",
+   "end_date": "1981-03-31",
+   "end_reason": "decayed from orbit",
+   "naif_id": null,
+   "kinds": [
+    "heliophysics"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Prognoz 1 was the first of the Soviet Prognoz series studying solar activity and the interplanetary environment from a highly elliptical Earth orbit. GCAT records its reentry in March 1981."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Prognoz_(satellite)"
+  },
+  "why_selected": [
+   "low confidence: Not verified online; end date is GCAT reentry, actual end of data collection was earlier. Wikipedia link is a guess. No established Chinese name found.",
+   "no verifiable source URL yet"
+  ],
+  "previous_notes": "Not verified online; end date is GCAT reentry, actual end of data collection was earlier. Wikipedia link is a guess. No established Chinese name found."
+ },
+ {
+  "launch_tag": "1972-U02",
+  "name": "Apollo 16 Lunar Module Orion (ascent stage)",
+  "name_zh_current": null,
+  "launch": "1972-04-24",
+  "agency": "NASA",
+  "current": {
+   "status": "ended",
+   "end_date": null,
+   "end_reason": "left in lunar orbit and later impacted the Moon (date unverified)",
+   "naif_id": null,
+   "kinds": [
+    "crewed"
+   ],
+   "targets": [
+    {
+     "body": "Moon",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "The ascent stage of Apollo 16's lunar module Orion lifted John Young and Charles Duke off the lunar surface on 24 April 1972 to rendezvous with the command module."
+  },
+  "known_links": {},
+  "why_selected": [
+   "low confidence: GCAT entry is the ascent-stage launch from the Moon. Ultimate fate (planned crash; control lost, later impact) not verified; end_date left null. The Apollo 16 mission itself is a separate record."
+  ],
+  "previous_notes": "GCAT entry is the ascent-stage launch from the Moon. Ultimate fate (planned crash; control lost, later impact) not verified; end_date left null. The Apollo 16 mission itself is a separate record."
+ }
+]

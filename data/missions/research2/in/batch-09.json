@@ -1,0 +1,214 @@
+[
+ {
+  "launch_tag": "2009-031",
+  "name": "Lunar Reconnaissance Orbiter",
+  "name_zh_current": "月球偵察軌道器",
+  "launch": "2009-06-18",
+  "agency": "NASA/GSFC",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -85,
+   "kinds": [
+    "orbiter",
+    "impactor"
+   ],
+   "targets": [
+    {
+     "body": "Moon",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "LRO maps the Moon from polar orbit with high-resolution imaging, altimetry and other instruments. It launched together with LCROSS, whose impactors struck Cabeus crater in October 2009."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Lunar_Reconnaissance_Orbiter",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2009-031A"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "GCAT lists LCROSS shepherding spacecraft (Horizons -18) as second component; it impacted the Moon 2009-10-09. LRO status active per last known info. Horizons -85 matches. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (n"
+ },
+ {
+  "launch_tag": "2010-050",
+  "name": "Chang'e 2",
+  "name_zh_current": "嫦娥二號",
+  "launch": "2010-10-01",
+  "agency": "CNSA",
+  "current": {
+   "status": "unknown",
+   "end_date": "2014",
+   "end_reason": "last reported contact while in deep-space heliocentric orbit",
+   "naif_id": null,
+   "kinds": [
+    "orbiter",
+    "flyby",
+    "technology"
+   ],
+   "targets": [
+    {
+     "body": "Moon",
+     "role": "orbit"
+    },
+    {
+     "body": "Sun–Earth L2",
+     "role": "observe"
+    },
+    {
+     "body": "4179 Toutatis",
+     "role": "flyby"
+    },
+    {
+     "body": "heliocentric",
+     "role": "heliocentric"
+    }
+   ],
+   "summary_en": "Chang'e 2 was a Chinese lunar orbiter launched in October 2010 that mapped the Moon at high resolution, then went to Sun-Earth L2 (2011) and flew past asteroid Toutatis on 13 December 2012 before heading into deep space."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Chang%27e_2",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2010-050A"
+  },
+  "why_selected": [
+   "status unknown"
+  ],
+  "previous_notes": "Final status ambiguous; infobox says last contact 2014 but spacecraft may have continued to be tracked. No Horizons entry found by name."
+ },
+ {
+  "launch_tag": "2011-040",
+  "name": "Juno",
+  "name_zh_current": "朱諾號",
+  "launch": "2011-08-05",
+  "agency": "NASA/JPL",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -61,
+   "kinds": [
+    "orbiter"
+   ],
+   "targets": [
+    {
+     "body": "Jupiter",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Juno is a NASA polar orbiter studying Jupiter's interior, magnetic field and atmosphere since arriving in July 2016. Its extended mission has also included close flybys of Ganymede, Europa and Io."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Juno_(spacecraft)",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2011-040A",
+   "official": "https://science.nasa.gov/mission/juno/",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/%E6%9C%B1%E8%AF%BA%E5%8F%B7"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "NAIF -61 confirmed via Horizons. Status per mid-2026 web reports (operating, funding uncertain); could have changed since. zh link unverified."
+ },
+ {
+  "launch_tag": "2011-070",
+  "name": "Curiosity",
+  "name_zh_current": "好奇號",
+  "launch": "2011-11-26",
+  "agency": "NASA/JPL",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -76,
+   "kinds": [
+    "rover",
+    "lander"
+   ],
+   "targets": [
+    {
+     "body": "Mars",
+     "role": "rover"
+    }
+   ],
+   "summary_en": "Curiosity is a car-sized rover that landed in Gale Crater on 6 August 2012 to assess whether Mars has been habitable, and it continues to explore Mount Sharp."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Curiosity_(rover)",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2011-070A",
+   "official": "https://science.nasa.gov/mission/msl-curiosity/"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Horizons id -76 confirmed. Landing site Bradbury Landing. Operating status as of knowledge cutoff."
+ },
+ {
+  "launch_tag": "2013-070",
+  "name": "Chang'e-3",
+  "name_zh_current": "嫦娥三號",
+  "launch": "2013-12-01",
+  "agency": "CNSA",
+  "current": {
+   "status": "unknown",
+   "end_date": null,
+   "end_reason": null,
+   "naif_id": null,
+   "kinds": [
+    "lander",
+    "rover"
+   ],
+   "targets": [
+    {
+     "body": "Moon",
+     "role": "landing"
+    },
+    {
+     "body": "Moon",
+     "role": "rover"
+    }
+   ],
+   "summary_en": "China's first lunar soft landing, launched 1 December 2013, landed 14 December in Mare Imbrium and deployed the Yutu rover."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Chang%27e_3",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2013-070A"
+  },
+  "why_selected": [
+   "status unknown"
+  ],
+  "previous_notes": "Yutu rover ended around 2016; lander end status unverified. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched."
+ },
+ {
+  "launch_tag": "2014-065",
+  "name": "Chang'e 5-T1 (Chang'e-5 flight test vehicle)",
+  "name_zh_current": "嫦娥五號飛行試驗器",
+  "launch": "2014-10-23",
+  "agency": "CNSA",
+  "current": {
+   "status": "unknown",
+   "end_date": "2014-10-31",
+   "end_reason": "return capsule landed in Inner Mongolia; service module continued extended mission",
+   "naif_id": null,
+   "kinds": [
+    "flyby",
+    "technology"
+   ],
+   "targets": [
+    {
+     "body": "Moon",
+     "role": "flyby"
+    }
+   ],
+   "summary_en": "Chang'e 5-T1 was a Chinese test mission that flew around the Moon and returned its capsule to Earth on 31 October 2014 to test reentry for Chang'e 5. The service module afterward went to Earth-Moon L2 and lunar orbit on an extended mission."
+  },
+  "known_links": {
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2014-065A"
+  },
+  "why_selected": [
+   "status unknown",
+   "low confidence: Final status of the service module not verified; Wikipedia title not checked. Horizons lookup returned no entry. Facts from model knowledge, not re-verified on the web this pass; only the Horizons loo",
+   "NAIF id conflict / loose match"
+  ],
+  "previous_notes": "Final status of the service module not verified; Wikipedia title not checked. Horizons lookup returned no entry. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked)."
+ }
+]

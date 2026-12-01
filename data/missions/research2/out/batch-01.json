@@ -1,0 +1,96 @@
+[
+ {
+  "launch_tag": "1960-U01",
+  "status": "ended",
+  "status_source_date": "2025",
+  "end_date": "1960-04-15",
+  "end_reason": "launch failure; upper stage velocity too low, fell back and burned up",
+  "name_zh": null,
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": ["End date 1960-04-19 is unsupported; Wikipedia says the stage and probe fell back into the atmosphere after the 15 April launch.", "Failure cause was low velocity (about 300 ft/s short of escape), not specifically an upper-stage fault claim."],
+  "evidence": [
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Luna_E-3_No.1", "quote": "Luna E-3 No.1 was launched at 15:06:45 UTC on 15 April 1960"},
+   {"claim": "status", "url": "https://en.wikipedia.org/wiki/Luna_E-3_No.1", "quote": "the Blok E and probe fell back into the atmosphere and burned up"},
+   {"claim": "end_date", "url": "https://en.wikipedia.org/wiki/Luna_E-3_No.1", "quote": "As a result, the spacecraft failed to achieve orbit."}
+  ],
+  "confidence": "medium"
+ },
+ {
+  "launch_tag": "1963-039",
+  "status": "unknown",
+  "status_source_date": "2025",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": null,
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": [],
+  "evidence": [
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Vela_1A", "quote": "Vela 1A was launched on October 17, 1963 from the Cape Canaveral Air Force Station, Florida"}
+  ],
+  "confidence": "low"
+ },
+ {
+  "launch_tag": "1964-040",
+  "status": "unknown",
+  "status_source_date": "2025",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": "維拉2A",
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": ["name_zh not verified; zh.wikipedia calls the program 船帆座 (衛星), so 船帆座2A may be the Taiwan-style form."],
+  "evidence": [
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Vela_(satellite)", "quote": "The second pair of satellites launched on 17 July 1964, and the third on 20 July 1965."}
+  ],
+  "confidence": "low"
+ },
+ {
+  "launch_tag": "1964-054",
+  "status": "ended",
+  "status_source_date": "2025",
+  "end_date": "1971-11-01",
+  "end_reason": "all support terminated (standby from 1969-11-25); reentered 2020-08-29",
+  "name_zh": null,
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": ["End date 1969-11 is only the start of standby (25 Nov 1969); NSSDCA says all support was terminated 1 November 1971.", "name_zh unverified."],
+  "evidence": [
+   {"claim": "end_date", "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1964-054A", "quote": "The spacecraft was placed in a standby status November 25, 1969, and all support was terminated November 1, 1971."},
+   {"claim": "status", "url": "https://en.wikipedia.org/wiki/OGO-1", "quote": "OGO-1 reentered Earth's atmosphere and disintegrated on Saturday evening, 29 August 2020 over Southern French Polynesia."},
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/OGO-1", "quote": "OGO 1 (OGO-A) was successfully launched from Cape Canaveral Air Force Station on September 5, 1964"}
+  ],
+  "confidence": "high"
+ },
+ {
+  "launch_tag": "1965-058",
+  "status": "unknown",
+  "status_source_date": "2025",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": "維拉3A",
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": ["name_zh not verified; zh.wikipedia program title is 船帆座 (衛星)."],
+  "evidence": [
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Vela_(satellite)", "quote": "The second pair of satellites launched on 17 July 1964, and the third on 20 July 1965."}
+  ],
+  "confidence": "low"
+ },
+ {
+  "launch_tag": "1965-064",
+  "status": "unknown",
+  "status_source_date": "2025",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": null,
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": ["NSSDCA gives no decay/reentry date; 1967-11 end date unverified."],
+  "evidence": [
+   {"claim": "launch", "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1965-064A", "quote": "Atlas Centaur 6 carried a Surveyor satellite dynamic model."}
+  ],
+  "confidence": "low"
+ }
+]

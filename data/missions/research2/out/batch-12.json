@@ -1,0 +1,31 @@
+[
+ {"launch_tag":"2019-040","status":"active","status_source_date":"2026-06-10","end_date":null,"end_reason":null,"name_zh":null,"launch_date_check":"matches","naif_id":null,"corrections":["end_reason: ART-XC continues, mission extended to 2031 (IKI/RAS, June 2026); eROSITA suspended 26 Feb 2022"],
+  "evidence":[
+   {"claim":"status","url":"https://zamin.uz/en/technology/206293-spektr-rg-space-observatory-mission-extended-until-2031.html","quote":"Spektr-RG Space Observatory mission extended until 2031"},
+   {"claim":"launch","url":"https://en.wikipedia.org/wiki/Spektr-RG","quote":"It launched the next day, 13 July 2019, from Baikonur Site 81/24."}],
+  "confidence":"medium"},
+ {"launch_tag":"2019-042","status":"active","status_source_date":"2026-04-16","end_date":null,"end_reason":null,"name_zh":null,"launch_date_check":"matches","naif_id":-152,"corrections":[],
+  "evidence":[
+   {"claim":"status","url":"https://www.isro.gov.in/ISRO_EN/Indian_Space_Situational_Awareness_Report_2025.html","quote":"Chandrayaan-2 Orbiter (CH2O) and Aditya-L1 at the Sun-Earth Lagrange's point, are also active."},
+   {"claim":"status","url":"https://en.wikipedia.org/wiki/Chandrayaan-2","quote":"The lunar orbiter continues to operate in orbit around the Moon."}],
+  "confidence":"high"},
+ {"launch_tag":"2020-010","status":"active","status_source_date":"2026-06-15","end_date":null,"end_reason":null,"name_zh":null,"launch_date_check":"matches","naif_id":-144,"corrections":["Nominal mission was to end 2026; extension approved by ESA SPC in June 2026"],
+  "evidence":[
+   {"claim":"status","url":"https://www.irf.se/en/aktuellt/2026/06-15-esa-forlanger-flera-rymduppdrag-dar-irf-medverkar/","quote":"The extension is particularly important for Solar Orbiter."},
+   {"claim":"launch","url":"https://en.wikipedia.org/wiki/Solar_Orbiter","quote":"Solar Orbiter was launched on 10 February 2020 from Cape Canaveral, Florida, USA."}],
+  "confidence":"medium"},
+ {"launch_tag":"2020-047","status":"active","status_source_date":"2026-02-17","end_date":null,"end_reason":null,"name_zh":null,"launch_date_check":"matches","naif_id":-62,"corrections":["Mission extended to 2028 (announced 17 Feb 2026)"],
+  "evidence":[
+   {"claim":"status","url":"https://www.thenationalnews.com/news/uae/2026/02/17/uae-extends-hope-probes-mars-mission-to-2028","quote":"The UAE is to extend its history-making Mars mission until 2028, five years on from the Hope probe being launched into space."}],
+  "confidence":"high"},
+ {"launch_tag":"2020-049","status":"active","status_source_date":"2026-07-23","end_date":null,"end_reason":null,"name_zh":null,"launch_date_check":"matches","naif_id":-9901491,"corrections":[],
+  "evidence":[
+   {"claim":"status","url":"https://sciencedaily.com/releases/2026/07/260723084052.htm","quote":"Tianwen-1 has been orbiting Mars for four years and eight months"},
+   {"claim":"launch","url":"https://en.wikipedia.org/wiki/Tianwen-1","quote":"In 2025 Tianwen-1 used its HiRIC camera to image 3I/ATLAS."}],
+  "confidence":"high"},
+ {"launch_tag":"2020-052","status":"active","status_source_date":"2026-12-01","end_date":null,"end_reason":null,"name_zh":null,"launch_date_check":"matches","naif_id":-168,"corrections":[],
+  "evidence":[
+   {"claim":"status","url":"https://en.wikipedia.org/wiki/Perseverance_(rover)","quote":"As of 1 December 2026, Perseverance has been active on Mars for 2055 sols"},
+   {"claim":"launch","url":"https://en.wikipedia.org/wiki/Perseverance_(rover)","quote":"was launched on July 30, 2020"}],
+  "confidence":"high"}
+]

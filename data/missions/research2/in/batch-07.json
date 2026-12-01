@@ -1,0 +1,205 @@
+[
+ {
+  "launch_tag": "1995-065",
+  "name": "SOHO",
+  "name_zh_current": "太陽和太陽圈探測器",
+  "launch": "1995-12-02",
+  "agency": "ESA/NASA",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -21,
+   "kinds": [
+    "heliophysics",
+    "observatory"
+   ],
+   "targets": [
+    {
+     "body": "Sun–Earth L1",
+     "role": "orbit"
+    },
+    {
+     "body": "Sun",
+     "role": "observe"
+    }
+   ],
+   "summary_en": "ESA/NASA solar observatory stationed near the Sun–Earth L1 point since 1996, observing the Sun and discovering thousands of comets."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Solar_and_Heliospheric_Observatory",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1995-065A",
+   "official": "https://soho.nascom.nasa.gov/"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)",
+   "no verifiable source URL yet"
+  ],
+  "previous_notes": "Horizons id -21 verified (1995-065A). Chinese name uncertain. Operating status from memory, not re-verified."
+ },
+ {
+  "launch_tag": "1996-062",
+  "name": "Mars Global Surveyor",
+  "name_zh_current": "火星全球探勘者號",
+  "launch": "1996-11-07",
+  "agency": "NASA/JPL",
+  "current": {
+   "status": "ended",
+   "end_date": "2006-11-02",
+   "end_reason": "loss of contact",
+   "naif_id": null,
+   "kinds": [
+    "orbiter"
+   ],
+   "targets": [
+    {
+     "body": "Mars",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "NASA Mars orbiter launched 7 November 1996 that mapped the surface for nearly a decade; contact was lost in November 2006."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Mars_Global_Surveyor",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/%E7%81%AB%E6%98%9F%E5%85%A8%E7%90%83%E6%8E%A2%E5%8B%98%E8%80%85%E8%99%9F",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1996-062A"
+  },
+  "why_selected": [
+   "NAIF id conflict / loose match"
+  ],
+  "previous_notes": "GCAT/input horizons id -530 is actually Mars Pathfinder, so not used; Horizons lookup finds no MGS entry. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched."
+ },
+ {
+  "launch_tag": "1997-045",
+  "name": "Advanced Composition Explorer",
+  "name_zh_current": "先進成分探測器",
+  "launch": "1997-08-25",
+  "agency": "NASA",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -92,
+   "kinds": [
+    "heliophysics"
+   ],
+   "targets": [
+    {
+     "body": "Sun–Earth L1",
+     "role": "observe"
+    }
+   ],
+   "summary_en": "ACE measures the composition of solar wind and energetic particles from a halo orbit about the Sun-Earth L1 point, and provides real-time space weather data. It has operated since 1997."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Advanced_Composition_Explorer",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1997-045A"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Status active per last known info; Horizons id -92 matches 1997-045A. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked)."
+ },
+ {
+  "launch_tag": "1997-086",
+  "name": "HGS-1 (AsiaSat 3)",
+  "name_zh_current": null,
+  "launch": "1997-12-24",
+  "agency": "Hughes Global Services / AsiaSat",
+  "current": {
+   "status": "unknown",
+   "end_date": null,
+   "end_reason": null,
+   "naif_id": -125126,
+   "kinds": [
+    "technology",
+    "other"
+   ],
+   "targets": [
+    {
+     "body": "Moon",
+     "role": "flyby"
+    }
+   ],
+   "summary_en": "A commercial communications satellite stranded in a useless orbit after a Proton upper-stage failure in December 1997, rescued by two lunar flybys in May and June 1998 to reach a usable geosynchronous orbit. It was later operated as HGS-1."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/AsiaSat_3",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1997-086A"
+  },
+  "why_selected": [
+   "status unknown",
+   "low confidence: NAIF -125126 confirmed via Horizons (pdes 1997-086A). Current status not verified. Wikipedia URL guessed from title.",
+   "NAIF id conflict / loose match"
+  ],
+  "previous_notes": "NAIF -125126 confirmed via Horizons (pdes 1997-086A). Current status not verified. Wikipedia URL guessed from title."
+ },
+ {
+  "launch_tag": "2001-013",
+  "name": "2001 Mars Odyssey",
+  "name_zh_current": "2001火星奧德賽號",
+  "launch": "2001-04-07",
+  "agency": "NASA/JPL",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -53,
+   "kinds": [
+    "orbiter",
+    "relay"
+   ],
+   "targets": [
+    {
+     "body": "Mars",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Mars Odyssey entered Mars orbit in 2001 to map surface composition and now serves as a key relay for rovers. It is the longest-serving spacecraft at Mars."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/2001_Mars_Odyssey",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/2001%E7%81%AB%E6%98%9F%E5%A5%A7%E5%BE%B7%E8%B3%BD%E8%99%9F",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2001-013A"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Horizons -53 confirmed. Status not rechecked; propellant was expected to run low around 2025-2026."
+ },
+ {
+  "launch_tag": "2001-034",
+  "name": "Genesis",
+  "name_zh_current": "起源號",
+  "launch": "2001-08-08",
+  "agency": "NASA/JPL",
+  "current": {
+   "status": "ended",
+   "end_date": "2004-09-08",
+   "end_reason": "sample capsule crash-landed in Utah (parachute failure); samples partly recovered",
+   "naif_id": -47,
+   "kinds": [
+    "sample-return"
+   ],
+   "targets": [
+    {
+     "body": "Sun–Earth L1",
+     "role": "orbit"
+    },
+    {
+     "body": "Earth",
+     "role": "sample-return"
+    }
+   ],
+   "summary_en": "NASA solar-wind sample-return mission launched 8 Aug 2001 that collected solar wind particles at Sun-Earth L1. The capsule's parachute failed and it crashed in Utah on 8 Sep 2004, though much scientifically useful material was recovered."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Genesis_(spacecraft)",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2001-034A"
+  },
+  "why_selected": [
+   "NAIF id conflict / loose match"
+  ],
+  "previous_notes": "Horizons: -47 bus, -47900 sample return capsule."
+ }
+]

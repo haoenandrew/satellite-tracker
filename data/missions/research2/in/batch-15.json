@@ -1,0 +1,213 @@
+[
+ {
+  "launch_tag": "2024-179",
+  "name": "Vulcan Cert-2 Payload",
+  "name_zh_current": null,
+  "launch": "2024-10-04",
+  "agency": "ULA",
+  "current": {
+   "status": "unknown",
+   "end_date": null,
+   "end_reason": "inert mass simulator; no operations",
+   "naif_id": null,
+   "kinds": [
+    "technology"
+   ],
+   "targets": [
+    {
+     "body": "heliocentric",
+     "role": "heliocentric"
+    }
+   ],
+   "summary_en": "1,500 kg mass simulator flown on ULA's second Vulcan Centaur certification flight (4 October 2024) in place of the delayed Dream Chaser, along with Centaur V technology demonstrations."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Vulcan_Centaur"
+  },
+  "why_selected": [
+   "status unknown",
+   "low confidence: Wikipedia says payload went to heliocentric orbit and does not give fate; GCAT shows 2024-10-12 status date and no body. Not an operating spacecraft. Horizons has no entry."
+  ],
+  "previous_notes": "Wikipedia says payload went to heliocentric orbit and does not give fate; GCAT shows 2024-10-12 status date and no body. Not an operating spacecraft. Horizons has no entry."
+ },
+ {
+  "launch_tag": "2024-180",
+  "name": "Hera",
+  "name_zh_current": null,
+  "launch": "2024-10-07",
+  "agency": "ESA",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -91,
+   "kinds": [
+    "orbiter"
+   ],
+   "targets": [
+    {
+     "body": "Mars",
+     "role": "flyby"
+    },
+    {
+     "body": "Didymos",
+     "role": "orbit"
+    },
+    {
+     "body": "Dimorphos",
+     "role": "observe"
+    }
+   ],
+   "summary_en": "ESA planetary-defence mission to the Didymos binary asteroid to survey the effects of NASA's DART impact, carrying the Juventas and Milani CubeSats."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Hera_(space_mission)",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2024-180A"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)",
+   "no verifiable source URL yet"
+  ],
+  "previous_notes": "Horizons -91 verified. Arrival at Didymos expected late 2026; Mars flyby March 2025 (from memory). No established Chinese name known."
+ },
+ {
+  "launch_tag": "2024-182",
+  "name": "Europa Clipper",
+  "name_zh_current": "歐羅巴快船",
+  "launch": "2024-10-14",
+  "agency": "NASA/JPL",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating (en route to Jupiter)",
+   "naif_id": -159,
+   "kinds": [
+    "flyby"
+   ],
+   "targets": [
+    {
+     "body": "Jupiter",
+     "role": "orbit"
+    },
+    {
+     "body": "Europa",
+     "role": "flyby"
+    }
+   ],
+   "summary_en": "Europa Clipper launched on 2024-10-14 and will arrive at Jupiter in 2030 to conduct about 50 flybys of Europa assessing its habitability."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Europa_Clipper",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2024-182A",
+   "official": "https://europa.nasa.gov/"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Horizons -159 confirmed."
+ },
+ {
+  "launch_tag": "2025-114",
+  "name": "Tianwen-2",
+  "name_zh_current": "天問二號",
+  "launch": "2025-05-28",
+  "agency": "CNSA",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": null,
+   "kinds": [
+    "sample-return",
+    "orbiter"
+   ],
+   "targets": [
+    {
+     "body": "469219 Kamoʻoalewa",
+     "role": "sample-return"
+    },
+    {
+     "body": "311P/PANSTARRS",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Tianwen-2 is a Chinese mission to collect samples from near-Earth asteroid Kamoʻoalewa, return them to Earth, and then continue to main-belt comet 311P/PANSTARRS. It launched in May 2025."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Tianwen-2",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2025-114A"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Current progress (sampling/return) not verified as of Dec 2026. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked)."
+ },
+ {
+  "launch_tag": "2025-215",
+  "name": "IMAP",
+  "name_zh_current": "星際測繪與加速探測器",
+  "launch": "2025-09-24",
+  "agency": "NASA/APL",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -231,
+   "kinds": [
+    "heliophysics"
+   ],
+   "targets": [
+    {
+     "body": "Sun–Earth L1",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "IMAP maps the heliosphere's boundary and studies particle acceleration from the Sun-Earth L1 point; it launched on 24 Sep 2025 alongside Carruthers and SWFO-L1."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Interstellar_Mapping_and_Acceleration_Probe",
+   "official": "https://science.nasa.gov/mission/imap/"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Horizons lists IMAP as -43 but with null COSPAR id, so not accepted. zh name unverified. Rideshares: SWFO-L1 (-231), Carruthers (-171)."
+ },
+ {
+  "launch_tag": "2025-260",
+  "name": "ESCAPADE",
+  "name_zh_current": null,
+  "launch": "2025-11-13",
+  "agency": "NASA/UC Berkeley SSL",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating (en route to Mars)",
+   "naif_id": null,
+   "kinds": [
+    "orbiter",
+    "heliophysics"
+   ],
+   "targets": [
+    {
+     "body": "Mars",
+     "role": "orbit"
+    },
+    {
+     "body": "Sun–Earth L2",
+     "role": "observe"
+    }
+   ],
+   "summary_en": "ESCAPADE is a NASA twin-spacecraft mission launched on New Glenn in November 2025 to study how the solar wind strips Mars' magnetosphere and atmosphere. After a loiter near Sun-Earth L2 the pair made an Earth flyby in November 2026 to head to Mars."
+  },
+  "known_links": {
+   "official": "https://escapade.ssl.berkeley.edu/"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)",
+   "low confidence: Tag 2025-260 also includes the Viasat CPS Demo rideshare (not a deep-space mission). Horizons has only the stage (-9901495, pdes 2025-260C); no spacecraft ids found, so naif_id null. Post-launch detai",
+   "NAIF id conflict / loose match"
+  ],
+  "previous_notes": "Tag 2025-260 also includes the Viasat CPS Demo rideshare (not a deep-space mission). Horizons has only the stage (-9901495, pdes 2025-260C); no spacecraft ids found, so naif_id null. Post-launch details from GCAT dates and recollection, not verified against current sources; Wikipedia URL guessed fro"
+ }
+]

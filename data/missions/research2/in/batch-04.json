@@ -1,0 +1,196 @@
+[
+ {
+  "launch_tag": "1972-046",
+  "name": "Prognoz 2",
+  "name_zh_current": null,
+  "launch": "1972-06-29",
+  "agency": "Soviet Union (IKI)",
+  "current": {
+   "status": "ended",
+   "end_date": "1982-12-15",
+   "end_reason": "reentered atmosphere (per GCAT)",
+   "naif_id": null,
+   "kinds": [
+    "heliophysics"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Soviet high-apogee Earth-orbiting satellite of the Prognoz series, studying solar activity and its effects on the magnetosphere and interplanetary medium."
+  },
+  "known_links": {
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1972-046A"
+  },
+  "why_selected": [
+   "low confidence: Wikipedia article not found; end date is GCAT's reentry date, actual end of operations unknown. Horizons has no entry.",
+   "NAIF id conflict / loose match",
+   "no verifiable source URL yet"
+  ],
+  "previous_notes": "Wikipedia article not found; end date is GCAT's reentry date, actual end of operations unknown. Horizons has no entry."
+ },
+ {
+  "launch_tag": "1972-073",
+  "name": "IMP-7 (Explorer 47)",
+  "name_zh_current": null,
+  "launch": "1972-09-23",
+  "agency": "NASA/GSFC",
+  "current": {
+   "status": "ended",
+   "end_date": "1978",
+   "end_reason": "mission completed",
+   "naif_id": null,
+   "kinds": [
+    "heliophysics"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "observe"
+    }
+   ],
+   "summary_en": "Interplanetary Monitoring Platform satellite in a high Earth orbit measuring the magnetosphere, solar wind and cosmic rays."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Explorer_47",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1972-073A"
+  },
+  "why_selected": [
+   "low confidence: End of operations (about 1978) from memory, unverified; GCAT shows the object still in orbit.",
+   "no verifiable source URL yet"
+  ],
+  "previous_notes": "End of operations (about 1978) from memory, unverified; GCAT shows the object still in orbit."
+ },
+ {
+  "launch_tag": "1973-009",
+  "name": "Prognoz 3",
+  "name_zh_current": null,
+  "launch": "1973-02-15",
+  "agency": "Soviet Union (IKI)",
+  "current": {
+   "status": "ended",
+   "end_date": "1977-12-10",
+   "end_reason": "orbital decay",
+   "naif_id": null,
+   "kinds": [
+    "heliophysics"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Prognoz 3 was a Soviet solar-terrestrial physics satellite in a highly elliptical Earth orbit studying solar wind, cosmic rays and solar X-rays. It reentered in late 1977."
+  },
+  "known_links": {
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1973-009A"
+  },
+  "why_selected": [
+   "low confidence: Operating end date not verified; used GCAT decay date. No Wikipedia page confirmed. Horizons lookup returned no entry. Facts from model knowledge, not re-verified on the web this pass; only the Horizo",
+   "NAIF id conflict / loose match"
+  ],
+  "previous_notes": "Operating end date not verified; used GCAT decay date. No Wikipedia page confirmed. Horizons lookup returned no entry. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked)."
+ },
+ {
+  "launch_tag": "1973-039",
+  "name": "Radio Astronomy Explorer 2 (Explorer 49)",
+  "name_zh_current": null,
+  "launch": "1973-06-10",
+  "agency": "NASA/GSFC",
+  "current": {
+   "status": "ended",
+   "end_date": "1977",
+   "end_reason": "mission completed",
+   "naif_id": null,
+   "kinds": [
+    "observatory",
+    "orbiter"
+   ],
+   "targets": [
+    {
+     "body": "Moon",
+     "role": "orbit"
+    },
+    {
+     "body": "Moon",
+     "role": "observe"
+    }
+   ],
+   "summary_en": "RAE-B (Explorer 49) was a NASA radio astronomy satellite placed into lunar orbit in June 1973 to observe low-frequency radio emission shielded from Earth interference by the Moon."
+  },
+  "known_links": {
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1973-039A"
+  },
+  "why_selected": [
+   "low confidence: End year (approx. 1977) from memory, not verified. No Horizons entry found.",
+   "NAIF id conflict / loose match",
+   "no verifiable source URL yet"
+  ],
+  "previous_notes": "End year (approx. 1977) from memory, not verified. No Horizons entry found."
+ },
+ {
+  "launch_tag": "1974-037",
+  "name": "Luna 22",
+  "name_zh_current": "月球22號",
+  "launch": "1974-05-29",
+  "agency": "Soviet Union (Lavochkin)",
+  "current": {
+   "status": "ended",
+   "end_date": "1975",
+   "end_reason": "end of mission",
+   "naif_id": null,
+   "kinds": [
+    "orbiter"
+   ],
+   "targets": [
+    {
+     "body": "Moon",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Luna 22 was a Soviet lunar orbiter launched in May 1974 to map the Moon and study its environment. It operated in lunar orbit until 1975."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Luna_22",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1974-037A"
+  },
+  "why_selected": [
+   "low confidence: End date approximate from memory (1975)."
+  ],
+  "previous_notes": "End date approximate from memory (1975)."
+ },
+ {
+  "launch_tag": "1975-122",
+  "name": "Prognoz 4",
+  "name_zh_current": null,
+  "launch": "1975-12-22",
+  "agency": "Soviet Union (IKI)",
+  "current": {
+   "status": "ended",
+   "end_date": "1977-12-18",
+   "end_reason": "decayed from orbit",
+   "naif_id": null,
+   "kinds": [
+    "heliophysics"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Prognoz 4 was a Soviet solar-terrestrial physics satellite in a highly elliptical Earth orbit. GCAT records its reentry in December 1977."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Prognoz_(satellite)"
+  },
+  "why_selected": [
+   "low confidence: Not verified online; end date is GCAT reentry. Wikipedia link is a guess. No Chinese name found.",
+   "no verifiable source URL yet"
+  ],
+  "previous_notes": "Not verified online; end date is GCAT reentry. Wikipedia link is a guess. No Chinese name found."
+ }
+]

@@ -1,0 +1,169 @@
+[
+ {
+  "launch_tag": "2023-092",
+  "status": "active",
+  "status_source_date": "2026-11",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": "歐幾里得太空望遠鏡",
+  "launch_date_check": "matches",
+  "naif_id": -680,
+  "corrections": [],
+  "evidence": [
+   {
+    "claim": "status",
+    "url": "https://en.wikipedia.org/wiki/Euclid_(spacecraft)",
+    "quote": "The Euclid Data Release 1 Foundation (DR1-Foundation) went live on 12 November 2026."
+   },
+   {
+    "claim": "launch",
+    "url": "https://en.wikipedia.org/wiki/Euclid_(spacecraft)",
+    "quote": "was launched on 1 July 2023 from Cape Canaveral in Florida."
+   },
+   {
+    "claim": "name_zh",
+    "url": "https://zh.wikipedia.org/wiki/歐幾里得太空望遠鏡",
+    "quote": "是一個运行中的廣角太空望遠鏡，配備一台6億像素的相機來記錄可見光"
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "launch_tag": "2023-132",
+  "status": "active",
+  "status_source_date": "2026-04",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": "太陽神-L1號探測器",
+  "launch_date_check": "matches",
+  "naif_id": -156,
+  "corrections": [
+   "name_zh was an unestablished transliteration; zh Wikipedia uses 太陽神-L1號探測器 (converted to Traditional)."
+  ],
+  "evidence": [
+   {
+    "claim": "status",
+    "url": "https://en.wikipedia.org/wiki/Aditya-L1",
+    "quote": "Over 27 Terabytes of information have been received from Aditya-L1 by April 2026 and were published."
+   },
+   {
+    "claim": "launch",
+    "url": "https://en.wikipedia.org/wiki/Aditya-L1",
+    "quote": "Aditya-L1 was launched aboard the PSLV-C57 at 11:50 IST on 2 September 2023."
+   },
+   {
+    "claim": "name_zh",
+    "url": "https://zh.wikipedia.org/wiki/太陽神-L1",
+    "quote": "太阳神-L1号探测器（英語：Aditya-L1）是印度于2023年9月2日发射用于研究太阳的天基天文台。"
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "launch_tag": "2023-157",
+  "status": "active",
+  "status_source_date": "2026-05",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": null,
+  "launch_date_check": "matches",
+  "naif_id": -255,
+  "corrections": [
+   "name_zh 賽姬號探測器 could not be verified (zh Wikipedia page not found at tried title); Mars gravity assist already occurred in May 2026."
+  ],
+  "evidence": [
+   {
+    "claim": "status",
+    "url": "https://en.wikipedia.org/wiki/Psyche_(spacecraft)",
+    "quote": "successfully performed a gravity-assist maneuver at Mars."
+   },
+   {
+    "claim": "launch",
+    "url": "https://en.wikipedia.org/wiki/Psyche_(spacecraft)",
+    "quote": "Psyche launched on October 13, 2023, at 14:19 UTC, on a Falcon Heavy rocket"
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "launch_tag": "2024-048",
+  "status": "active",
+  "status_source_date": "2025-04",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": null,
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": [
+   "Sources disagree on final orbits; no 2026 status evidence found."
+  ],
+  "evidence": [
+   {
+    "claim": "status",
+    "url": "https://globaltimes.cn/page/202504/1332187.shtml",
+    "quote": "the DRO-B satellite operates in Earth-moon space maneuver orbits."
+   },
+   {
+    "claim": "launch",
+    "url": "https://globaltimes.cn/page/202504/1332187.shtml",
+    "quote": "The DRO-A and -B satellites were launched in March 2024, and entered their mission orbit on July 15 the same year."
+   }
+  ],
+  "confidence": "low"
+ },
+ {
+  "launch_tag": "2024-051",
+  "status": "active",
+  "status_source_date": "2026-12",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": "鵲橋二號中繼衛星",
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": [],
+  "evidence": [
+   {
+    "claim": "status",
+    "url": "https://en.wikipedia.org/wiki/Queqiao-2",
+    "quote": "2 years, 8 months, 11 days"
+   },
+   {
+    "claim": "launch",
+    "url": "https://en.wikipedia.org/wiki/Queqiao-2",
+    "quote": "20 March 2024, 00:31:28 UTC"
+   },
+   {
+    "claim": "name_zh",
+    "url": "https://zh.wikipedia.org/wiki/鵲橋二號",
+    "quote": "鹊桥二号中继卫星是于2024年3月20日发射的通信卫星。"
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "launch_tag": "2024-U02",
+  "status": "ended",
+  "status_source_date": "2024-06",
+  "end_date": "2024-06-06",
+  "end_reason": "docked with orbiter and samples transferred; ascender fate afterwards not documented",
+  "name_zh": "嫦娥六號上升器",
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": [
+   "end_date was null; last documented event is docking on 6 June 2024 (disposal not documented)."
+  ],
+  "evidence": [
+   {
+    "claim": "status",
+    "url": "https://en.wikipedia.org/wiki/Chang%27e_6",
+    "quote": "The ascender docked with the Chang'e 6 service module (the orbiter) in lunar orbit at 06:48 UTC on 6 June 2024"
+   },
+   {
+    "claim": "launch",
+    "url": "https://en.wikipedia.org/wiki/Chang%27e_6",
+    "quote": "the Chang'e 6 ascender (carrying the samples) took off from the far side of the Moon"
+   }
+  ],
+  "confidence": "low"
+ }
+]

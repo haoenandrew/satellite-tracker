@@ -1,0 +1,101 @@
+[
+ {
+  "launch_tag": "1969-043",
+  "status": "ended",
+  "status_source_date": "2026",
+  "end_date": "1969-05-26",
+  "end_reason": "mission completed (splashdown in Pacific)",
+  "name_zh": "阿波羅10號",
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": [],
+  "evidence": [
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Apollo_10", "quote": "Apollo 10 launched from KSC on May 18, 1969, at 16:49:00 UTC"},
+   {"claim": "end_date", "url": "https://en.wikipedia.org/wiki/Apollo_10", "quote": "Splashdown of the CM occurred about 15 minutes after reentry in the Pacific Ocean"},
+   {"claim": "status", "url": "https://en.wikipedia.org/wiki/Apollo_10", "quote": "Splashdown of the CM occurred about 15 minutes after reentry in the Pacific Ocean"}
+  ],
+  "confidence": "high"
+ },
+ {
+  "launch_tag": "1969-046",
+  "status": "ended",
+  "status_source_date": "2026",
+  "end_date": null,
+  "end_reason": "Vela 5B X-ray detector worked over ten years; satellites eventually shut down (exact date not found)",
+  "name_zh": "維拉5B衛星",
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": ["Exact end date of Vela 5B not found; Vela 5B X-ray detector remained functional for over ten years."],
+  "evidence": [
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Vela_(satellite)", "quote": "Three more sets were launched on 28 April 1967, 23 May 1969, and 8 April 1970."},
+   {"claim": "status", "url": "https://en.wikipedia.org/wiki/Vela_(satellite)", "quote": "The Vela 5B satellite X-ray detector remained functional for over ten years."}
+  ],
+  "confidence": "low"
+ },
+ {
+  "launch_tag": "1969-099",
+  "status": "ended",
+  "status_source_date": "2026",
+  "end_date": "1969-11-24",
+  "end_reason": "mission completed (splashdown)",
+  "name_zh": "阿波羅12號",
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": [],
+  "evidence": [
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Apollo_12", "quote": "It was launched on November 14, 1969, by NASA from the Kennedy Space Center in Florida"},
+   {"claim": "end_date", "url": "https://en.wikipedia.org/wiki/Apollo_12", "quote": "The Apollo 12 mission ended on November 24 with a splashdown."},
+   {"claim": "status", "url": "https://en.wikipedia.org/wiki/Apollo_12", "quote": "The Apollo 12 mission ended on November 24 with a splashdown."},
+   {"claim": "name_zh", "url": "https://zh.wikipedia.org/wiki/阿波罗12号", "quote": "火箭1969年11月14日从佛罗里达州肯尼迪航天中心起飞"}
+  ],
+  "confidence": "high"
+ },
+ {
+  "launch_tag": "1970-027",
+  "status": "ended",
+  "status_source_date": "2026",
+  "end_date": "1985",
+  "end_reason": "Vela program's last pair (Vela 6A/6B) shut down in 1985; X-ray detectors failed in 1972; orbits decayed end of 1992 per Wikipedia",
+  "name_zh": "維拉6A/6B衛星",
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": ["Vela program ended 1985 (not 1984); X-ray detectors failed 27 Jan 1972 (6B) and 12 Mar 1972 (6A)."],
+  "evidence": [
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Vela_(satellite)", "quote": "The twin spacecraft, Vela 6A and 6B, were launched on 8 April 1970."},
+   {"claim": "end_date", "url": "https://en.wikipedia.org/wiki/Vela_(satellite)", "quote": "The last pair of Vela satellites operated until 1985, when they were finally shut down"},
+   {"claim": "status", "url": "https://en.wikipedia.org/wiki/Vela_(satellite)", "quote": "The last pair of Vela satellites operated until 1985, when they were finally shut down"}
+  ],
+  "confidence": "medium"
+ },
+ {
+  "launch_tag": "1972-029",
+  "status": "ended",
+  "status_source_date": "2026",
+  "end_date": "1980-01",
+  "end_reason": "decayed from orbit (per in-the-sky.org/KeepTrack via search results: Jan 1980; GCAT said 1981)",
+  "name_zh": null,
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": ["Reentry appears to be January 1980 (in-the-sky.org, KeepTrack), not 1981 (1981 is Prognoz 2's KeepTrack date); not verified with a fetched page."],
+  "evidence": [
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Prognoz_(satellite)", "quote": "Twelve Prognoz satellites were launched between 14 April 1972 and 29 August 1996, all by Molniya-M carrier rockets."}
+  ],
+  "confidence": "low"
+ },
+ {
+  "launch_tag": "1972-U02",
+  "status": "ended",
+  "status_source_date": "2026",
+  "end_date": null,
+  "end_reason": "left in lunar orbit after loss of attitude control; crashed into the Moon about a year later (exact date unknown)",
+  "name_zh": null,
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": ["Impact date not published; stage was left in lunar orbit with estimated life of 1 year, and it crashed nearly a year after the mission."],
+  "evidence": [
+   {"claim": "end_date", "url": "https://en.wikipedia.org/wiki/Apollo_16", "quote": "The ascent stage eventually crashed into the lunar surface nearly a year after the mission."},
+   {"claim": "status", "url": "https://en.wikipedia.org/wiki/Apollo_16", "quote": "The ascent stage eventually crashed into the lunar surface nearly a year after the mission."}
+  ],
+  "confidence": "medium"
+ }
+]

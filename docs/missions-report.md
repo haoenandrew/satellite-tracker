@@ -1,13 +1,14 @@
 # 任務清單(missions.json)報告
 
-產生時間 2026-12-01T16:32:19Z · GCAT 資料 Updated 2026 Dec  1 0007:56
+產生時間 2026-12-01T16:50:20Z · GCAT 資料 Updated 2026 Dec  1 0007:56
 
 - 任務數:**277**(深空任務,以「一次發射」為單位;組件另列)
 - 有網路研究結果:277 / 277
-- 狀態:ended 218、active 47、unknown 12
-- 信心:medium 183、high 58、low 36
+- 狀態:ended 222、active 42、unknown 13
+- 第二輪查證:92 筆查了網頁,**65 筆的狀態有「引文確實出現在頁面上」的證據**;第二輪改動 19 筆
+- 信心:medium 186、high 66、low 25
 - 有可驗證來源網址的:217 / 277(其餘主要來自代理的背景知識 + Horizons 編號比對)
-- 有中文名稱:238;有 NAIF 編號(可向 Horizons 要星曆):88
+- 有中文名稱:239;有 NAIF 編號(可向 Horizons 要星曆):88
 
 ## 目標天體(前 15)
 
@@ -42,6 +43,28 @@
 - impactor: 12
 - other: 12
 - relay: 6
+
+## 第二輪改動的任務(19)
+
+- Luna E-3 No. 1 (failed launch): ended / 1960-04-19 → ended / 1960-04-15
+- OGO 1: ended / 1969-11 → ended / 1971-11-01
+- Pioneer 9: ended / 1983-05 → ended / 1983-05-19
+- Vela 6A/6B: unknown / None → ended / 1985
+- IMP-7 (Explorer 47): ended / 1978 → ended / 1978-10-31
+- Radio Astronomy Explorer 2 (Explorer 49): ended / 1977 → ended / 1977-08
+- Luna 22: ended / 1975 → ended / 1975-11
+- Astron: ended / 1989 → ended / 1991-03-23
+- Prognoz 9 (Relikt-2): unknown / None → ended / 1984-02
+- HGS-1 (AsiaSat 3): unknown / None → ended / 2002-07
+- THEMIS B / ARTEMIS P1: unknown / None → active / None
+- DSCOVR (Deep Space Climate Observatory): active / None → unknown / None
+- Tesla Roadster (Starman): unknown / None → ended / 2018-02-07
+- Queqiao: active / None → unknown / None
+- Chang'e-4: active / None → unknown / None
+- Lucy: active / None → unknown / None
+- Queqiao-2: active / None → unknown / None
+- Chang'e-6 ascent vehicle: ended / None → ended / 2024-06-06
+- Hera: active / None → unknown / None
 
 ## 需要人工複查(89 項)
 

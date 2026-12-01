@@ -1,0 +1,216 @@
+[
+ {
+  "launch_tag": "1976-112",
+  "name": "Prognoz 5",
+  "name_zh_current": null,
+  "launch": "1976-11-25",
+  "agency": "Soviet Union (IKI)",
+  "current": {
+   "status": "ended",
+   "end_date": "1979-07-12",
+   "end_reason": "reentered atmosphere (GCAT date)",
+   "naif_id": null,
+   "kinds": [
+    "heliophysics"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "observe"
+    }
+   ],
+   "summary_en": "Soviet solar-terrestrial research satellite in a highly elliptical Earth orbit studying solar activity, the solar wind and the magnetosphere."
+  },
+  "known_links": {
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1976-112A"
+  },
+  "why_selected": [
+   "low confidence: Mostly from memory and GCAT; Wikipedia page existence and exact operational end not verified.",
+   "no verifiable source URL yet"
+  ],
+  "previous_notes": "Mostly from memory and GCAT; Wikipedia page existence and exact operational end not verified."
+ },
+ {
+  "launch_tag": "1977-076",
+  "name": "Voyager 2",
+  "name_zh_current": "旅行者2號",
+  "launch": "1977-08-20",
+  "agency": "NASA/JPL",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -32,
+   "kinds": [
+    "flyby",
+    "heliophysics"
+   ],
+   "targets": [
+    {
+     "body": "Jupiter",
+     "role": "flyby"
+    },
+    {
+     "body": "Saturn",
+     "role": "flyby"
+    },
+    {
+     "body": "Uranus",
+     "role": "flyby"
+    },
+    {
+     "body": "Neptune",
+     "role": "flyby"
+    },
+    {
+     "body": "interstellar",
+     "role": "escape"
+    }
+   ],
+   "summary_en": "Voyager 2 launched 1977-08-20 and is the only spacecraft to have visited Uranus and Neptune. It entered interstellar space in November 2018 and continues to return data."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Voyager_2",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1977-076A",
+   "official": "https://science.nasa.gov/mission/voyager/"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Horizons id -32 confirmed (pdes 1977-076A). Active status not rechecked."
+ },
+ {
+  "launch_tag": "1977-084",
+  "name": "Voyager 1",
+  "name_zh_current": "旅行者1號",
+  "launch": "1977-09-05",
+  "agency": "NASA/JPL",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -31,
+   "kinds": [
+    "flyby"
+   ],
+   "targets": [
+    {
+     "body": "Jupiter",
+     "role": "flyby"
+    },
+    {
+     "body": "Saturn",
+     "role": "flyby"
+    },
+    {
+     "body": "interstellar",
+     "role": "escape"
+    }
+   ],
+   "summary_en": "Launched 5 September 1977, Voyager 1 flew past Jupiter and Saturn and in 2012 became the first spacecraft to enter interstellar space."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Voyager_1",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/%E6%97%85%E8%A1%8C%E8%80%851%E5%8F%B7",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1977-084A",
+   "official": "https://science.nasa.gov/mission/voyager/"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "GCAT end status 1977 refers to a launch-phase component; the spacecraft is still operating. Facts from background knowledge cross-checked against GCAT input; NAIF id checked via JPL Horizons lookup API; web pages themselves not fetched."
+ },
+ {
+  "launch_tag": "1977-093",
+  "name": "Prognoz 6",
+  "name_zh_current": "Prognoz 6",
+  "launch": "1977-09-22",
+  "agency": "Soviet Union (IKI)",
+  "current": {
+   "status": "ended",
+   "end_date": null,
+   "end_reason": "mission completed",
+   "naif_id": null,
+   "kinds": [
+    "heliophysics"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Soviet solar-terrestrial research satellite launched 22 Sep 1977 into a highly elliptical Earth orbit to study solar activity and its effects on near-Earth space. It remained in orbit for decades before reentry."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Prognoz",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1977-093A"
+  },
+  "why_selected": [
+   "low confidence: Details from background knowledge; only the Horizons lookup was queried live. Operational end date not verified; GCAT lists reentry 2019-01-16. Wikipedia page is a series article.",
+   "NAIF id conflict / loose match"
+  ],
+  "previous_notes": "Details from background knowledge; only the Horizons lookup was queried live. Operational end date not verified; GCAT lists reentry 2019-01-16. Wikipedia page is a series article."
+ },
+ {
+  "launch_tag": "1978-101",
+  "name": "Prognoz 7",
+  "name_zh_current": null,
+  "launch": "1978-10-30",
+  "agency": "Soviet Union (IKI)",
+  "current": {
+   "status": "ended",
+   "end_date": "1980-09-22",
+   "end_reason": "reentered atmosphere (GCAT decay date)",
+   "naif_id": null,
+   "kinds": [
+    "heliophysics",
+    "observatory"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Soviet highly elliptical Earth-orbit satellite studying solar radiation, plasma, the magnetosphere and UV/X-ray/gamma astronomy, with Czechoslovak, French, Hungarian and Swedish instruments."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Prognoz_programme"
+  },
+  "why_selected": [
+   "low confidence: Earth-orbiting satellite, not deep-space; consider excluding. End of operations unknown; end_date is GCAT decay date. No established Chinese name found."
+  ],
+  "previous_notes": "Earth-orbiting satellite, not deep-space; consider excluding. End of operations unknown; end_date is GCAT decay date. No established Chinese name found."
+ },
+ {
+  "launch_tag": "1980-103",
+  "name": "Prognoz 8",
+  "name_zh_current": null,
+  "launch": "1980-12-25",
+  "agency": "Soviet Union (IKI)",
+  "current": {
+   "status": "ended",
+   "end_date": "1984-12-28",
+   "end_reason": "reentered Earth atmosphere",
+   "naif_id": null,
+   "kinds": [
+    "heliophysics"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "observe"
+    }
+   ],
+   "summary_en": "Prognoz 8 was a Soviet solar-terrestrial research satellite launched in December 1980 into a highly elliptical Earth orbit to study solar wind and the magnetosphere."
+  },
+  "known_links": {
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1980-103A"
+  },
+  "why_selected": [
+   "low confidence: End date is GCAT reentry (1984-12-28); actual operations may have ended earlier. Chinese name not established. Not verified online."
+  ],
+  "previous_notes": "End date is GCAT reentry (1984-12-28); actual operations may have ended earlier. Chinese name not established. Not verified online."
+ }
+]

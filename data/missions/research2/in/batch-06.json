@@ -1,0 +1,190 @@
+[
+ {
+  "launch_tag": "1983-020",
+  "name": "Astron",
+  "name_zh_current": "阿斯特隆衛星",
+  "launch": "1983-03-23",
+  "agency": "Soviet Union (IKI) / CNES",
+  "current": {
+   "status": "ended",
+   "end_date": "1989",
+   "end_reason": "end of mission",
+   "naif_id": -113901,
+   "kinds": [
+    "observatory"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "observe"
+    }
+   ],
+   "summary_en": "Astron was a Soviet ultraviolet and X-ray space observatory launched in 1983 into a highly elliptical Earth orbit. It operated for about six years."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Astron_(spacecraft)",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/Astron_%28%E8%A1%9B%E6%98%9F%29",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1983-020A"
+  },
+  "why_selected": [
+   "low confidence: End date approximate; Horizons -113901 confirmed (pdes 1983-020A). Chinese name is a transliteration, not established.",
+   "NAIF id conflict / loose match"
+  ],
+  "previous_notes": "End date approximate; Horizons -113901 confirmed (pdes 1983-020A). Chinese name is a transliteration, not established."
+ },
+ {
+  "launch_tag": "1983-054",
+  "name": "Venera 16",
+  "name_zh_current": "金星16號",
+  "launch": "1983-06-07",
+  "agency": "Soviet Union (Lavochkin)",
+  "current": {
+   "status": "ended",
+   "end_date": "1984-07",
+   "end_reason": "end of mission",
+   "naif_id": null,
+   "kinds": [
+    "orbiter"
+   ],
+   "targets": [
+    {
+     "body": "Venus",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Venera 16 was a Soviet radar-mapping orbiter that, with Venera 15, mapped Venus's northern hemisphere in 1983-84. Its operations ended in 1984."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Venera_15",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1983-054A"
+  },
+  "why_selected": [
+   "low confidence: Wikipedia article is the shared 'Venera 15' page (covers 15 and 16); end date approximate, not verified. Horizons lookup returned no entry. Facts from model knowledge, not re-verified on the web this ",
+   "NAIF id conflict / loose match"
+  ],
+  "previous_notes": "Wikipedia article is the shared 'Venera 15' page (covers 15 and 16); end date approximate, not verified. Horizons lookup returned no entry. Facts from model knowledge, not re-verified on the web this pass; only the Horizons lookup was queried. wikipedia_zh left null (not checked)."
+ },
+ {
+  "launch_tag": "1983-067",
+  "name": "Prognoz 9 (Relikt-2)",
+  "name_zh_current": "預報9號",
+  "launch": "1983-07-01",
+  "agency": "Soviet Union (IKI)",
+  "current": {
+   "status": "unknown",
+   "end_date": null,
+   "end_reason": null,
+   "naif_id": null,
+   "kinds": [
+    "observatory"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Prognoz 9 was a Soviet highly elliptical Earth-orbit astrophysics satellite launched in 1983, carrying the Relikt-2 cosmic microwave background experiment."
+  },
+  "known_links": {},
+  "why_selected": [
+   "status unknown",
+   "low confidence: Not verified on the web; end date unknown; zh name not established. GCAT 'CLO' body is a heuristic.",
+   "no verifiable source URL yet"
+  ],
+  "previous_notes": "Not verified on the web; end date unknown; zh name not established. GCAT 'CLO' body is a heuristic."
+ },
+ {
+  "launch_tag": "1985-033",
+  "name": "Prognoz 10",
+  "name_zh_current": null,
+  "launch": "1985-04-26",
+  "agency": "Soviet Union (IKI)",
+  "current": {
+   "status": "ended",
+   "end_date": "1994-01-12",
+   "end_reason": "reentered atmosphere (GCAT decay date)",
+   "naif_id": null,
+   "kinds": [
+    "heliophysics"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Soviet-Czechoslovak highly elliptical Earth-orbit satellite studying the solar wind and Earth's magnetosphere (Intershock project)."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Prognoz_programme"
+  },
+  "why_selected": [
+   "low confidence: Earth-orbiting; consider excluding. End of operations unknown; end_date is GCAT decay date. Wikipedia lists it as Intercosmos 23."
+  ],
+  "previous_notes": "Earth-orbiting; consider excluding. End of operations unknown; end_date is GCAT decay date. Wikipedia lists it as Intercosmos 23."
+ },
+ {
+  "launch_tag": "1994-071",
+  "name": "Wind",
+  "name_zh_current": null,
+  "launch": "1994-11-01",
+  "agency": "NASA",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -8,
+   "kinds": [
+    "heliophysics"
+   ],
+   "targets": [
+    {
+     "body": "Sun–Earth L1",
+     "role": "observe"
+    }
+   ],
+   "summary_en": "Wind studies the solar wind and interplanetary magnetic field; after early lunar swingbys and Earth-orbit phases it has operated near the Sun–Earth L1 point since 2004."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Wind_(spacecraft)",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1994-071A",
+   "official": "https://wind.nasa.gov/"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Horizons id -8 confirmed (pdes 1994-071A). Early phases included lunar flybys; GCAT bodies included Moon and L2 (past trajectory phases)."
+ },
+ {
+  "launch_tag": "1995-039",
+  "name": "Interball-1 (Tail Probe)",
+  "name_zh_current": null,
+  "launch": "1995-08-02",
+  "agency": "IKI/Russian Space Agency (with Czech Magion-4 subsatellite)",
+  "current": {
+   "status": "ended",
+   "end_date": "2000-10-16",
+   "end_reason": "reentered atmosphere (per GCAT)",
+   "naif_id": null,
+   "kinds": [
+    "heliophysics"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Russian-led international (Interball) magnetospheric tail-probe satellite in a highly elliptical orbit, released together with the Czech Magion-4 subsatellite."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Interball",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1995-039A"
+  },
+  "why_selected": [
+   "low confidence: Wikipedia gave 3 Aug 1995 UTC launch (GCAT 2 Aug local/different) and no end date; end date is GCAT's decay date, true end of operations not verified. Horizons has no entry."
+  ],
+  "previous_notes": "Wikipedia gave 3 Aug 1995 UTC launch (GCAT 2 Aug local/different) and no end date; end date is GCAT's decay date, true end of operations not verified. Horizons has no entry."
+ }
+]

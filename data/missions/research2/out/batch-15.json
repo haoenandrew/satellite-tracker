@@ -1,0 +1,98 @@
+[
+ {
+  "launch_tag": "2024-179",
+  "status": "unknown",
+  "status_source_date": "2024",
+  "end_date": null,
+  "end_reason": "inert mass simulator; no operations",
+  "name_zh": null,
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": [],
+  "evidence": [],
+  "confidence": "low"
+ },
+ {
+  "launch_tag": "2024-180",
+  "status": "active",
+  "status_source_date": "2026-11",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": "赫拉號",
+  "launch_date_check": "matches",
+  "naif_id": -91,
+  "corrections": ["Hera arrived at Didymos and entered a rectangular orbit on 2026-11-11; Mars flyby was 2025-03-12; targets should be orbit around Didymos/Dimorphos rather than Mars flyby only as current phase."],
+  "evidence": [
+   {"claim": "status", "url": "https://www.dlr.de/en/latest/news/2026/hera-spots-its-target-a-first-glimpse-into-the-study-of-the-didymos-binary-asteroid-system", "quote": "The first image was taken by Hera from a distance of approximately 60 kilometres."},
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Hera_(space_mission)", "quote": "Hera was launched on 7 October 2024 at 14:52 UTC by a Falcon 9 rocket"},
+   {"claim": "name_zh", "url": "https://zh.wikipedia.org/wiki/赫拉號", "quote": "赫拉號（Hera）由歐洲太空總署為太空安全計畫所開發的太空船。"}
+  ],
+  "confidence": "high"
+ },
+ {
+  "launch_tag": "2024-182",
+  "status": "active",
+  "status_source_date": "2026-11-25",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": "歐羅巴快船",
+  "launch_date_check": "matches",
+  "naif_id": -159,
+  "corrections": ["Second Earth gravity-assist flyby is on 2026-12-03; Jupiter arrival April 2030."],
+  "evidence": [
+   {"claim": "status", "url": "https://science.nasa.gov/mission/europa-clipper", "quote": "NASA's Europa Clipper is flying by Earth Dec. 3, 2026, on its journey to the Jupiter system."},
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Europa_Clipper", "quote": "Europa Clipper was launched on October 14, 2024, at 12:06 p.m. EDT"},
+   {"claim": "name_zh", "url": "https://zh.wikipedia.org/wiki/歐羅巴快船", "quote": "欧罗巴快船（英語：Europa Clipper）（以前称为“木卫二多次飞越任务”）是美国宇航局進行中的一项轨道器行星际航行任务。"}
+  ],
+  "confidence": "high"
+ },
+ {
+  "launch_tag": "2025-114",
+  "status": "active",
+  "status_source_date": "2026-07",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": "天問二號",
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": ["Spacecraft arrived at Kamo`oalewa on 2026-07-04 and is in remote-sensing/sampling-site scouting; sample return planned 2027."],
+  "evidence": [
+   {"claim": "status", "url": "https://en.wikipedia.org/wiki/Tianwen-2", "quote": "On 4 July 2026 the spacecraft arrived at 469219 Kamoʻoalewa"},
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Tianwen-2", "quote": "CNSA launched the Tianwen-2 probe using a Long March 3B carrier rocket on 28 May 2025"},
+   {"claim": "name_zh", "url": "https://zh.wikipedia.org/wiki/天問二號", "quote": "天问二号，早期称为郑和号，是一项正在进行中的小行星采样返回和主带彗星绕飞探測任务"}
+  ],
+  "confidence": "medium"
+ },
+ {
+  "launch_tag": "2025-215",
+  "status": "active",
+  "status_source_date": "2026-08",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": "星際測繪與加速探測器",
+  "launch_date_check": "matches",
+  "naif_id": -231,
+  "corrections": ["naif_id -231 was noted as SWFO-L1's id in previous notes and may not belong to IMAP; left unverified.", "zh name not verified on any page."],
+  "evidence": [
+   {"claim": "status", "url": "https://science.nasa.gov/mission/imap/", "quote": "The IMAP spacecraft is situated at the first Earth-Sun Lagrange point (L1)."},
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Interstellar_Mapping_and_Acceleration_Probe", "quote": "IMAP launched on 24 September 2025."}
+  ],
+  "confidence": "medium"
+ },
+ {
+  "launch_tag": "2025-260",
+  "status": "active",
+  "status_source_date": "2026-11-09",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": null,
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": ["Both spacecraft completed powered Earth flybys on 2026-11-07 and 2026-11-09; Mars orbit insertion planned September 2027."],
+  "evidence": [
+   {"claim": "status", "url": "https://science.nasa.gov/science-research/heliophysics/nasas-escapade-completes-powered-earth-flybys-now-en-route-to-mars/", "quote": "NASA's ESCAPADE Completes Powered Earth Flybys, Now En Route to Mars"},
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/ESCAPADE", "quote": "The spacecraft launched on November 13, 2025, from Launch Complex 36A at Cape Canaveral Space Force Station, Florida."}
+  ],
+  "confidence": "high"
+ }
+]

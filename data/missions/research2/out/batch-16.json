@@ -1,0 +1,34 @@
+[
+ {
+  "launch_tag": "2026-199",
+  "status": "active",
+  "status_source_date": "2026-10-14",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": null,
+  "launch_date_check": "matches",
+  "naif_id": -211,
+  "corrections": ["Zh name not verified against a Taiwan-usage source (no zh.wikipedia page found)."],
+  "evidence": [
+   {"claim": "status", "url": "https://en.wikipedia.org/wiki/Nancy_Grace_Roman_Space_Telescope", "quote": "On 14 October 2026, NASA announced that it had checked the WFI and sharpened the telescope's focus."},
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Nancy_Grace_Roman_Space_Telescope", "quote": "The telescope was launched as planned on 30 August 2026 at 11:26:04 UTC"}
+  ],
+  "confidence": "medium"
+ },
+ {
+  "launch_tag": "2026-236",
+  "status": "active",
+  "status_source_date": "2026-10",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": "火星衛星探測計畫",
+  "launch_date_check": "matches",
+  "naif_id": -239,
+  "corrections": ["Zh name not verified on a dedicated page; Taiwan media (UDN, TechNews) use 火星衛星探測 wording."],
+  "evidence": [
+   {"claim": "status", "url": "https://www.esa.int/ESA_Multimedia/Images/2026/10/MMX_lifts_off_to_Mars_s_moon_Phobos", "quote": "The launch was spectacular, and JAXA's H3 launcher performed fantastically to send MMX onward to Mars."},
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Martian_Moons_eXploration", "quote": "was launched by an H3-24L rocket on 19 October 2026 at 19:41:03 UTC"}
+  ],
+  "confidence": "medium"
+ }
+]

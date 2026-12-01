@@ -179,6 +179,52 @@ def main():
                             'landings': c.get('landings', [])} for c in m['components']],
             'gcat': {'bodies': [b['en'] for b in m['bodies']], 'last_status': last[0] if last else None, 'last_date': m['components'][0]['last_date'] if m['components'] else None},
         })
+    # ---- 第二輪查證:只採用「引文真的出現在網頁上」的結果 ----
+    r2, ver2, changes = {}, {}, []
+    p2 = os.path.join(ROOT, 'data', 'missions', 'research2')
+    for f in sorted(glob.glob(os.path.join(p2, 'out', 'batch-*.json'))):
+        try:
+            for r in json.load(open(f, encoding='utf-8')):
+                r2[r['launch_tag']] = r
+        except Exception as e:  # noqa: BLE001
+            print('cannot read', f, e)
+    if os.path.exists(os.path.join(p2, 'verified.json')):
+        ver2 = json.load(open(os.path.join(p2, 'verified.json'), encoding='utf-8'))
+    for rec in out:
+        tag = rec['launch_tag']
+        rec['status_verified'] = False; rec['status_source_date'] = None; rec['name_zh_verified'] = False
+        r = r2.get(tag)
+        if not r:
+            if rec['status'] == 'active':     # 沒進第二輪的 active:不應該發生
+                problems.append((tag, rec['name'], 'active 但沒有第二輪查證'))
+            continue
+        claims = (ver2.get(tag) or {}).get('claims', {})
+        old = (rec['status'], rec['end_date'])
+        if claims.get('status'):
+            new_status = r.get('status') if r.get('status') in ('active', 'ended', 'unknown') else rec['status']
+            sd = str(r.get('status_source_date') or '')
+            if new_status == 'active' and not (sd[:4].isdigit() and int(sd[:4]) >= 2025):
+                new_status = 'unknown'         # 「運作中」必須有 2025 年之後的來源
+                rec['notes'] = (rec['notes'] + ' | ' if rec['notes'] else '') + f'第二輪:運作中的來源日期過舊({sd or "無日期"}),改為未知'
+            rec['status'] = new_status; rec['status_verified'] = True; rec['status_source_date'] = sd or None
+            if r.get('end_date') and (claims.get('end_date') or claims.get('status')) and DATE_RE.match(str(r['end_date'])):
+                rec['end_date'] = r['end_date']; rec['end_reason'] = r.get('end_reason') or rec['end_reason']
+            if r.get('confidence') in ('high', 'medium', 'low'):
+                rec['confidence'] = r['confidence']
+        else:
+            if rec['status'] == 'active':
+                rec['status'] = 'unknown'      # 第二輪找不到可驗證的當前證據 → 不再標記為運作中
+                rec['notes'] = (rec['notes'] + ' | ' if rec['notes'] else '') + '第二輪:找不到可驗證的當前證據,原本記憶中為運作中,改為未知'
+            if rec['confidence'] == 'high':
+                rec['confidence'] = 'medium'
+        if claims.get('name_zh') and r.get('name_zh'):
+            rec['name_zh'] = r['name_zh']; rec['name_zh_verified'] = True
+        if r.get('naif_id') is not None and isinstance(r.get('naif_id'), int) and rec['naif_id'] is None:
+            rec['naif_id'] = r['naif_id']
+        if r.get('corrections'):
+            rec['corrections'] = r['corrections']
+        if (rec['status'], rec['end_date']) != old:
+            changes.append((rec['name'], old, (rec['status'], rec['end_date'])))
     final = {'version': 1, 'generated': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'gcat_updated': doc.get('gcat_updated'), 'count': len(out),
              'sources': ['GCAT — Jonathan C. McDowell (CC BY 4.0)', 'JPL Horizons lookup API', 'NASA NSSDCA', 'Wikipedia (CC BY-SA)', 'agency pages'], 'missions': out}
     with open(OUT, 'w', encoding='utf-8') as f:
@@ -186,16 +232,20 @@ def main():
     print('wrote', OUT, os.path.getsize(OUT), 'bytes,', len(out), 'missions')
 
     # ---- 報告 ----
+    st = Counter(x['status'] for x in out)
+    sv = sum(1 for x in out if x['status_verified'])
+    changed_lines = [f'- {nm}: {o[0]} / {o[1]} → {n[0]} / {n[1]}' for nm, o, n in changes]
     st = Counter(x['status'] for x in out); cf = Counter(x['confidence'] for x in out)
     has_zh = sum(1 for x in out if x['name_zh']); has_naif = sum(1 for x in out if x['naif_id'] is not None)
     bodies = Counter(t['body'] for x in out for t in x['targets'])
     kinds = Counter(k for x in out for k in x['kinds'])
     L = ['# 任務清單(missions.json)報告', '', f'產生時間 {final["generated"]} · GCAT 資料 {doc.get("gcat_updated")}', '',
          f'- 任務數:**{len(out)}**(深空任務,以「一次發射」為單位;組件另列)', f'- 有網路研究結果:{sum(1 for x in out if x["launch_tag"] in research)} / {len(out)}',
-         f'- 狀態:' + '、'.join(f'{k} {v}' for k, v in st.most_common()), f'- 信心:' + '、'.join(f'{k} {v}' for k, v in cf.most_common()),
+         f'- 狀態:' + '、'.join(f'{k} {v}' for k, v in st.most_common()), f'- 第二輪查證:{len(r2)} 筆查了網頁,**{sv} 筆的狀態有「引文確實出現在頁面上」的證據**;第二輪改動 {len(changes)} 筆', f'- 信心:' + '、'.join(f'{k} {v}' for k, v in cf.most_common()),
          f'- 有可驗證來源網址的:{sum(1 for x in out if x["verified"])} / {len(out)}(其餘主要來自代理的背景知識 + Horizons 編號比對)',
          f'- 有中文名稱:{has_zh};有 NAIF 編號(可向 Horizons 要星曆):{has_naif}', '',
          '## 目標天體(前 15)', ''] + [f'- {b}: {n}' for b, n in bodies.most_common(15)] + ['', '## 任務類型', ''] + [f'- {k}: {n}' for k, n in kinds.most_common()]
+    L += ['', f'## 第二輪改動的任務({len(changes)})', ''] + changed_lines
     L += ['', f'## 需要人工複查({len(problems)} 項)', '']
     cat = {}
     for tag, nm, msg in problems:

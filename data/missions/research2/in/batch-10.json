@@ -1,0 +1,224 @@
+[
+ {
+  "launch_tag": "2014-076",
+  "name": "Hayabusa2",
+  "name_zh_current": "隼鳥2號",
+  "launch": "2014-12-03",
+  "agency": "JAXA",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "extended mission continuing",
+   "naif_id": -37,
+   "kinds": [
+    "sample-return",
+    "lander",
+    "rover"
+   ],
+   "targets": [
+    {
+     "body": "Ryugu",
+     "role": "sample-return"
+    },
+    {
+     "body": "Ryugu",
+     "role": "landing"
+    },
+    {
+     "body": "Ryugu",
+     "role": "rover"
+    },
+    {
+     "body": "2001 CC21",
+     "role": "flyby"
+    },
+    {
+     "body": "1998 KY26",
+     "role": "flyby"
+    }
+   ],
+   "summary_en": "Hayabusa2 studied asteroid Ryugu, deployed rovers and the MASCOT lander, and returned samples to Earth in Dec 2020; it is now on an extended mission to other asteroids including 1998 KY26."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Hayabusa2",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2014-076A",
+   "official": "https://www.hayabusa2.jaxa.jp/en/",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/%E9%9A%BC%E9%B8%9F2%E5%8F%B7"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Horizons -37 verified (pdes 2014-076K). Extended-mission flyby status (2001 CC21 / Torifune) not verified."
+ },
+ {
+  "launch_tag": "2015-007",
+  "name": "DSCOVR (Deep Space Climate Observatory)",
+  "name_zh_current": "深空氣候觀測衛星",
+  "launch": "2015-02-11",
+  "agency": "NOAA/NASA/USAF",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -78,
+   "kinds": [
+    "observatory",
+    "heliophysics"
+   ],
+   "targets": [
+    {
+     "body": "Sun–Earth L1",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "DSCOVR is a NOAA/NASA/US Air Force spacecraft at the Sun-Earth L1 point that monitors the solar wind for space-weather warnings and images the sunlit Earth with its EPIC camera."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Deep_Space_Climate_Observatory",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2015-007A",
+   "official": "https://www.nesdis.noaa.gov/current-satellite-missions/currently-flying/dscovr-deep-space-climate-observatory"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "NAIF -78 confirmed via Horizons. Operating status as of 2026 not re-verified; DSCOVR has had safe-mode events."
+ },
+ {
+  "launch_tag": "2015-011",
+  "name": "Magnetospheric Multiscale (MMS)",
+  "name_zh_current": "磁層多尺度任務",
+  "launch": "2015-03-13",
+  "agency": "NASA",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": null,
+   "kinds": [
+    "heliophysics"
+   ],
+   "targets": [
+    {
+     "body": "Earth",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Four identical spacecraft flying in tetrahedral formation to study magnetic reconnection in Earth's magnetosphere."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Magnetospheric_Multiscale_Mission",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2015-011A",
+   "official": "https://science.nasa.gov/mission/mms/"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Active as of knowledge cutoff; not live-verified; no Horizons entry found. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null."
+ },
+ {
+  "launch_tag": "2016-017",
+  "name": "ExoMars 2016 (Trace Gas Orbiter and Schiaparelli)",
+  "name_zh_current": "ExoMars 微量氣體任務軌道器",
+  "launch": "2016-03-14",
+  "agency": "ESA/Roscosmos",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -143,
+   "kinds": [
+    "orbiter",
+    "relay",
+    "lander"
+   ],
+   "targets": [
+    {
+     "body": "Mars",
+     "role": "orbit"
+    },
+    {
+     "body": "Mars",
+     "role": "landing"
+    }
+   ],
+   "summary_en": "ESA-Roscosmos mission whose Trace Gas Orbiter has studied Mars atmospheric trace gases and relayed rover data since October 2016; the Schiaparelli demonstrator lander crashed on arrival."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/ExoMars_Trace_Gas_Orbiter",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2016-017A"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Horizons -143 matches 2016-017A. Active status assumed from knowledge; not verified for late 2026. Schiaparelli crashed 19 Oct 2016. Chinese name not confirmed."
+ },
+ {
+  "launch_tag": "2016-055",
+  "name": "OSIRIS-REx",
+  "name_zh_current": null,
+  "launch": "2016-09-08",
+  "agency": "NASA",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating (extended mission as OSIRIS-APEX)",
+   "naif_id": -64,
+   "kinds": [
+    "sample-return",
+    "orbiter"
+   ],
+   "targets": [
+    {
+     "body": "Bennu",
+     "role": "sample-return"
+    },
+    {
+     "body": "Apophis",
+     "role": "observe"
+    }
+   ],
+   "summary_en": "OSIRIS-REx collected a sample from asteroid Bennu in 2020 and delivered it to Earth on 24 September 2023; the spacecraft was renamed OSIRIS-APEX and is heading to asteroid Apophis."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/OSIRIS-REx",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2016-055A",
+   "official": "https://science.nasa.gov/mission/osiris-rex/"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Horizons -64 confirmed (SRC is separate id -64090). Apophis rendezvous planned 2029; role 'observe' chosen. No established Taiwan Chinese name confirmed."
+ },
+ {
+  "launch_tag": "2018-017",
+  "name": "Tesla Roadster (Starman)",
+  "name_zh_current": "特斯拉Roadster（星人）",
+  "launch": "2018-02-06",
+  "agency": "SpaceX",
+  "current": {
+   "status": "unknown",
+   "end_date": null,
+   "end_reason": "inert payload, no operations; remains in heliocentric orbit",
+   "naif_id": -143205,
+   "kinds": [
+    "other"
+   ],
+   "targets": [
+    {
+     "body": "heliocentric",
+     "role": "heliocentric"
+    }
+   ],
+   "summary_en": "Elon Musk's personal Tesla Roadster with 'Starman' mannequin, the dummy payload of the first Falcon Heavy launch (6 February 2018), sent into a heliocentric orbit crossing Mars's orbit."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Elon_Musk%27s_Tesla_Roadster",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2018-017A"
+  },
+  "why_selected": [
+   "status unknown",
+   "no verifiable source URL yet"
+  ],
+  "previous_notes": "Horizons id -143205 confirmed (name 'SpaceX Roadster', pdes 2018-017A). Not an operating spacecraft; status chosen as unknown. zh name is informal."
+ }
+]

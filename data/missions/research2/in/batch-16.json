@@ -1,0 +1,79 @@
+[
+ {
+  "launch_tag": "2026-199",
+  "name": "Nancy Grace Roman Space Telescope",
+  "name_zh_current": "南希·格雷斯·羅曼太空望遠鏡",
+  "launch": "2026-08-30",
+  "agency": "NASA",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating (commissioning after launch)",
+   "naif_id": -211,
+   "kinds": [
+    "observatory"
+   ],
+   "targets": [
+    {
+     "body": "Sun–Earth L2",
+     "role": "observe"
+    }
+   ],
+   "summary_en": "The Nancy Grace Roman Space Telescope is a NASA infrared survey observatory that launched on a Falcon Heavy on 30 August 2026, bound for Sun–Earth L2. It will study dark energy, exoplanets and infrared astrophysics."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Nancy_Grace_Roman_Space_Telescope",
+   "official": "https://science.nasa.gov/mission/roman-space-telescope/"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "NAIF -211 confirmed via Horizons. Launch confirmed by NASA web results; arrival at L2 and current status not confirmed. zh name is the likely Taiwan transliteration, unverified."
+ },
+ {
+  "launch_tag": "2026-236",
+  "name": "MMX (Martian Moons eXploration)",
+  "name_zh_current": "火星衛星探測計畫",
+  "launch": "2026-10-19",
+  "agency": "JAXA",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating (en route to Mars)",
+   "naif_id": -239,
+   "kinds": [
+    "orbiter",
+    "lander",
+    "rover",
+    "sample-return"
+   ],
+   "targets": [
+    {
+     "body": "Mars",
+     "role": "orbit"
+    },
+    {
+     "body": "Phobos",
+     "role": "landing"
+    },
+    {
+     "body": "Phobos",
+     "role": "sample-return"
+    },
+    {
+     "body": "Deimos",
+     "role": "flyby"
+    }
+   ],
+   "summary_en": "JAXA mission launched on an H3 rocket on 19 October 2026 UTC (20 October JST) to land on Phobos, collect about 10 g of samples and return them to Earth around 2031, carrying the German-French Idefix rover."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Martian_Moons_eXploration",
+   "official": "https://www.mmx.jaxa.jp/en/"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Launch confirmed by web search of JAXA/DLR/space.com results (late Oct 2026). Horizons -239 matches 2026-236A. GCAT bodies empty; targets from mission plan. Chinese name is a literal rendering."
+ }
+]

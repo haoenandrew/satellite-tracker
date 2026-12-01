@@ -1,0 +1,229 @@
+[
+ {
+  "launch_tag": "2021-093",
+  "name": "Lucy",
+  "name_zh_current": "露西號",
+  "launch": "2021-10-16",
+  "agency": "NASA/GSFC/SwRI",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -49,
+   "kinds": [
+    "flyby"
+   ],
+   "targets": [
+    {
+     "body": "152830 Dinkinesh",
+     "role": "flyby"
+    },
+    {
+     "body": "52246 Donaldjohanson",
+     "role": "flyby"
+    },
+    {
+     "body": "3548 Eurybates",
+     "role": "flyby"
+    },
+    {
+     "body": "15094 Polymele",
+     "role": "flyby"
+    },
+    {
+     "body": "11351 Leucus",
+     "role": "flyby"
+    },
+    {
+     "body": "21900 Orus",
+     "role": "flyby"
+    },
+    {
+     "body": "617 Patroclus",
+     "role": "flyby"
+    }
+   ],
+   "summary_en": "NASA mission launched 16 Oct 2021 to visit a main-belt asteroid and several Jupiter Trojan asteroids, including the Patroclus-Menoetius binary, between 2023 and 2033."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Lucy_(spacecraft)",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2021-093A",
+   "official": "https://science.nasa.gov/mission/lucy/"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Target list and schedule from background knowledge; Horizons -49."
+ },
+ {
+  "launch_tag": "2021-130",
+  "name": "James Webb Space Telescope",
+  "name_zh_current": "詹姆斯·韋伯太空望遠鏡",
+  "launch": "2021-12-25",
+  "agency": "NASA/ESA/CSA",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -170,
+   "kinds": [
+    "observatory"
+   ],
+   "targets": [
+    {
+     "body": "Sun–Earth L2",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "JWST is a large infrared space telescope launched Dec 2021 and operating in orbit around Sun-Earth L2."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/James_Webb_Space_Telescope",
+   "wikipedia_zh": "https://zh.wikipedia.org/wiki/詹姆斯·韋伯太空望遠鏡",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2021-130A",
+   "official": "https://science.nasa.gov/webb/"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Horizons -170 verified."
+ },
+ {
+  "launch_tag": "2022-070",
+  "name": "CAPSTONE",
+  "name_zh_current": null,
+  "launch": "2022-06-28",
+  "agency": "Advanced Space / NASA",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating (not re-verified)",
+   "naif_id": -1176,
+   "kinds": [
+    "technology",
+    "orbiter"
+   ],
+   "targets": [
+    {
+     "body": "Moon",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "CAPSTONE is a 12U CubeSat that demonstrated the near-rectilinear halo orbit planned for NASA's Lunar Gateway, entering it on 13 November 2022. It continues to be operated as an extended mission."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/CAPSTONE"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "NAIF -1176 confirmed via Horizons. Current operating status in late 2026 not verified."
+ },
+ {
+  "launch_tag": "2022-094",
+  "name": "Danuri (KPLO)",
+  "name_zh_current": "達努里號",
+  "launch": "2022-08-04",
+  "agency": "KARI (South Korea)",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating (extended mission)",
+   "naif_id": -155,
+   "kinds": [
+    "orbiter"
+   ],
+   "targets": [
+    {
+     "body": "Moon",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "South Korea's first lunar orbiter, launched Aug 2022 on a ballistic lunar transfer and in lunar polar orbit since Dec 2022."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Danuri",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2022-094A"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Active as of knowledge cutoff; GCAT 'Sun-Earth L1' is the transfer path. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null."
+ },
+ {
+  "launch_tag": "2022-156",
+  "name": "Artemis I",
+  "name_zh_current": "阿提米絲1號",
+  "launch": "2022-11-16",
+  "agency": "NASA",
+  "current": {
+   "status": "ended",
+   "end_date": "2022-12-11",
+   "end_reason": "mission completed; Orion splashed down in the Pacific",
+   "naif_id": -1023,
+   "kinds": [
+    "technology"
+   ],
+   "targets": [
+    {
+     "body": "Moon",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Artemis I was the uncrewed first flight of the SLS rocket and Orion spacecraft, which flew a distant retrograde orbit around the Moon. Orion splashed down on 11 December 2022; the launch also deployed ten CubeSat secondary payloads."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Artemis_I",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2022-156A",
+   "official": "https://www.nasa.gov/mission/artemis-i/"
+  },
+  "why_selected": [
+   "NAIF id conflict / loose match"
+  ],
+  "previous_notes": "NAIF -1023 confirmed via Horizons. GCAT groups the cubesats (Lunar IceCube, OMOTENASHI, EQUULEUS, BioSentinel, NEA Scout etc.) under this launch; they may deserve separate entries."
+ },
+ {
+  "launch_tag": "2023-053",
+  "name": "JUICE",
+  "name_zh_current": "木星冰月探測器",
+  "launch": "2023-04-14",
+  "agency": "ESA",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating (cruise to Jupiter; arrival planned 2031)",
+   "naif_id": -28,
+   "kinds": [
+    "orbiter",
+    "flyby"
+   ],
+   "targets": [
+    {
+     "body": "Jupiter",
+     "role": "orbit"
+    },
+    {
+     "body": "Ganymede",
+     "role": "orbit"
+    },
+    {
+     "body": "Europa",
+     "role": "flyby"
+    },
+    {
+     "body": "Callisto",
+     "role": "flyby"
+    }
+   ],
+   "summary_en": "JUICE is ESA's mission to study Jupiter and its icy moons Ganymede, Callisto and Europa; it is in cruise with Jupiter arrival planned for July 2031."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Jupiter_Icy_Moons_Explorer",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2023-053A"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Horizons -28 confirmed. Chinese name is a descriptive rendering, not verified as official. GCAT bodies Moon and Venus are cruise gravity-assist flybys (2024, 2025)."
+ }
+]

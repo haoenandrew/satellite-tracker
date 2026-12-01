@@ -1,0 +1,96 @@
+[
+ {
+  "launch_tag": "2018-038",
+  "status": "active",
+  "status_source_date": "2025-09",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": "凌日系外行星巡天衛星",
+  "launch_date_check": "matches",
+  "naif_id": -95,
+  "corrections": [],
+  "evidence": [
+   {"claim": "status", "url": "https://science.nasa.gov/mission/tess/", "quote": "completed its two-year primary mission and continues its search for new worlds."},
+   {"claim": "launch", "url": "https://science.nasa.gov/mission/tess/", "quote": "April 18, 2018"},
+   {"claim": "name_zh", "url": "https://zh.wikipedia.org/wiki/凌日系外行星巡天衛星", "quote": "凌日系外行星巡天衛星（英語：Transiting Exoplanet Survey Satellite，縮寫簡稱TESS"}
+  ],
+  "confidence": "medium"
+ },
+ {
+  "launch_tag": "2018-042",
+  "status": "ended",
+  "status_source_date": "2022-12",
+  "end_date": "2022-12-21",
+  "end_reason": "mission declared ended after dust-covered solar panels",
+  "name_zh": "洞察號",
+  "launch_date_check": "matches",
+  "naif_id": -189,
+  "corrections": [],
+  "evidence": [
+   {"claim": "end_date", "url": "https://en.wikipedia.org/wiki/InSight", "quote": "the end of the mission being declared on 21 December 2022"},
+   {"claim": "status", "url": "https://en.wikipedia.org/wiki/InSight", "quote": "the end of the mission being declared on 21 December 2022"},
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/InSight", "quote": "The mission launched on 5 May 2018 at 11:05:01 UTC"},
+   {"claim": "name_zh", "url": "https://zh.wikipedia.org/wiki/洞察號", "quote": "洞察號（英語：InSight），名稱來自全名「運用地震調查、測地學與熱傳導對火星內部進行探測」"}
+  ],
+  "confidence": "high"
+ },
+ {
+  "launch_tag": "2018-045",
+  "status": "unknown",
+  "status_source_date": "2026",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": "鵲橋號",
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": ["Active status not confirmed by a dated 2025/2026 operating statement; Wikipedia infobox only shows mission in progress."],
+  "evidence": [],
+  "confidence": "low"
+ },
+ {
+  "launch_tag": "2018-065",
+  "status": "active",
+  "status_source_date": "2026-09-10",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": "帕克太陽探測器",
+  "launch_date_check": "matches",
+  "naif_id": -96,
+  "corrections": [],
+  "evidence": [
+   {"claim": "status", "url": "https://science.nasa.gov/blogs/parker-solar-probe/2026/09/10/after-latest-swing-past-sun-nasas-parker-solar-probe-checks-in/", "quote": "The spacecraft transmitted a beacon tone indicating that its systems were operating normally on Sept. 7."},
+   {"claim": "status", "url": "https://science.nasa.gov/blogs/parker-solar-probe/2026/09/10/after-latest-swing-past-sun-nasas-parker-solar-probe-checks-in/", "quote": "The Parker Solar Probe mission has been extended into 2029 as a result of the 2026 Heliophysics Senior Review."},
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Parker_Solar_Probe", "quote": "The Parker Solar Probe was launched on August 12, 2018, at 07:31 UTC."}
+  ],
+  "confidence": "high"
+ },
+ {
+  "launch_tag": "2018-080",
+  "status": "active",
+  "status_source_date": "2026-11-23",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": "貝比科倫坡號",
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": ["Mercury orbit insertion has occurred (21 Nov 2026), not just planned; summary should say orbiters are in Mercury orbit, separation planned 9-10 Dec 2026, science from April 2027."],
+  "evidence": [
+   {"claim": "status", "url": "https://www.esa.int/Science_Exploration/Space_Science/BepiColombo/Latest_updates_BepiColombo_s_arrival_at_Mercury", "quote": "On 21 November, starting at 18:24 UTC, BepiColombo entered orbit around Mercury"},
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/BepiColombo", "quote": "The two orbiters were successfully launched together on 20 October 2018."}
+  ],
+  "confidence": "high"
+ },
+ {
+  "launch_tag": "2018-103",
+  "status": "unknown",
+  "status_source_date": "2024-03",
+  "end_date": null,
+  "end_reason": null,
+  "name_zh": "嫦娥四號",
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": ["No dated 2025/2026 source confirms the lander or Yutu-2 is still operating; Planetary Society notes Yutu-2 has not appeared to move since March 2024."],
+  "evidence": [],
+  "confidence": "low"
+ }
+]

@@ -1,0 +1,215 @@
+[
+ {
+  "launch_tag": "2019-040",
+  "name": "Spektr-RG",
+  "name_zh_current": "光譜-RG",
+  "launch": "2019-07-13",
+  "agency": "Roscosmos/IKI with DLR (Germany)",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating (ART-XC; eROSITA in safe mode since 2022)",
+   "naif_id": null,
+   "kinds": [
+    "observatory"
+   ],
+   "targets": [
+    {
+     "body": "Sun–Earth L2",
+     "role": "observe"
+    }
+   ],
+   "summary_en": "Russian-German X-ray observatory at Sun-Earth L2 carrying eROSITA and ART-XC to survey the whole sky."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Spektr-RG",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2019-040A"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "eROSITA paused Feb 2022; ART-XC continues; status from memory. Facts largely from background knowledge cross-checked against GCAT/Wikipedia infobox in input; only Horizons lookup (and searches for items marked) fetched live; zh Wikipedia link not verified so left null."
+ },
+ {
+  "launch_tag": "2019-042",
+  "name": "Chandrayaan-2",
+  "name_zh_current": "月船2號",
+  "launch": "2019-07-22",
+  "agency": "ISRO",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "orbiter still operating; Vikram lander crashed 2019-09-06",
+   "naif_id": -152,
+   "kinds": [
+    "orbiter",
+    "lander",
+    "rover"
+   ],
+   "targets": [
+    {
+     "body": "Moon",
+     "role": "orbit"
+    },
+    {
+     "body": "Moon",
+     "role": "impact"
+    }
+   ],
+   "summary_en": "Chandrayaan-2 was India's second lunar mission, with an orbiter, the Vikram lander and the Pragyan rover. The lander lost control during its September 2019 descent and crashed, while the orbiter continues to operate around the Moon."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Chandrayaan-2",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2019-042A",
+   "official": "https://www.isro.gov.in/Chandrayaan2.html"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "NAIF -152 (orbiter; lander is -153) confirmed via Horizons. Orbiter status based on background knowledge, not re-checked for 2026. Landing role recorded as impact because it crashed."
+ },
+ {
+  "launch_tag": "2020-010",
+  "name": "Solar Orbiter",
+  "name_zh_current": "太陽軌道器",
+  "launch": "2020-02-10",
+  "agency": "ESA/NASA",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -144,
+   "kinds": [
+    "heliophysics"
+   ],
+   "targets": [
+    {
+     "body": "Sun",
+     "role": "observe"
+    },
+    {
+     "body": "Venus",
+     "role": "flyby"
+    }
+   ],
+   "summary_en": "ESA-led solar mission using Venus gravity assists to move into progressively closer and more inclined orbits for imaging the Sun's polar regions and sampling the inner heliosphere."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Solar_Orbiter",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2020-010A"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Horizons -144 matches 2020-010A. Active status assumed (extended mission); not verified for late 2026. GCAT bodies=Venus reflects assist flybys only. Chinese name is a literal rendering."
+ },
+ {
+  "launch_tag": "2020-047",
+  "name": "Hope (Emirates Mars Mission)",
+  "name_zh_current": "希望號",
+  "launch": "2020-07-19",
+  "agency": "UAE Space Agency / MBRSC",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -62,
+   "kinds": [
+    "orbiter"
+   ],
+   "targets": [
+    {
+     "body": "Mars",
+     "role": "orbit"
+    }
+   ],
+   "summary_en": "Hope is the United Arab Emirates' Mars orbiter, which entered orbit on 9 February 2021 to study the Martian atmosphere and weather."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Emirates_Mars_Mission",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2020-047A"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Horizons id -62 confirmed (pdes 2020-047A, 'EMM')."
+ },
+ {
+  "launch_tag": "2020-049",
+  "name": "Tianwen-1",
+  "name_zh_current": "天問一號",
+  "launch": "2020-07-23",
+  "agency": "CNSA",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating (orbiter); Zhurong rover dormant since May 2022",
+   "naif_id": -9901491,
+   "kinds": [
+    "orbiter",
+    "lander",
+    "rover"
+   ],
+   "targets": [
+    {
+     "body": "Mars",
+     "role": "orbit"
+    },
+    {
+     "body": "Mars",
+     "role": "landing"
+    },
+    {
+     "body": "Mars",
+     "role": "rover"
+    }
+   ],
+   "summary_en": "China's first Mars mission, comprising an orbiter, lander and the Zhurong rover; it landed in Utopia Planitia on 14 May 2021 and the orbiter continues operations."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Tianwen-1",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2020-049A"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)",
+   "no verifiable source URL yet"
+  ],
+  "previous_notes": "Horizons id -9901491 confirmed. Orbiter status 'active' from memory as of knowledge; not re-verified. Zhurong has a separate component in GCAT."
+ },
+ {
+  "launch_tag": "2020-052",
+  "name": "Perseverance",
+  "name_zh_current": "毅力號",
+  "launch": "2020-07-30",
+  "agency": "NASA/JPL",
+  "current": {
+   "status": "active",
+   "end_date": null,
+   "end_reason": "still operating",
+   "naif_id": -168,
+   "kinds": [
+    "rover"
+   ],
+   "targets": [
+    {
+     "body": "Mars",
+     "role": "landing"
+    },
+    {
+     "body": "Mars",
+     "role": "rover"
+    }
+   ],
+   "summary_en": "NASA Mars rover that landed in Jezero crater on 18 February 2021, searching for signs of ancient life and caching samples; it carried the Ingenuity helicopter."
+  },
+  "known_links": {
+   "wikipedia_en": "https://en.wikipedia.org/wiki/Perseverance_(rover)",
+   "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2020-052A",
+   "official": "https://mars.nasa.gov/mars2020/"
+  },
+  "why_selected": [
+   "status=active (must confirm still operating as of 2026-12-02)"
+  ],
+  "previous_notes": "Horizons -168 verified (shared with Ingenuity). Ingenuity flew its last flight in January 2024 and was retired. Status 'active' from memory as of 2026."
+ }
+]

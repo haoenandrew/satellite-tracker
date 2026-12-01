@@ -1,0 +1,101 @@
+[
+ {
+  "launch_tag": "1983-020",
+  "status": "ended",
+  "status_source_date": "2025",
+  "end_date": "1991-03-23",
+  "end_reason": "end of operation of the observatory",
+  "name_zh": null,
+  "launch_date_check": "matches",
+  "naif_id": -113901,
+  "corrections": ["End date is 1991-03-23, not 1989; it operated about eight years, not six."],
+  "evidence": [
+   {"claim": "end_date", "url": "https://en.wikipedia.org/wiki/Astron_(spacecraft)", "quote": "Operation of the observatory ended on 23 March 1991."},
+   {"claim": "status", "url": "https://zh.wikipedia.org/wiki/Astron_%28%E8%A1%9B%E6%98%9F%29", "quote": "Astron於 1991 年 3 月 23 日結束營運。"},
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Astron_(spacecraft)", "quote": "Astron was a Soviet space telescope launched on 23 March 1983 at 12:45:06 UTC, using the Proton-K rocket."}
+  ],
+  "confidence": "high"
+ },
+ {
+  "launch_tag": "1983-054",
+  "status": "ended",
+  "status_source_date": "2025",
+  "end_date": "1985-06-13",
+  "end_reason": "last data received from spacecraft",
+  "name_zh": "金星16號",
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": ["Last data were received 1985-06-13, not 1984-07; Venera 16 has its own Wikipedia article (Venera_16)."],
+  "evidence": [
+   {"claim": "end_date", "url": "https://en.wikipedia.org/wiki/Venera_16", "quote": "The latest data from the spacecraft were received on June 13, 1985"},
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Venera_16", "quote": "Venera 16 was launched on June 7, 1983, at 02:32:00 UTC"}
+  ],
+  "confidence": "medium"
+ },
+ {
+  "launch_tag": "1983-067",
+  "status": "ended",
+  "status_source_date": "2025",
+  "end_date": "1984-02",
+  "end_reason": "mission lifetime ended (Relikt-1 experiment finished)",
+  "name_zh": null,
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": ["The CMB experiment on Prognoz 9 was Relikt-1; Relikt-2 was never flown.", "Mission lifetime was 2 Jul 1983 to Feb 1984 (HEASARC)."],
+  "evidence": [
+   {"claim": "end_date", "url": "https://heasarc.gsfc.nasa.gov/docs/heasarc/missions/prognoz9.html", "quote": "2 Jul 1983–Feb 1984"},
+   {"claim": "status", "url": "https://heasarc.gsfc.nasa.gov/docs/heasarc/missions/prognoz9.html", "quote": "Prognoz 9 was launched 1 July 1983 into a highly eccentric orbit"},
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Prognoz_9", "quote": "Prognoz 9 was launched from the Baikonur Cosmodrome on 1 July 1983, using a Molniya-M / 8K78M-SOL carrier rocket."}
+  ],
+  "confidence": "medium"
+ },
+ {
+  "launch_tag": "1985-033",
+  "status": "ended",
+  "status_source_date": "2025",
+  "end_date": "1994-01-12",
+  "end_reason": "orbit decayed / reentered (operations end date not found)",
+  "name_zh": null,
+  "launch_date_check": "matches",
+  "naif_id": null,
+  "corrections": ["End of science operations not found; January 1994 is orbital decay."],
+  "evidence": [
+   {"claim": "end_date", "url": "https://imagine.gsfc.nasa.gov/science/toolbox/missions/prognoz.html", "quote": "January 1994 (orbit of last satellite, Prognoz 10 decays)"},
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Prognoz_programme", "quote": "26 April 1985, 05:48"}
+  ],
+  "confidence": "medium"
+ },
+ {
+  "launch_tag": "1994-071",
+  "status": "active",
+  "status_source_date": "2025-11",
+  "end_date": null,
+  "end_reason": "still operating",
+  "name_zh": null,
+  "launch_date_check": "matches",
+  "naif_id": -8,
+  "corrections": [],
+  "evidence": [
+   {"claim": "status", "url": "https://wind.nasa.gov/", "quote": "Wind turned 31 on November 1, 2025."},
+   {"claim": "status", "url": "https://wind.nasa.gov/", "quote": "approved for continuation through FY26"},
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Wind_(spacecraft)", "quote": "It was launched on 1 November 1994, at 09:31:00 UTC"}
+  ],
+  "confidence": "high"
+ },
+ {
+  "launch_tag": "1995-039",
+  "status": "ended",
+  "status_source_date": "2002",
+  "end_date": "2000-10-16",
+  "end_reason": "reentered atmosphere (observing span ended)",
+  "name_zh": null,
+  "launch_date_check": "differs: Wikipedia says August 3, 1995 (UTC); Max Planck says 2 August 1995",
+  "naif_id": null,
+  "corrections": ["Launch date is 3 Aug 1995 per Wikipedia (2 Aug per MPS); reentry October 2000 is supported."],
+  "evidence": [
+   {"claim": "end_date", "url": "https://opac.geologie.ac.at/ais312/dokumente/copernicus.org/angeo-20-289-2002.pdf", "quote": "up to October 2000, when the satellite re-entered into the Earth's atmosphere"},
+   {"claim": "launch", "url": "https://en.wikipedia.org/wiki/Interball", "quote": "The first pair was launched August 3, 1995 and was called the Tail Probe (Interball-1 and Magion-4)."}
+  ],
+  "confidence": "medium"
+ }
+]
