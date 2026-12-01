@@ -157,7 +157,7 @@ function starShellKey(s) {
   return (s._shell = String(Math.round(s.rec.inclo / D2R)));
 }
 const median = (a) => { const b = a.slice().sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
-function drawSimpleBars(cv, labels, vals, fmtTick) {
+function drawSimpleBars(cv, labels, vals, fmtTick, tip) {
   if (!cv) return;
   const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 300, H = cv.clientHeight || 130;
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
@@ -173,7 +173,7 @@ function drawSimpleBars(cv, labels, vals, fmtTick) {
   g.fillStyle = th.text; g.textAlign = 'center'; g.textBaseline = 'top';
   const every = Math.ceil(n / 8);
   labels.forEach((l, i) => { if (i % every === 0) g.fillText(l, pl + (i + 0.5) * bw, pt + ih + 3); });
-  cv.onmousemove = (e) => { const i = Math.floor((e.clientX - cv.getBoundingClientRect().left - pl) / bw); cv.title = i >= 0 && i < n ? `${labels[i]}: ${(+vals[i].toFixed(1))}` : ''; };
+  chartHover(cv, { pl, bw, n, pt, ih }, (k) => ({ title: (tip && tip.title ? tip.title(k) : String(labels[k])), rows: [{ color: th.bar, label: (tip && tip.label) || L('數量', 'Count'), value: String(+vals[k].toFixed(1)) }] }));
 }
 function renderStar() {
   const el = $('#starBody');
@@ -202,7 +202,7 @@ function renderStar() {
   // 軌道面:升交點赤經直方圖(只算目前選的殼層,沒選就全部)
   const bins = new Array(36).fill(0);
   all.filter((s) => !filters.starShell || starShellKey(s) === filters.starShell).forEach((s) => { bins[Math.floor((((s.rec.nodeo / D2R) % 360) + 360) % 360 / 10) % 36]++; });
-  drawSimpleBars($('#starPl'), bins.map((_, i) => String(i * 10)), bins);
+  drawSimpleBars($('#starPl'), bins.map((_, i) => String(i * 10)), bins, null, { title: (k) => L(`升交點赤經 ${k * 10}°–${k * 10 + 10}°`, `RAAN ${k * 10}°–${k * 10 + 10}°`), label: L('衛星數', 'Satellites') });
   // 覆蓋:各緯度平均同時可見顆數
   const sats = shown.filter((s) => s.ok), lats = [], vals = [];
   const sinMin = Math.sin(25 * D2R);
@@ -218,7 +218,7 @@ function renderStar() {
     }
     lats.push(String(lat)); vals.push(sum / 12);
   }
-  drawSimpleBars($('#starCov'), lats, vals, (v) => String(Math.round(v)));
+  drawSimpleBars($('#starCov'), lats, vals, (v) => String(Math.round(v)), { title: (k) => L(`緯度 ${lats[k]}°`, `Latitude ${lats[k]}°`), label: L('平均同時可見', 'Avg. in view') });
 }
 
 /* ================= E6:台灣專區 ================= */

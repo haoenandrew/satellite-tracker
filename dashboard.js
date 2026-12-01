@@ -34,10 +34,69 @@ async function loadDashData() {
   if (!PC.stats) PC.stats = await loadData('launch_stats');
 }
 
+
+/* ================= 圖表提示框(滑鼠移上去的卡片 + 該欄的底色高亮) ================= */
+let _tip = null, _tipSrc = '';
+function showTip(x, y, info, src) {
+  if (!_tip) { _tip = document.createElement('div'); _tip.id = 'ctip'; document.body.appendChild(_tip); }
+  _tipSrc = src || 'chart';
+  _tip.innerHTML = `<div class="tt">${esc(info.title)}</div>` + info.rows.map((r) => `<div class="tr"><i style="background:${r.color}"></i><span>${esc(r.label)}</span><b>${esc(r.value)}</b></div>`).join('');
+  _tip.style.display = 'block';
+  const w = _tip.offsetWidth, h = _tip.offsetHeight;
+  let left = x + 16, top = y - h / 2;
+  if (left + w > window.innerWidth - 8) left = x - w - 16;
+  top = Math.max(8, Math.min(top, window.innerHeight - h - 8));
+  _tip.style.left = left + 'px'; _tip.style.top = top + 'px';
+}
+function hideTip() { if (_tip) _tip.style.display = 'none'; _tipSrc = ''; }
+// 讓長條圖(canvas)有高亮底色與提示卡。geo:{pl,bw,n,pt,ih}(CSS 像素);info(i) → {title, rows:[{color,label,value}]}
+function chartHover(cv, geo, info) {
+  let wrap = cv.parentNode;
+  if (!wrap.classList.contains('cwrap')) {
+    const cs = getComputedStyle(cv), w = document.createElement('div');
+    w.className = 'cwrap'; w.style.background = cs.backgroundColor; w.style.margin = cs.margin; w.style.borderRadius = cs.borderRadius;
+    cv.parentNode.insertBefore(w, cv); w.appendChild(cv); cv.style.background = 'transparent'; cv.style.margin = '0'; wrap = w;
+  }
+  let band = wrap.querySelector('.chl');
+  if (!band) { band = document.createElement('div'); band.className = 'chl'; wrap.insertBefore(band, cv); }
+  band.style.display = 'none';
+  cv.title = '';
+  cv.onmousemove = (e) => {
+    const r = cv.getBoundingClientRect(), i = Math.floor((e.clientX - r.left - geo.pl) / geo.bw);
+    const d = i >= 0 && i < geo.n ? info(i) : null;
+    if (!d) { band.style.display = 'none'; hideTip(); return; }
+    band.style.cssText = `display:block;left:${geo.pl + i * geo.bw}px;width:${geo.bw}px;top:${geo.pt}px;height:${geo.ih}px`;
+    showTip(e.clientX, e.clientY, d);
+  };
+  cv.onmouseleave = () => { band.style.display = 'none'; hideTip(); };
+}
+// 沒有座標軸的圖(甜甜圈):依角度找出滑到哪一塊
+function donutHover(cv, parts) {
+  const tot = parts.reduce((a, p) => a + p.value, 0) || 1;
+  cv.title = '';
+  cv.onmousemove = (e) => {
+    const r = cv.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2, rad = Math.hypot(dx, dy), R = Math.min(r.width, r.height) / 2 - 8;
+    if (rad > R || rad < R * 0.64) { hideTip(); return; }
+    let a = Math.atan2(dy, dx) + Math.PI / 2; if (a < 0) a += Math.PI * 2;
+    let acc = 0;
+    for (const p of parts) {
+      acc += (p.value / tot) * Math.PI * 2;
+      if (a <= acc) { showTip(e.clientX, e.clientY, { title: p.label, rows: [{ color: p.color, label: L('數量', 'Count'), value: fmt(p.value) }, { color: p.color, label: L('占比', 'Share'), value: ((p.value / tot) * 100).toFixed(1) + '%' }] }); return; }
+    }
+  };
+  cv.onmouseleave = hideTip;
+}
+// 橫條清單(HTML):帶 data-tt 的元素滑過時顯示提示卡
+document.addEventListener('mousemove', (e) => {
+  const el = e.target.closest ? e.target.closest('[data-tt]') : null;
+  if (el) showTip(e.clientX, e.clientY, { title: el.dataset.tt, rows: [{ color: el.dataset.tc || 'var(--acc)', label: el.dataset.tl, value: el.dataset.tv }] }, 'dom');
+  else if (_tipSrc === 'dom') hideTip();
+});
+
 /* ================= 小圖表工具 ================= */
 function hbars(rows) {
   const max = Math.max(1e-9, ...rows.map((r) => r.value));
-  return `<div class="hbs">${rows.map((r) => `<div class="hb"><span class="l" title="${esc(r.label)}">${esc(r.label)}</span><span class="b"><i style="width:${Math.max(1, (r.value / max) * 100).toFixed(1)}%;background:${r.color || 'var(--acc)'}"></i></span><span class="v">${esc(r.text ?? fmt(r.value))}</span></div>`).join('')}</div>`;
+  return `<div class="hbs">${rows.map((r) => `<div class="hb" data-tt="${esc(r.label)}" data-tl="${esc(r.tl || L('數量', 'Count'))}" data-tv="${esc(r.text ?? fmt(r.value))}" data-tc="${esc(r.color || 'var(--acc)')}"><span class="l">${esc(r.label)}</span><span class="b"><i style="width:${Math.max(1, (r.value / max) * 100).toFixed(1)}%;background:${r.color || 'var(--acc)'}"></i></span><span class="v">${esc(r.text ?? fmt(r.value))}</span></div>`).join('')}</div>`;
 }
 function setupCanvas(cv) {
   const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 360, H = cv.clientHeight || 200;
@@ -62,7 +121,7 @@ function drawStack(cv, labels, series, colors, names, xl) {
   g.fillStyle = th.text; g.textAlign = 'center'; g.textBaseline = 'top';
   let lastX = -99;
   for (let i = 0; i < n; i++) { const s = xl(i); if (s) { const x = pl + (i + 0.5) * bw; if (x - lastX > 38) { g.fillText(s, x, pt + ih + 6); lastX = x; } } }
-  cv.onmousemove = (e) => { const i = Math.floor((e.clientX - cv.getBoundingClientRect().left - pl) / bw); cv.title = i >= 0 && i < n ? `${labels[i]}\n` + series.map((s, k) => `${names[k]}: ${fmt(s[i] || 0)}`).join('\n') : ''; };
+  chartHover(cv, { pl, bw, n, pt, ih }, (k) => ({ title: String(labels[k]), rows: series.map((sr, q) => ({ color: colors[q], label: names[q], value: fmt(sr[k] || 0) })) }));
 }
 function drawDonut(cv, parts, center) {
   if (!cv) return;
@@ -71,6 +130,7 @@ function drawDonut(cv, parts, center) {
   parts.forEach((p) => { const a1 = a0 + (p.value / tot) * Math.PI * 2; g.beginPath(); g.arc(cx, cy, r, a0, a1); g.arc(cx, cy, r * 0.64, a1, a0, true); g.closePath(); g.fillStyle = p.color; g.fill(); a0 = a1; });
   g.fillStyle = th.fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 26px Inter,"Noto Sans TC",sans-serif'; g.fillText(center.big, cx, cy - 8);
   g.fillStyle = th.text; g.font = '12.5px Inter,"Noto Sans TC",sans-serif'; g.fillText(center.small, cx, cy + 16);
+  donutHover(cv, parts);
 }
 const legend = (parts) => `<div class="dlg">${parts.map((p) => `<span><i style="background:${p.color}"></i>${esc(p.label)} <b>${fmt(p.value)}</b></span>`).join('')}</div>`;
 const kpi = (label, value, sub, cls = '') => `<div class="kpi ${cls}"><small>${esc(label)}</small><b>${value}</b><i>${sub || ''}</i></div>`;
@@ -245,7 +305,7 @@ function dashDraw() {
     rows.forEach((r, i) => { const k = +r.Kp, h = (k / 9) * ih; g.fillStyle = k >= 5 ? '#ef5350' : k >= 4 ? '#f5a524' : '#3ecf8e'; g.fillRect(pl + i * bw + 0.5, pt + ih - Math.max(h, 1), Math.max(1, bw - 1.5), Math.max(h, 1)); });
     g.fillStyle = th.text; g.textAlign = 'center'; g.textBaseline = 'top';
     rows.forEach((r, i) => { if (r.time_tag.slice(11, 13) === '00' && i % 2 === 0) g.fillText(r.time_tag.slice(5, 10), pl + (i + 0.5) * bw, pt + ih + 6); });
-    cv.onmousemove = (e) => { const i = Math.floor((e.clientX - cv.getBoundingClientRect().left - pl) / bw); cv.title = i >= 0 && i < n ? `${rows[i].time_tag.replace('T', ' ')} UTC: Kp ${(+rows[i].Kp).toFixed(1)}` : ''; };
+    chartHover(cv, { pl, bw, n, pt, ih }, (k) => { const v = +rows[k].Kp; return { title: rows[k].time_tag.replace('T', ' ') + ' UTC', rows: [{ color: v >= 5 ? '#ef5350' : v >= 4 ? '#f5a524' : '#3ecf8e', label: 'Kp', value: v.toFixed(2) + ' · ' + kpText(v) }] }; });
   }
   $$('#dash .dt tr[data-l]').forEach((tr) => (tr.onclick = () => { const l = launchById[tr.dataset.l]; if (l) { closeDash(); if (l._site) flyToSite(l._site, true); showLaunchPanel(l); } }));
   $('#dBack').onclick = closeDash;

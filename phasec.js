@@ -210,10 +210,7 @@ function drawBars(cv, series, y0, y1) {
   g.globalAlpha = 1; g.fillStyle = th.text; g.textAlign = 'center'; g.textBaseline = 'top';
   const every = n > 45 ? 10 : n > 20 ? 5 : 2;
   for (let y = y0; y <= y1; y++) if (y % every === 0) g.fillText(String(y), pl + (y - y0 + 0.5) * bw, pt + ih + 3);
-  cv.onmousemove = (e) => {
-    const x = e.clientX - cv.getBoundingClientRect().left, i = Math.floor((x - pl) / bw);
-    cv.title = i >= 0 && i < n ? `${y0 + i}: ${vals[i]}` : '';
-  };
+  chartHover(cv, { pl, bw, n, pt, ih }, (k) => ({ title: String(y0 + k) + (y0 + k === cur ? L('(進行中)', ' (in progress)') : ''), rows: [{ color: th.bar, label: L('入軌發射', 'Orbital launches'), value: fmt(vals[k]) }] }));
 }
 function sumSeries(list) {
   const out = {};
