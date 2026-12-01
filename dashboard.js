@@ -1,75 +1,118 @@
 /* 數據儀表板:點標題旁的 📊 打開,整個畫面換成圖表頁(地球與衛星追蹤畫面暫停並隱藏),Esc 或「回到地球」關閉。
  * 資料:data/catalog_stats.json(整個 SATCAT 目錄的統計)、launch_stats.json、launches.json、astronauts.json、
  *      以及 gpdata 分支的相撞預警、台灣衛星,和 NOAA Kp 指數。全部來自已經載入的資料,不另外打 API。
+ * 另外這個檔案也負責淺色 / 深色主題(◐ 按鈕)與圖表配色。
  */
 'use strict';
 
-const DB = { open: false, el: null, cat: null, timer: null, yearSel: 'all', yearRange: 40 };
+const DB = { open: false, el: null, cat: null, timer: null, yearSel: 'all', yearRange: 40, spy: null };
 const L = (zh, en) => (lang === 'zh' ? zh : en);
 const fmt = (n) => (n == null || isNaN(n) ? '–' : Number(n).toLocaleString(locale()));
-const TYPE_ZH = { PAY: '酬載(衛星)', 'R/B': '火箭本體', DEB: '碎片', UNK: '未知' };
+const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 const CENTER_NAME = {
   SU: ['繞太陽(行星際)', 'Sun (interplanetary)'], MO: ['繞月球', 'Moon'], EM: ['地月系統', 'Earth–Moon system'], MA: ['繞火星', 'Mars'], VE: ['繞金星', 'Venus'],
   EL1: ['日地 L1 點', 'Sun–Earth L1'], EL2: ['日地 L2 點', 'Sun–Earth L2'], SS: ['逃出太陽系軌道', 'Solar-system escape'], JU: ['繞木星', 'Jupiter'], ME: ['繞水星', 'Mercury'],
 };
+
+/* ================= 主題(深色 / 淺色) ================= */
+function chartTheme() {
+  const cs = getComputedStyle(document.documentElement), g = (n) => cs.getPropertyValue(n).trim();
+  return { text: g('--chart-text'), grid: g('--chart-grid'), bar: g('--chart-bar'), bar2: g('--chart-bar2'), fg: g('--fg') };
+}
+function toggleTheme() {
+  const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', next);
+  try { localStorage.setItem('theme', next); } catch {}
+  // 用 canvas 畫的圖要重畫
+  try { renderStats(); } catch {}
+  try { renderStar(); } catch {}
+  if (DB.open && DB.cat) renderDash(true);
+}
 
 async function loadDashData() {
   if (!DB.cat) DB.cat = await loadData('catalog_stats');
   if (!PC.stats) PC.stats = await loadData('launch_stats');
 }
 
-/* ---------- 小圖表工具 ---------- */
-function hbars(rows, opt = {}) {
+/* ================= 小圖表工具 ================= */
+function hbars(rows) {
   const max = Math.max(1e-9, ...rows.map((r) => r.value));
   return `<div class="hbs">${rows.map((r) => `<div class="hb"><span class="l" title="${esc(r.label)}">${esc(r.label)}</span><span class="b"><i style="width:${Math.max(1, (r.value / max) * 100).toFixed(1)}%;background:${r.color || 'var(--acc)'}"></i></span><span class="v">${esc(r.text ?? fmt(r.value))}</span></div>`).join('')}</div>`;
 }
 function setupCanvas(cv) {
-  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 360, H = cv.clientHeight || 190;
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 360, H = cv.clientHeight || 200;
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   const g = cv.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
   return { g, W, H };
 }
 function drawStack(cv, labels, series, colors, names, xl) {
   if (!cv) return;
-  const { g, W, H } = setupCanvas(cv), n = labels.length;
+  const th = chartTheme(), { g, W, H } = setupCanvas(cv), n = labels.length;
   const tot = labels.map((_, i) => series.reduce((a, s) => a + (s[i] || 0), 0));
   const max = Math.max(1, ...tot), step = niceStep(max / 4), top = Math.ceil(max / step) * step;
-  const pl = 42, pb = 20, pt = 8, pr = 6, iw = W - pl - pr, ih = H - pt - pb, bw = iw / n;
-  g.font = '11px sans-serif'; g.textBaseline = 'middle'; g.fillStyle = '#8fa0c0'; g.strokeStyle = 'rgba(255,255,255,.08)';
+  const pl = 46, pb = 22, pt = 10, pr = 6, iw = W - pl - pr, ih = H - pt - pb, bw = iw / n;
+  g.font = '12px Inter,"Noto Sans TC",sans-serif'; g.textBaseline = 'middle'; g.fillStyle = th.text; g.strokeStyle = th.grid;
   for (let v = 0; v <= top + 1e-9; v += step) {
-    const y = pt + ih - (v / top) * ih; g.beginPath(); g.moveTo(pl, y); g.lineTo(W - pr, y); g.stroke(); g.textAlign = 'right'; g.fillText(fmt(v), pl - 5, y);
+    const y = pt + ih - (v / top) * ih; g.beginPath(); g.moveTo(pl, y); g.lineTo(W - pr, y); g.stroke(); g.textAlign = 'right'; g.fillText(fmt(v), pl - 8, y);
   }
   for (let i = 0; i < n; i++) {
     let y = pt + ih;
     series.forEach((s, k) => { const h = ((s[i] || 0) / top) * ih; g.fillStyle = colors[k]; g.fillRect(pl + i * bw + 0.3, y - h, Math.max(1, bw - 0.6), h); y -= h; });
   }
-  g.fillStyle = '#8fa0c0'; g.textAlign = 'center'; g.textBaseline = 'top';
+  g.fillStyle = th.text; g.textAlign = 'center'; g.textBaseline = 'top';
   let lastX = -99;
-  for (let i = 0; i < n; i++) { const s = xl(i); if (s) { const x = pl + (i + 0.5) * bw; if (x - lastX > 34) { g.fillText(s, x, pt + ih + 4); lastX = x; } } }
+  for (let i = 0; i < n; i++) { const s = xl(i); if (s) { const x = pl + (i + 0.5) * bw; if (x - lastX > 38) { g.fillText(s, x, pt + ih + 6); lastX = x; } } }
   cv.onmousemove = (e) => { const i = Math.floor((e.clientX - cv.getBoundingClientRect().left - pl) / bw); cv.title = i >= 0 && i < n ? `${labels[i]}\n` + series.map((s, k) => `${names[k]}: ${fmt(s[i] || 0)}`).join('\n') : ''; };
 }
 function drawDonut(cv, parts, center) {
   if (!cv) return;
-  const { g, W, H } = setupCanvas(cv), tot = parts.reduce((a, p) => a + p.value, 0) || 1, r = Math.min(W, H) / 2 - 6, cx = W / 2, cy = H / 2;
+  const th = chartTheme(), { g, W, H } = setupCanvas(cv), tot = parts.reduce((a, p) => a + p.value, 0) || 1, r = Math.min(W, H) / 2 - 8, cx = W / 2, cy = H / 2;
   let a0 = -Math.PI / 2;
-  parts.forEach((p) => { const a1 = a0 + (p.value / tot) * Math.PI * 2; g.beginPath(); g.arc(cx, cy, r, a0, a1); g.arc(cx, cy, r * 0.62, a1, a0, true); g.closePath(); g.fillStyle = p.color; g.fill(); a0 = a1; });
-  g.fillStyle = '#e8ecf4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 20px sans-serif'; g.fillText(center.big, cx, cy - 6);
-  g.fillStyle = '#8fa0c0'; g.font = '11px sans-serif'; g.fillText(center.small, cx, cy + 14);
+  parts.forEach((p) => { const a1 = a0 + (p.value / tot) * Math.PI * 2; g.beginPath(); g.arc(cx, cy, r, a0, a1); g.arc(cx, cy, r * 0.64, a1, a0, true); g.closePath(); g.fillStyle = p.color; g.fill(); a0 = a1; });
+  g.fillStyle = th.fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 26px Inter,"Noto Sans TC",sans-serif'; g.fillText(center.big, cx, cy - 8);
+  g.fillStyle = th.text; g.font = '12.5px Inter,"Noto Sans TC",sans-serif'; g.fillText(center.small, cx, cy + 16);
 }
 const legend = (parts) => `<div class="dlg">${parts.map((p) => `<span><i style="background:${p.color}"></i>${esc(p.label)} <b>${fmt(p.value)}</b></span>`).join('')}</div>`;
 const kpi = (label, value, sub, cls = '') => `<div class="kpi ${cls}"><small>${esc(label)}</small><b>${value}</b><i>${sub || ''}</i></div>`;
-const dcard = (title, body, cls = '', note = '') => `<section class="dc ${cls}"><h3>${esc(title)}</h3>${body}${note ? `<p class="dn">${esc(note)}</p>` : ''}</section>`;
+const dcard = (title, sub, body, cls = '', note = '') => `<section class="dc ${cls}"><h3>${esc(title)}</h3>${sub ? `<p class="sub">${esc(sub)}</p>` : ''}${body}${note ? `<p class="dn">${esc(note)}</p>` : ''}</section>`;
 
-/* ---------- 內容 ---------- */
-function dashHtml() {
-  const C0 = DB.cat, S = PC.stats, Y = new Date().getUTCFullYear(), cards = [];
-  const now = Date.now();
+/* ================= 重點整理 ================= */
+function insights() {
+  const C0 = DB.cat, S = PC.stats, Y = new Date().getUTCFullYear(), out = [];
+  if (C0) {
+    const live = C0.total_live, act = C0.activePay, junk = (C0.byType.DEB || 0) + (C0.byType['R/B'] || 0);
+    out.push({ t: L(`運作中的衛星占 ${pct(act, live)}%,碎片與殘骸占 ${pct(junk, live)}%`, `${pct(act, live)}% are working satellites, ${pct(junk, live)}% debris and rocket bodies`),
+      b: L(`目前在軌追蹤 ${fmt(live)} 個物件,其中 ${fmt(act)} 顆還在運作;碎片 ${fmt(C0.byType.DEB)} 個、火箭本體 ${fmt(C0.byType['R/B'])} 個。`, `${fmt(live)} tracked objects are in orbit; ${fmt(act)} satellites are still working. Debris ${fmt(C0.byType.DEB)}, rocket bodies ${fmt(C0.byType['R/B'])}.`) });
+    const star = C0.constellations.Starlink, mega = Object.values(C0.constellations).reduce((a, b) => a + b, 0);
+    out.push({ t: L(`Starlink 占在軌酬載的 ${pct(star, C0.byType.PAY)}%`, `Starlink is ${pct(star, C0.byType.PAY)}% of payloads in orbit`),
+      b: L(`Starlink ${fmt(star)} 顆;連同 Kuiper、OneWeb、千帆等,巨型星座合計約 ${fmt(mega)} 顆,占在軌酬載的 ${pct(mega, C0.byType.PAY)}%。`, `Starlink has ${fmt(star)}; with Kuiper, OneWeb, Qianfan and others the mega-constellations total about ${fmt(mega)} (${pct(mega, C0.byType.PAY)}% of payloads).`) });
+    const bins = C0.altPay.map((v, i) => v + C0.altOther[i]), pk = bins.indexOf(Math.max(...bins)), lo = C0.altEdges[pk], hi = C0.altEdges[pk + 1];
+    out.push({ t: L(`最擁擠的高度在 ${fmt(lo)}–${fmt(hi)} km`, `Most crowded altitude: ${fmt(lo)}–${fmt(hi)} km`),
+      b: L(`這個高度帶有 ${fmt(bins[pk])} 個物件,約占在軌物件的 ${pct(bins[pk], live)}%;低軌(2,000 km 以下)是主要的活動範圍。`, `That band holds ${fmt(bins[pk])} objects (~${pct(bins[pk], live)}% of all); low Earth orbit (below 2,000 km) is where most activity happens.`) });
+    const own = Object.entries(C0.byOwner).filter(([k]) => k !== 'UNK').sort((a, b) => b[1][0] - a[1][0]);
+    if (own.length > 2) out.push({ t: L(`${pair(OWNERS, own[0][0])}擁有運作中衛星的 ${pct(own[0][1][0], act)}%`, `${pair(OWNERS, own[0][0])} owns ${pct(own[0][1][0], act)}% of working satellites`),
+      b: L(`${pair(OWNERS, own[0][0])} ${fmt(own[0][1][0])} 顆;其次是${pair(OWNERS, own[1][0])} ${fmt(own[1][1][0])} 顆、${pair(OWNERS, own[2][0])} ${fmt(own[2][1][0])} 顆。`, `${pair(OWNERS, own[0][0])} ${fmt(own[0][1][0])}; next ${pair(OWNERS, own[1][0])} ${fmt(own[1][1][0])} and ${pair(OWNERS, own[2][0])} ${fmt(own[2][1][0])}.`) });
+  }
+  if (S) {
+    const a = S.total[Y] || 0, b = S.total[Y - 1] || 0, doy = (Date.now() - Date.UTC(Y, 0, 1)) / 864e5, proj = Math.round((a / Math.max(doy, 1)) * 365);
+    out.push({ t: L(`${Y} 年已有 ${fmt(a)} 次入軌發射`, `${fmt(a)} orbital launches so far in ${Y}`),
+      b: L(`去年全年 ${fmt(b)} 次;依目前進度,今年約會到 ${fmt(proj)} 次(${proj >= b ? '比去年多' : '比去年少'} ${Math.abs(pct(proj - b, b))}%)。`, `Last year had ${fmt(b)}; at the current pace this year reaches about ${fmt(proj)} (${proj >= b ? 'up' : 'down'} ${Math.abs(pct(proj - b, b))}%).`) });
+  }
+  const ppl = (PC.astro?.people || []).filter((p) => !/^(Starman|Laika)$/i.test(p.name) && p.agency_abbrev !== 'CCCP');
+  if (ppl.length) out.push({ t: L(`此刻有 ${ppl.length} 人在太空`, `${ppl.length} people are in space right now`), b: L('依 Launch Library 的資料;下方可以看他們所屬的機構與在太空的天數。', 'Per Launch Library; the astronaut card below shows agencies and days in space.') });
+  return out.slice(0, 6);
+}
+
+/* ================= 內容 ================= */
+function dashSections() {
+  const C0 = DB.cat, S = PC.stats, Y = new Date().getUTCFullYear(), now = Date.now(), sec = [];
   const nextL = launches.upcoming.filter((l) => l.net && Date.parse(l.net) > now).sort((a, b) => Date.parse(a.net) - Date.parse(b.net));
   const ppl = (PC.astro?.people || []).filter((p) => !/^(Starman|Laika)$/i.test(p.name) && p.agency_abbrev !== 'CCCP');
   const conj = (PE.conj?.events || []).filter((e) => Date.parse(e.tca) > now && +e.id1 < 100000 && +e.id2 < 100000);
-  const cd = (ms) => { const m = Math.floor(ms / 60000); return `${Math.floor(m / 1440)}${t('d')} ${Math.floor((m % 1440) / 60)}${t('h')} ${m % 60}${t('m')}`; };
+  const cd = (ms) => { const m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60); return d ? `${d}${t('d')} ${h}${t('h')}` : `${h}${t('h')} ${m % 60}${t('m')}`; };
+  const twOps = (PE.taiwan?.sats || []).filter((s) => s.ops === '+').length;
 
-  // KPI
+  /* 總覽 */
   const ky = [];
   if (C0) {
     ky.push(kpi(L('在軌追蹤物件', 'Tracked objects in orbit'), fmt(C0.total_live), L(`目錄共 ${fmt(C0.total_catalog)} 筆(含已再入)`, `${fmt(C0.total_catalog)} in catalog incl. decayed`)));
@@ -77,114 +120,147 @@ function dashHtml() {
     ky.push(kpi(L('碎片 + 火箭殘骸', 'Debris + rocket bodies'), fmt((C0.byType.DEB || 0) + (C0.byType['R/B'] || 0)), L(`碎片 ${fmt(C0.byType.DEB)} · 火箭 ${fmt(C0.byType['R/B'])}`, `debris ${fmt(C0.byType.DEB)} · rockets ${fmt(C0.byType['R/B'])}`), 'warn'));
     ky.push(kpi('Starlink', fmt(C0.constellations.Starlink), L('在軌顆數', 'in orbit')));
   }
-  if (S) {
-    const a = S.total[Y] || 0, b = S.total[Y - 1] || 0;
-    ky.push(kpi(L(`${Y} 年入軌發射`, `${Y} orbital launches`), fmt(a), L(`${Y - 1} 年全年 ${fmt(b)} 次`, `${Y - 1}: ${fmt(b)} for the full year`)));
-  }
+  if (S) ky.push(kpi(L(`${Y} 年入軌發射`, `${Y} orbital launches`), fmt(S.total[Y] || 0), L(`${Y - 1} 年全年 ${fmt(S.total[Y - 1] || 0)} 次`, `${Y - 1}: ${fmt(S.total[Y - 1] || 0)} for the full year`)));
   ky.push(kpi(L('在太空的人', 'People in space'), fmt(ppl.length), L('依 Launch Library', 'per Launch Library')));
   ky.push(kpi(L('下一次發射', 'Next launch'), nextL[0] ? 'T-' + cd(Date.parse(nextL[0].net) - now) : '–', nextL[0] ? esc(nextL[0].name) : ''));
   ky.push(kpi(L('Kp 地磁指數', 'Kp index'), PD.kp ? PD.kp.kp.toFixed(1) : '–', PD.kp ? esc(kpText(PD.kp.kp)) : ''));
-  ky.push(kpi(L('台灣的衛星', 'Taiwan satellites'), fmt(PE.taiwan?.sats?.length), L(`運作中 ${fmt((PE.taiwan?.sats || []).filter((s) => s.ops === '+').length)} 顆`, `${fmt((PE.taiwan?.sats || []).filter((s) => s.ops === '+').length)} operational`)));
+  ky.push(kpi(L('台灣的衛星', 'Taiwan satellites'), fmt(PE.taiwan?.sats?.length), L(`運作中 ${fmt(twOps)} 顆`, `${fmt(twOps)} operational`)));
   if (conj[0]) ky.push(kpi(L('最近的接近事件', 'Closest approach'), conj[0].range.toFixed(3) + ' km', esc(`${cleanName(conj[0].n1)} × ${cleanName(conj[0].n2)}`), 'warn'));
+  const ins = insights();
+  sec.push({ id: 'overview', nav: L('總覽', 'Overview'), h: L('總覽', 'Overview'), html:
+    (ins.length ? `<section class="insbox"><h3>${L('重點整理', 'Highlights')}</h3><p class="sub">${L('依目前資料自動產生的幾個觀察', 'Observations generated from the current data')}</p><div class="insgrid">${ins.map((x, i) => `<div class="ins"><span class="n">${i + 1}</span><b>${esc(x.t)}</b><p>${esc(x.b)}</p></div>`).join('')}</div></section>` : '') +
+    `<div class="kpis">${ky.join('')}</div>` });
 
-  // 歷年入軌發射
+  /* 發射 */
+  const lc = [];
   if (S) {
     const owners = Object.entries(S.byOwner).filter(([k]) => k !== 'UNK').sort((a, b) => Object.values(b[1]).reduce((x, y) => x + y, 0) - Object.values(a[1]).reduce((x, y) => x + y, 0)).slice(0, 12);
-    cards.push(dcard(L('歷年入軌發射次數', 'Orbital launches per year'),
+    lc.push(dcard(L('歷年入軌發射次數', 'Orbital launches per year'), L('每年有多少次發射把東西送進軌道', 'How many launches put something into orbit each year'),
       `<div class="drow"><select id="dYsel"><option value="all">${L('全球', 'World')}</option>${owners.map(([k]) => `<option value="${esc(k)}" ${DB.yearSel === k ? 'selected' : ''}>${esc(pair(OWNERS, k))}</option>`).join('')}</select>
-        <select id="dYrng"><option value="40">${L('近 40 年', 'Last 40 years')}</option><option value="0">${L('全部(1957 起)', 'All (since 1957)')}</option></select></div>
-       <canvas class="dcv" id="dcYear"></canvas>`, 'w2', L('依 CelesTrak SATCAT:同一次發射只算一次,不含沒進入軌道的失敗發射;今年尚未結束。', 'From CelesTrak SATCAT: one count per launch; failures that never reached orbit are excluded; this year is not over.')));
+        <select id="dYrng"><option value="40">${L('近 40 年', 'Last 40 years')}</option><option value="0">${L('全部(1957 起)', 'All (since 1957)')}</option></select></div><canvas class="dcv" id="dcYear"></canvas>`, 'w2',
+      L('依 CelesTrak SATCAT:同一次發射只算一次,不含沒進入軌道的失敗發射;今年尚未結束。', 'From CelesTrak SATCAT: one count per launch; failures that never reached orbit are excluded; this year is not over.')));
   }
-  if (C0) {
-    cards.push(dcard(L('歷年新增的人造物件(依類型)', 'New objects per year (by type)'), '<canvas class="dcv" id="dcNew"></canvas>' + legend([
-      { label: TYPE_ZH.PAY, value: C0.byType.PAY, color: '#4fc3f7' }, { label: TYPE_ZH['R/B'], value: C0.byType['R/B'], color: '#ffb74d' }, { label: TYPE_ZH.DEB, value: C0.byType.DEB, color: '#ef5350' }].map((p) => ({ ...p, label: lang === 'zh' ? p.label : ({ PAY: 'Payload', 'R/B': 'Rocket body', DEB: 'Debris' })[Object.keys(TYPE_ZH).find((k) => TYPE_ZH[k] === p.label)] }))),
-      'w2', L('依物件的發射年份統計(含已再入的);圖例數字為目前仍在軌的數量。紅色尖峰多半是反衛星試驗或相撞的碎片,歸在原衛星的發射年份(例如 1999 風雲一號 C、1993 宇宙 2251、1982 宇宙 1408)。', 'By launch year of the object (incl. decayed); legend numbers are objects still in orbit. Red spikes are mostly debris from ASAT tests or collisions, counted under the parent satellite\'s launch year (e.g. 1999 Fengyun-1C, 1993 Cosmos 2251, 1982 Cosmos 1408).')));
-    cards.push(dcard(L('在軌物件的組成', 'What is in orbit'), '<canvas class="dcv sm" id="dcType"></canvas><div id="dTypeLg"></div>'));
-    cards.push(dcard(L('在軌物件的平均高度分布', 'Altitude distribution of objects in orbit'), '<canvas class="dcv" id="dcAlt"></canvas><div class="dlg"><span><i style="background:#4fc3f7"></i>' + L('酬載', 'Payloads') + '</span><span><i style="background:#ef5350"></i>' + L('碎片與火箭', 'Debris & rockets') + '</span></div>', 'w2',
-      L('橫軸是對數刻度。可以看到 550 km 附近的星鏈、約 800 km 的太陽同步軌道、20,200 km 的導航衛星、35,786 km 的同步軌道。', 'Log x-axis. Peaks: Starlink near 550 km, sun-synchronous near 800 km, navigation satellites at 20,200 km, geostationary at 35,786 km.')));
-    cards.push(dcard(L('軌道傾角分布', 'Inclination distribution'), '<canvas class="dcv" id="dcInc"></canvas>', '', L('0° 附近是同步軌道;約 53° 是星鏈;約 98° 是太陽同步軌道。', '0° ≈ geostationary; ~53° Starlink; ~98° sun-synchronous.')));
-    const owners = Object.entries(C0.byOwner).filter(([k]) => k !== 'UNK').sort((a, b) => b[1][0] - a[1][0]).slice(0, 14);
-    cards.push(dcard(L('各國 / 組織運作中的衛星', 'Operational satellites by country / owner'), hbars(owners.map(([k, v]) => ({ label: pair(OWNERS, k), value: v[0], text: `${fmt(v[0])} / ${fmt(v[1])}` }))), '', L('數字:運作中 / 在軌酬載總數。', 'Numbers: operational / payloads in orbit.')));
-    cards.push(dcard(L('巨型星座在軌顆數', 'Mega-constellations in orbit'), hbars(Object.entries(C0.constellations).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v })))));
-    const center = Object.entries(C0.byCenter).filter(([k]) => k !== 'EA').sort((a, b) => b[1] - a[1]);
-    cards.push(dcard(L('不在地球軌道上的人造物件', 'Human-made objects not orbiting Earth'),
-      hbars(center.map(([k, v]) => ({ label: (CENTER_NAME[k] || [k, k])[lang === 'zh' ? 0 : 1], value: v, color: '#ba68c8' }))) +
-      `<p class="dn">${L(`共 ${fmt(center.reduce((a, [, v]) => a + v, 0))} 個(含探測器、火箭末級與其他殘骸)。完整太陽系視覺化的規劃在 PLAN-SOLAR.md。`, `${fmt(center.reduce((a, [, v]) => a + v, 0))} objects (probes, upper stages and other debris). The solar-system view is planned in PLAN-SOLAR.md.`)}</p>`));
-  }
+  if (C0) lc.push(dcard(L('歷年新增的人造物件', 'New objects per year'), L('依類型堆疊,含已再入的物件', 'Stacked by type, including decayed objects'),
+    '<canvas class="dcv" id="dcNew"></canvas>' + legend([{ label: L('酬載', 'Payload'), value: C0.byType.PAY, color: '#4c9bff' }, { label: L('火箭本體', 'Rocket body'), value: C0.byType['R/B'], color: '#f5a524' }, { label: L('碎片', 'Debris'), value: C0.byType.DEB, color: '#ef5350' }]), 'w2',
+    L('圖例數字為目前仍在軌的數量。紅色尖峰多半是反衛星試驗或相撞的碎片,歸在原衛星的發射年份(例如 1999 風雲一號 C、1993 宇宙 2251、1982 宇宙 1408)。', 'Legend numbers are objects still in orbit. Red spikes are mostly debris from ASAT tests or collisions, counted under the parent satellite\'s launch year (e.g. 1999 Fengyun-1C, 1993 Cosmos 2251, 1982 Cosmos 1408).')));
   if (S) {
     const sites = Object.entries(S.bySite).filter(([k]) => k !== 'UNK').map(([k, v]) => [k, Object.values(v).reduce((a, b) => a + b, 0)]).sort((a, b) => b[1] - a[1]).slice(0, 12);
-    cards.push(dcard(L('各發射場累計入軌發射', 'All-time orbital launches by site'), hbars(sites.map(([k, v]) => ({ label: pair(LSITES, k), value: v, color: '#ffa726' })))));
+    lc.push(dcard(L('各發射場累計入軌發射', 'All-time orbital launches by site'), L('1957 年至今', 'Since 1957'), hbars(sites.map(([k, v]) => ({ label: pair(LSITES, k), value: v, color: 'var(--warn)' })))));
     const thisY = Object.entries(S.byOwner).map(([k, v]) => [k, v[Y] || 0]).filter(([k, v]) => v && k !== 'UNK').sort((a, b) => b[1] - a[1]).slice(0, 10);
-    cards.push(dcard(L(`${Y} 年各國 / 組織入軌發射`, `${Y} orbital launches by country / owner`), hbars(thisY.map(([k, v]) => ({ label: pair(OWNERS, k), value: v, color: '#81c784' })))));
+    lc.push(dcard(L(`${Y} 年各國 / 組織入軌發射`, `${Y} orbital launches by country / owner`), L('今年到目前為止', 'Year to date'), hbars(thisY.map(([k, v]) => ({ label: pair(OWNERS, k), value: v, color: 'var(--good)' })))));
   }
-  // 發射資料
   const prev = launches.previous;
   if (prev.length) {
     const st = {}; prev.forEach((l) => { const k = llStatus(l.status); st[k] = (st[k] || 0) + 1; });
-    const ok = prev.filter((l) => l.status?.abbrev === 'Success').length;
+    const ok = prev.filter((l) => l.status?.abbrev === 'Success').length, okName = llStatus({ abbrev: 'Success', name: 'Launch Successful' });
     const provs = {}; launches.upcoming.forEach((l) => { const k = l.launch_service_provider?.abbrev || l.launch_service_provider?.name || '?'; provs[k] = (provs[k] || 0) + 1; });
-    cards.push(dcard(L('近期發射結果', 'Recent launch outcomes'), `<div class="big">${Math.round((ok / prev.length) * 100)}%<small> ${L(`成功(最近 ${prev.length} 次)`, `success (last ${prev.length})`)}</small></div>` +
-      hbars(Object.entries(st).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v, color: k === llStatus({ abbrev: 'Success', name: 'Success' }) ? '#66bb6a' : '#ef5350' })))));
-    cards.push(dcard(L('即將發射:各發射服務商', 'Upcoming launches by provider'), hbars(Object.entries(provs).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => ({ label: k, value: v, color: '#4dd0e1' })))));
-    cards.push(dcard(L('發射時間表', 'Launch schedule'), `<table class="dt">${nextL.slice(0, 8).map((l) => `<tr data-l="${esc(l.id)}"><td>${esc(new Date(l.net).toLocaleString(locale(), { hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }))}</td><td>${esc(l.name)}</td><td>${esc(l._site ? pick(l._site, 'name') : (l.pad?.name || ''))}</td></tr>`).join('')}</table>`, 'w2'));
+    lc.push(dcard(L('近期發射結果', 'Recent launch outcomes'), L(`最近 ${prev.length} 次發射`, `Last ${prev.length} launches`), `<div class="big">${pct(ok, prev.length)}%<small> ${L('成功', 'success')}</small></div>` +
+      hbars(Object.entries(st).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v, color: k === okName ? 'var(--good)' : 'var(--bad)' })))));
+    lc.push(dcard(L('即將發射:各發射服務商', 'Upcoming launches by provider'), L('目前排程中的發射', 'Currently scheduled launches'), hbars(Object.entries(provs).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => ({ label: k, value: v, color: '#4dd0e1' })))));
+    lc.push(dcard(L('發射時間表', 'Launch schedule'), L('點一列可回到地球並開啟該次發射', 'Click a row to return to the globe and open that launch'),
+      `<table class="dt">${nextL.slice(0, 8).map((l) => `<tr data-l="${esc(l.id)}"><td>${esc(new Date(l.net).toLocaleString(locale(), { hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }))}</td><td>${esc(l.name)}</td><td>${esc(l._site ? pick(l._site, 'name') : (l.pad?.name || ''))}</td></tr>`).join('')}</table>`, 'w2'));
   }
+  if (lc.length) sec.push({ id: 'launch', nav: L('發射', 'Launches'), h: L('發射', 'Launches'), html: `<div class="dgrid">${lc.join('')}</div>` });
+
+  /* 軌道 */
+  const oc = [];
+  if (C0) {
+    oc.push(dcard(L('在軌物件的組成', 'What is in orbit'), L('運作中、已停止、火箭本體與碎片', 'Working, inactive, rocket bodies and debris'), '<canvas class="dcv sm" id="dcType"></canvas><div id="dTypeLg"></div>'));
+    oc.push(dcard(L('巨型星座', 'Mega-constellations'), L('各星座目前在軌的顆數', 'Satellites currently in orbit'), hbars(Object.entries(C0.constellations).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v })))));
+    oc.push(dcard(L('在軌物件的平均高度分布', 'Altitude distribution'), L('橫軸是對數刻度', 'Log-scaled x-axis'),
+      '<canvas class="dcv" id="dcAlt"></canvas><div class="dlg"><span><i style="background:#4c9bff"></i>' + L('酬載', 'Payloads') + '</span><span><i style="background:#ef5350"></i>' + L('碎片與火箭', 'Debris & rockets') + '</span></div>', 'w2',
+      L('可以看到 550 km 附近的星鏈、約 800 km 的太陽同步軌道、20,200 km 的導航衛星、35,786 km 的同步軌道。', 'Peaks: Starlink near 550 km, sun-synchronous near 800 km, navigation satellites at 20,200 km, geostationary at 35,786 km.')));
+    oc.push(dcard(L('軌道傾角分布', 'Inclination distribution'), L('每 2° 一格', 'Per 2° bin'), '<canvas class="dcv" id="dcInc"></canvas>', 'w2', L('0° 附近是同步軌道;約 53° 是星鏈;約 98° 是太陽同步軌道。', '0° ≈ geostationary; ~53° Starlink; ~98° sun-synchronous.')));
+    const center = Object.entries(C0.byCenter).filter(([k]) => k !== 'EA').sort((a, b) => b[1] - a[1]);
+    oc.push(dcard(L('不在地球軌道上的人造物件', 'Human-made objects not orbiting Earth'), L('探測器、火箭末級與其他殘骸', 'Probes, upper stages and other debris'),
+      hbars(center.map(([k, v]) => ({ label: (CENTER_NAME[k] || [k, k])[lang === 'zh' ? 0 : 1], value: v, color: '#b388ff' }))),
+      'w2', L(`共 ${fmt(center.reduce((a, [, v]) => a + v, 0))} 個。完整的太陽系視覺化規劃在 PLAN-SOLAR.md。`, `${fmt(center.reduce((a, [, v]) => a + v, 0))} objects. The full solar-system view is planned in PLAN-SOLAR.md.`)));
+  }
+  if (oc.length) sec.push({ id: 'orbit', nav: L('軌道', 'Orbit'), h: L('軌道', 'Orbit'), html: `<div class="dgrid">${oc.join('')}</div>` });
+
+  /* 國家 */
+  if (C0) {
+    const owners = Object.entries(C0.byOwner).filter(([k]) => k !== 'UNK').sort((a, b) => b[1][0] - a[1][0]).slice(0, 16);
+    sec.push({ id: 'country', nav: L('國家', 'Countries'), h: L('國家', 'Countries'), html: `<div class="dgrid">${dcard(L('各國 / 組織運作中的衛星', 'Operational satellites by country / owner'), L('數字為「運作中 / 在軌酬載總數」', 'Numbers: operational / payloads in orbit'),
+      hbars(owners.map(([k, v]) => ({ label: pair(OWNERS, k), value: v[0], text: `${fmt(v[0])} / ${fmt(v[1])}` }))), 'w2')}</div>` });
+  }
+
+  /* 太空 */
+  const sc = [];
+  if (PD.kpRows?.length) sc.push(dcard(L('Kp 地磁指數', 'Kp index'), L('近幾天,每 3 小時一筆', 'Recent days, one value every 3 hours'), '<canvas class="dcv sm" id="dcKp"></canvas>', '', L('≥ 5 表示磁暴,極光會往低緯度擴大。', '≥ 5 is a geomagnetic storm; aurora extends to lower latitudes.')));
   if (ppl.length) {
     const ag = {}; ppl.forEach((p) => { const k = p.agency_abbrev || p.agency || '?'; ag[k] = (ag[k] || 0) + 1; });
     const top = ppl.slice().sort((a, b) => isoDays(b.time_in_space) - isoDays(a.time_in_space)).slice(0, 5);
-    cards.push(dcard(L('在太空的人', 'People in space'), hbars(Object.entries(ag).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v, color: '#f48fb1' }))) +
-      `<table class="dt">${top.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.agency_abbrev || '')}</td><td>${esc(t('astro_days', { n: isoDays(p.time_in_space) }))}</td></tr>`).join('')}</table>`, '', L('下方:這趟累計在太空最久的五位。', 'Below: the five with the most time in space.')));
+    sc.push(dcard(L('在太空的人', 'People in space'), L('依所屬機構,以及累計在太空最久的五位', 'By agency, and the five with the most time in space'), hbars(Object.entries(ag).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v, color: '#f48fb1' }))) +
+      `<table class="dt">${top.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.agency_abbrev || '')}</td><td>${esc(t('astro_days', { n: isoDays(p.time_in_space) }))}</td></tr>`).join('')}</table>`));
   }
-  if (PD.kpRows?.length) {
-    cards.push(dcard(L('Kp 地磁指數(近幾天)', 'Kp index (recent days)'), '<canvas class="dcv" id="dcKp"></canvas>', '', L('每 3 小時一筆;≥ 5 表示磁暴,極光會往低緯度擴大。', 'One value per 3 hours; ≥ 5 is a geomagnetic storm, aurora extends to lower latitudes.')));
-  }
-  if (conj.length) {
-    cards.push(dcard(L('相撞預警(最近的接近)', 'Closest predicted approaches'), `<table class="dt">${conj.slice(0, 7).map((e) => `<tr><td>${esc(cleanName(e.n1))} × ${esc(cleanName(e.n2))}</td><td>${e.range.toFixed(3)} km</td><td>${esc(new Date(e.tca).toLocaleString(locale(), { hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }))}</td></tr>`).join('')}</table>`, 'w2', L('SOCRATES 只用公開 TLE 估算,誤差很大,僅供參考。', 'SOCRATES uses only public TLEs; large uncertainty, for reference only.')));
-  }
-  const upd = DB.cat?.updated ? new Date(DB.cat.updated).toLocaleString(locale(), { hour12: false }) : '–';
-  return `<header class="dh"><button class="btn dback" id="dBack">← ${L('回到地球', 'Back to the globe')}</button><h1>📊 ${L('數據儀表板', 'Data dashboard')}</h1>
-      <span class="dupd">${L('目錄統計更新於', 'Catalog stats updated')} ${esc(upd)} · ${L('資料:CelesTrak、Launch Library 2、NOAA SWPC', 'Data: CelesTrak, Launch Library 2, NOAA SWPC')}</span></header>
-    <div class="kpis">${ky.join('')}</div><div class="dgrid">${cards.join('')}</div>`;
+  if (conj.length) sc.push(dcard(L('相撞預警', 'Close approaches'), L('預測最靠近的物件(不含星鏈互相接近)', 'Predicted closest pairs (Starlink-to-Starlink excluded)'),
+    `<table class="dt">${conj.slice(0, 7).map((e) => `<tr><td>${esc(cleanName(e.n1))} × ${esc(cleanName(e.n2))}</td><td>${e.range.toFixed(3)} km</td><td>${esc(new Date(e.tca).toLocaleString(locale(), { hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }))}</td></tr>`).join('')}</table>`, 'w2',
+    L('SOCRATES 只用公開 TLE 估算,誤差很大,僅供參考。', 'SOCRATES uses only public TLEs; large uncertainty, for reference only.')));
+  if (sc.length) sec.push({ id: 'space', nav: L('太空', 'Space'), h: L('太空', 'Space'), html: `<div class="dgrid">${sc.join('')}</div>` });
+
+  /* 台灣 */
+  const tw = (PE.taiwan?.sats || []).slice().sort((a, b) => b.launch.localeCompare(a.launch));
+  if (tw.length) sec.push({ id: 'taiwan', nav: L('台灣', 'Taiwan'), h: L('台灣', 'Taiwan'), html: `<div class="dgrid">${dcard(L('台灣的衛星', 'Taiwan satellites'), L(`共 ${tw.length} 顆在軌,其中 ${twOps} 顆運作中`, `${tw.length} in orbit, ${twOps} operational`),
+    `<table class="dt">${tw.slice(0, 10).map((s) => `<tr><td>${esc(s.name)}</td><td>${esc(s.launch)}</td><td>${esc(t(s.ops === '+' ? 'tw_ops' : 'tw_nonops'))}</td></tr>`).join('')}</table>`, 'w2', L('依 CelesTrak SATCAT(擁有者為台灣);完整清單與在地球上顯示,請看左側「更多 → 台灣專區」。', 'From CelesTrak SATCAT (owner: Taiwan); see More → Taiwan on the left for the full list.'))}</div>` });
+  return sec;
+}
+
+function dashHtml() {
+  const sec = dashSections(), upd = DB.cat?.updated ? new Date(DB.cat.updated).toLocaleString(locale(), { hour12: false }) : '–';
+  return `<header class="dtop"><div class="dtitle"><h1>${L('衛星與太空數據儀表板', 'Satellite & space data dashboard')}</h1>
+      <p>${L('目錄統計更新於', 'Catalog stats updated')} ${esc(upd)} · ${L('資料:CelesTrak、Launch Library 2、NOAA SWPC', 'Data: CelesTrak, Launch Library 2, NOAA SWPC')}</p></div>
+    <nav class="dnav">${sec.map((s) => `<a data-go="${s.id}">${esc(s.nav)}</a>`).join('')}<button class="dbtn" id="dTheme" title="${esc(t('theme_title'))}">◐</button><button class="dbtn" id="dBack">← ${L('回到地球', 'Back to globe')}</button></nav></header>
+    <main class="dwrap">${sec.map((s) => `<section class="dsec" id="d-${s.id}"><h2>${esc(s.h)}</h2>${s.html}</section>`).join('')}</main>`;
 }
 
 function dashDraw() {
-  const C0 = DB.cat, S = PC.stats, Y = new Date().getUTCFullYear();
+  const C0 = DB.cat, S = PC.stats, Y = new Date().getUTCFullYear(), th = chartTheme();
   if (S && $('#dcYear')) {
     const sel = $('#dYsel'), rg = $('#dYrng');
     rg.value = String(DB.yearRange);
     const draw = () => {
       DB.yearSel = sel.value; DB.yearRange = +rg.value;
-      const ser = DB.yearSel === 'all' ? S.total : S.byOwner[DB.yearSel] || {};
-      drawBars($('#dcYear'), ser, DB.yearRange ? Y - DB.yearRange + 1 : 1957, Y);
+      drawBars($('#dcYear'), DB.yearSel === 'all' ? S.total : S.byOwner[DB.yearSel] || {}, DB.yearRange ? Y - DB.yearRange + 1 : 1957, Y);
     };
     sel.onchange = draw; rg.onchange = draw; draw();
   }
   if (C0) {
     const years = []; for (let y = 1957; y <= Y; y++) years.push(y);
-    drawStack($('#dcNew'), years, [0, 1, 2].map((k) => years.map((y) => C0.byYear[y]?.[k] || 0)), ['#4fc3f7', '#ffb74d', '#ef5350'], [L('酬載', 'Payload'), L('火箭本體', 'Rocket body'), L('碎片', 'Debris')], (i) => (years[i] % 10 === 0 ? String(years[i]) : ''));
-    const lab = C0.altEdges.slice(0, -1).map((e, i) => `${fmt(e)}–${fmt(C0.altEdges[i + 1])} km`);
-    const marks = [200, 500, 1000, 2000, 5000, 20000, 36000, 100000];
-    drawStack($('#dcAlt'), lab, [C0.altPay, C0.altOther], ['#4fc3f7', '#ef5350'], [L('酬載', 'Payloads'), L('碎片與火箭', 'Debris & rockets')], (i) => {
+    drawStack($('#dcNew'), years, [0, 1, 2].map((k) => years.map((y) => C0.byYear[y]?.[k] || 0)), ['#4c9bff', '#f5a524', '#ef5350'], [L('酬載', 'Payload'), L('火箭本體', 'Rocket body'), L('碎片', 'Debris')], (i) => (years[i] % 10 === 0 ? String(years[i]) : ''));
+    const lab = C0.altEdges.slice(0, -1).map((e, i) => `${fmt(e)}–${fmt(C0.altEdges[i + 1])} km`), marks = [200, 500, 1000, 2000, 5000, 20000, 36000, 100000];
+    drawStack($('#dcAlt'), lab, [C0.altPay, C0.altOther], ['#4c9bff', '#ef5350'], [L('酬載', 'Payloads'), L('碎片與火箭', 'Debris & rockets')], (i) => {
       const m = marks.find((v) => C0.altEdges[i] <= v && v < C0.altEdges[i + 1]); return m ? (m >= 1000 ? m / 1000 + 'k' : String(m)) : '';
     });
-    const inc = C0.incPay.map((_, i) => `${i * 2}–${i * 2 + 2}°`);
-    drawStack($('#dcInc'), inc, [C0.incPay, C0.incOther], ['#4fc3f7', '#ef5350'], [L('酬載', 'Payloads'), L('碎片與火箭', 'Debris & rockets')], (i) => (i % 15 === 0 ? i * 2 + '°' : ''));
-    const parts = [{ label: L('運作中酬載', 'Operational payloads'), value: C0.activePay, color: '#66bb6a' }, { label: L('已停止的酬載', 'Inactive payloads'), value: Math.max(0, C0.byType.PAY - C0.activePay), color: '#4fc3f7' },
-      { label: L('火箭本體', 'Rocket bodies'), value: C0.byType['R/B'], color: '#ffb74d' }, { label: L('碎片', 'Debris'), value: C0.byType.DEB, color: '#ef5350' }];
+    drawStack($('#dcInc'), C0.incPay.map((_, i) => `${i * 2}–${i * 2 + 2}°`), [C0.incPay, C0.incOther], ['#4c9bff', '#ef5350'], [L('酬載', 'Payloads'), L('碎片與火箭', 'Debris & rockets')], (i) => (i % 15 === 0 ? i * 2 + '°' : ''));
+    const parts = [{ label: L('運作中酬載', 'Operational payloads'), value: C0.activePay, color: '#3ecf8e' }, { label: L('已停止的酬載', 'Inactive payloads'), value: Math.max(0, C0.byType.PAY - C0.activePay), color: '#4c9bff' },
+      { label: L('火箭本體', 'Rocket bodies'), value: C0.byType['R/B'], color: '#f5a524' }, { label: L('碎片', 'Debris'), value: C0.byType.DEB, color: '#ef5350' }];
     drawDonut($('#dcType'), parts, { big: fmt(C0.total_live), small: L('在軌物件', 'objects') });
-    $('#dTypeLg').innerHTML = legend(parts);
+    if ($('#dTypeLg')) $('#dTypeLg').innerHTML = legend(parts);
   }
   if ($('#dcKp') && PD.kpRows) {
-    const rows = PD.kpRows.slice(-40);
-    const cv = $('#dcKp'), { g, W, H } = setupCanvas(cv), n = rows.length, pl = 28, pb = 20, pt = 8, bw = (W - pl - 6) / n, ih = H - pt - pb;
-    g.font = '11px sans-serif'; g.fillStyle = '#8fa0c0'; g.strokeStyle = 'rgba(255,255,255,.08)'; g.textBaseline = 'middle';
-    for (let v = 0; v <= 9; v += 3) { const y = pt + ih - (v / 9) * ih; g.beginPath(); g.moveTo(pl, y); g.lineTo(W - 6, y); g.stroke(); g.textAlign = 'right'; g.fillText(String(v), pl - 5, y); }
-    rows.forEach((r, i) => { const k = +r.Kp, h = (k / 9) * ih; g.fillStyle = k >= 5 ? '#ef5350' : k >= 4 ? '#ffb74d' : '#66bb6a'; g.fillRect(pl + i * bw + 0.5, pt + ih - h, Math.max(1, bw - 1.5), h); });
-    g.fillStyle = '#8fa0c0'; g.textAlign = 'center'; g.textBaseline = 'top';
-    rows.forEach((r, i) => { if (r.time_tag.slice(11, 13) === '00' && i % 2 === 0) g.fillText(r.time_tag.slice(5, 10), pl + (i + 0.5) * bw, pt + ih + 4); });
+    const rows = PD.kpRows.slice(-40), cv = $('#dcKp'), { g, W, H } = setupCanvas(cv), n = rows.length, pl = 30, pb = 22, pt = 10, bw = (W - pl - 6) / n, ih = H - pt - pb;
+    g.font = '12px Inter,"Noto Sans TC",sans-serif'; g.fillStyle = th.text; g.strokeStyle = th.grid; g.textBaseline = 'middle';
+    for (let v = 0; v <= 9; v += 3) { const y = pt + ih - (v / 9) * ih; g.beginPath(); g.moveTo(pl, y); g.lineTo(W - 6, y); g.stroke(); g.textAlign = 'right'; g.fillText(String(v), pl - 7, y); }
+    rows.forEach((r, i) => { const k = +r.Kp, h = (k / 9) * ih; g.fillStyle = k >= 5 ? '#ef5350' : k >= 4 ? '#f5a524' : '#3ecf8e'; g.fillRect(pl + i * bw + 0.5, pt + ih - Math.max(h, 1), Math.max(1, bw - 1.5), Math.max(h, 1)); });
+    g.fillStyle = th.text; g.textAlign = 'center'; g.textBaseline = 'top';
+    rows.forEach((r, i) => { if (r.time_tag.slice(11, 13) === '00' && i % 2 === 0) g.fillText(r.time_tag.slice(5, 10), pl + (i + 0.5) * bw, pt + ih + 6); });
     cv.onmousemove = (e) => { const i = Math.floor((e.clientX - cv.getBoundingClientRect().left - pl) / bw); cv.title = i >= 0 && i < n ? `${rows[i].time_tag.replace('T', ' ')} UTC: Kp ${(+rows[i].Kp).toFixed(1)}` : ''; };
   }
   $$('#dash .dt tr[data-l]').forEach((tr) => (tr.onclick = () => { const l = launchById[tr.dataset.l]; if (l) { closeDash(); if (l._site) flyToSite(l._site, true); showLaunchPanel(l); } }));
   $('#dBack').onclick = closeDash;
+  $('#dTheme').onclick = toggleTheme;
+  $$('#dash .dnav a').forEach((a) => (a.onclick = () => { const el = $('#d-' + a.dataset.go); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  spy();
+}
+function spy() {
+  const el = DB.el, secs = Array.from($$('#dash .dsec')), links = Array.from($$('#dash .dnav a'));
+  const upd = () => {
+    let cur = secs[0]?.id;
+    secs.forEach((s) => { if (s.getBoundingClientRect().top < 140) cur = s.id; });
+    links.forEach((a) => a.classList.toggle('active', 'd-' + a.dataset.go === cur));
+  };
+  el.onscroll = upd; upd();
 }
 
 function renderDash(keepScroll) {
@@ -221,6 +297,7 @@ const dashOpen = () => DB.open;
 function dashLangChanged() { if (DB.open && DB.cat) renderDash(true); }
 function initDash() {
   $('#dashBtn').onclick = () => (DB.open ? closeDash() : openDash());
+  $('#themeBtn').onclick = toggleTheme;
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && DB.open) closeDash(); });
   loadDashData();
 }

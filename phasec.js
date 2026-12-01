@@ -194,7 +194,8 @@ function drawBars(cv, series, y0, y1) {
   for (let y = y0; y <= y1; y++) vals.push((series && series[y]) || 0);
   const max = Math.max(1, ...vals), step = niceStep(max / 3), top = Math.ceil(max / step) * step;
   const pl = 30, pb = 16, pt = 6, pr = 4, iw = W - pl - pr, ih = H - pt - pb, bw = iw / n;
-  g.font = '10px sans-serif'; g.textBaseline = 'middle'; g.fillStyle = '#8fa0c0'; g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 1;
+  const th = chartTheme();
+  g.font = '10px sans-serif'; g.textBaseline = 'middle'; g.fillStyle = th.text; g.strokeStyle = th.grid; g.lineWidth = 1;
   for (let v = 0; v <= top; v += step) {
     const y = pt + ih - (v / top) * ih;
     g.beginPath(); g.moveTo(pl, y); g.lineTo(W - pr, y); g.stroke();
@@ -203,10 +204,10 @@ function drawBars(cv, series, y0, y1) {
   const cur = new Date().getUTCFullYear();
   vals.forEach((v, i) => {
     const h = (v / top) * ih;
-    g.fillStyle = y0 + i === cur ? 'rgba(79,195,247,.5)' : '#4fc3f7';
+    g.globalAlpha = y0 + i === cur ? 0.5 : 1; g.fillStyle = th.bar;
     g.fillRect(pl + i * bw + 0.5, pt + ih - h, Math.max(1, bw - 1), h);
   });
-  g.fillStyle = '#8fa0c0'; g.textAlign = 'center'; g.textBaseline = 'top';
+  g.globalAlpha = 1; g.fillStyle = th.text; g.textAlign = 'center'; g.textBaseline = 'top';
   const every = n > 45 ? 10 : n > 20 ? 5 : 2;
   for (let y = y0; y <= y1; y++) if (y % every === 0) g.fillText(String(y), pl + (y - y0 + 0.5) * bw, pt + ih + 3);
   cv.onmousemove = (e) => {
