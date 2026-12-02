@@ -74,7 +74,7 @@ async function openModelViewer(tag, title) {
     g.scene.position.sub(ctr);                                  // 模型置中
     const cam = new THREE.PerspectiveCamera(35, 1, rad / 200, rad * 200);
     cam.position.set(rad * 1.6, rad * 0.9, rad * 2.0);
-    const ctl = new OrbitControls(cam, cv); ctl.enableDamping = true; ctl.autoRotate = true; ctl.autoRotateSpeed = 0.8; ctl.minDistance = rad * 0.4; ctl.maxDistance = rad * 8;
+    const ctl = new OrbitControls(cam, cv); ctl.enableDamping = true; ctl.autoRotate = !(typeof UX !== 'undefined' && UX.reduced); ctl.autoRotateSpeed = 0.8; ctl.minDistance = rad * 0.4; ctl.maxDistance = rad * 8;
     ctl.addEventListener('start', () => (ctl.autoRotate = false));
     const size = () => { const w = stage.clientWidth, h = stage.clientHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
     size(); el.querySelector('#mvLoad').remove();

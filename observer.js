@@ -334,10 +334,19 @@ function obsLiveRowsHtml() {
   return obs ? `<dt>${t('p_el')}</dt><dd id="lv-el">–</dd><dt>${t('p_az')}</dt><dd id="lv-az">–</dd><dt>${t('p_rng')}</dt><dd id="lv-rng">–</dd>` : '';
 }
 function passSectionHtml(s) {
-  if (!obs) return `<div class="sec"><h3>${t('passes_title')}</h3><div class="muted">${t('need_obs')}</div></div>`;
+  if (!obs) return `<div class="sec"><h3>${t('passes_title')}</h3><div class="muted">${t('need_obs')}</div>
+    <div class="obs-quick"><select id="qCity"><option value="">${esc(tx('選擇城市…', 'Choose a city…'))}</option>${CITIES.map((c, i) => `<option value="${i}">${esc(pick(c, 'name'))}</option>`).join('')}</select>
+    <button class="btn" id="qPick">${ic('pin', 'tiny')} ${esc(tx('在地圖上選點', 'Pick on map'))}</button><button class="btn" id="qGeo">${esc(tx('用目前位置', 'Use my location'))}</button></div>
+    <small class="muted">${esc(tx('位置只存在你的瀏覽器,用來計算過境;設定後會留在這顆衛星。', 'Your location stays in your browser and is only used to compute passes.'))}</small></div>`;
   return `<div class="sec"><h3>${t('passes_title')}</h3><div id="satPasses">${passesHtml(getPasses(s))}</div><small class="muted">${t('pass_note')}</small></div>`;
 }
 function bindSatPasses(s) {
+  const qc = $('#qCity');
+  if (qc) {   // 在衛星卡裡直接設定位置,設定後仍停在這顆衛星
+    qc.onchange = () => { if (qc.value !== '') { const c = CITIES[+qc.value]; setObserver(c.lat, c.lon, { city: c }); } };
+    $('#qPick').onclick = () => { $('#pickBtn').click(); setStatus(tx('請在地球上點一下你的位置', 'Click your location on the globe')); };
+    $('#qGeo').onclick = () => $('#geoBtn').click();
+  }
   const el = $('#satPasses');
   if (el && obs) bindPassRows(el, s, getPasses(s));
 }

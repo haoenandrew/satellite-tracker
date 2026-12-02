@@ -299,12 +299,21 @@ function dashSections() {
   return sec;
 }
 
+const DASH_NOTES = {
+  overview: ['重點整理由下方數據自動產生。在軌物件來自 CelesTrak SATCAT(每天更新);年份以 UTC 計。', 'Highlights are generated from the data below. Objects in orbit come from CelesTrak SATCAT (daily); years are UTC.'],
+  launch: ['入軌發射以每次發射計(失敗也算一次);依 CelesTrak 目錄,今年的數字會隨時間增加。', 'Orbital launches are counted per launch attempt (failures included), from the CelesTrak catalog.'],
+  orbit: ['在軌物件 = 目錄中尚未再入大氣的物件;高度為近地點與遠地點的平均。', 'In orbit = catalogued objects that have not re-entered; altitude is the mean of perigee and apogee.'],
+  country: ['依目錄的「擁有者」代碼分類;國際組織(例如歐洲太空總署)單獨列出。', 'Grouped by the catalog owner code; international organisations are listed separately.'],
+  space: ['Kp 指數來自 NOAA SWPC;接近事件是 CelesTrak SOCRATES 依公開軌道資料的估算,不代表會相撞。', 'Kp from NOAA SWPC; close approaches are SOCRATES estimates from public orbit data, not collision predictions.'],
+  deep: ['277 個深空任務;運作狀態依查證報告(65 筆有網頁引文驗證);距離來自 JPL Horizons 星曆。', '277 deep-space missions; status per the verification report (65 verified by quoted sources); distances from JPL Horizons.'],
+  taiwan: ['目錄中擁有者為台灣的物件。', 'Catalog objects whose owner is Taiwan.'],
+};
 function dashHtml() {
   const sec = dashSections(), upd = DB.cat?.updated ? new Date(DB.cat.updated).toLocaleString(locale(), { hour12: false }) : '–';
   return `<header class="dtop"><div class="dtitle"><h1>${L('衛星與太空數據儀表板', 'Satellite & space data dashboard')}</h1>
       <p>${L('目錄統計更新於', 'Catalog stats updated')} ${esc(upd)} · ${L('資料:CelesTrak、Launch Library 2、NOAA SWPC', 'Data: CelesTrak, Launch Library 2, NOAA SWPC')}</p></div>
     <nav class="dnav">${sec.map((s) => `<a data-go="${s.id}">${esc(s.nav)}</a>`).join('')}<button class="dbtn" id="dTheme" title="${esc(t('theme_title'))}">${ic('theme')}</button><button class="dbtn" id="dBack">${ic('globe')}${L('回到地球', 'Back to globe')}</button></nav></header>
-    <main class="dwrap">${sec.map((s) => `<section class="dsec" id="d-${s.id}"><h2>${esc(s.h)}</h2>${s.html}</section>`).join('')}</main>`;
+    <main class="dwrap">${sec.map((s) => `<section class="dsec" id="d-${s.id}"><h2>${esc(s.h)}</h2>${DASH_NOTES[s.id] ? `<p class="dnote">${ic('info', 'tiny')} ${esc(L(...DASH_NOTES[s.id]))}</p>` : ''}${s.html}</section>`).join('')}</main>`;
 }
 
 function dashDraw() {

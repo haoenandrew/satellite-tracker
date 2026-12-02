@@ -1,0 +1,147 @@
+/* 使用體驗改進(依《網站改進評估報告》):
+ *  - 第一次進站的起步選項(之後可從「?」再打開)
+ *  - 左側面板、資訊卡、時間列可收合;「沉浸模式」隱藏所有面板只看地球
+ *  - 鍵盤:「/」聚焦搜尋、Esc 關閉、可見的焦點框;圖示按鈕補上 aria-label
+ *  - 系統設定「減少動態效果」時,關掉轉場與自動旋轉
+ */
+'use strict';
+const tx = (zh, en) => (typeof lang !== 'undefined' && lang === 'en' ? en : zh);
+const UX = { reduced: false };
+try { UX.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch {}
+if (UX.reduced) document.documentElement.classList.add('reduce-motion');
+
+/* ---------- 起步選項 ---------- */
+function uxOnboard(force) {
+  let seen = false; try { seen = localStorage.getItem('onboarded') === '1'; } catch {}
+  if (seen && !force) return;
+  const old = document.getElementById('onb'); if (old) old.remove();
+  const el = document.createElement('div'); el.id = 'onb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  const opt = (k, icon, t1, t2) => `<button class="onb-opt" data-k="${k}">${ic(icon)}<span><b>${t1}</b><small>${t2}</small></span></button>`;
+  el.innerHTML = `<div class="onb-box">
+      <div class="onb-h"><b>${tx('歡迎使用全球衛星追蹤系統', 'Welcome to the Global Satellite Tracking System')}</b><button class="onb-x" aria-label="${tx('關閉', 'Close')}">${ic('close')}</button></div>
+      <p class="onb-p">${tx('即時追蹤地球軌道衛星,也能探索整個太陽系的探測器。想從哪裡開始?', 'Track satellites live, or explore spacecraft across the solar system. Where would you like to start?')}</p>
+      <div class="onb-grid">
+        ${opt('search', 'search', tx('搜尋衛星', 'Find a satellite'), tx('例如 ISS、哈伯、福衛', 'e.g. ISS, Hubble'))}
+        ${opt('pass', 'pin', tx('看我這裡的過境', 'Passes over me'), tx('設定位置,看何時能看到衛星', 'Set your location to see passes'))}
+        ${opt('launch', 'rocket', tx('近期發射', 'Upcoming launches'), tx('倒數計時與發射場', 'Countdowns and launch sites'))}
+        ${opt('solar', 'planet', tx('探索太陽系', 'Explore the solar system'), tx('真實比例的行星與 65 個探測器', 'True-scale planets and 65 spacecraft'))}
+      </div>
+      <div class="onb-tips">${tx('操作:拖曳旋轉 · 滾輪縮放 · 點衛星看資料 · 按 <kbd>/</kbd> 搜尋 · 面板上方的 <b>?</b> 可再打開這個說明', 'Drag to rotate · scroll to zoom · click a satellite for details · press <kbd>/</kbd> to search · the <b>?</b> at the top of the panel reopens this')}</div>
+    </div>`;
+  document.body.appendChild(el);
+  const done = () => { try { localStorage.setItem('onboarded', '1'); } catch {} el.remove(); };
+  el.querySelector('.onb-x').onclick = done;
+  el.onclick = (e) => { if (e.target === el) done(); };
+  el.querySelectorAll('.onb-opt').forEach((b) => (b.onclick = () => {
+    const k = b.dataset.k; done();
+    uxSetLeft(true);
+    if (k === 'search') { showPane('sat'); const s = $('#search'); s.focus(); s.value = 'ISS'; s.dispatchEvent(new Event('input')); }
+    else if (k === 'pass') { showPane('obs'); $('#citySel').focus(); }
+    else if (k === 'launch') showPane('launch');
+    else if (k === 'solar') solOpen();
+  }));
+  setTimeout(() => el.querySelector('.onb-opt').focus(), 50);
+}
+
+/* ---------- 可收合的面板 ---------- */
+function uxSetLeft(open) {
+  document.body.classList.toggle('left-closed', !open);
+  try { localStorage.setItem('leftOpen', open ? '1' : '0'); } catch {}
+}
+function uxSetImmersive(on) {
+  document.body.classList.toggle('immersive', on);
+  const b = document.getElementById('uxImm'); if (b) b.classList.toggle('on', on);
+}
+function uxInit() {
+  // 左側面板標題列:說明、收合
+  const hb = document.querySelector('#left .hbtns');
+  if (hb && !document.getElementById('uxHelp')) {
+    hb.insertAdjacentHTML('afterbegin', `<button id="uxHelp" class="icon" data-ic="help"></button>`);
+    hb.insertAdjacentHTML('beforeend', `<button id="uxCollapse" class="icon" data-ic="collapse"></button>`);
+  }
+  // 收合後留在左上角的小按鈕
+  document.body.insertAdjacentHTML('beforeend', `<button id="uxOpenLeft" class="ux-fab" data-ic="menu"></button>
+    <div id="uxTools" class="ux-tools">
+      <button id="uxImm" class="ux-tool" data-ic="expand"></button>
+      <button id="uxHome" class="ux-tool" data-ic="globe"></button>
+      <button id="uxMe" class="ux-tool" data-ic="pin"></button>
+    </div>
+    <button id="uxTlToggle" class="ux-tltoggle" data-ic="chevdown"></button>`);
+  applyIcons();
+  $('#uxHelp').onclick = () => uxOnboard(true);
+  $('#uxCollapse').onclick = () => uxSetLeft(false);
+  $('#uxOpenLeft').onclick = () => uxSetLeft(true);
+  $('#uxImm').onclick = () => uxSetImmersive(!document.body.classList.contains('immersive'));
+  $('#uxHome').onclick = () => $('#homeBtn').click();
+  $('#uxMe').onclick = () => {
+    if (typeof obs !== 'undefined' && obs) viewer.camera.flyTo({ destination: C.Cartesian3.fromDegrees(obs.lon, obs.lat - 8, 4.0e6), duration: UX.reduced ? 0 : 1.6 });
+    else { uxSetLeft(true); showPane('obs'); setStatus(tx('還沒設定位置:選城市、在地圖上選點,或用目前位置', 'No location yet: pick a city, click the map, or use your location'), 6000); }
+  };
+  $('#uxTlToggle').onclick = () => document.body.classList.toggle('tl-closed');
+  let open = true; try { open = localStorage.getItem('leftOpen') !== '0'; } catch {}
+  if (innerWidth < 760) open = false;               // 手機預設收起,先看到地球
+  uxSetLeft(open);
+  uxLabels();
+  uxGroupView();
+  // 資訊卡:加一個收合鈕(只留標題列)
+  const info = $('#info');
+  new MutationObserver(() => {
+    if (!info.querySelector('.ux-min') && info.querySelector('.close')) {
+      info.querySelector('.close').insertAdjacentHTML('beforebegin', `<button class="ux-min" data-ic="minus"></button>`);
+      applyIcons(info); uxLabels();
+      info.querySelector('.ux-min').onclick = () => info.classList.toggle('mini-card');
+    }
+  }).observe(info, { childList: true });
+  uxOnboard(false);
+}
+/* 圖示按鈕的文字標籤(螢幕閱讀器與滑鼠提示) */
+function uxLabels() {
+  const L2 = {
+    uxHelp: tx('使用說明', 'Help'), uxCollapse: tx('收合面板', 'Collapse panel'), uxOpenLeft: tx('打開面板', 'Open panel'),
+    uxImm: tx('沉浸模式(隱藏所有面板)', 'Immersive mode (hide panels)'), uxHome: tx('重設視角', 'Reset view'), uxMe: tx('回到我的位置', 'Go to my location'),
+    uxTlToggle: tx('收合 / 展開時間列', 'Collapse / expand the time bar'), themeBtn: tx('切換深色 / 淺色', 'Toggle dark / light'),
+    tlBack: tx('倒退 1 小時', 'Back 1 hour'), tlFwd: tx('前進 1 小時', 'Forward 1 hour'), tlPlay: tx('播放 / 暫停', 'Play / pause'),
+  };
+  for (const [id, s] of Object.entries(L2)) { const e = document.getElementById(id); if (e) { e.title = s; e.setAttribute('aria-label', s); } }
+  document.querySelectorAll('#info .ux-min').forEach((b) => { b.title = tx('收合資訊卡', 'Collapse card'); b.setAttribute('aria-label', b.title); });
+  document.querySelectorAll('#info .close').forEach((b) => { b.title = tx('關閉', 'Close'); b.setAttribute('aria-label', b.title); });
+  document.querySelectorAll('button[title]:not([aria-label])').forEach((b) => b.setAttribute('aria-label', b.title));
+}
+document.addEventListener('keydown', (e) => {
+  const typing = /^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || '');
+  if (e.key === '/' && !typing && !(typeof SOL !== 'undefined' && SOL.open)) { e.preventDefault(); uxSetLeft(true); showPane('sat'); $('#search').focus(); }
+  if (e.key === 'Escape') {
+    const o = document.getElementById('onb'); if (o) { try { localStorage.setItem('onboarded', '1'); } catch {} o.remove(); return; }
+    if (document.body.classList.contains('immersive')) uxSetImmersive(false);
+    if (typing) e.target.blur();
+  }
+});
+/* 使用者時區標籤,例如「Asia/Taipei · UTC+8」 */
+function uxTzLabel() {
+  const off = -new Date().getTimezoneOffset(), h = Math.trunc(off / 60), m = Math.abs(off % 60);
+  let z = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
+  return `${z ? z + ' · ' : ''}UTC${off >= 0 ? '+' : '−'}${Math.abs(h)}${m ? ':' + String(m).padStart(2, '0') : ''}`;
+}
+/* 「顯示」分頁:依「地圖外觀 / 圖層 / 時間播放」分組,每個開關加一行說明 */
+function uxGroupView() {
+  const pane = document.querySelector('#left .pane[data-pane="view"]'); if (!pane || pane.dataset.grouped) return;
+  pane.dataset.grouped = '1';
+  const lab = (id) => { const i = document.getElementById(id); return i && i.closest('label'); };
+  const G = [
+    ['map', tx('地圖外觀', 'Map'), [['optLight', tx('顯示白天與黑夜的分界,夜側有城市燈光', 'Day/night terminator with city lights at night')], ['optClouds', tx('衛星紅外線合成的即時雲圖', 'Live infrared cloud composite')], ['optAurora', tx('NOAA 預報的極光範圍與 Kp 地磁指數', 'NOAA aurora oval forecast and Kp index')]], ['spaceWx', 'basemap']],
+    ['layers', tx('圖層', 'Layers'), [['optTrails', tx('衛星接下來一段時間的路徑', 'Upcoming ground path of satellites')], ['optSites', tx('全球發射場與發射台', 'Launch sites and pads')], ['optFootprint', tx('選取衛星時,地面上看得到它的範圍', 'Area on the ground that can see the selected satellite')], ['optModel', tx('拉近時用 3D 模型顯示太空站等', '3D models for stations when zoomed in')]], []],
+    ['time', tx('時間播放', 'Time'), [], ['speed']],
+  ];
+  const old = pane.querySelector('.ph'); if (old) old.remove();
+  const grid = pane.querySelector('.chkgrid'), row = pane.querySelector('.row');
+  for (const [k, title, items, extras] of G) {
+    const sec = document.createElement('div'); sec.className = 'vgroup'; sec.dataset.g = k;
+    sec.innerHTML = `<h3 class="ph">${title}</h3>`;
+    for (const [id, help] of items) { const l = lab(id); if (!l) continue; l.insertAdjacentHTML('beforeend', `<small class="vhelp">${help}</small>`); sec.appendChild(l); }
+    for (const id of extras) { const e = document.getElementById(id); if (e) sec.appendChild(e.tagName === 'SELECT' ? e.closest('label') : e); }
+    if (k === 'time') sec.insertAdjacentHTML('beforeend', `<small class="vhelp">${tx('也可以用畫面下方的時間列:拖曳調整時間、按「現在」回到此刻。太陽系模式會接手同一個時間。', 'Or use the time bar at the bottom; the solar-system mode continues from the same time.')}</small>`);
+    pane.appendChild(sec);
+  }
+  if (grid && !grid.children.length) grid.remove();
+  if (row && !row.querySelector('select')) row.remove();
+}

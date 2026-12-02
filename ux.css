@@ -1,0 +1,113 @@
+/* ===== 使用體驗改進(評估報告):起步選項、收合、提示、手機、無障礙 ===== */
+/* 起步選項 */
+#onb{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)}
+.onb-box{width:min(620px,100%);background:var(--bg-solid);border:1px solid var(--line2);border-radius:14px;padding:22px 22px 18px;box-shadow:var(--pshadow)}
+.onb-h{display:flex;justify-content:space-between;align-items:center;font-size:18px}
+.onb-x{background:none;border:0;color:var(--mute);cursor:pointer;padding:4px;border-radius:8px;display:flex}
+.onb-x .ic{width:18px;height:18px}
+.onb-p{color:var(--mute);margin:6px 0 16px;font-size:13.5px}
+.onb-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.onb-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px;border-radius:10px;border:1px solid var(--line2);background:var(--ov1);color:var(--fg);font:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.onb-opt:hover,.onb-opt:focus-visible{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.onb-opt .ic{width:22px;height:22px;color:var(--acc);margin-top:2px}
+.onb-opt b{display:block;font-size:14.5px}
+.onb-opt small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.onb-tips{margin-top:14px;font-size:12px;color:var(--mute)}
+kbd{font-family:var(--mono);font-size:11px;padding:1px 5px;border:1px solid var(--line2);border-radius:4px}
+
+/* 左側面板收合 / 沉浸模式 / 工具列 */
+.ux-fab{position:fixed;left:12px;top:12px;z-index:6;width:40px;height:40px;border-radius:10px;border:1px solid var(--pline);background:var(--pbg);color:var(--fg);display:none;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(14px);box-shadow:var(--pshadow)}
+.ux-fab .ic{width:18px;height:18px}
+body.left-closed #left{display:none}
+body.left-closed .ux-fab{display:flex}
+.ux-tools{position:fixed;right:12px;bottom:92px;z-index:5;display:flex;flex-direction:column;gap:4px;padding:4px;border-radius:10px;background:var(--pbg);border:1px solid var(--pline);backdrop-filter:blur(14px)}
+.ux-tool{width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--mute);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ux-tool:hover,.ux-tool.on{background:var(--ov2);color:var(--fg)}
+.ux-tool .ic{width:17px;height:17px}
+body.immersive #left,body.immersive #info,body.immersive #timebar,body.immersive .ux-fab,body.immersive #status,body.immersive .ux-tltoggle{display:none!important}
+body.immersive .ux-tools{bottom:12px}
+.ux-tltoggle{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:6;width:28px;height:16px;border:0;border-radius:8px 8px 0 0;background:var(--pbg);color:var(--mute);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.ux-tltoggle .ic{width:14px;height:14px}
+body.tl-closed #timebar{display:none!important}
+body.tl-closed .ux-tltoggle .ic{transform:rotate(180deg)}
+#timebar{bottom:28px}
+#info .ux-min{position:absolute;top:8px;right:40px;background:none;border:0;color:var(--mute);cursor:pointer;padding:4px;border-radius:6px;display:flex}
+#info .ux-min .ic{width:16px;height:16px}
+#info.mini-card>*:not(h2):not(.close):not(.ux-min){display:none!important}
+#info.mini-card{max-height:none}
+
+/* 搜尋結果:分組與命中原因 */
+.results .rh{font-size:10.5px;letter-spacing:.12em;color:var(--mute);padding:8px 10px 4px;cursor:default}
+.results .rh:hover{background:none}
+.results div[data-i],.results div[data-dm]{display:flex;align-items:center;gap:6px}
+.results .rn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.results .why{font-style:normal;font-size:10.5px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 4px;white-space:nowrap}
+
+/* 發射列表:時區、狀態、過期 */
+.lhint{font-size:11.5px;color:var(--mute);padding:4px 2px 8px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.item .utc{color:var(--mute);font-family:var(--mono);font-size:11px}
+.pill{display:inline-block;font-size:10.5px;padding:0 6px;border-radius:999px;border:1px solid var(--line2);color:var(--mute)}
+.pill.ok{color:var(--good);border-color:color-mix(in srgb,var(--good) 45%,transparent)}
+.pill.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.pill.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.item.past{opacity:.6}
+
+/* 衛星卡:資料時間與精度、過境捷徑 */
+.srcnote,.cj-note,.dnote{font-size:11.5px;color:var(--mute);line-height:1.5;margin:2px 0 8px}
+.cj-note{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--ov1)}
+.cj .est{color:var(--warn)}
+.obs-quick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 6px}
+.obs-quick select{grid-column:1/-1;margin:0}
+.obs-quick .btn{margin:0;display:flex;align-items:center;justify-content:center;gap:5px}
+
+/* 顯示分頁分組 */
+.vgroup{margin-bottom:6px}
+.vgroup .chk{flex-wrap:wrap;margin-bottom:10px}
+.vhelp{display:block;width:100%;padding-left:24px;margin-top:-2px;font-size:11px;color:var(--mute);line-height:1.4}
+.vgroup[data-g=time] .vhelp{padding-left:0;margin-top:4px}
+
+/* 太陽系:載入畫面、排序、只看即時 */
+.ld{width:min(360px,80vw);text-align:center}
+.ld-t{font-size:13px;letter-spacing:.2em;color:#dfe5ee;margin-bottom:14px}
+.ld-bar{height:3px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}
+.ld-bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.ld-s{margin-top:10px;font-size:11.5px;color:#8d97aa;letter-spacing:.04em}
+.sol-livechk{display:flex;align-items:center;gap:7px;font-size:12px;color:#c3cbda;margin:0;padding:4px 2px}
+.dnote{margin:-6px 0 14px}
+
+/* 鍵盤焦點 */
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+button:focus:not(:focus-visible),select:focus:not(:focus-visible){outline:none}
+
+/* 減少動態效果 */
+.reduce-motion *,.reduce-motion *::before,.reduce-motion *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+
+/* ---------- 手機 / 平板 ---------- */
+@media (max-width:760px){
+  #left{left:8px;right:8px;top:8px;width:auto!important;max-height:72vh}
+  #info{left:8px;right:8px;top:auto;bottom:78px;width:auto;max-height:44vh}
+  #timebar.panel{left:8px;right:8px;transform:none;min-width:0;max-width:none;bottom:24px;padding:4px 8px 4px 4px;gap:4px}
+  #timebar #tlRange,#timebar #tlSpeed{display:none}
+  #timebar #tlLabel{font-size:11px}
+  #timebar.panel{flex-wrap:nowrap}
+  #timebar #tlSlider{min-width:40px}
+  #timebar #tlLabel small{display:none}
+  #timebar #tlNow{padding:0 6px!important}
+  .ux-tools{bottom:auto;top:60px;right:8px}
+  #status{display:none}
+  .onb-grid{grid-template-columns:1fr}
+  .dtop{flex-wrap:wrap;gap:8px;padding:10px 14px}
+  .dnav{margin-left:0;overflow-x:auto;flex-wrap:nowrap;width:100%}
+  .dwrap{padding:16px 12px 60px}
+  /* 太陽系 / 近距離:按鈕只留圖示,面板改成底部 */
+  #solar .dbtn,#bodyView .dbtn{font-size:0;padding:0 9px}
+  #solar .dbtn .ic,#bodyView .dbtn .ic{width:18px;height:18px}
+  .sol-top{padding:10px 12px}
+  .sol-top .dtitle p{display:none}
+  .sol-info,.sol-tool,.sol-hist{left:8px!important;right:8px!important;top:auto!important;bottom:70px;width:auto!important;max-height:45vh!important}
+  .sol-bar{left:8px!important;right:8px!important;transform:none!important;bottom:10px!important}
+  #solDate{display:none}
+  .sol-credit,.sol-note{display:none}
+  .sol-freehint{white-space:normal;top:62px;font-size:11.5px}
+  .bv-list{display:none}
+}

@@ -79,7 +79,7 @@ const SOL_TEX = {
 };
 function solTexProgress(done) {
   SOL.texD = (SOL.texD || 0) + (done ? 1 : 0);
-  const o = SOL.el && SOL.el.querySelector('#solLoading'); if (o) o.textContent = `${L('載入天體貼圖', 'Loading planet textures')} ${SOL.texD}/${SOL.texN}`;
+  const o = SOL.el && SOL.el.querySelector('#solLoading'); if (o) o.innerHTML = `<div class="ld"><div class="ld-t">${L('正在準備太陽系', 'Preparing the solar system')}</div><div class="ld-bar"><i style="width:${SOL.texN ? Math.round(SOL.texD / SOL.texN * 100) : 0}%"></i></div><div class="ld-s">${L('載入行星與太陽的貼圖', 'Loading planet textures')} ${SOL.texD} / ${SOL.texN}</div></div>`;
 }
 function solApplyTextures() {
   const ld = new THREE.TextureLoader(); SOL.texN = 0; SOL.texD = 0; const all = [];
@@ -151,11 +151,11 @@ function solBuild(missions, eph, orbits) {
     <div class="dtop sol-top">
       <div class="dtitle"><h1>${ic('planet')}<span id="solH"></span></h1><p id="solSub"></p></div>
       <div class="dnav">
-        <button class="dbtn" id="solFreeBtn"></button><button class="dbtn" id="solHistBtn"></button><button class="dbtn" id="solDistBtn"></button><button class="dbtn" id="solDsnBtn"></button>
+        <button class="dbtn" id="solHome"></button><button class="dbtn" id="solFreeBtn"></button><button class="dbtn" id="solHistBtn"></button><button class="dbtn" id="solDistBtn"></button><button class="dbtn" id="solDsnBtn"></button>
         <button class="dbtn" id="solBack"></button>
       </div>
     </div>
-    <div id="solList" class="sol-list"><input id="solQ" type="search" autocomplete="off"><div class="sol-flt"><select id="solF"></select><select id="solC"></select><select id="solT"></select><select id="solK"></select></div><div id="solN" class="sol-n"></div><div id="solItems"></div></div>
+    <div id="solList" class="sol-list"><input id="solQ" type="search" autocomplete="off"><div class="sol-flt"><select id="solF"></select><select id="solC"></select><select id="solT"></select><select id="solK"></select><select id="solS"></select><label class="chk sol-livechk"><input type="checkbox" id="solOnlyLive"><span id="solOnlyLiveT"></span></label></div><div id="solN" class="sol-n"></div><div id="solItems"></div></div>
     <div id="solInfo" class="sol-info hidden"></div>
     <div id="solTool" class="sol-info sol-tool hidden"></div>
     <div id="solHist" class="sol-hist hidden"></div>
@@ -245,7 +245,11 @@ function solBuild(missions, eph, orbits) {
   el.querySelector('#solDate').onchange = (e) => { const d = new Date(e.target.value + 'T' + new Date(SOL.t).toISOString().slice(11, 19) + 'Z'); if (!isNaN(d)) { SOL.t = d.getTime(); solRebuildOrbits(); } };
   el.querySelector('#solQ').oninput = solList;
   el.querySelector('#solFreeBtn').onclick = () => solFreeToggle(!FREE.on);
-  ['#solF', '#solC', '#solT', '#solK'].forEach((q) => (el.querySelector(q).onchange = solList));
+  el.querySelector('#solHome').onclick = () => {   // 回到全景:取消選取、離開自由移動、鏡頭回到初始
+    if (FREE.on) solFreeToggle(false);
+    SOL.preview = null; solSelect(null); Object.assign(SOL.view, { az: 0.6, el: 0.55, dist: 110 }); SOL.view.follow = null;
+  };
+  ['#solF', '#solC', '#solT', '#solK', '#solS', '#solOnlyLive'].forEach((q) => (el.querySelector(q).onchange = solList));
   addEventListener('resize', solResize);
   solS5Init();
   solRebuildOrbits();
@@ -512,16 +516,22 @@ function solFilterOptions() {
   set('#solC', L('全部國家', 'Any country'), cnt((m) => [m.state]).map(([k, n]) => [k, `${L(SOL_STATE_ZH[k] || k, k)} (${n})`]));
   set('#solT', L('全部目標', 'Any target'), cnt((m) => [...new Set((m.targets || []).map((t) => t.body))]).slice(0, 30).map(([k, n]) => [k, `${solTgtName(k)} (${n})`]));
   set('#solK', L('全部類型', 'Any type'), cnt((m) => m.kinds || []).map(([k, n]) => [k, `${L(SOL_KIND_ZH[k] || k, k)} (${n})`]));
+  const so = el.querySelector('#solS'), sv = so.value || 'status';
+  so.innerHTML = [['status', L('排序:運作中優先', 'Sort: active first')], ['new', L('排序:最新發射', 'Sort: newest')], ['old', L('排序:最早發射', 'Sort: oldest')], ['name', L('排序:名稱', 'Sort: name')]].map(([k, s]) => `<option value="${k}">${s}</option>`).join(''); so.value = sv;
+  el.querySelector('#solOnlyLiveT').textContent = L('只看有即時位置', 'Live position only');
 }
 function solList() {
   const el = SOL.el, q = el.querySelector('#solQ').value.trim().toLowerCase(), v = (id) => el.querySelector(id).value;
-  const f = v('#solF'), c = v('#solC'), t = v('#solT'), k = v('#solK'), jd = solJD(SOL.t);
+  const f = v('#solF'), c = v('#solC'), t = v('#solT'), k = v('#solK'), jd = solJD(SOL.t), only = el.querySelector('#solOnlyLive').checked, sort = v('#solS') || 'status';
   const hit = SOL.all.filter(({ m }) => (f === 'all' || m.status === f) && (c === 'all' || m.state === c) && (t === 'all' || (m.targets || []).some((x) => x.body === t)) && (k === 'all' || (m.kinds || []).includes(k))
-    && (!q || `${m.name} ${m.name_zh || ''} ${(m.aliases || []).join(' ')} ${m.launch_tag}`.toLowerCase().includes(q)));
+    && (!q || `${m.name} ${m.name_zh || ''} ${(m.aliases || []).join(' ')} ${m.launch_tag}`.toLowerCase().includes(q)) && (!only || SOL.byTag.get(m.launch_tag).p));
+  if (sort === 'new') hit.sort((a, b) => b.m.launch.localeCompare(a.m.launch)); else if (sort === 'old') hit.sort((a, b) => a.m.launch.localeCompare(b.m.launch));
+  else if (sort === 'name') hit.sort((a, b) => L(a.m.name_zh || a.m.name, a.m.name).localeCompare(L(b.m.name_zh || b.m.name, b.m.name), lang === 'zh' ? 'zh-Hant' : 'en'));
   el.querySelector('#solN').textContent = L(`${hit.length} / ${SOL.all.length} 個任務`, `${hit.length} / ${SOL.all.length} missions`);
   el.querySelector('#solItems').innerHTML = hit.map(({ m, p }) => {
     const on = p && jd >= p.j0 && jd <= p.j0 + p.dt * (p.n - 1);
-    return `<div class="sol-it${p ? (on ? '' : ' off') : ' noeph'}" data-k="${esc(m.launch_tag)}"><i class="d-${m.status}"></i><span>${esc(L(m.name_zh || m.name, m.name))}</span><small>${p ? ic('pin', 'tiny') : ''}${esc(m.launch.slice(0, 4))}</small></div>`;
+    const tip = `${m.name} · ${m.launch_tag} · ${(m.targets || []).map((x) => solTgtName(x.body)).filter((x, i, a) => a.indexOf(x) === i).join(', ')}`;
+    return `<div class="sol-it${p ? (on ? '' : ' off') : ' noeph'}" data-k="${esc(m.launch_tag)}" title="${esc(tip)}"><i class="d-${m.status}"></i><span>${esc(L(m.name_zh || m.name, m.name))}</span><small>${p ? ic('pin', 'tiny') : ''}${esc(m.launch.slice(0, 4))}</small></div>`;
   }).join('') || `<div class="sol-it off">${L('沒有符合的任務', 'No matches')}</div>`;
   el.querySelectorAll('.sol-it[data-k]').forEach((d) => (d.onclick = () => solSelectMission(d.dataset.k)));
 }
@@ -647,6 +657,7 @@ function solUi() {
   solS5Ui();
   const fb = el.querySelector('#solFreeBtn');
   fb.innerHTML = ic('flight') + esc(L('自由移動', 'Free flight'));
+  const hb = el.querySelector('#solHome'); hb.innerHTML = ic('expand') + esc(L('全景', 'Overview')); hb.title = L('回到太陽系全景', 'Back to the overview');
   fb.classList.toggle('on', FREE.on); fb.title = L('切換自由移動(快捷鍵 F)', 'Toggle free flight (key F)');
   const hint = el.querySelector('#solFreeHint');
   hint.classList.toggle('hidden', !FREE.on);
@@ -659,6 +670,7 @@ function solResize() {
   SOL.r.setSize(w, h, false); SOL.cam.aspect = w / h; SOL.cam.updateProjectionMatrix();
 }
 let _tgtDelta = null;
+const SOL_LAB_ORDER = ['Earth', 'Jupiter', 'Saturn', 'Mars', 'Venus', 'Mercury', 'Uranus', 'Neptune', 'Pluto'];   // 標籤重疊時優先保留的順序
 function solFrame(now) {
   if (!_tgtDelta) _tgtDelta = new THREE.Vector3();
   if (!SOL.open) return;
@@ -669,6 +681,7 @@ function solFrame(now) {
     if (SOL.fpsT > 2) { const fps = SOL.fpsN / SOL.fpsT; SOL.fpsN = 0; SOL.fpsT = 0;
       if (fps < 30 && SOL.r.getPixelRatio() > 1) { SOL.r.setPixelRatio(1); solResize(); } } }
   if (SOL.playing) SOL.t += dt * SOL.speed * 1000;
+  if (SOL.playing && SOL.speed === 1 && Math.abs(SOL.t - Date.now()) < 300e3) SOL.t = Date.now();   // 即時播放時對齊真實時鐘(分頁在背景時動畫變慢也不會落後)
   const di = SOL.el.querySelector('#solDate'); if (document.activeElement !== di) di.value = new Date(SOL.t).toISOString().slice(0, 10);
   SOL.el.querySelector('#solClock').textContent = new Date(SOL.t).toISOString().slice(11, 19) + ' UTC';
   const lv = SOL.el.querySelector('#solLive'), live = SOL.playing && SOL.speed === 1 && Math.abs(SOL.t - Date.now()) < 5000;
@@ -707,7 +720,10 @@ function solFrame(now) {
     el.style.display = on ? '' : 'none';
     if (on) { el.style.transform = `translate(${x}px,${y}px)`; placed.push([x, y]); }
   };
-  for (const b of SOL.bodies) { put(b.lab, b.pos, true); b.lab.classList.toggle('sel', !!sel && sel.t === 'b' && sel.k === b.def[2]); }
+  for (const b of SOL_LAB_ORDER.map((k) => SOL.bodies.find((x) => x.def[2] === k))) {
+    const isSel = !!sel && sel.t === 'b' && sel.k === b.def[2];
+    put(b.lab, b.pos, isSel); b.lab.classList.toggle('sel', isSel);
+  }
   if (SOL.mode === 'real') { put(SOL.moon.lab, SOL.moon.pos, false); SOL.moon.lab.classList.toggle('sel', !!sel && sel.k === 'Moon'); }
   for (const p of SOL.probes) {
     const isSel = !!sel && sel.t === 'p' && sel.k === p.m.launch_tag;
@@ -719,6 +735,7 @@ function solFrame(now) {
 }
 
 function modeFade() {          // 切換模式時的短暫淡入(先黑、再淡開)
+  if (typeof UX !== 'undefined' && UX.reduced) return;
   let f = document.getElementById('modeFade');
   if (!f) { f = document.createElement('div'); f.id = 'modeFade'; document.body.appendChild(f); }
   f.className = 'on'; void f.offsetWidth;
@@ -737,8 +754,8 @@ async function solOpen() {
   $('#timebar').style.visibility = 'hidden';
   viewer.useDefaultRenderLoop = false;
   try { await solLoad(); } catch (e) {
-    SOL.el.innerHTML = `<div class="dloading">${L('3D 函式庫載入失敗(網路?)', '3D library failed to load (network?)')}<br><button class="dbtn" id="solErr">← ${L('回到地球', 'Back')}</button></div>`;
-    SOL.el.querySelector('#solErr').onclick = solClose; SOL.loading = null; return;
+    SOL.el.innerHTML = `<div class="dloading">${L('3D 函式庫載入失敗(網路?)', '3D library failed to load (network?)')}<br><button class="dbtn" id="solRetry">${L('重試', 'Retry')}</button> <button class="dbtn" id="solErr">${L('回到地球', 'Back')}</button></div>`;
+    SOL.el.querySelector('#solErr').onclick = solClose; SOL.el.querySelector('#solRetry').onclick = () => { SOL.open = false; SOL.loading = null; solOpen(); }; SOL.loading = null; return;
   }
   if (!SOL.open) return;
   SOL.t = C.JulianDate.toDate(viewer.clock.currentTime).getTime();

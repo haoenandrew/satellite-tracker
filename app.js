@@ -150,6 +150,7 @@ async function init() {
 
   applyLang();
   buildUI();
+  uxInit();
   $('#colorMode').value = colorMode;
   $('#fType').value = filters.type;
   $('#fFrom').value = filters.from || '';
@@ -599,6 +600,7 @@ function showSatPanel(s) {
     </dl>
     ${age > 30 ? `<div class="warn">${t('tle_old')}</div>` : ''}
     <div class="sec"><h3>${t('p_live')}</h3>
+      <div class="srcnote">${ic('info', 'tiny')} ${esc(tx(`依 CelesTrak 軌道資料(${age < 1 ? Math.round(age * 24) + ' 小時' : age.toFixed(1) + ' 天'}前)以 SGP4 推算;資料越舊誤差越大,一般每天增加數公里`, `Computed with SGP4 from CelesTrak orbital data (${age < 1 ? Math.round(age * 24) + ' h' : age.toFixed(1) + ' d'} old); error grows by a few km per day`))}</div>
       <dl>
         <dt>${t('p_lat')}</dt><dd id="lv-lat">–</dd>
         <dt>${t('p_lon')}</dt><dd id="lv-lon">–</dd>
@@ -849,7 +851,7 @@ function flyToSite(s, noPanel) {
 
 function launchCard(l) {
   const net = l.net ? new Date(l.net) : null;
-  const when = net ? net.toLocaleString(locale(), { hour12: false, timeZoneName: 'short' }) : t('l_tbd');
+  const when = net ? net.toLocaleString(locale(), { hour12: false, timeZoneName: 'short' }) + ' (' + net.toISOString().slice(0, 16).replace('T', ' ') + ' UTC)' : t('l_tbd');
   let cd = '';
   if (net && net > Date.now()) {
     const m = Math.floor((net - Date.now()) / 60000);
@@ -992,10 +994,19 @@ function renderTab() {
   } else {
     const arr = launches[activeTab];
     if (!arr.length) { el.innerHTML = `<div class="empty">${launches.error ? t('err_ll') : t('loading')}</div>`; return; }
-    el.innerHTML = arr.map((l, i) => {
-      const net = l.net ? new Date(l.net).toLocaleString(locale(), { hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : t('l_tbd_short');
-      return `<div class="item" data-l="${i}"><b>${esc(l.name)}</b><small>${net} · ${esc(l._site ? pick(l._site, 'name') : (l.pad?.name || ''))}</small></div>`;
-    }).join('');
+    const now = Date.now(), src = PC.launchSrc || {}, upd = src.from === 'live' ? now : Date.parse(src.updated || '');
+    // 「即將發射」裡預定時間已過的:排到最後並標示「已過預定時間」(資料尚未更新,可能已發射或延期)
+    const order = arr.map((l, i) => ({ l, i, past: activeTab === 'upcoming' && l.net && Date.parse(l.net) < now - 30 * 60e3 }));
+    if (activeTab === 'upcoming') order.sort((a, b) => a.past - b.past);
+    const st = (l) => { const ab = (l.status?.abbrev || '').toUpperCase(); return ab === 'GO' ? ['ok', tx('時間確定', 'Go')] : ab === 'TBC' ? ['warn', tx('待確認', 'TBC')] : ab === 'TBD' ? ['warn', tx('未定', 'TBD')] : ab === 'SUCCESS' ? ['ok', tx('成功', 'Success')] : ab.includes('FAIL') ? ['bad', tx('失敗', 'Failure')] : ab ? ['', esc(llStatus(l.status))] : null; };
+    el.innerHTML = `<div class="lhint">${ic('clock', 'tiny')} ${esc(tx('時間為你的當地時間', 'Times are local'))} (${esc(uxTzLabel())})${isFinite(upd) ? ' · ' + esc(tx('資料更新於 ', 'updated ')) + esc(new Date(upd).toLocaleString(locale(), { hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })) : ''}</div>`
+      + order.map(({ l, i, past }) => {
+        const d = l.net ? new Date(l.net) : null;
+        const net = d ? d.toLocaleString(locale(), { hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : t('l_tbd_short');
+        const s = st(l);
+        return `<div class="item${past ? ' past' : ''}" data-l="${i}"><b>${esc(l.name)}</b><small>${net}${d ? ' <span class="utc">' + d.toISOString().slice(11, 16) + ' UTC</span>' : ''} · ${esc(l._site ? pick(l._site, 'name') : (l.pad?.name || ''))}</small>
+          <small>${past ? `<span class="pill warn">${esc(tx('已過預定時間 · 等待資料更新', 'Past scheduled time · awaiting update'))}</span>` : s ? `<span class="pill ${s[0]}">${s[1]}</span>` : ''}</small></div>`;
+      }).join('');
   }
   el.querySelectorAll('.item').forEach((it) => (it.onclick = () => {
     if (it.dataset.site) { flyToSite(siteById[it.dataset.site]); return; }
@@ -1018,6 +1029,7 @@ function setLang(l) {
   dashLangChanged();
   solarLangChanged();
   bodyLangChanged();
+  uxLabels();
   scheduleHash();
 }
 
@@ -1076,11 +1088,21 @@ function buildUI() {
   input.oninput = () => {
     const q = input.value.trim().toLowerCase();
     if (q.length < 2) { box.classList.add('hidden'); return; }
-    const m = active.filter((s) => s.name.toLowerCase().includes(q) || s.id === q).slice(0, 10);
+    // 排序:完全相符 > 開頭相符 > 單字開頭 > 其他(短字串只接受單字開頭,避免「iss」配到 Mission)
+    const reEsc = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), wordRe = new RegExp('(^|[^a-z0-9])' + reEsc);
+    const score = (txt) => { const s = String(txt || '').toLowerCase(); if (!s) return 0; if (s === q) return 100; if (s.startsWith(q)) return 80;
+      if (wordRe.test(s)) return 60; if (/[^\x00-\x7f]/.test(q) && s.includes(q)) return 55; if (q.length >= 4 && s.includes(q)) return 30; return 0; };
+    const m = active.map((s) => ({ s, sc: s.id === q ? 100 : score(s.name), why: s.id === q ? tx('NORAD 編號', 'NORAD ID') : tx('名稱', 'name') }))
+      .filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc || a.s.name.length - b.s.name.length).slice(0, 8).map((x) => Object.assign(x.s, { _why: x.why }));
     if (!solMs && typeof solMissionsP === 'function') solMissionsP().then((ms) => { solMs = ms; if (input.value.trim().toLowerCase() === q) input.oninput(); });
-    const dm = (solMs || []).filter((x) => `${x.name} ${x.name_zh || ''} ${(x.aliases || []).join(' ')}`.toLowerCase().includes(q)).slice(0, 6);
-    let html = m.map((s, i) => `<div data-i="${i}">${esc(s.name)} <small>#${esc(s.id)}</small></div>`).join('');
-    html += dm.map((x) => `<div data-dm="${esc(x.launch_tag)}">${ic('planet', 'tiny')} ${esc(lang === 'zh' ? x.name_zh || x.name : x.name)} <small>${esc(x.launch.slice(0, 4))} · ${esc(t('deep_space'))}</small></div>`).join('');
+    const dm = (solMs || []).map((x) => {
+      const c = [[score(x.name), tx('名稱', 'name')], [score(x.name_zh), tx('中文名', 'Chinese name')], [Math.max(0, ...(x.aliases || []).map(score)), tx('別名', 'alias')], [x.launch_tag.toLowerCase() === q ? 100 : 0, tx('發射編號', 'launch ID')]].sort((a, b) => b[0] - a[0])[0];
+      return { x, sc: c[0], why: c[1] };
+    }).filter((o) => o.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, 6).map((o) => Object.assign(o.x, { _why: o.why }));
+    const why = (w) => `<em class="why">${esc(tx('符合', 'matches'))}${esc(w)}</em>`;
+    let html = m.length ? `<div class="rh">${esc(tx('衛星', 'Satellites'))} · ${m.length}</div>` + m.map((s, i) => `<div data-i="${i}">${ic('sat', 'tiny')}<span class="rn">${esc(s.name)}</span><small>#${esc(s.id)}</small>${why(s._why)}</div>`).join('') : '';
+    if (dm.length) html += `<div class="rh">${esc(tx('深空任務(太陽系模式)', 'Deep-space missions (solar system)'))} · ${dm.length}</div>` + dm.map((x) => `<div data-dm="${esc(x.launch_tag)}">${ic('planet', 'tiny')}<span class="rn">${esc(lang === 'zh' ? x.name_zh || x.name : x.name)}</span><small>${esc(x.launch.slice(0, 4))}</small>${why(x._why)}</div>`).join('');
+    if (!solMs) html += `<div class="rh muted">${esc(tx('深空任務載入中…', 'Loading deep-space missions…'))}</div>`;
     if (/^\d{1,6}$/.test(q) && !m.some((s) => s.id === String(+q))) html += `<div data-load="${+q}">${t('load_norad', { id: +q })}</div>`;
     box.innerHTML = html || `<div><small>${t('no_match')}</small></div>`;
     box.classList.remove('hidden');

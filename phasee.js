@@ -49,12 +49,12 @@ function renderConj() {
   if (!el) return;
   const ev = (PE.conj?.events || []).filter((e) => Date.parse(e.tca) > Date.now() && +e.id1 < 100000 && +e.id2 < 100000);
   if (!ev.length) { el.innerHTML = `<div class="empty">${esc(t('conj_none'))}</div>`; return; }
-  el.innerHTML = ev.slice(0, 30).map((e, i) => {
+  el.innerHTML = `<div class="cj-note">${ic('info', 'tiny')} ${esc(tx('以下是依公開軌道資料(TLE)估算的「最接近距離」,不代表會相撞。距離與機率的誤差可達數公里,僅供參考。', 'Estimated closest approaches from public orbital data (TLE). They do not mean a collision will happen; uncertainty can be several km.'))}</div>` + ev.slice(0, 30).map((e, i) => {
     const ms = Date.parse(e.tca) - Date.now(), h = Math.floor(ms / 3600e3), d = Math.floor(h / 24);
     return `<div class="cj" data-i="${i}"><span class="pr ${e.prob >= 1e-4 ? 'hi' : ''}" title="${esc(t('conj_prob'))}">${e.prob.toExponential(1)}</span>
       <b>${esc(cleanName(e.n1))} × ${esc(cleanName(e.n2))}</b>
       <small>${esc(t('conj_tca'))}: ${esc(new Date(e.tca).toLocaleString(locale(), { hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }))} · T-${d > 0 ? d + t('d') + ' ' : ''}${h % 24}${t('h')}</small>
-      <small>${esc(t('conj_range'))} ${e.range.toFixed(3)} km · ${esc(t('conj_speed'))} ${e.speed.toFixed(1)} km/s</small></div>`;
+      <small>${esc(t('conj_range'))} ${e.range.toFixed(3)} km · ${esc(t('conj_speed'))} ${e.speed.toFixed(1)} km/s · <span class="est">${esc(tx('估算值', 'estimate'))}</span></small></div>`;
   }).join('') + (PE.conj?.updated ? `<div class="muted small">${esc(t('conj_updated', { t: new Date(PE.conj.updated).toLocaleString(locale(), { hour12: false }) }))}</div>` : '');
   el.querySelectorAll('.cj').forEach((c) => (c.onclick = () => showConj(ev[+c.dataset.i])));
 }
