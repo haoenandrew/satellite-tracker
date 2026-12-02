@@ -64,6 +64,41 @@ async function solLoad() {
   await SOL.loading;
 }
 
+/* 地球貼圖:和地球模式同一份資料。先用離線 Natural Earth(Cesium 附帶,瞬間載入),
+ * 再背景載入 Esri 衛星影像(Web Mercator 圖磚拼起來,重新投影成等距圓柱),失敗就維持離線版。 */
+function solLoadImg(url) {
+  return new Promise((ok) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => ok(im); im.onerror = () => ok(null); im.src = url; });
+}
+async function solEarthTextures(mat) {
+  const W = 4096, H = 2048, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 8; if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+  const base = C.buildModuleUrl('Assets/Textures/NaturalEarthII');
+  g.fillStyle = '#1b3a66'; g.fillRect(0, 0, W, H);
+  const jobs = [];
+  for (let x = 0; x < 8; x++) for (let y = 0; y < 4; y++) jobs.push(solLoadImg(`${base}/2/${x}/${y}.jpg`).then((im) => { if (im) { g.drawImage(im, x * 512, (3 - y) * 512, 512, 512); tex.needsUpdate = true; } }));   // TMS:y 從南到北
+  mat.map = tex; mat.needsUpdate = true;
+  await Promise.all(jobs);
+  tex.needsUpdate = true;
+  // Esri 影像:zoom 4 = 16×16 張,拼成 4096² 的 Mercator,再逐列重新取樣
+  const Z = 4, N = 1 << Z, src = document.createElement('canvas'); src.width = src.height = N * 256;
+  const sg = src.getContext('2d'); let got = 0, q = [];
+  for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) q.push([x, y]);
+  const worker = async () => { for (let it = q.pop(); it; it = q.pop()) { const im = await solLoadImg(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${Z}/${it[1]}/${it[0]}`); if (im) { sg.drawImage(im, it[0] * 256, it[1] * 256); got++; } } };
+  await Promise.all(Array.from({ length: 12 }, worker));
+  if (got < N * N * 0.9) return;          // 沒抓齊就維持離線版,避免出現破洞
+  const out = g, sh = src.height;
+  const avg = (row) => { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.drawImage(src, 0, row, src.width, 1, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return `rgb(${d[0]},${d[1]},${d[2]})`; };
+  const capN = avg(2), capS = avg(sh - 3);
+  for (let y = 0; y < H; y++) {
+    const lat = 90 - ((y + 0.5) / H) * 180;
+    if (Math.abs(lat) > 85.05) { out.fillStyle = lat > 0 ? capN : capS; out.fillRect(0, y, W, 1); continue; }
+    const m = 0.5 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / (2 * Math.PI);
+    out.drawImage(src, 0, Math.min(sh - 1, Math.max(0, Math.floor(m * sh))), src.width, 1, 0, y, W, 1);
+  }
+  tex.needsUpdate = true;
+}
+
 /* 程式產生的表面花紋(不用外部貼圖,沒有授權問題;只是讓自轉看得出來) */
 function solTexture(kind, color) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 128;
@@ -133,7 +168,7 @@ function solBuild(missions, eph) {
   const mkBody = (def, withOrbit) => {
     const grp = new THREE.Group(), tilt = new THREE.Group();
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.MeshStandardMaterial({ map: solTexture(def[8], def[3]), roughness: 0.95, metalness: 0 }));
-    tilt.rotation.z = (def[7] * Math.PI) / 180; tilt.add(mesh); grp.add(tilt); SOL.scene.add(grp);
+    tilt.rotation.x = (def[7] * Math.PI) / 180; tilt.add(mesh); grp.add(tilt); SOL.scene.add(grp);
     const o = { def, grp, mesh, tilt, pos: new THREE.Vector3(), au: 0 };
     if (withOrbit) { o.line = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: def[3], transparent: true, opacity: 0.38 })); SOL.scene.add(o.line); }
     const lab = document.createElement('div'); lab.className = 'sol-lab'; el.querySelector('#solLabels').appendChild(lab);
@@ -142,6 +177,12 @@ function solBuild(missions, eph) {
   };
   SOL.bodies = SOL_BODIES.map((b) => mkBody(b, true));
   SOL.moon = mkBody(SOL_MOON, false);
+  const eb = SOL.bodies[2];
+  eb.mesh.material.color.set(0xffffff); eb.mesh.material.roughness = 0.8;
+  solEarthTextures(eb.mesh.material).catch((e) => console.warn('地球貼圖載入失敗', e));
+  const atm = new THREE.Mesh(new THREE.SphereGeometry(1.018, 48, 24), new THREE.MeshBasicMaterial({ color: 0x5aa2ff, transparent: true, opacity: 0.16, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+  eb.tilt.add(atm);
+  eb.atm = atm;
   const ring = new THREE.Mesh(new THREE.RingGeometry(1.28, 2.41, 96), new THREE.MeshBasicMaterial({ color: 0xd9c690, side: THREE.DoubleSide, transparent: true, opacity: 0.55 }));
   ring.rotation.x = Math.PI / 2; SOL.bodies[5].tilt.add(ring); SOL.ring = ring;
   // 固定像素大小的標記點(真實比例下行星小到看不見,靠這個找得到)
@@ -357,7 +398,7 @@ function solRebuildOrbits() {
 function solSetMode(m) {
   SOL.mode = m; solRebuildOrbits(); SOL.view.dist = SOL.sel ? Math.max(SOL.view.dist, solMinDist()) : (m === "log" ? 150 : 110); solUi(); solSync(true);
 }
-const solRot = (b) => ((SOL.t / 3600e3 / b[6]) * Math.PI * 2) % (Math.PI * 2);
+const solRot = (b) => (b[2] === 'Earth' ? (Astronomy.SiderealTime(new Date(SOL.t)) * 15 * Math.PI) / 180 : ((SOL.t / 3600e3 / b[6]) * Math.PI * 2) % (Math.PI * 2));
 function solSync(force) {
   const date = new Date(SOL.t), log = SOL.mode === 'log';
   SOL.sun.scale.setScalar(solBodyR(SOL_SUN)); SOL.glow.scale.setScalar(Math.max(solBodyR(SOL_SUN) * 6, 0.05));
@@ -366,7 +407,7 @@ function solSync(force) {
     const p = solPos(b.def[2], date);
     b.au = Math.hypot(p.x, p.y, p.z);
     b.pos.copy(solMap(p)); b.grp.position.copy(b.pos);
-    b.mesh.scale.setScalar(solBodyR(b.def)); b.mesh.rotation.y = solRot(b.def);
+    b.mesh.scale.setScalar(solBodyR(b.def)); b.mesh.rotation.y = solRot(b.def); if (b.atm) b.atm.scale.setScalar(solBodyR(b.def));
     b.lab.textContent = solName(b.def);
     marks.push(b.pos.x, b.pos.y, b.pos.z);
   }
