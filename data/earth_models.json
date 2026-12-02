@@ -1,0 +1,871 @@
+{
+ "license": "NASA 3D Resources — \"free and without copyright\"; NASA media usage guidelines apply",
+ "models": {
+  "iss.glb": {
+   "size": [
+    14.4177,
+    45.4324,
+    45.5444
+   ],
+   "meshes": 10,
+   "tris": 174440,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression",
+    "KHR_materials_specular"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "iss.glb",
+   "bytes": 476992,
+   "norad": [
+    "25544"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/International%20Space%20Station%20%28ISS%29%20%28B%29"
+  },
+  "hubble.glb": {
+   "size": [
+    458.2472,
+    501.3058,
+    525.4885
+   ],
+   "meshes": 1,
+   "tris": 7672,
+   "textures": 10,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "hubble.glb",
+   "bytes": 1694988,
+   "norad": [
+    "20580"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Hubble%20Space%20Telescope%20%28A%29"
+  },
+  "aqua.glb": {
+   "size": [
+    434.2062,
+    124.0567,
+    229.6124
+   ],
+   "meshes": 28,
+   "tris": 115142,
+   "textures": 2,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "aqua.glb",
+   "bytes": 1994440,
+   "norad": [
+    "27424"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Aqua%20%28A%29"
+  },
+  "aura.glb": {
+   "size": [
+    8.9847,
+    50.8221,
+    18.985
+   ],
+   "meshes": 1,
+   "tris": 6135,
+   "textures": 2,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "aura.glb",
+   "bytes": 476264,
+   "norad": [
+    "28376"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Aura%20%28A%29"
+  },
+  "landsat7.glb": {
+   "size": [
+    1.2556,
+    0.4112,
+    0.6957
+   ],
+   "meshes": 4,
+   "tris": 40592,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression",
+    "KHR_materials_specular"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "landsat7.glb",
+   "bytes": 160156,
+   "norad": [
+    "25682"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Landsat%207"
+  },
+  "landsat8.glb": {
+   "size": [
+    4.9702,
+    10.0369,
+    12.2595
+   ],
+   "meshes": 1,
+   "tris": 85364,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "landsat8.glb",
+   "bytes": 780280,
+   "norad": [
+    "39084"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Landsat%208"
+  },
+  "suominpp.glb": {
+   "size": [
+    2.5581,
+    3.9579,
+    8.9588
+   ],
+   "meshes": 6,
+   "tris": 4024,
+   "textures": 10,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "suominpp.glb",
+   "bytes": 2283576,
+   "norad": [
+    "37849"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Suomi%20National%20Polar-orbiting%20Partnership%20%28Suomi%20NPP%29"
+  },
+  "calipso.glb": {
+   "size": [
+    227.5865,
+    57.8588,
+    45.6312
+   ],
+   "meshes": 23,
+   "tris": 101051,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "calipso.glb",
+   "bytes": 536084,
+   "norad": [
+    "29108"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Cloud-Aerosol%20Lidar%20and%20Infrared%20Pathfinder%20Satellite%20%28CALIPSO%29"
+  },
+  "cloudsat.glb": {
+   "size": [
+    172.1403,
+    76.6001,
+    62.3233
+   ],
+   "meshes": 20,
+   "tris": 73915,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression",
+    "KHR_materials_specular"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "cloudsat.glb",
+   "bytes": 267656,
+   "norad": [
+    "29107"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/CloudSat%20%28A%29"
+  },
+  "icesat2.glb": {
+   "size": [
+    3.7431,
+    2.3848,
+    7.5612
+   ],
+   "meshes": 1,
+   "tris": 201656,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "icesat2.glb",
+   "bytes": 1499504,
+   "norad": [
+    "43613"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Ice%2C%20Clouds%2C%20and%20Land%20Elevation%20Satellite-2%20%28ICESat-2%29%20%28A%29"
+  },
+  "gpm.glb": {
+   "size": [
+    189.6198,
+    268.4037,
+    431.8961
+   ],
+   "meshes": 1,
+   "tris": 282774,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "gpm.glb",
+   "bytes": 2257008,
+   "norad": [
+    "39574"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Global%20Precipitation%20Measurement"
+  },
+  "oco2.glb": {
+   "size": [
+    7.6273,
+    15.4157,
+    39.8653
+   ],
+   "meshes": 1,
+   "tris": 41004,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "oco2.glb",
+   "bytes": 280060,
+   "norad": [
+    "40059"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Orbiting%20Carbon%20Observatory%20%28OCO%29%202"
+  },
+  "sentinel6.glb": {
+   "size": [
+    5.1326,
+    2.3236,
+    4.3714
+   ],
+   "meshes": 14,
+   "tris": 22866,
+   "textures": 16,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression",
+    "KHR_texture_transform"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "sentinel6.glb",
+   "bytes": 2108496,
+   "norad": [
+    "46984"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Jason%20Continuity%20of%20Service%20%28Sentinel-6%29"
+  },
+  "jason2.glb": {
+   "size": [
+    2.2487,
+    0.5367,
+    0.9868
+   ],
+   "meshes": 36,
+   "tris": 65314,
+   "textures": 2,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression",
+    "KHR_materials_specular"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "jason2.glb",
+   "bytes": 924688,
+   "norad": [
+    "33105"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Ocean%20Surface%20Topography%20Mission%20%28OSTM%20Jason-2%29"
+  },
+  "jason1.glb": {
+   "size": [
+    634.1113,
+    252.5748,
+    151.6641
+   ],
+   "meshes": 11,
+   "tris": 83229,
+   "textures": 6,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression",
+    "KHR_materials_specular"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "jason1.glb",
+   "bytes": 592740,
+   "norad": [
+    "26997"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Jason%201"
+  },
+  "topex.glb": {
+   "size": [
+    373.1709,
+    230.142,
+    277.1645
+   ],
+   "meshes": 1,
+   "tris": 20926,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression",
+    "KHR_materials_specular"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "topex.glb",
+   "bytes": 214264,
+   "norad": [
+    "22076"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/TOPEX-Poseidon"
+  },
+  "swift.glb": {
+   "size": [
+    39.9154,
+    29.44,
+    28.2631
+   ],
+   "meshes": 1,
+   "tris": 38032,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "swift.glb",
+   "bytes": 211404,
+   "norad": [
+    "28485"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Swift"
+  },
+  "fermi.glb": {
+   "size": [
+    8.5458,
+    12.0984,
+    62.3077
+   ],
+   "meshes": 3,
+   "tris": 172788,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "fermi.glb",
+   "bytes": 1379016,
+   "norad": [
+    "33053"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Fermi%20Gamma-ray%20Large%20Area%20Space%20Telescope"
+  },
+  "chandra.glb": {
+   "size": [
+    13.7801,
+    5.1434,
+    19.507
+   ],
+   "meshes": 6,
+   "tris": 30132,
+   "textures": 6,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "chandra.glb",
+   "bytes": 998500,
+   "norad": [
+    "25867"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Chandra%20X-ray%20Observatory"
+  },
+  "tess.glb": {
+   "size": [
+    7.3939,
+    3.0913,
+    3.3142
+   ],
+   "meshes": 3,
+   "tris": 16161,
+   "textures": 6,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "tess.glb",
+   "bytes": 1693644,
+   "norad": [
+    "43435"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Transiting%20Exoplanet%20Survey%20Satellite%20%28TESS%29%20%28B%29"
+  },
+  "sdo.glb": {
+   "size": [
+    37.0167,
+    30.7468,
+    37.0345
+   ],
+   "meshes": 1,
+   "tris": 272770,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "sdo.glb",
+   "bytes": 497844,
+   "norad": [
+    "36395"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Solar%20Dynamics%20Observatory"
+  },
+  "ibex.glb": {
+   "size": [
+    1.1813,
+    1.1235,
+    1.0894
+   ],
+   "meshes": 5,
+   "tris": 8976,
+   "textures": 6,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "ibex.glb",
+   "bytes": 1306616,
+   "norad": [
+    "33401"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Interstellar%20Boundary%20Explorer%20%28IBEX%29"
+  },
+  "mms.glb": {
+   "size": [
+    8.527,
+    8.527,
+    5.0
+   ],
+   "meshes": 1,
+   "tris": 139502,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "mms.glb",
+   "bytes": 335808,
+   "norad": [
+    "40482",
+    "40483",
+    "40484",
+    "40485"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Magnetospheric%20Multiscale%20%28MMS%29%20%28A%29"
+  },
+  "themis.glb": {
+   "size": [
+    6.0863,
+    7.2067,
+    6.0897
+   ],
+   "meshes": 4,
+   "tris": 11424,
+   "textures": 6,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "themis.glb",
+   "bytes": 682092,
+   "norad": [
+    "30580",
+    "30797",
+    "30798"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Time%20History%20of%20Events%20and%20Macroscale%20Interactions%20During%20Substorms%20%28THEMIS%29"
+  },
+  "goes.glb": {
+   "size": [
+    0.1344,
+    0.122,
+    0.1114
+   ],
+   "meshes": 1,
+   "tris": 40935,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "goes.glb",
+   "bytes": 335620,
+   "norad": [],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Geostationary%20Operational%20Environmental%20Satellites"
+  },
+  "tdrs_a.glb": {
+   "size": [
+    0.8866,
+    0.4489,
+    0.4676
+   ],
+   "meshes": 2,
+   "tris": 2964,
+   "textures": 0,
+   "ext": [],
+   "generator": "Open Asset Import Library (assimp v5.0.5eb040c7)",
+   "file": "tdrs_a.glb",
+   "bytes": 96792,
+   "norad": [],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Tracking%20and%20Data%20Relay%20Satellites%20%28TDRS%29%20%28A%29"
+  },
+  "tdrs_b.glb": {
+   "size": [
+    29.5417,
+    10.5151,
+    20.6933
+   ],
+   "meshes": 5,
+   "tris": 20014,
+   "textures": 6,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "tdrs_b.glb",
+   "bytes": 975956,
+   "norad": [],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Tracking%20and%20Data%20Relay%20Satellites%20%28TDRS%29%20%28B%29"
+  },
+  "tdrs_d.glb": {
+   "size": [
+    1.7111,
+    0.9144,
+    3.0224
+   ],
+   "meshes": 1,
+   "tris": 197235,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "tdrs_d.glb",
+   "bytes": 1795448,
+   "norad": [],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Tracking%20and%20Data%20Relay%20Satellites%20%28TDRS%29%20%28D%29"
+  },
+  "tdrs_e.glb": {
+   "size": [
+    94.4399,
+    21.2408,
+    75.4479
+   ],
+   "meshes": 1,
+   "tris": 66962,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "tdrs_e.glb",
+   "bytes": 216892,
+   "norad": [],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Tracking%20and%20Data%20Relay%20Satellites%20%28TRDS%29%20%28E%29"
+  },
+  "poes.glb": {
+   "size": [
+    398,
+    408.2838,
+    268.8387
+   ],
+   "meshes": 19,
+   "tris": 122917,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression",
+    "KHR_materials_specular",
+    "KHR_materials_transmission"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "poes.glb",
+   "bytes": 1158944,
+   "norad": [],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Polar%20Operational%20Environmental%20Satellite%20%28POES%29"
+  },
+  "quikscat.glb": {
+   "size": [
+    7.5059,
+    2.8915,
+    5.072
+   ],
+   "meshes": 12,
+   "tris": 67793,
+   "textures": 2,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression",
+    "KHR_materials_specular"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "quikscat.glb",
+   "bytes": 4461708,
+   "norad": [
+    "25789"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Quick%20Scatterometer%20%28QuikSCAT%29"
+  },
+  "eo1.glb": {
+   "size": [
+    128.9496,
+    42.7839,
+    108.9342
+   ],
+   "meshes": 10,
+   "tris": 37775,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression",
+    "KHR_materials_specular"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "eo1.glb",
+   "bytes": 224580,
+   "norad": [
+    "26619"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Earth%20Observing-1%20%28EO-1%29"
+  },
+  "hinode.glb": {
+   "size": [
+    229.6199,
+    52.4954,
+    47.9564
+   ],
+   "meshes": 1,
+   "tris": 125548,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "hinode.glb",
+   "bytes": 276248,
+   "norad": [
+    "29479"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Hinode%20%28Solar-B%29"
+  },
+  "cygnss.glb": {
+   "size": [
+    0.8265,
+    0.5336,
+    0.2442
+   ],
+   "meshes": 18,
+   "tris": 7338,
+   "textures": 2,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "cygnss.glb",
+   "bytes": 1622924,
+   "norad": [
+    "41884",
+    "41885",
+    "41886",
+    "41887",
+    "41888",
+    "41889",
+    "41890",
+    "41891"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Cyclone%20Global%20Navigation%20Satellite%20System%20%28CYGNSS%29"
+  },
+  "aquarius.glb": {
+   "size": [
+    7.8623,
+    4.5401,
+    10.6636
+   ],
+   "meshes": 1,
+   "tris": 121163,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "aquarius.glb",
+   "bytes": 1137428,
+   "norad": [
+    "37673"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Aquarius%20%28A%29"
+  },
+  "icon.glb": {
+   "size": [
+    87.7936,
+    177.7501,
+    322.5142
+   ],
+   "meshes": 1,
+   "tris": 321251,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "icon.glb",
+   "bytes": 2619708,
+   "norad": [
+    "44628"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Ionospheric%20Connection%20Explorer%20%28ICON%29"
+  },
+  "radarsat1.glb": {
+   "size": [
+    160.2233,
+    43.1819,
+    28.1159
+   ],
+   "meshes": 16,
+   "tris": 6028,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression",
+    "KHR_materials_specular",
+    "KHR_materials_transmission"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "radarsat1.glb",
+   "bytes": 68148,
+   "norad": [
+    "23710"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Radar%20Satellite-1%20%28RADARSAT-1%29"
+  },
+  "sacc.glb": {
+   "size": [
+    60.2361,
+    45.9015,
+    23.457
+   ],
+   "meshes": 1,
+   "tris": 14931,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "sacc.glb",
+   "bytes": 73608,
+   "norad": [
+    "26620"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Satellite%20for%20Scientific%20Applications%20%28SAC-C%29"
+  },
+  "swas.glb": {
+   "size": [
+    21.8244,
+    32.6259,
+    82.2629
+   ],
+   "meshes": 1,
+   "tris": 12908,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "swas.glb",
+   "bytes": 150296,
+   "norad": [
+    "25560"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Submillimeter%20Wave%20Astronomy%20Satellite%20%28SWAS%29"
+  },
+  "acrimsat.glb": {
+   "size": [
+    10351.5996,
+    11051.2998,
+    4223.0159
+   ],
+   "meshes": 9,
+   "tris": 11771,
+   "textures": 2,
+   "ext": [
+    "FB_ngon_encoding",
+    "KHR_materials_volume"
+   ],
+   "generator": "Open Asset Import Library (assimp v5.2.cf7d3637)",
+   "file": "acrimsat.glb",
+   "bytes": 1091672,
+   "norad": [
+    "26033"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Active%20Cavity%20Irradiance%20Monitor%20Satellite%20%28AcrimSAT%29%20%28B%29"
+  },
+  "geotail.glb": {
+   "size": [
+    5490.9184,
+    10510.7003,
+    1194.2435
+   ],
+   "meshes": 1,
+   "tris": 9416,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "geotail.glb",
+   "bytes": 91504,
+   "norad": [
+    "22049"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/GeoTailSAT"
+  },
+  "aim.glb": {
+   "size": [
+    41.4,
+    17.214,
+    18.5348
+   ],
+   "meshes": 1,
+   "tris": 132276,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "aim.glb",
+   "bytes": 323372,
+   "norad": [
+    "31304"
+   ],
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Aeronomy%20of%20Ice%20in%20the%20Mesosphere"
+  }
+ }
+}

@@ -151,6 +151,7 @@ async function init() {
   applyLang();
   buildUI();
   uxInit();
+  emInit();
   $('#colorMode').value = colorMode;
   $('#fType').value = filters.type;
   $('#fFrom').value = filters.from || '';
@@ -788,6 +789,7 @@ function setFollow(on) {
     cam.lookAtTransform(C.Transforms.eastNorthUpToFixedFrame(selected.cart), new C.HeadingPitchRange(0, -0.7, range));
   } else cam.lookAtTransform(C.Matrix4.IDENTITY);
   following = on;
+  viewer.scene.screenSpaceCameraController.minimumZoomDistance = on ? 3 : 500;   // 跟隨衛星時可以一路拉近到 3 公尺,看得到真實大小的 3D 模型
   const b = $('#followBtn');
   if (b) { b.textContent = on ? t('unfollow') : t('follow'); b.classList.toggle('on', on); }
   scheduleHash();

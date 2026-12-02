@@ -253,6 +253,7 @@ function buildGltfUri(parts) {
 function modelSelectionChanged(s) {
   removeModel();
   if (!s || !$('#optModel')?.checked) return;
+  if (typeof emModelFor === 'function' && emModelFor(s)) return;   // 有 NASA 真實模型的衛星不再疊示意模型
   const kind = modelKind(s);
   if (!kind) return;
   const uri = (PD.modelCache[kind] ||= buildGltfUri(MODELS[kind]));
