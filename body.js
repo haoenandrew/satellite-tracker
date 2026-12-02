@@ -96,6 +96,7 @@ function bodyBuildUi() {
 function bodyOpen(body) {
   const D = BODY_DEF[body]; if (!D) return;
   if (BV.open) bodyClose(true);
+  modeFade();
   BV.open = true; BV.body = body;
   cancelAnimationFrame(SOL.raf);                         // 太陽系畫面先暫停
   const el = bodyBuildUi(), ell = D.ellipsoid();
@@ -242,6 +243,7 @@ function bodyInfo(e) {
 
 function bodyClose(switching) {
   if (!BV.open) return;
+  if (!switching) modeFade();
   const v = BV.viewer;
   if (v) { SOL.t = C.JulianDate.toDate(v.clock.currentTime).getTime(); v.destroy(); }
   BV.viewer = null; BV.open = false; BV.list = [];

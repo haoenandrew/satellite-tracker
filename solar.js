@@ -475,6 +475,7 @@ function solInfoRender() {
         + row(L('公轉週期', 'Orbital period'), b[5] >= 730 ? `${(b[5] / 365.25).toFixed(1)} ${L('年', 'yr')}` : `${b[5]} ${L('天', 'd')}`);
     }
     const ml = (SOL.byBody && SOL.byBody[k]) || [];
+    if (k === 'Earth') extra = `<button class="sol-cta" id="solEarth">🌍 ${L('進入地球模式(衛星即時追蹤)', 'Earth mode (live satellite tracking)')}</button>`;
     if (k === 'Moon' || k === 'Mars') extra = `<button class="sol-cta" id="solBody">🔭 ${L('進入近距離模式(著陸點、軌道器)', 'Close-up mode (landing sites, orbiters)')}</button>`;
     if (ml.length) extra += `<div class="sol-sub">${L(`以${solName(b)}為目標的任務(${ml.length})`, `Missions targeting ${solName(b)} (${ml.length})`)}</div><div class="sol-chips">${ml.slice(0, 16).map(({ m }) => `<a data-tag="${esc(m.launch_tag)}">${esc(L(m.name_zh || m.name, m.name))}</a>`).join('')}${ml.length > 16 ? `<a class="dim">+${ml.length - 16}</a>` : ''}</div>`;
     rows += row(L('半徑', 'Radius'), `${fmt(b[4])} km`) + row(L('自轉週期', 'Rotation'), `${Math.abs(b[6]).toFixed(b[6] > 100 ? 0 : 2)} ${L('小時', 'h')}${b[6] < 0 ? L('(逆行)', ' (retro)') : ''}`) + row(L('軸傾角', 'Axial tilt'), `${b[7]}°`);
@@ -482,6 +483,7 @@ function solInfoRender() {
   info.innerHTML = `<div class="sol-ih"><b>${esc(title)}</b><a id="solX">✕</a></div>${rows}${extra}`;
   info.querySelector('#solX').onclick = () => solSelect(null);
   const bb = info.querySelector('#solBody'); if (bb) bb.onclick = () => bodyOpen(s.k);
+  const be = info.querySelector('#solEarth'); if (be) be.onclick = () => solClose();
   info.querySelectorAll('[data-body]').forEach((a) => (a.onclick = () => solSelect({ t: 'b', k: a.dataset.body })));
   info.querySelectorAll('[data-tag]').forEach((a) => (a.onclick = () => solSelectMission(a.dataset.tag)));
 }
@@ -645,6 +647,10 @@ function solFrame(now) {
   if (!SOL.open) return;
   SOL.raf = requestAnimationFrame(solFrame);
   const dt = Math.min(0.1, (now - (SOL.last || now)) / 1000); SOL.last = now;
+  // 效能:2 秒平均低於 30 fps 就把解析度降到 1 倍(高 DPI 螢幕最吃力),之後不再升回,避免來回跳
+  if (dt > 0) { SOL.fpsN = (SOL.fpsN || 0) + 1; SOL.fpsT = (SOL.fpsT || 0) + dt;
+    if (SOL.fpsT > 2) { const fps = SOL.fpsN / SOL.fpsT; SOL.fpsN = 0; SOL.fpsT = 0;
+      if (fps < 30 && SOL.r.getPixelRatio() > 1) { SOL.r.setPixelRatio(1); solResize(); } } }
   if (SOL.playing) SOL.t += dt * SOL.speed * 1000;
   const di = SOL.el.querySelector('#solDate'); if (document.activeElement !== di) di.value = new Date(SOL.t).toISOString().slice(0, 10);
   SOL.el.querySelector('#solClock').textContent = new Date(SOL.t).toISOString().slice(11, 19) + ' UTC';
@@ -683,8 +689,15 @@ function solFrame(now) {
   }
 }
 
+function modeFade() {          // 切換模式時的短暫淡入(先黑、再淡開)
+  let f = document.getElementById('modeFade');
+  if (!f) { f = document.createElement('div'); f.id = 'modeFade'; document.body.appendChild(f); }
+  f.className = 'on'; void f.offsetWidth;
+  setTimeout(() => { f.className = 'go'; }, 60);
+}
 async function solOpen() {
   if (SOL.open) return;
+  modeFade();
   if (!SOL.el) { SOL.el = document.createElement('div'); SOL.el.id = 'solar'; document.body.appendChild(SOL.el); }
   if (typeof dashOpen === 'function' && dashOpen()) closeDash();
   SOL.open = true;
@@ -711,6 +724,7 @@ async function solOpen() {
 }
 function solClose() {
   if (!SOL.open) return;
+  modeFade();
   if (typeof BV !== 'undefined' && BV.open) bodyClose(true);
   SOL.open = false; cancelAnimationFrame(SOL.raf);
   SOL.el.classList.add('hidden');

@@ -479,6 +479,7 @@ function update(force) {
 
 function updateFarVisibility() {
   const h = viewer.camera.positionCartographic.height;
+  const ts = $('#toSolar'); if (ts) ts.classList.toggle('show', h > MAX_ZOOM * 0.8);   // 拉到最遠:提示可以進太陽系
   // 拉遠後滾輪每一格的縮放幅度要小:1,000 萬公里以下維持預設(5),5,000 萬以上降到 2.5,中間依對數平滑過渡
   const zt = Math.min(1, Math.max(0, Math.log(h / 1e7) / Math.log(5)));
   const zf = 5 - 2.5 * zt;

@@ -32,6 +32,19 @@ function toggleTheme() {
 async function loadDashData() {
   if (!DB.cat) DB.cat = await loadData('catalog_stats');
   if (!PC.stats) PC.stats = await loadData('launch_stats');
+  if (!DB.ms) { try { DB.ms = await solMissionsP(); } catch { DB.ms = []; } }
+  if (!DB.eph) { try { DB.eph = await (await fetch('data/ephem.json')).json(); } catch { DB.eph = {}; } }
+}
+/* 深空:由 ephem.json 算「現在」離太陽的距離(取最近的取樣點就夠,只是排名用) */
+function dashFar() {
+  const jd = Date.now() / 86400000 + 2440587.5, out = [];
+  for (const m of DB.ms || []) {
+    const e = DB.eph && DB.eph[m.launch_tag]; if (!e) continue;
+    const i = Math.floor((jd - e.j0) / e.dt); if (i < 0 || i >= e.n) continue;
+    let x = 0, y = 0, z = 0; for (let k = 0; k <= i; k++) { x += e.d[k * 3]; y += e.d[k * 3 + 1]; z += e.d[k * 3 + 2]; }
+    out.push({ m, au: Math.hypot(x, y, z) / 1e6 });
+  }
+  return out.sort((a, b) => b.au - a.au);
 }
 
 
@@ -234,7 +247,7 @@ function dashSections() {
     const center = Object.entries(C0.byCenter).filter(([k]) => k !== 'EA').sort((a, b) => b[1] - a[1]);
     oc.push(dcard(L('不在地球軌道上的人造物件', 'Human-made objects not orbiting Earth'), L('探測器、火箭末級與其他殘骸', 'Probes, upper stages and other debris'),
       hbars(center.map(([k, v]) => ({ label: (CENTER_NAME[k] || [k, k])[lang === 'zh' ? 0 : 1], value: v, color: '#b388ff' }))),
-      'w2', L(`共 ${fmt(center.reduce((a, [, v]) => a + v, 0))} 個。完整的太陽系視覺化規劃在 PLAN-SOLAR.md。`, `${fmt(center.reduce((a, [, v]) => a + v, 0))} objects. The full solar-system view is planned in PLAN-SOLAR.md.`)));
+      'w2', L(`共 ${fmt(center.reduce((a, [, v]) => a + v, 0))} 個。可在「🪐 太陽系」模式中查看。`, `${fmt(center.reduce((a, [, v]) => a + v, 0))} objects. See them in the 🪐 solar system mode.`)));
   }
   if (oc.length) sec.push({ id: 'orbit', nav: L('軌道', 'Orbit'), h: L('軌道', 'Orbit'), html: `<div class="dgrid">${oc.join('')}</div>` });
 
@@ -258,6 +271,26 @@ function dashSections() {
     `<table class="dt">${conj.slice(0, 7).map((e) => `<tr><td>${esc(cleanName(e.n1))} × ${esc(cleanName(e.n2))}</td><td>${e.range.toFixed(3)} km</td><td>${esc(new Date(e.tca).toLocaleString(locale(), { hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }))}</td></tr>`).join('')}</table>`, 'w2',
     L('SOCRATES 只用公開 TLE 估算,誤差很大,僅供參考。', 'SOCRATES uses only public TLEs; large uncertainty, for reference only.')));
   if (sc.length) sec.push({ id: 'space', nav: L('太空', 'Space'), h: L('太空', 'Space'), html: `<div class="dgrid">${sc.join('')}</div>` });
+
+  /* 深空(太陽系模式的任務資料) */
+  const ms = DB.ms || [];
+  if (ms.length) {
+    const cnt = (fn) => { const c = {}; ms.forEach((m) => fn(m).forEach((k) => (c[k] = (c[k] || 0) + 1))); return Object.entries(c).sort((a, b) => b[1] - a[1]); };
+    const act = ms.filter((m) => m.status === 'active').length, far = dashFar();
+    const st = cnt((m) => [m.state]).slice(0, 10), stAct = {}; ms.forEach((m) => { if (m.status === 'active') stAct[m.state] = (stAct[m.state] || 0) + 1; });
+    const tg = cnt((m) => [...new Set((m.targets || []).map((t) => t.body))]).slice(0, 10);
+    const dec = {}; ms.forEach((m) => { const d = Math.floor(+m.launch.slice(0, 4) / 10) * 10; dec[d] = (dec[d] || 0) + 1; });
+    const dc = [];
+    dc.push(`<div class="kpis" style="grid-column:1/-1">${kpi(L('深空任務', 'Deep-space missions'), fmt(ms.length), L('離開地球軌道的任務', 'Beyond Earth orbit'))}${kpi(L('仍在運作', 'Still active'), fmt(act), L('依查證結果', 'per verification'))}${kpi(L('有即時位置', 'Live position'), fmt(Object.keys(DB.eph || {}).length), 'JPL Horizons')}${far[0] ? kpi(L('最遠的人造物', 'Farthest object'), far[0].au.toFixed(1) + ' AU', esc(L(far[0].m.name_zh || far[0].m.name, far[0].m.name))) : ''}</div>`);
+    dc.push(dcard(L('各國 / 組織的深空任務', 'Deep-space missions by country'), L('數字為「運作中 / 全部」', 'operational / total'),
+      hbars(st.map(([k, n]) => ({ label: L(SOL_STATE_ZH[k] || k, k), value: n, text: `${stAct[k] || 0} / ${n}`, color: '#7c8cff' })))));
+    dc.push(dcard(L('目標天體', 'Targets'), L('一個任務可能有多個目標', 'A mission may have several targets'), hbars(tg.map(([k, n]) => ({ label: solTgtName(k), value: n, color: '#f5a524' })))));
+    dc.push(dcard(L('各年代發射的深空任務', 'Deep-space launches by decade'), '', hbars(Object.keys(dec).sort().map((d) => ({ label: d + 's', value: dec[d], color: '#3ecf8e' })))));
+    if (far.length) dc.push(dcard(L('離太陽最遠的人造物(現在)', 'Farthest from the Sun (now)'), L('點一下在太陽系中查看', 'Click to view in the solar system'),
+      `<table class="dt">${far.slice(0, 8).map((f) => `<tr data-sol="${esc(f.m.launch_tag)}"><td>${esc(L(f.m.name_zh || f.m.name, f.m.name))}</td><td>${f.au.toFixed(1)} AU</td><td>${solLight(f.au * AU_KM)}</td></tr>`).join('')}</table>`, 'w2',
+      L('右欄為光從太陽走到那裡的時間。', 'Last column: light travel time from the Sun.')));
+    sec.push({ id: 'deep', nav: L('深空', 'Deep space'), h: L('深空任務', 'Deep space'), html: `<div class="dgrid">${dc.join('')}</div><p style="margin-top:12px"><button class="dbtn" id="dSolar">🪐 ${L('打開太陽系模式', 'Open the solar system')}</button></p>` });
+  }
 
   /* 台灣 */
   const tw = (PE.taiwan?.sats || []).slice().sort((a, b) => b.launch.localeCompare(a.launch));
@@ -309,6 +342,8 @@ function dashDraw() {
   }
   $$('#dash .dt tr[data-l]').forEach((tr) => (tr.onclick = () => { const l = launchById[tr.dataset.l]; if (l) { closeDash(); if (l._site) flyToSite(l._site, true); showLaunchPanel(l); } }));
   $('#dBack').onclick = closeDash;
+  $$('#dash .dt tr[data-sol]').forEach((tr) => (tr.onclick = () => { closeDash(); solOpenMission(tr.dataset.sol); }));
+  if ($('#dSolar')) $('#dSolar').onclick = () => { closeDash(); solOpen(); };
   $('#dTheme').onclick = toggleTheme;
   $$('#dash .dnav a').forEach((a) => (a.onclick = () => { const el = $('#d-' + a.dataset.go); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
   spy();
