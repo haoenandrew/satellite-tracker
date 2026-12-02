@@ -149,7 +149,6 @@ function solBuild(missions, eph, orbits) {
     <div class="dtop sol-top">
       <div class="dtitle"><h1>🪐 <span id="solH"></span></h1><p id="solSub"></p></div>
       <div class="dnav">
-        <span class="sol-seg" id="solMode"><a data-m="real"></a><a data-m="log"></a></span>
         <button class="dbtn" id="solBack"></button>
       </div>
     </div>
@@ -228,7 +227,6 @@ function solBuild(missions, eph, orbits) {
   solBuildProbes(missions, eph, orbits || {});
   solControls(cv);
   el.querySelector('#solBack').onclick = solClose;
-  el.querySelector('#solMode').onclick = (e) => { const m = e.target.dataset && e.target.dataset.m; if (m) solSetMode(m); };
   el.querySelector('#solPlay').onclick = () => { SOL.playing = !SOL.playing; solUi(); };
   el.querySelector('#solNow').onclick = () => { SOL.t = Date.now(); SOL.speed = 1; SOL.playing = true; solUi(); };
   el.querySelector('#solSpeed').onchange = (e) => { SOL.speed = +e.target.value; SOL.playing = true; solUi(); };
@@ -570,9 +568,6 @@ function solUi() {
   el.querySelector('#solH').textContent = L('太陽系', 'Solar System');
   el.querySelector('#solSub').textContent = L(`行星依真實軌道計算;${SOL.probes.length} 個探測器位置來自 JPL Horizons`, `Planets from real orbits; ${SOL.probes.length} spacecraft from JPL Horizons`);
   el.querySelector('#solBack').textContent = '← ' + L('回到地球', 'Back to Earth');
-  const [a, b] = el.querySelectorAll('#solMode a');
-  a.textContent = L('真實比例', 'True scale'); b.textContent = L('示意(對數)', 'Schematic (log)');
-  a.classList.toggle('active', SOL.mode === 'real'); b.classList.toggle('active', SOL.mode === 'log');
   el.querySelector('#solScaleNote').textContent = SOL.mode === 'log'
     ? L('⚠ 示意比例:距離經過壓縮、天體也被放大,不是真實比例', '⚠ Schematic: distances compressed and bodies enlarged — not to scale')
     : L('真實距離與真實大小(行星在這個尺度下小到看不見,以小點標示;選取後可放大看)', 'True distances and sizes (planets are tiny at this scale; marked by dots — select one to zoom in)');
