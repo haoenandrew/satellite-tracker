@@ -384,3 +384,4 @@ summary{font-weight:600}
 #solClock{font-variant-numeric:tabular-nums;font-size:13px;color:#cfd6e4}
 @media(max-width:800px){.sol-list{display:none}}
 .sol-r span{white-space:nowrap}
+.sol-credit{position:absolute;right:14px;bottom:6px;font-size:10.5px;color:#6f7a90;max-width:26vw;text-align:right;pointer-events:none}

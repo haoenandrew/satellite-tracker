@@ -64,64 +64,28 @@ async function solLoad() {
   await SOL.loading;
 }
 
-/* 地球貼圖:和地球模式同一份資料。先用離線 Natural Earth(Cesium 附帶,瞬間載入),
- * 再背景載入 Esri 衛星影像(Web Mercator 圖磚拼起來,重新投影成等距圓柱),失敗就維持離線版。 */
-function solLoadImg(url) {
-  return new Promise((ok) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => ok(im); im.onerror = () => ok(null); im.src = url; });
-}
-async function solEarthTextures(mat) {
-  const W = 4096, H = 2048, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const g = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv);
-  tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 8; if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
-  const base = C.buildModuleUrl('Assets/Textures/NaturalEarthII');
-  g.fillStyle = '#1b3a66'; g.fillRect(0, 0, W, H);
-  const jobs = [];
-  for (let x = 0; x < 8; x++) for (let y = 0; y < 4; y++) jobs.push(solLoadImg(`${base}/2/${x}/${y}.jpg`).then((im) => { if (im) { g.drawImage(im, x * 512, (3 - y) * 512, 512, 512); tex.needsUpdate = true; } }));   // TMS:y 從南到北
-  mat.map = tex; mat.needsUpdate = true;
-  await Promise.all(jobs);
-  tex.needsUpdate = true;
-  // Esri 影像:zoom 4 = 16×16 張,拼成 4096² 的 Mercator,再逐列重新取樣
-  const Z = 4, N = 1 << Z, src = document.createElement('canvas'); src.width = src.height = N * 256;
-  const sg = src.getContext('2d'); let got = 0, q = [];
-  for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) q.push([x, y]);
-  const worker = async () => { for (let it = q.pop(); it; it = q.pop()) { const im = await solLoadImg(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${Z}/${it[1]}/${it[0]}`); if (im) { sg.drawImage(im, it[0] * 256, it[1] * 256); got++; } } };
-  await Promise.all(Array.from({ length: 12 }, worker));
-  if (got < N * N * 0.9) return;          // 沒抓齊就維持離線版,避免出現破洞
-  const out = g, sh = src.height;
-  const avg = (row) => { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.drawImage(src, 0, row, src.width, 1, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return `rgb(${d[0]},${d[1]},${d[2]})`; };
-  const capN = avg(2), capS = avg(sh - 3);
-  for (let y = 0; y < H; y++) {
-    const lat = 90 - ((y + 0.5) / H) * 180;
-    if (Math.abs(lat) > 85.05) { out.fillStyle = lat > 0 ? capN : capS; out.fillRect(0, y, W, 1); continue; }
-    const m = 0.5 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / (2 * Math.PI);
-    out.drawImage(src, 0, Math.min(sh - 1, Math.max(0, Math.floor(m * sh))), src.width, 1, 0, y, W, 1);
-  }
-  tex.needsUpdate = true;
-}
-
-/* NASA Trek(公有領域,和地球模式的月球 / 火星近距離模式同一個來源)圖磚 → 拼成等距圓柱貼圖。
- * 圖磚是瀏覽器即時抓的,不存進專案;抓不到就維持程式產生的花紋。 */
-const SOL_TREK = {
-  Moon: 'Moon/EQ/LRO_WAC_Mosaic_Global_303ppd_v02',
-  Mars: 'Mars/EQ/Mars_Viking_MDIM21_ClrMosaic_global_232m',
-  Mercury: 'Mercury/EQ/Mercury_MESSENGER_MDIS_Basemap_EnhancedColor_Mosaic_Global_665m',
+/* 貼圖都放在 assets/planets/(來源與授權見頁面右下角「貼圖來源」):
+ * 地球 = NASA GIBS Blue Marble;月球 / 火星 / 水星 = NASA Trek(公有領域);
+ * 金星 / 木星 / 土星 / 天王星 / 海王星 / 冥王星 = threex.planets(James Hastings-Trew,非商用須標示出處)。
+ * 載入前先顯示程式產生的花紋,載入失敗就維持花紋。 */
+const SOL_TEX = {
+  Mercury: 'mercury_4k.jpg', Venus: 'venusmap.jpg', Earth: 'earth_4k.jpg', Mars: 'mars_4k.jpg', Jupiter: 'jupitermap.jpg',
+  Saturn: 'saturnmap.jpg', Uranus: 'uranusmap.jpg', Neptune: 'neptunemap.jpg', Pluto: 'plutomap1k.jpg', Moon: 'moon_4k.jpg',
 };
-async function solTrekTexture(mat, layer) {
-  const Z = 3, COLS = 16, ROWS = 8, W = COLS * 256, H = ROWS * 256;
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const g = cv.getContext('2d'); g.fillStyle = '#' + mat.color.getHexString(); g.fillRect(0, 0, W, H);
-  const tex = new THREE.CanvasTexture(cv); tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 8;
-  if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
-  const q = []; for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) q.push([x, y]);
-  let got = 0, old = mat.map;
-  const worker = async () => {
-    for (let it = q.pop(); it; it = q.pop()) {
-      const im = await solLoadImg(`https://trek.nasa.gov/tiles/${layer}/1.0.0/default/default028mm/${Z}/${it[1]}/${it[0]}.jpg`);
-      if (im) { g.drawImage(im, it[0] * 256, it[1] * 256); got++; tex.needsUpdate = true; if (got === 1) { mat.map = tex; mat.color.set(0xffffff); mat.needsUpdate = true; } }
-    }
-  };
-  await Promise.all(Array.from({ length: 10 }, worker));
-  if (!got && old) mat.map = old;
+function solApplyTextures() {
+  const ld = new THREE.TextureLoader();
+  const load = (file, ok) => ld.load('assets/planets/' + file, (tx) => {
+    tx.anisotropy = 8; if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace; ok(tx);
+  }, undefined, () => console.warn('貼圖載入失敗', file));
+  for (const b of [...SOL.bodies, SOL.moon]) {
+    const f = SOL_TEX[b.def[2]]; if (!f) continue;
+    load(f, (tx) => { tx.wrapS = THREE.RepeatWrapping; const m = b.mesh.material; m.map = tx; m.color.set(0xffffff); m.needsUpdate = true; });
+  }
+  load('saturnringcolor.jpg', (tx) => {
+    const m = SOL.ring.material, pos = SOL.ring.geometry.attributes.position, uv = SOL.ring.geometry.attributes.uv;
+    for (let i = 0; i < pos.count; i++) uv.setXY(i, (Math.hypot(pos.getX(i), pos.getY(i)) - 1.28) / (2.41 - 1.28), 0.5);
+    uv.needsUpdate = true; m.map = tx; m.alphaMap = tx; m.color.set(0xffffff); m.opacity = 0.95; m.needsUpdate = true;
+  });
 }
 
 /* 真實自轉姿態:IAU 轉軸(astronomy-engine 的 RotationAxis)→ 本體座標軸 → Three 座標 */
@@ -170,6 +134,7 @@ function solBuild(missions, eph) {
     <div id="solList" class="sol-list"><input id="solQ" type="search" autocomplete="off"><select id="solF"></select><div id="solItems"></div></div>
     <div id="solInfo" class="sol-info hidden"></div>
     <div id="solScaleNote" class="sol-note"></div>
+    <div id="solCredit" class="sol-credit"></div>
     <div class="sol-bar">
       <button class="mini" id="solPlay">⏸</button>
       <span id="solClock"></span>
@@ -216,10 +181,9 @@ function solBuild(missions, eph) {
   };
   SOL.bodies = SOL_BODIES.map((b) => mkBody(b, true));
   SOL.moon = mkBody(SOL_MOON, false);
-  for (const b of [SOL.bodies[0], SOL.bodies[3], SOL.moon]) if (SOL_TREK[b.def[2]]) solTrekTexture(b.mesh.material, SOL_TREK[b.def[2]]).catch((e) => console.warn('貼圖載入失敗', b.def[2], e));
+  solApplyTextures();
   const eb = SOL.bodies[2];
   eb.mesh.material.color.set(0xffffff); eb.mesh.material.roughness = 0.8;
-  solEarthTextures(eb.mesh.material).catch((e) => console.warn('地球貼圖載入失敗', e));
   const atm = new THREE.Mesh(new THREE.SphereGeometry(1.018, 48, 24), new THREE.MeshBasicMaterial({ color: 0x5aa2ff, transparent: true, opacity: 0.16, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false }));
   eb.tilt.add(atm);
   eb.atm = atm;
@@ -328,7 +292,7 @@ function solControls(cv) {
     }
     const dx = e.clientX - p.clientX, dy = e.clientY - p.clientY;
     if (down) down.moved += Math.abs(dx) + Math.abs(dy);
-    v.az -= dx * 0.006; v.el = Math.max(-1.5, Math.min(1.5, v.el + dy * 0.006));
+    v.az += dx * 0.006; v.el = Math.max(-1.5, Math.min(1.5, v.el + dy * 0.006));
     pts.set(e.pointerId, e);
   };
   cv.onpointerup = cv.onpointercancel = (e) => {
@@ -487,6 +451,7 @@ function solUi() {
   el.querySelector('#solScaleNote').textContent = SOL.mode === 'log'
     ? L('⚠ 示意比例:距離經過壓縮、天體也被放大,不是真實比例', '⚠ Schematic: distances compressed and bodies enlarged — not to scale')
     : L('真實距離與真實大小(行星在這個尺度下小到看不見,以小點標示;選取後可放大看)', 'True distances and sizes (planets are tiny at this scale; marked by dots — select one to zoom in)');
+  el.querySelector('#solCredit').textContent = L('貼圖:地球 NASA GIBS Blue Marble · 月球/火星/水星 NASA Trek · 其餘行星 threex.planets(J. Hastings-Trew)· 軌道 astronomy-engine · 探測器 JPL Horizons', 'Textures: Earth NASA GIBS Blue Marble · Moon/Mars/Mercury NASA Trek · other planets threex.planets (J. Hastings-Trew) · orbits astronomy-engine · spacecraft JPL Horizons');
   el.querySelector('#solPlay').textContent = SOL.playing ? '⏸' : '▶';
   const sp = el.querySelector('#solSpeed'), vals = [-86400 * 365.25, -86400 * 30, -86400, -3600, 1, 60, 3600, 86400, 864000, 86400 * 30, 86400 * 365.25, 86400 * 3652.5];
   if (sp.dataset.lang !== lang) { sp.innerHTML = vals.map((v) => `<option value="${v}">${v === 1 ? L('即時 1×', 'Real time 1×') : solSpan(v)}</option>`).join(''); sp.dataset.lang = lang; }
