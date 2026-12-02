@@ -24,9 +24,10 @@ function solS5Init() {
 }
 function solS5Ui() {
   const el = SOL.el; if (!el.querySelector('#solHistBtn')) return;
-  el.querySelector('#solHistBtn').textContent = S5.hist ? L('■ 停止', '■ Stop') : L('▶ 探索史', '▶ History');
-  el.querySelector('#solDistBtn').textContent = L('📏 距離', '📏 Distances');
-  el.querySelector('#solDsnBtn').textContent = '📡 DSN';
+  el.querySelector('#solHistBtn').innerHTML = ic('history') + esc(S5.hist ? L('停止', 'Stop') : L('探索史', 'History'));
+  el.querySelector('#solHistBtn').classList.toggle('on', !!S5.hist);
+  el.querySelector('#solDistBtn').innerHTML = ic('ruler') + esc(L('距離', 'Distances'));
+  el.querySelector('#solDsnBtn').innerHTML = ic('dish') + 'DSN';
   el.querySelector('#solDistBtn').classList.toggle('on', S5.tool === 'dist');
   el.querySelector('#solDsnBtn').classList.toggle('on', S5.tool === 'dsn');
   if (S5.tool) solToolRender();
@@ -91,14 +92,14 @@ function solDsnRow(m, row) {
   const hit = dsnLinks().filter((x) => x.t.naif === m.naif_id);
   if (!hit.length) return '';
   const h = hit[0], site = L(DSN_SITE_ZH[h.s.name] || h.s.friendly, h.s.friendly);
-  return row(L('📡 DSN 通訊中', '📡 DSN link'), `${esc(site)} ${esc(h.d.name)}${h.d.down ? ' · ↓' + dsnRate(h.d.down.rate) : ''}`);
+  return row(L('DSN 通訊中', 'DSN link'), `${esc(site)} ${esc(h.d.name)}${h.d.down ? ' · ↓' + dsnRate(h.d.down.rate) : ''}`);
 }
 
 /* ---------- 工具面板內容 ---------- */
 function solToolRender() {
   const box = SOL.el.querySelector('#solTool'); if (!box || !S5.tool) return;
   S5.toolAt = performance.now();
-  const head = (t, sub) => `<div class="sol-ih"><b>${t}</b><a id="solToolX">✕</a></div>${sub ? `<div class="sol-sub" style="margin-top:0">${sub}</div>` : ''}`;
+  const head = (t, sub) => `<div class="sol-ih"><b>${t}</b><a id="solToolX">${ic('close')}</a></div>${sub ? `<div class="sol-sub" style="margin-top:0">${sub}</div>` : ''}`;
   if (S5.tool === 'dist') {
     const date = new Date(SOL.t), jd = solJD(SOL.t), e = solPos('Earth', date), rows = [];
     const mv = Astronomy.GeoMoon(date);
@@ -115,12 +116,12 @@ function solToolRender() {
     }
     rows.sort((a, b) => a.km - b.km);
     const lo = 5, hi = 10.5, pct = (km) => Math.max(2, Math.min(100, ((Math.log10(km) - lo) / (hi - lo)) * 100));
-    box.innerHTML = head(L('📏 離地球的距離與光時', '📏 Distance & light time from Earth'), L('長條為對數尺度;光時 = 無線電訊號單程要走多久', 'Log-scale bars; light time = one-way radio delay'))
+    box.innerHTML = head(L('離地球的距離與光時', 'Distance & light time from Earth'), L('長條為對數尺度;光時 = 無線電訊號單程要走多久', 'Log-scale bars; light time = one-way radio delay'))
       + rows.map((r) => `<div class="s5-d" ${r.tag ? `data-tag="${esc(r.tag)}"` : `data-body="${r.b}"`}><div class="s5-dt"><span>${esc(r.n)}</span><b>${solLight(r.km)}</b></div>
         <div class="s5-bar"><i style="width:${pct(r.km).toFixed(1)}%;background:${r.c}"></i></div><small>${r.km < 2e6 ? fmt(Math.round(r.km)) + ' km' : (r.km / AU_KM).toFixed(r.km < AU_KM * 10 ? 3 : 1) + ' AU'}</small></div>`).join('');
   } else {
     const D = S5.dsn;
-    let html = head(L('📡 深太空網路(DSN)即時狀態', '📡 Deep Space Network — now'), L('NASA 三座地面站的天線此刻在和誰通訊(每 20 秒更新)', 'Who NASA’s antennas are talking to right now (updates every 20 s)'));
+    let html = head(L('深太空網路(DSN)即時狀態', 'Deep Space Network — now'), L('NASA 三座地面站的天線此刻在和誰通訊(每 20 秒更新)', 'Who NASA’s antennas are talking to right now (updates every 20 s)'));
     if (!D) html += `<div class="sol-sub">${L('載入中…', 'Loading…')}</div>`;
     else if (D.error) html += `<div class="sol-sub">${L('無法讀取 DSN 資料(網路?)', 'Could not load DSN data (network?)')}</div>`;
     else {
@@ -181,7 +182,7 @@ function solHistFrame() {
   box.innerHTML = `<div class="s5-hh"><div class="s5-year">${done ? L('現在', 'Now') : y}</div>
       <div class="s5-cnt">${L(`已發射 ${H.i} 個深空任務`, `${H.i} deep-space missions launched`)}</div>
       ${top.length ? `<div class="s5-cnt2">${top.map(([k, c]) => `${esc(L(SOL_STATE_ZH[k] || k, k))} ${c}`).join(' · ')}</div>` : ''}</div>
-    <div class="s5-rec">${H.recent.map((r, idx) => `<div class="${idx === 0 && now - r.at < 1500 ? 'new' : ''}" style="opacity:${Math.max(0.35, 1 - idx * 0.06).toFixed(2)}"><span>🚀 ${esc(L(r.m.name_zh || r.m.name, r.m.name))}</span><small>${esc(r.m.launch.slice(0, 7))} · ${esc(L(SOL_STATE_ZH[r.m.state] || r.m.state, r.m.state))}</small></div>`).join('') || `<div><small>${L('第一個深空任務即將發射…', 'Waiting for the first deep-space launch…')}</small></div>`}</div>`;
+    <div class="s5-rec">${H.recent.map((r, idx) => `<div class="${idx === 0 && now - r.at < 1500 ? 'new' : ''}" style="opacity:${Math.max(0.35, 1 - idx * 0.06).toFixed(2)}"><span>${esc(L(r.m.name_zh || r.m.name, r.m.name))}</span><small>${esc(r.m.launch.slice(0, 7))} · ${esc(L(SOL_STATE_ZH[r.m.state] || r.m.state, r.m.state))}</small></div>`).join('') || `<div><small>${L('第一個深空任務即將發射…', 'Waiting for the first deep-space launch…')}</small></div>`}</div>`;
   if (done) solHistStop(true);
 }
 

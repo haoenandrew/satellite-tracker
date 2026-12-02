@@ -204,16 +204,16 @@ function bodyOpen(body) {
 function bodyUi() {
   if (!BV.open) return;
   const el = document.getElementById('bodyView'), D = BODY_DEF[BV.body];
-  el.querySelector('#bvH').textContent = (BV.body === 'Moon' ? '🌕 ' : '🔴 ') + bL(`${D.zh}近距離`, `${D.en} close-up`);
+  el.querySelector('#bvH').innerHTML = ic(BV.body === 'Moon' ? 'moon' : 'mars') + esc(bL(`${D.zh}近距離`, `${D.en} close-up`));
   el.querySelector('#bvSub').textContent = bL('著陸點為公開資料整理的近似坐標;軌道器位置由 JPL Horizons 狀態向量推算', 'Landing sites are approximate public coordinates; orbiters propagated from JPL Horizons state vectors');
-  el.querySelector('#bvBack').textContent = '← ' + bL('太陽系', 'Solar system');
+  el.querySelector('#bvBack').innerHTML = ic('planet') + esc(bL('太陽系', 'Solar system'));
   el.querySelector('#bvNow').textContent = bL('現在', 'Now');
   el.querySelector('#bvCredit').textContent = bL(`底圖:${D.credit}(NASA,公有領域)· 3D 模型:NASA 3D Resources`, `Imagery: ${D.credit} (NASA, public domain) · 3D models: NASA 3D Resources`);
   const sites = BV.list.filter((e) => e.bv.kind === 'site'), orbs = BV.list.filter((e) => e.bv.kind === 'orbiter');
   el.querySelector('#bvN').textContent = bL(`${orbs.length} 個軌道器 · ${sites.length} 個著陸點`, `${orbs.length} orbiters · ${sites.length} landing sites`);
   const item = (e, i) => {
     const b = e.bv, name = b.kind === 'site' ? bL(b.zh, b.en) : bL(b.m.name_zh || b.m.name, b.m.name);
-    return `<div class="sol-it" data-i="${i}"><i class="${b.kind === 'site' ? 'd-site' : 'd-active'}"></i><span>${esc(name)}</span><small>${b.kind === 'site' ? esc(b.date.slice(0, 4)) : '🛰'}</small></div>`;
+    return `<div class="sol-it" data-i="${i}"><i class="${b.kind === 'site' ? 'd-site' : 'd-active'}"></i><span>${esc(name)}</span><small>${b.kind === 'site' ? esc(b.date.slice(0, 4)) : ic('sat', 'tiny')}</small></div>`;
   };
   el.querySelector('#bvItems').innerHTML = `<div class="sol-sub">${bL('軌道器', 'Orbiters')}</div>` + (orbs.map((e) => item(e, BV.list.indexOf(e))).join('') || `<div class="sol-it off">${bL('沒有資料', 'None')}</div>`)
     + `<div class="sol-sub">${bL('著陸點', 'Landing sites')}</div>` + sites.map((e) => item(e, BV.list.indexOf(e))).join('');
@@ -248,7 +248,7 @@ function bodyInfo(e) {
     const mfn = modelFor(m.launch_tag);
     extra = (mfn && !modelVerified(mfn) ? `<div class="sol-src">${bL('場景中的 3D 模型比例未核對(NASA 原始檔沒有可靠單位)', 'The 3D model in the scene is not to verified scale (NASA source file has no reliable units)')}</div>` : '') + (sum ? `<p class="sol-sum">${esc(sum)}</p>` : '') + (wl ? `<a class="sol-link" target="_blank" rel="noopener" href="${esc(wl)}">${bL('延伸閱讀 ↗', 'Read more ↗')}</a>` : '');
   }
-  box.innerHTML = `<div class="sol-ih"><b>${esc(title)}</b><a id="bvX">✕</a></div>${rows}${extra}`;
+  box.innerHTML = `<div class="sol-ih"><b>${esc(title)}</b><a id="bvX">${ic('close')}</a></div>${rows}${extra}`;
   box.classList.remove('hidden');
   box.querySelector('#bvX').onclick = () => { BV.viewer.selectedEntity = undefined; };
   bindModelButtons(box, title);

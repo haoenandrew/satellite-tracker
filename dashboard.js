@@ -303,7 +303,7 @@ function dashHtml() {
   const sec = dashSections(), upd = DB.cat?.updated ? new Date(DB.cat.updated).toLocaleString(locale(), { hour12: false }) : '–';
   return `<header class="dtop"><div class="dtitle"><h1>${L('衛星與太空數據儀表板', 'Satellite & space data dashboard')}</h1>
       <p>${L('目錄統計更新於', 'Catalog stats updated')} ${esc(upd)} · ${L('資料:CelesTrak、Launch Library 2、NOAA SWPC', 'Data: CelesTrak, Launch Library 2, NOAA SWPC')}</p></div>
-    <nav class="dnav">${sec.map((s) => `<a data-go="${s.id}">${esc(s.nav)}</a>`).join('')}<button class="dbtn" id="dTheme" title="${esc(t('theme_title'))}">◐</button><button class="dbtn" id="dBack">← ${L('回到地球', 'Back to globe')}</button></nav></header>
+    <nav class="dnav">${sec.map((s) => `<a data-go="${s.id}">${esc(s.nav)}</a>`).join('')}<button class="dbtn" id="dTheme" title="${esc(t('theme_title'))}">${ic('theme')}</button><button class="dbtn" id="dBack">${ic('globe')}${L('回到地球', 'Back to globe')}</button></nav></header>
     <main class="dwrap">${sec.map((s) => `<section class="dsec" id="d-${s.id}"><h2>${esc(s.h)}</h2>${s.html}</section>`).join('')}</main>`;
 }
 
