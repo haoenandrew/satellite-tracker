@@ -72,10 +72,12 @@ function emSync() {
   for (const id of want) {
     if (EM.ents.has(id)) continue;
     const s = satMap.get(id), fn = EM.byId[id], pose = EM_POSE[fn], meta = EM.meta && EM.meta[fn];
-    const st = { s, pos: new C.Cartesian3(), q: new C.Quaternion(), t: -1 };
+    const st = { s, pos: new C.Cartesian3(), q: new C.Quaternion(), t: -1, range: Math.max(5000, (EM.size[fn] || 10) * 3000) };
     const calc = (time) => {
       const ms = C.JulianDate.toDate(time).getTime();
       if (ms === st.t) return;
+      // 效能:鏡頭離很遠(模型本來就不會畫)時,位置每 2 秒才重算一次
+      if (st.t > 0 && Math.abs(ms - st.t) < 2000 && C.Cartesian3.distance(viewer.camera.positionWC, st.pos) > st.range * 1.5) return;
       st.t = ms;
       const d = new Date(ms), pv = satellite.propagate(s.rec, d);
       if (!pv.position || !pv.velocity) return;

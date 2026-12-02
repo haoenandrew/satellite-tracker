@@ -145,3 +145,32 @@ function uxGroupView() {
   if (grid && !grid.children.length) grid.remove();
   if (row && !row.querySelector('select')) row.remove();
 }
+
+/* 效能量測(只有網址帶 ?perf=秒數 時才執行;平常不會跑):
+ * 量 Cesium / 太陽系每秒畫幾張,結果寫進 body 的 data-perf。act=idle|drag|follow|solar */
+(function perfProbe() {
+  const P = new URLSearchParams(location.search), sec = +(P.get('perf') || 0); if (!sec) return;
+  const act = P.get('act') || 'idle';
+  const wait = (ms) => new Promise((z) => setTimeout(z, ms));
+  (async () => {
+    while (!(typeof viewer !== 'undefined' && viewer && active.length)) await wait(300);
+    document.getElementById('onb')?.remove();
+    await wait(5000);
+    if (act === 'follow') { select(satMap.get('25544')); await wait(4000); }
+    if (act === 'solar' || act === 'solardrag') { solOpen(); while (!SOL.ready) await wait(300); await wait(3000); }
+    let bn = 0; if (act === 'body') { solOpen(); while (!SOL.ready) await wait(300); bodyOpen('Moon'); await wait(6000); BV.viewer.scene.postRender.addEventListener(() => bn++); }
+    let n = 0, sn = 0, iv = null;
+    let busy = 0, t0 = 0; const pre = () => { t0 = performance.now(); }; viewer.scene.preUpdate.addEventListener(pre);
+    const cb = () => { n++; busy += performance.now() - t0; }; viewer.scene.postRender.addEventListener(cb);
+    let orig = null;
+    if (act === 'solar' || act === 'solardrag') { orig = SOL.r.render.bind(SOL.r); SOL.r.render = (a, b) => { sn++; const t1 = performance.now(); orig(a, b); busy += performance.now() - t1; }; }
+    if (act === 'solardrag') iv = setInterval(() => { perfWake(); SOL.view.az += 0.002; }, 16);
+    if (act === 'drag') iv = setInterval(() => { perfWake && perfWake(); viewer.camera.rotateRight(0.002); }, 16);
+    let updMs = 0; const ou = window.update; window.update = function (f) { const t1 = performance.now(); ou(f); updMs += performance.now() - t1; };
+    const T0 = performance.now(); await wait(sec * 1000); const T = (performance.now() - T0) / 1000;
+    window.update = ou;
+    clearInterval(iv); viewer.scene.postRender.removeEventListener(cb); if (orig) SOL.r.render = orig;
+    const res = JSON.stringify({ act, sats: active.length, earthFps: +(n / T).toFixed(1), solarFps: act.startsWith('solar') ? +(sn / T).toFixed(1) : null, bodyFps: act === 'body' ? +(bn / T).toFixed(1) : null, cpuMsPerSec: Math.round(busy / T), updateMsPerSec: Math.round(updMs / T) });
+    document.body.setAttribute('data-perf', res); document.title = 'PERF ' + res;
+  })();
+})();

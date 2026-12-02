@@ -1,0 +1,29 @@
+/* 效能:畫面沒在動的時候降低更新頻率,讓顯示卡與 CPU 休息(電腦變燙、風扇大聲的主因是每秒重畫 60~144 次)。
+ *  - 有操作(拖曳、滾輪、按鍵、觸控)或鏡頭正在飛行時:全速(和原本一樣)
+ *  - 時間快轉(> 60×)、上升段動畫:全速
+ *  - 其他時候(畫面靜止,只有衛星以真實速度緩慢移動):地球模式每秒 20 張、跟隨衛星時 30 張
+ *  衛星在真實速度下每秒只移動不到 1 個像素,20 張已經看不出差別;一有操作就立刻恢復全速。
+ *  太陽系模式在 solar.js 內用同樣規則(靜止時每秒 30 張);月球 / 火星近距離模式同地球。
+ */
+'use strict';
+const PERF = { lastInput: 0, moving: false, IDLE_FPS: 20, FOLLOW_FPS: 30, GRACE: 1500 };
+function perfWake() {
+  PERF.lastInput = performance.now();
+  if (typeof viewer !== 'undefined' && viewer && viewer.targetFrameRate !== undefined) viewer.targetFrameRate = undefined;
+  if (typeof BV !== 'undefined' && BV.viewer && BV.viewer.targetFrameRate !== undefined) BV.viewer.targetFrameRate = undefined;
+}
+['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart', 'touchmove'].forEach((ev) =>
+  addEventListener(ev, (e) => { if (ev === 'pointermove' && !e.buttons) return; perfWake(); }, { capture: true, passive: true }));
+const perfIdle = () => performance.now() - PERF.lastInput > PERF.GRACE;
+function perfTick() {
+  if (typeof viewer === 'undefined' || !viewer) return;
+  const fol = typeof following !== 'undefined' && following;
+  const fast = Math.abs(viewer.clock.multiplier) > 60 || (PERF.moving && !fol) || (typeof ascent !== 'undefined' && ascent && !ascent.done);
+  viewer.targetFrameRate = !fast && perfIdle() ? (typeof following !== 'undefined' && following ? PERF.FOLLOW_FPS : PERF.IDLE_FPS) : undefined;
+  if (typeof BV !== 'undefined' && BV.viewer) BV.viewer.targetFrameRate = perfIdle() && Math.abs(BV.viewer.clock.multiplier) <= 60 ? 30 : undefined;
+}
+function perfInit() {
+  viewer.camera.moveStart.addEventListener(() => { PERF.moving = true; perfWake(); });
+  viewer.camera.moveEnd.addEventListener(() => { PERF.moving = false; PERF.lastInput = performance.now(); });
+  setInterval(perfTick, 250);
+}

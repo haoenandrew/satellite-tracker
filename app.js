@@ -152,6 +152,7 @@ async function init() {
   buildUI();
   uxInit();
   emInit();
+  perfInit();
   $('#colorMode').value = colorMode;
   $('#fType').value = filters.type;
   $('#fFrom').value = filters.from || '';

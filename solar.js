@@ -675,9 +675,14 @@ function solFrame(now) {
   if (!_tgtDelta) _tgtDelta = new THREE.Vector3();
   if (!SOL.open) return;
   SOL.raf = requestAnimationFrame(solFrame);
+  // 效能:畫面靜止時(沒有操作、時間沒有快轉、沒有飛行或探索史動畫)每秒只畫 30 張;一有操作立刻恢復全速
+  const solIdle = typeof perfIdle === 'function' && perfIdle() && Math.abs(SOL.speed) <= 3600 && !FREE.fly && !FREE.keys.size
+    && !(typeof S5 !== 'undefined' && S5.hist) && SOL.view.target.distanceTo(SOL.view.prevTgt || SOL.view.target) < SOL.view.dist * 0.01;
+  if (solIdle && now - (SOL.lastDraw || 0) < 1000 / 30 - 2) return;
+  SOL.lastDraw = now; SOL.renders = (SOL.renders || 0) + 1;
   const dt = Math.min(0.1, (now - (SOL.last || now)) / 1000); SOL.last = now;
   // 效能:2 秒平均低於 30 fps 就把解析度降到 1 倍(高 DPI 螢幕最吃力),之後不再升回,避免來回跳
-  if (dt > 0) { SOL.fpsN = (SOL.fpsN || 0) + 1; SOL.fpsT = (SOL.fpsT || 0) + dt;
+  if (dt > 0 && !solIdle) { SOL.fpsN = (SOL.fpsN || 0) + 1; SOL.fpsT = (SOL.fpsT || 0) + dt;
     if (SOL.fpsT > 2) { const fps = SOL.fpsN / SOL.fpsT; SOL.fpsN = 0; SOL.fpsT = 0;
       if (fps < 30 && SOL.r.getPixelRatio() > 1) { SOL.r.setPixelRatio(1); solResize(); } } }
   if (SOL.playing) SOL.t += dt * SOL.speed * 1000;
