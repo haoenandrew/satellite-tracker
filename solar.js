@@ -295,9 +295,15 @@ function solBuildProbes(missions, eph, orbits) {
   SOL.all.sort((a, b) => rk[a.m.status] - rk[b.m.status] || b.m.launch.localeCompare(a.m.launch));
   SOL.probes.sort((a, b) => (b.m.status === 'active') - (a.m.status === 'active') || a.m.launch.localeCompare(b.m.launch));
   // 路徑:全部畫淡線
-  SOL.pathGeo = new THREE.BufferGeometry();
-  SOL.paths = new THREE.LineSegments(SOL.pathGeo, new THREE.LineBasicMaterial({ color: 0x5f7fb8, transparent: true, opacity: 0.22 }));
-  SOL.scene.add(SOL.paths);
+  // 未選取的探測器:只畫「最近一小段時間 → 現在」的尾跡(顏色由暗漸亮);選取後才畫完整路徑
+  const TN = SOL_TRAIL_N;
+  SOL.trPos = new Float32Array(SOL.probes.length * TN * 6); SOL.trCol = new Float32Array(SOL.probes.length * TN * 6);
+  SOL.trGeo = new THREE.BufferGeometry();
+  SOL.trGeo.setAttribute('position', new THREE.BufferAttribute(SOL.trPos, 3).setUsage(THREE.DynamicDrawUsage));
+  SOL.trGeo.setAttribute('color', new THREE.BufferAttribute(SOL.trCol, 3).setUsage(THREE.DynamicDrawUsage));
+  SOL.trails = new THREE.LineSegments(SOL.trGeo, new THREE.LineBasicMaterial({ vertexColors: true }));
+  SOL.trails.frustumCulled = false;
+  SOL.scene.add(SOL.trails);
   SOL.selPast = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffd36a }));
   SOL.selFuture = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0x7fb6ff, dashSize: 0.4, gapSize: 0.3, transparent: true, opacity: 0.8 }));
   SOL.scene.add(SOL.selPast, SOL.selFuture);
@@ -328,7 +334,8 @@ function solProbeAt(p, jd, out) {
   return out;
 }
 const probeColor = (p) => (p.m.status === 'active' ? [0.45, 1, 0.6] : p.m.status === 'ended' ? [0.7, 0.72, 0.78] : [1, 0.8, 0.4]);
-function solProbeLines() {
+const SOL_TRAIL_N = 24, SOL_TRAIL_DAYS = 180;   // 尾跡:最近 180 天,24 段
+function solProbeLines_unused() {
   const seg = [];
   for (const p of SOL.probes) {
     let prev = null;
@@ -348,7 +355,9 @@ function solSelLines() {
     const v = solMap({ x: p.P[i * 3], y: p.P[i * 3 + 1], z: p.P[i * 3 + 2] });
     (p.j0 + i * p.dt <= jd ? past : fut).push(v);
   }
-  if (past.length && fut.length) fut.unshift(past[past.length - 1]);
+  const cu = solProbeAt(p, jd, [0, 0, 0]);          // 把「現在」的內插位置接進兩段,放大時線才會穿過探測器
+  if (cu) { const cv = solMap({ x: cu[0], y: cu[1], z: cu[2] }); past.push(cv); fut.unshift(cv.clone()); }
+  else if (past.length && fut.length) fut.unshift(past[past.length - 1]);
   const set = (line, arr) => { line.geometry.setFromPoints(arr); if (line.material.isLineDashedMaterial) line.computeLineDistances(); line.visible = arr.length > 1; };
   set(SOL.selPast, past); set(SOL.selFuture, fut);
 }
@@ -514,7 +523,7 @@ function solRebuildOrbits() {
   const bp = [];
   for (let i = 0; i < SOL.beltRaw.length; i += 3) { const r = solR(SOL.beltRaw[i]), a = SOL.beltRaw[i + 2]; bp.push(r * Math.cos(a), SOL.beltRaw[i + 1] * solR(3), r * Math.sin(a)); }
   SOL.belt.geometry.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); SOL.belt.geometry.computeBoundingSphere();
-  solProbeLines(); solSelLines();
+  solSelLines();
   SOL.orbitsAt = SOL.t;
 }
 function solSetMode(m) {
@@ -571,6 +580,27 @@ function solSync(force) {
       }
     }
     if (p.on) { pp.push(p.pos.x, p.pos.y, p.pos.z); pc.push(...probeColor(p)); }
+  }
+  // 尾跡(日心星曆內插;被選取的探測器改畫完整路徑,不畫尾跡)
+  {
+    const TP = SOL.trPos, TC = SOL.trCol, TN = SOL_TRAIL_N, tmp2 = [0, 0, 0]; let o = 0;
+    for (const p of SOL.probes) {
+      if (SOL.sel && SOL.sel.t === 'p' && SOL.sel.k === p.m.launch_tag) continue;
+      const col = probeColor(p); let prev = null;
+      for (let i = 0; i <= TN; i++) {
+        const a = solProbeAt(p, jd - SOL_TRAIL_DAYS * (1 - i / TN), tmp2);
+        if (!a) { prev = null; continue; }
+        const v = solMap({ x: a[0], y: a[1], z: a[2] }), f = i / TN;
+        if (prev) {
+          TP[o] = prev.v.x; TP[o + 1] = prev.v.y; TP[o + 2] = prev.v.z; TP[o + 3] = v.x; TP[o + 4] = v.y; TP[o + 5] = v.z;
+          TC[o] = col[0] * prev.f; TC[o + 1] = col[1] * prev.f; TC[o + 2] = col[2] * prev.f; TC[o + 3] = col[0] * f; TC[o + 4] = col[1] * f; TC[o + 5] = col[2] * f;
+          o += 6;
+        }
+        prev = { v, f };
+      }
+    }
+    SOL.trGeo.setDrawRange(0, o / 3);
+    SOL.trGeo.attributes.position.needsUpdate = true; SOL.trGeo.attributes.color.needsUpdate = true;
   }
   SOL.pGeo.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); SOL.pGeo.setAttribute('color', new THREE.Float32BufferAttribute(pc, 3));
   if (SOL.sel && (force || performance.now() - (SOL.infoAt || 0) > 250)) { SOL.infoAt = performance.now(); solInfoRender(); }
