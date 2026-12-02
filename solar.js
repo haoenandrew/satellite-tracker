@@ -694,6 +694,7 @@ function modeFade() {          // 切換模式時的短暫淡入(先黑、再淡
   if (!f) { f = document.createElement('div'); f.id = 'modeFade'; document.body.appendChild(f); }
   f.className = 'on'; void f.offsetWidth;
   setTimeout(() => { f.className = 'go'; }, 60);
+  setTimeout(() => { if (f.className === 'go') f.className = ''; }, 700);   // 動畫結束後確實清掉(背景分頁或省電模式下 transition 可能不跑)
 }
 async function solOpen() {
   if (SOL.open) return;

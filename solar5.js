@@ -147,7 +147,7 @@ function solHistStart() {
   solTool(null); solSelect(null);
   const all = (SOL.all || []).map((x) => ({ x, t: Date.parse(String(x.m.launch).length === 4 ? x.m.launch + '-07-01' : x.m.launch) })).filter((o) => isFinite(o.t)).sort((a, b) => a.t - b.t);
   S5.hist = { list: all, i: 0, recent: [], end: Date.now(), byState: {} };
-  SOL.t = Date.UTC(1957, 9, 4); SOL.speed = (365.25 * 86400) / 0.9; SOL.playing = true;   // 約 0.9 秒走一年
+  SOL.t = Date.UTC(1957, 9, 4); SOL.speed = (365.25 * 86400) / 2; SOL.playing = true;   // 速度在每一幀依「這一年有幾個發射」調整
   Object.assign(SOL.view, { az: 0.6, el: 0.75, dist: 26 });
   SOL.el.querySelector('#solHist').classList.remove('hidden');
   solRebuildOrbits(); solUi();
@@ -162,17 +162,26 @@ function solHistStop(finished) {
 }
 function solHistFrame() {
   const H = S5.hist; if (!H) return;
-  const now = performance.now();
+  const now = performance.now(), YEAR = 365.25 * 86400e3;
+  // 速度:接下來一年內的發射越多走越慢(每秒最多約 2 個任務),沒有發射的年份快速帶過
+  let n = 0; for (let k = H.i; k < H.list.length && H.list[k].t < SOL.t + YEAR; k++) n++;
+  const secPerYear = Math.min(5, Math.max(1.2, n / 2));
+  SOL.speed = YEAR / 1000 / secPerYear;
   while (H.i < H.list.length && H.list[H.i].t <= SOL.t) {
-    const m = H.list[H.i].x.m; H.recent.push({ m, at: now }); H.byState[m.state] = (H.byState[m.state] || 0) + 1; H.i++;
+    const m = H.list[H.i].x.m; H.recent.unshift({ m, at: now }); H.byState[m.state] = (H.byState[m.state] || 0) + 1; H.i++;
   }
-  H.recent = H.recent.filter((r) => now - r.at < 3500).slice(-7);
+  H.recent = H.recent.slice(0, 14);                                   // 最新的在最上面,保留 14 筆
   const done = SOL.t >= H.end;
   if (done) SOL.t = H.end;
   const y = new Date(SOL.t).getUTCFullYear(), top = Object.entries(H.byState).sort((a, b) => b[1] - a[1]).slice(0, 4);
-  SOL.el.querySelector('#solHist').innerHTML = `<div class="s5-year">${done ? L('現在', 'Now') : y}</div>
-    <div class="s5-cnt">${L(`已發射 ${H.i} 個深空任務`, `${H.i} deep-space missions launched`)}${top.length ? ' · ' + top.map(([k, n]) => `${esc(L(SOL_STATE_ZH[k] || k, k))} ${n}`).join(' · ') : ''}</div>
-    <div class="s5-rec">${H.recent.map((r) => `<div style="opacity:${Math.max(0.15, 1 - (now - r.at) / 3500).toFixed(2)}">🚀 ${esc(L(r.m.name_zh || r.m.name, r.m.name))} <small>${esc(r.m.launch.slice(0, 7))} · ${esc(L(SOL_STATE_ZH[r.m.state] || r.m.state, r.m.state))}</small></div>`).join('')}</div>`;
+  const box = SOL.el.querySelector('#solHist');
+  const key = `${done}|${y}|${H.i}`;                                   // 有變化才重畫,避免每幀改 DOM
+  if (box.dataset.k === key) return;
+  box.dataset.k = key;
+  box.innerHTML = `<div class="s5-hh"><div class="s5-year">${done ? L('現在', 'Now') : y}</div>
+      <div class="s5-cnt">${L(`已發射 ${H.i} 個深空任務`, `${H.i} deep-space missions launched`)}</div>
+      ${top.length ? `<div class="s5-cnt2">${top.map(([k, c]) => `${esc(L(SOL_STATE_ZH[k] || k, k))} ${c}`).join(' · ')}</div>` : ''}</div>
+    <div class="s5-rec">${H.recent.map((r, idx) => `<div class="${idx === 0 && now - r.at < 1500 ? 'new' : ''}" style="opacity:${Math.max(0.35, 1 - idx * 0.06).toFixed(2)}"><span>🚀 ${esc(L(r.m.name_zh || r.m.name, r.m.name))}</span><small>${esc(r.m.launch.slice(0, 7))} · ${esc(L(SOL_STATE_ZH[r.m.state] || r.m.state, r.m.state))}</small></div>`).join('') || `<div><small>${L('第一個深空任務即將發射…', 'Waiting for the first deep-space launch…')}</small></div>`}</div>`;
   if (done) solHistStop(true);
 }
 
