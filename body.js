@@ -246,7 +246,7 @@ function bodyInfo(e) {
     const sum = lang === 'zh' ? m.summary_zh || m.summary_en : m.summary_en || m.summary_zh, Lk = m.links || {};
     const wl = (lang === 'zh' ? Lk.wikipedia_zh : Lk.wikipedia_en) || Lk.wikipedia_en || Lk.official;
     const mfn = modelFor(m.launch_tag);
-    extra = modelButton(m.launch_tag) + (mfn && !modelVerified(mfn) ? `<div class="sol-src">${bL('場景中的 3D 模型比例未核對(NASA 原始檔沒有可靠單位)', 'The 3D model in the scene is not to verified scale (NASA source file has no reliable units)')}</div>` : '') + (sum ? `<p class="sol-sum">${esc(sum)}</p>` : '') + (wl ? `<a class="sol-link" target="_blank" rel="noopener" href="${esc(wl)}">${bL('延伸閱讀 ↗', 'Read more ↗')}</a>` : '');
+    extra = (mfn && !modelVerified(mfn) ? `<div class="sol-src">${bL('場景中的 3D 模型比例未核對(NASA 原始檔沒有可靠單位)', 'The 3D model in the scene is not to verified scale (NASA source file has no reliable units)')}</div>` : '') + (sum ? `<p class="sol-sum">${esc(sum)}</p>` : '') + (wl ? `<a class="sol-link" target="_blank" rel="noopener" href="${esc(wl)}">${bL('延伸閱讀 ↗', 'Read more ↗')}</a>` : '');
   }
   box.innerHTML = `<div class="sol-ih"><b>${esc(title)}</b><a id="bvX">✕</a></div>${rows}${extra}`;
   box.classList.remove('hidden');

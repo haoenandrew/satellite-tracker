@@ -389,14 +389,15 @@ function solControls(cv) {
     if (down && down.moved < 5 && e.type === 'pointerup') solPick(e.clientX, e.clientY);
     down = null;
   };
-  cv.onwheel = (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012)); };
+  let wt = 0, boost = 1;
+  cv.onwheel = (e) => { e.preventDefault(); const n = performance.now(); boost = n - wt < 180 ? Math.min(5, boost * 1.25) : 1; wt = n; zoom(Math.exp(e.deltaY * 0.0012 * boost)); };   // 連續滾動會加速
 }
 function solSelRadius() {
   const s = SOL.sel; if (!s || s.t !== 'b') return 0;
   const b = s.k === 'Sun' ? SOL_SUN : s.k === 'Moon' ? SOL_MOON : SOL_BODIES.find((x) => x[2] === s.k);
   return solBodyR(b);
 }
-const solMinDist = () => Math.max(2e-6, solSelRadius() * 1.15);
+const solMinDist = () => { const s = SOL.sel, mr = s && s.t === 'p' ? solModelRadius(s.k) : 0; return mr ? mr * 1.3 : Math.max(2e-6, solSelRadius() * 1.15); };   // 選到有模型的探測器:可以拉近到模型旁邊
 function solPick(x, y) {
   const r = SOL.el.querySelector('#solCv').getBoundingClientRect();
   let best = null, bd = 16;
@@ -458,7 +459,6 @@ function solInfoRender() {
     const sum = lang === 'zh' ? m.summary_zh || m.summary_en : m.summary_en || m.summary_zh;
     const L2 = m.links || {}, wl = (lang === 'zh' ? L2.wikipedia_zh : L2.wikipedia_en) || L2.wikipedia_en || L2.official;
     extra = (sum ? `<p class="sol-sum">${esc(sum)}</p>` : '') + (wl ? `<a class="sol-link" target="_blank" rel="noopener" href="${esc(wl)}">${L('延伸閱讀 ↗', 'Read more ↗')}</a>` : '')
-      + modelButton(m.launch_tag)
       + `<div class="sol-chips">${(m.targets || []).map((t) => t.body).filter((b, i, arr) => arr.indexOf(b) === i).map((b) => `<a ${SOL_BODY_KEYS.has(b) ? `data-body="${b}"` : 'class="dim"'}>${esc(solTgtName(b))}</a>`).join('')}</div>`
       + `<div class="sol-src">${p ? L('位置:JPL Horizons 星曆', 'Position: JPL Horizons ephemeris') : L('任務資料:GCAT + 維基百科', 'Mission data: GCAT + Wikipedia')}${m.status_verified ? '' : L(' · 狀態未經第二輪查證', ' · status not second-round verified')}</div>`;
   } else {
@@ -591,7 +591,8 @@ function solSync(force) {
         p.on = true; p.mode = 'land';
       }
     }
-    if (p.on) { pp.push(p.pos.x, p.pos.y, p.pos.z); pc.push(...probeColor(p)); }
+    const mi = typeof SOLM !== 'undefined' && SOLM.inst[p.m.launch_tag];
+    if (p.on && !(mi && SOL.cam.position.distanceTo(p.pos) < mi.userData.radius * 300)) { pp.push(p.pos.x, p.pos.y, p.pos.z); pc.push(...probeColor(p)); }   // 看得到模型時就不畫點
   }
   // 尾跡(日心星曆內插;被選取的探測器改畫完整路徑,不畫尾跡)
   {
@@ -645,7 +646,9 @@ function solResize() {
   const w = innerWidth, h = innerHeight;
   SOL.r.setSize(w, h, false); SOL.cam.aspect = w / h; SOL.cam.updateProjectionMatrix();
 }
+let _tgtDelta = null;
 function solFrame(now) {
+  if (!_tgtDelta) _tgtDelta = new THREE.Vector3();
   if (!SOL.open) return;
   SOL.raf = requestAnimationFrame(solFrame);
   const dt = Math.min(0.1, (now - (SOL.last || now)) / 1000); SOL.last = now;
@@ -659,15 +662,22 @@ function solFrame(now) {
   if (Math.abs(SOL.t - SOL.orbitsAt) > 86400e3 * 3 && Math.abs(SOL.speed) >= 86400 && now - (SOL.rbAt || 0) > 400) { SOL.rbAt = now; solRebuildOrbits(); }   // 快轉時最多每 0.4 秒重算一次軌道線
   solSync(false);
   solS5Frame();
+  solModelsFrame();
   const v = SOL.view; let tgt = new THREE.Vector3();
   const f = v.follow;
   if (f) tgt = f.t === 'p' ? (SOL.probes.find((x) => x.m.launch_tag === f.k) || {}).pos || tgt : f.k === 'Sun' ? tgt : f.k === 'Moon' ? SOL.moon.pos : SOL.bodies.find((x) => x.def[2] === f.k).pos;
   if (v.snap) { v.target.copy(tgt); v.snap = false; }
-  v.target.lerp(tgt, f ? Math.min(1, 0.2 + 0.8 * (v.target.distanceTo(tgt) < v.dist * 0.02)) : 0.12);
+  // 跟隨移動中的天體:先把目標跟著天體這一幀的位移一起移動,再把剩下的偏差慢慢收斂。
+  // (只用 lerp 的話,秒速十幾公里的探測器會一直落後鏡頭好幾公里,拉近到模型時就對不準)
+  const fkey = f ? f.t + ':' + f.k : '';
+  if (f && v.prevKey === fkey && v.prevTgt) v.target.add(_tgtDelta.subVectors(tgt, v.prevTgt));
+  v.prevKey = fkey; v.prevTgt = (v.prevTgt || new THREE.Vector3()).copy(tgt);
+  v.target.lerp(tgt, f ? 0.2 : 0.12);
+  if (f && v.target.distanceTo(tgt) < v.dist * 0.001) v.target.copy(tgt);
   v.dist = Math.max(v.dist, solMinDist());
   const ce = Math.cos(v.el);
   SOL.cam.position.set(v.target.x + v.dist * ce * Math.cos(v.az), v.target.y + v.dist * Math.sin(v.el), v.target.z + v.dist * ce * Math.sin(v.az));
-  SOL.cam.near = Math.max(1e-8, v.dist * 0.002); SOL.cam.far = 1e5; SOL.cam.updateProjectionMatrix();
+  SOL.cam.near = Math.max(1e-16, v.dist * 0.002); SOL.cam.far = 1e5; SOL.cam.updateProjectionMatrix();
   SOL.cam.lookAt(v.target);
   SOL.stars.position.copy(SOL.cam.position);
   SOL.r.render(SOL.scene, SOL.cam);
@@ -747,3 +757,82 @@ function initSolar() {
   $('#solarBtn').onclick = () => (SOL.open ? solClose() : solOpen());
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && SOL.open) solClose(); });
 }
+
+
+/* ---------- 太陽系場景中的模型:就放在探測器的位置,滾輪拉近就看得到 ----------
+ * 精度:Three.js 在 JS(64 位元)裡算 模型 × 相機 的相對矩陣再交給 GPU,所以就算探測器在 170 AU 外,
+ *       相對位置仍有約公尺級的精度(1 公尺 ≈ 1.3e-11 場景單位),模型不會抖動。
+ * 比例(scale:原始檔單位 → 公尺)與朝向(axis:模型本地座標裡「要對準目標」的方向)都是逐一從模型零件量出來的,
+ * 依據寫在每一行的註解裡。target:earth = 高增益天線對準地球;sun = 遮陽罩 / 太陽能板對準太陽;north = 自轉軸垂直黃道面;
+ * surface = 著陸器,上方對準天體表面法線。
+ * STEREO、羅曼、DSCOVR 的原始檔各軸比例和公開尺寸對不起來,為了不放錯比例,不放進場景(檢視器也不提供)。 */
+const MDL_POSE = {
+  'voyager.glb': { axis: [0, -1, 0], target: 'earth', scale: 1, why: '碟形天線 3.81 m(公開 3.7 m);拋物面開口朝 −Y(由天線網格的邊緣與頂點算出)' },
+  'pioneer10.glb': { axis: [0, 0, 1], target: 'earth', scale: 1, why: '碟形天線 2.74 m(公開 2.74 m);拋物面開口朝 +Z(由網格算出)' },
+  'galileo.glb': { axis: [0, 0, 1], target: 'earth', scale: 0.0592, why: '天線 81.1 單位 = 4.8 m;磁力計離自轉軸 178 單位 = 11 m,互相吻合;開口朝 +Z(由網格算出)' },
+  'cassini.glb': { axis: [0, 0, 1], target: 'earth', scale: 0.201, why: '高增益天線 19.9 單位 = 4 m;開口朝 +Z(由網格算出)' },
+  'messenger.glb': { axis: [1, 0, 0], target: 'sun', scale: 1, why: '遮陽罩 2.64×2.35 m(公開 2.5×2 m),在 +X' },
+  'parker.glb': { axis: [0, 0, -1], target: 'sun', scale: 1, why: '隔熱罩座 2.17 m(公開隔熱罩 2.3 m),在 −Z' },
+  'jwst.glb': { axis: [0, -1, 0], target: 'sun', scale: 1, why: '遮陽罩 21.0 m(公開 21.2 m),最外層在 −Y' },
+  'wind.glb': { axis: [0, 1, 0], target: 'north', scale: 0.784, why: '本體直徑 3.06 單位 = 2.4 m;高 1.94 m(公開 1.8 m);線天線 41 m 吻合' },
+  'soho.glb': { axis: [0, 1, 0], target: 'sun', scale: 0.2196, why: '太陽能板 43.27 單位 = 9.5 m;儀器在 +Y 端' },
+  'osirisrex.glb': { axis: [0, 1, 0], target: 'sun', scale: 0.179, why: '太陽能板 34.65 單位 = 6.2 m;本體 2.46 m(公開 2.44 m)' },
+  'juno.glb': { axis: [0, 1, 0], target: 'earth', scale: 0.877, why: '太陽能板平面 22.9 單位 = 20.1 m(公開);自轉軸 / 天線在 +Y' },
+  'dawn.glb': { axis: [0, 0, 1], target: 'sun', scale: 1, why: '太陽能板 19.70 m(公開 19.7 m),板面法線 Z' },
+  'rosetta.glb': { axis: [0, 0, 1], target: 'sun', scale: 1, why: '太陽能板 31.96 m(公開 32 m),板面法線 Z' },
+  'deepspace1.glb': { axis: [0, 0, 1], target: 'sun', scale: 1, why: '太陽能板 11.80 m(公開 11.8 m),板面法線 Z' },
+  'mro.glb': { axis: [0, 1, 0], target: 'earth', scale: 1, why: '高增益天線 3.0 m(公開 3 m),開口朝 +Y(由網格算出);太陽能板 13.18 m(公開 13.6 m)' },
+  'near.glb': { axis: [0, 1, 0], target: 'sun', scale: 1, why: '本體 1.5 m、天線 1.5 m;太陽能板在 +Y 平面' },
+  'spitzer.glb': { axis: [0, 0, -1], target: 'sun', scale: 1, why: '高 4.49 m(公開 4.45 m)' },
+  'deepimpact.glb': { axis: [0, 1, 0], target: 'sun', scale: 1, why: '2.9×2.0×3.9 m(公開飛掠器 3.3×1.7×2.3 m,另含撞擊器)' },
+  'perseverance.glb': { axis: [0, 1, 0], target: 'surface', scale: 1, why: '長 3.11 m(公開 3 m)' },
+  'mer.glb': { axis: [0, 1, 0], target: 'surface', scale: 0.181, why: '三邊 12.71/8.69/7.31 單位 = 2.3/1.6/1.5 m(公開)' },
+};
+const MDL_NOT_SCENE = new Set(['stereo.glb', 'roman.glb', 'dscovr.glb']);
+const SOLM = { inst: {}, loading: {}, env: null };
+const M_PER_UNIT = AU_KM * 1000 / SOL_UNIT;          // 1 場景單位 = 多少公尺(AU_KM、SOL_UNIT 在本檔前面定義)
+
+async function solModelLoad(p, fn) {
+  if (SOLM.loading[p.m.launch_tag]) return;
+  SOLM.loading[p.m.launch_tag] = true;
+  try {
+    const { loader, RoomEnvironment } = await mdlLibs();
+    if (!SOLM.env) { const pm = new THREE.PMREMGenerator(SOL.r); SOLM.env = pm.fromScene(new RoomEnvironment(), 0.04).texture; }
+    const g = await loader.loadAsync(modelUrl(fn));
+    const pose = MDL_POSE[fn], root = new THREE.Group(), inner = g.scene;
+    const box = new THREE.Box3().setFromObject(inner), c = box.getCenter(new THREE.Vector3());
+    inner.position.sub(c);                                  // 以模型中心為原點
+    inner.traverse((o) => { if (o.isMesh) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => { m.envMap = SOLM.env; m.envMapIntensity = 0.55; m.needsUpdate = true; }); } });
+    root.add(inner);
+    root.scale.setScalar(pose.scale / M_PER_UNIT);
+    root.userData = { radius: box.getSize(new THREE.Vector3()).length() / 2 * pose.scale / M_PER_UNIT, axis: new THREE.Vector3(...pose.axis).normalize(), pose };
+    root.visible = false;
+    SOL.scene.add(root);
+    SOLM.inst[p.m.launch_tag] = root;
+  } catch (e) { console.warn('模型載入失敗', fn, e); }
+}
+let _v = null;
+function solModelsFrame() {
+  if (!_v) _v = new THREE.Vector3();
+  if (SOL.mode !== 'real') { for (const r of Object.values(SOLM.inst)) r.visible = false; return; }
+  const cam = SOL.cam.position;
+  for (const p of SOL.probes) {
+    const fn = modelFor(p.m.launch_tag);
+    if (!fn || !MDL_POSE[fn] || MDL_NOT_SCENE.has(fn)) continue;
+    const tag = p.m.launch_tag, root = SOLM.inst[tag];
+    if (!root) {   // 鏡頭靠近(< 約 75 萬公里)或被選取時才下載模型
+      if (p.on && (cam.distanceTo(p.pos) < 0.01 || (SOL.sel && SOL.sel.k === tag))) solModelLoad(p, fn);
+      continue;
+    }
+    root.visible = p.on;
+    if (!p.on) continue;
+    root.position.copy(p.pos);
+    const ud = root.userData, t = ud.pose.target;
+    if (t === 'earth') _v.copy(SOL.bodies[2].pos).sub(p.pos);
+    else if (t === 'sun') _v.copy(p.pos).negate();
+    else if (t === 'north') _v.set(0, 1, 0);
+    else { const cb = p.land && SOL.bodies.find((b) => b.def[2] === p.land.w); _v.copy(p.pos).sub(cb ? cb.pos : p.pos); }
+    if (_v.lengthSq() > 0) root.quaternion.setFromUnitVectors(ud.axis, _v.normalize());
+  }
+}
+const solModelRadius = (tag) => { const r = SOLM.inst[tag]; return r ? r.userData.radius : 0; };
