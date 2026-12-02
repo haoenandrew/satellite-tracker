@@ -39,6 +39,9 @@ const emModelFor = (s) => (EM.byId && s && EM.byId[s.id]) || null;
 const emRx = (v) => [v[2], v[0], v[1]];   // Cesium 載入 glTF 的軸修正(Y 朝上→Z 朝上,再把前方 Z→X),實測 axisCorrectionMatrix:(x,y,z) → (z,x,y)
 function emOrient(s, pos, vel, date, out) {
   const [mode, a, b] = EM_POSE[emModelFor(s)];
+  return emOrientAxes(pos, vel, date, a, b, mode, out);
+}
+function emOrientAxes(pos, vel, date, a, b, mode, out) {
   const n = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
   const cr = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
   const dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
@@ -96,6 +99,40 @@ async function emInit() {
   await emLoad();
   try { const j = await (await fetch('data/earth_models.json')).json(); EM.size = {}; for (const [fn, m] of Object.entries(j.models)) EM.size[fn] = Math.max(...m.size) * (EM_POSE[fn] ? EM_POSE[fn][3] : 1); } catch { EM.size = {}; }
   emSync();
-  setInterval(emSync, 3000);              // 圖層開關後幾秒內補上 / 移除
+  setInterval(emSync, 3000);
+  setInterval(issHdTick, 1000);
+  viewer.scene.preUpdate.addEventListener(issHdPose);              // 圖層開關後幾秒內補上 / 移除
   const om = $('#optModel'); if (om) om.addEventListener('change', emSync);
+}
+
+/* ISS 高細節版(NASA IGOAL 模型,有完整貼圖;原檔 96 MB,貼圖改成 1024 px WebP 後 37.5 MB)。
+ * 只有鏡頭靠近 ISS(30 公里內)才下載,載好後取代灰色的簡化版;離開 200 公里外就卸載。
+ * 軸:桁架 = Z、艙段 = X(俄羅斯段在 +X,所以飛行方向 = −X)、Prichal 節點朝 −Y(天底)。
+ * 比例:Z 向 10.09 單位 = 109 m(公開:含太陽能板全長 109 m)→ ×10.8。 */
+const ISS_HD = { file: 'assets/models/earth/iss_hd.glb', scale: 10.8, a: [0, -1, 0], b: [-1, 0, 0], model: null, loading: false };
+function issHdTick() {
+  const st = EM.ents && EM.ents.get('25544'); if (!st || typeof viewer === 'undefined') return;
+  const t = viewer.clock.currentTime, pos = st.ent.position.getValue(t); if (!pos) return;
+  const dist = C.Cartesian3.distance(viewer.camera.positionWC, pos);
+  if (!ISS_HD.model && !ISS_HD.loading && dist < 30e3) {
+    ISS_HD.loading = true;
+    C.Model.fromGltfAsync({ url: ISS_HD.file, scale: ISS_HD.scale }).then((m) => {
+      ISS_HD.loading = false;
+      if (!EM.ents.get('25544')) return;
+      ISS_HD.model = viewer.scene.primitives.add(m);
+      m.readyEvent.addEventListener(() => { st.ent.model.show = false; });   // 高細節版好了才藏起簡化版
+    }).catch((e) => { ISS_HD.loading = false; console.warn('ISS 高細節模型載入失敗', e); });
+  }
+  if (ISS_HD.model && dist > 200e3) {
+    viewer.scene.primitives.remove(ISS_HD.model); ISS_HD.model = null; st.ent.model.show = true;
+  }
+}
+const _issQ = { q: null, m3: null };
+function issHdPose() {          // 每一幀把高細節模型放到 ISS 的位置與姿態(與簡化版同一套 LVLH)
+  const m = ISS_HD.model, st = EM.ents && EM.ents.get('25544'); if (!m || !st) return;
+  const t = viewer.clock.currentTime, pos = st.ent.position.getValue(t); if (!pos) return;
+  const d = C.JulianDate.toDate(t), pv = satellite.propagate(st.s.rec, d); if (!pv.velocity) return;
+  const v = eciToCart(pv.velocity, satellite.gstime(d), new C.Cartesian3());
+  const q = emOrientAxes(pos, v, d, ISS_HD.a, ISS_HD.b, 'lvlh');
+  m.modelMatrix = C.Matrix4.fromRotationTranslation(C.Matrix3.fromQuaternion(q), pos, m.modelMatrix);
 }
