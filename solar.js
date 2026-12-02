@@ -99,6 +99,45 @@ async function solEarthTextures(mat) {
   tex.needsUpdate = true;
 }
 
+/* NASA Trek(公有領域,和地球模式的月球 / 火星近距離模式同一個來源)圖磚 → 拼成等距圓柱貼圖。
+ * 圖磚是瀏覽器即時抓的,不存進專案;抓不到就維持程式產生的花紋。 */
+const SOL_TREK = {
+  Moon: 'Moon/EQ/LRO_WAC_Mosaic_Global_303ppd_v02',
+  Mars: 'Mars/EQ/Mars_Viking_MDIM21_ClrMosaic_global_232m',
+  Mercury: 'Mercury/EQ/Mercury_MESSENGER_MDIS_Basemap_EnhancedColor_Mosaic_Global_665m',
+};
+async function solTrekTexture(mat, layer) {
+  const Z = 3, COLS = 16, ROWS = 8, W = COLS * 256, H = ROWS * 256;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'); g.fillStyle = '#' + mat.color.getHexString(); g.fillRect(0, 0, W, H);
+  const tex = new THREE.CanvasTexture(cv); tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 8;
+  if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+  const q = []; for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) q.push([x, y]);
+  let got = 0, old = mat.map;
+  const worker = async () => {
+    for (let it = q.pop(); it; it = q.pop()) {
+      const im = await solLoadImg(`https://trek.nasa.gov/tiles/${layer}/1.0.0/default/default028mm/${Z}/${it[1]}/${it[0]}.jpg`);
+      if (im) { g.drawImage(im, it[0] * 256, it[1] * 256); got++; tex.needsUpdate = true; if (got === 1) { mat.map = tex; mat.color.set(0xffffff); mat.needsUpdate = true; } }
+    }
+  };
+  await Promise.all(Array.from({ length: 10 }, worker));
+  if (!got && old) mat.map = old;
+}
+
+/* 真實自轉姿態:IAU 轉軸(astronomy-engine 的 RotationAxis)→ 本體座標軸 → Three 座標 */
+function solOrient(body, date, withSpin) {
+  const ax = Astronomy.RotationAxis(Astronomy.Body[body], date);
+  const al = (ax.ra * 15 * Math.PI) / 180, W = withSpin ? (ax.spin * Math.PI) / 180 : 0;
+  const z = [ax.north.x, ax.north.y, ax.north.z], N = [-Math.sin(al), Math.cos(al), 0];
+  const cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const zN = cr(z, N), x = [0, 1, 2].map((i) => Math.cos(W) * N[i] + Math.sin(W) * zN[i]), y = cr(z, x);
+  const rot = Astronomy.Rotation_EQJ_ECL();
+  const T = (v) => { const r = Astronomy.RotateVector(rot, new Astronomy.Vector(v[0], v[1], v[2], date)); return new THREE.Vector3(r.x, r.z, -r.y); };
+  // Three 球體:本地 +x = 經度 0,本地 +y = 北極,本地 −z = 東
+  const m = new THREE.Matrix4().makeBasis(T(x), T(z), T(y).negate());
+  return new THREE.Quaternion().setFromRotationMatrix(m);
+}
+
 /* 程式產生的表面花紋(不用外部貼圖,沒有授權問題;只是讓自轉看得出來) */
 function solTexture(kind, color) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 128;
@@ -177,6 +216,7 @@ function solBuild(missions, eph) {
   };
   SOL.bodies = SOL_BODIES.map((b) => mkBody(b, true));
   SOL.moon = mkBody(SOL_MOON, false);
+  for (const b of [SOL.bodies[0], SOL.bodies[3], SOL.moon]) if (SOL_TREK[b.def[2]]) solTrekTexture(b.mesh.material, SOL_TREK[b.def[2]]).catch((e) => console.warn('貼圖載入失敗', b.def[2], e));
   const eb = SOL.bodies[2];
   eb.mesh.material.color.set(0xffffff); eb.mesh.material.roughness = 0.8;
   solEarthTextures(eb.mesh.material).catch((e) => console.warn('地球貼圖載入失敗', e));
@@ -184,7 +224,7 @@ function solBuild(missions, eph) {
   eb.tilt.add(atm);
   eb.atm = atm;
   const ring = new THREE.Mesh(new THREE.RingGeometry(1.28, 2.41, 96), new THREE.MeshBasicMaterial({ color: 0xd9c690, side: THREE.DoubleSide, transparent: true, opacity: 0.55 }));
-  ring.rotation.x = Math.PI / 2; SOL.bodies[5].tilt.add(ring); SOL.ring = ring;
+  SOL.bodies[5].grp.add(ring); SOL.ring = ring;
   // 固定像素大小的標記點(真實比例下行星小到看不見,靠這個找得到)
   SOL.markGeo = new THREE.BufferGeometry();
   SOL.marks = new THREE.Points(SOL.markGeo, new THREE.PointsMaterial({ color: 0x9fb4d8, size: 4, sizeAttenuation: false, transparent: true, opacity: 0.9, depthTest: false }));
@@ -407,7 +447,11 @@ function solSync(force) {
     const p = solPos(b.def[2], date);
     b.au = Math.hypot(p.x, p.y, p.z);
     b.pos.copy(solMap(p)); b.grp.position.copy(b.pos);
-    b.mesh.scale.setScalar(solBodyR(b.def)); b.mesh.rotation.y = solRot(b.def); if (b.atm) b.atm.scale.setScalar(solBodyR(b.def));
+    b.mesh.scale.setScalar(solBodyR(b.def));
+    if (b.def[2] === 'Earth') b.mesh.rotation.y = solRot(b.def);
+    else { try { b.tilt.quaternion.copy(solOrient(b.def[2], date, true)); b.mesh.rotation.set(0, 0, 0); } catch (e) { b.mesh.rotation.y = solRot(b.def); } }
+    if (b.def[2] === 'Saturn') { try { SOL.ring.quaternion.copy(solOrient('Saturn', date, false)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2)); } catch (e) { SOL.ring.rotation.x = Math.PI / 2; } }
+    if (b.atm) b.atm.scale.setScalar(solBodyR(b.def));
     b.lab.textContent = solName(b.def);
     marks.push(b.pos.x, b.pos.y, b.pos.z);
   }
@@ -417,7 +461,7 @@ function solSync(force) {
   if (!log) {
     const mv = solEcl(Astronomy.GeoMoon(date));
     SOL.moon.pos.set(earth.pos.x + mv.x * SOL_UNIT, earth.pos.y + mv.y * SOL_UNIT, earth.pos.z + mv.z * SOL_UNIT);
-    SOL.moon.grp.position.copy(SOL.moon.pos); SOL.moon.mesh.scale.setScalar(solBodyR(SOL_MOON)); SOL.moon.mesh.rotation.y = solRot(SOL_MOON);
+    SOL.moon.grp.position.copy(SOL.moon.pos); SOL.moon.mesh.scale.setScalar(solBodyR(SOL_MOON)); try { SOL.moon.tilt.quaternion.copy(solOrient('Moon', date, true)); SOL.moon.mesh.rotation.set(0, 0, 0); } catch (e) { SOL.moon.mesh.rotation.y = solRot(SOL_MOON); }
     SOL.moon.lab.textContent = solName(SOL_MOON);
   }
   SOL.moon.lab.style.display = log ? 'none' : '';
