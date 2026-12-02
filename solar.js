@@ -89,6 +89,7 @@ function solApplyTextures() {
     const f = SOL_TEX[b.def[2]]; if (!f) continue;
     load(f, (tx) => { tx.wrapS = THREE.RepeatWrapping; const m = b.mesh.material; m.map = tx; m.color.set(0xffffff); m.needsUpdate = true; });
   }
+  load('sunmap.jpg', (tx) => { tx.wrapS = THREE.RepeatWrapping; SOL.sun.material.map = tx; SOL.sun.material.color.set(0xffffff); SOL.sun.material.needsUpdate = true; });
   const cm = SOL.bodies[2].clouds.material;
   let c1 = null, c2 = null;
   const pc = [load('earthcloudmap.jpg', (t) => { c1 = t; }), load('earthcloudmaptrans.jpg', (t) => { c2 = t; })];
@@ -179,7 +180,12 @@ function solBuild(missions, eph, orbits) {
   SOL.stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.7 }));
   SOL.scene.add(SOL.stars);
 
-  SOL.sun = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.MeshBasicMaterial({ color: 0xffd36a }));
+  const sunMat = new THREE.MeshBasicMaterial({ color: 0xffd36a, toneMapped: false });
+  sunMat.onBeforeCompile = (sh) => {            // 邊緣昏暗(limb darkening):太陽盤面中心亮、邊緣暗紅
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvN = normalize(normalMatrix * normal);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vN;').replace('#include <opaque_fragment>', 'float mu = clamp(vN.z, 0.0, 1.0); outgoingLight *= (0.30 + 0.70 * pow(mu, 0.5)) * vec3(1.0, 0.88 + 0.07 * mu, 0.62 + 0.2 * mu) * 1.05;\n#include <opaque_fragment>');
+  };
+  SOL.sun = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48), sunMat);
   SOL.scene.add(SOL.sun);
   const gc = document.createElement('canvas'); gc.width = gc.height = 128;
   const g = gc.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -390,6 +396,12 @@ function solPick(x, y) {
   solSelect(best);
 }
 function solSelect(s) {
+  const v0 = SOL.view;
+  if (s && !SOL.sel) SOL.preview = { az: v0.az, el: v0.el, dist: v0.dist };          // 第一次選取前先記住目前鏡頭
+  if (!s && SOL.sel) {                                                              // 按 ✕:回到選取前的鏡頭(沒有就用初始鏡頭)
+    const pv = SOL.preview || { az: 0.6, el: 0.55, dist: 110 };
+    v0.az = pv.az; v0.el = pv.el; v0.dist = pv.dist; SOL.preview = null;
+  }
   SOL.sel = s; SOL.view.follow = s; scheduleHash();
   if (s && s.t === 'm') {   // 沒有星曆的任務:飛到它的目標天體(優先非地球)
     const ent = SOL.byTag.get(s.k), bs = (ent.m.targets || []).map((t) => t.body).filter((b) => SOL_BODY_KEYS.has(b)), tb = bs.find((b) => b !== 'Earth') || bs[0];
@@ -511,7 +523,8 @@ function solSetMode(m) {
 const solRot = (b) => (b[2] === 'Earth' ? (Astronomy.SiderealTime(new Date(SOL.t)) * 15 * Math.PI) / 180 : ((SOL.t / 3600e3 / b[6]) * Math.PI * 2) % (Math.PI * 2));
 function solSync(force) {
   const date = new Date(SOL.t), log = SOL.mode === 'log';
-  SOL.sun.scale.setScalar(solBodyR(SOL_SUN)); SOL.glow.scale.setScalar(Math.max(solBodyR(SOL_SUN) * 6, 0.05));
+  SOL.sun.scale.setScalar(solBodyR(SOL_SUN));
+  try { SOL.sun.quaternion.copy(solOrient('Sun', date, true)); } catch (e) { SOL.sun.rotation.y = SOL.t / 3600e3 / 609.1 * 6.2832; } SOL.glow.scale.setScalar(Math.max(solBodyR(SOL_SUN) * 6, 0.05));
   const marks = [];
   for (const b of SOL.bodies) {
     const p = solPos(b.def[2], date);
@@ -571,7 +584,7 @@ function solUi() {
   el.querySelector('#solScaleNote').textContent = SOL.mode === 'log'
     ? L('⚠ 示意比例:距離經過壓縮、天體也被放大,不是真實比例', '⚠ Schematic: distances compressed and bodies enlarged — not to scale')
     : L('真實距離與真實大小(行星在這個尺度下小到看不見,以小點標示;選取後可放大看)', 'True distances and sizes (planets are tiny at this scale; marked by dots — select one to zoom in)');
-  el.querySelector('#solCredit').textContent = L('貼圖:地球 NASA GIBS Blue Marble · 月球/火星/水星 NASA Trek · 其餘行星 threex.planets(J. Hastings-Trew)· 雲層 matteason(即時衛星合成)· 軌道 astronomy-engine · 探測器 JPL Horizons', 'Textures: Earth NASA GIBS Blue Marble · Moon/Mars/Mercury NASA Trek · other planets threex.planets (J. Hastings-Trew) · clouds matteason (live satellite composite) · orbits astronomy-engine · spacecraft JPL Horizons');
+  el.querySelector('#solCredit').textContent = L('貼圖:地球 NASA GIBS Blue Marble · 月球/火星/水星 NASA Trek · 太陽與其餘行星 threex.planets(J. Hastings-Trew)· 雲層 matteason(即時衛星合成)· 軌道 astronomy-engine · 探測器 JPL Horizons', 'Textures: Earth NASA GIBS Blue Marble · Moon/Mars/Mercury NASA Trek · Sun and other planets threex.planets (J. Hastings-Trew) · clouds matteason (live satellite composite) · orbits astronomy-engine · spacecraft JPL Horizons');
   el.querySelector('#solPlay').textContent = SOL.playing ? '⏸' : '▶';
   const sp = el.querySelector('#solSpeed'), vals = [-86400 * 365.25, -86400 * 30, -86400, -3600, 1, 60, 3600, 86400, 864000, 86400 * 30, 86400 * 365.25, 86400 * 3652.5];
   if (sp.dataset.lang !== lang) { sp.innerHTML = vals.map((v) => `<option value="${v}">${v === 1 ? L('即時 1×', 'Real time 1×') : solSpan(v)}</option>`).join(''); sp.dataset.lang = lang; }
