@@ -370,3 +370,17 @@ summary{font-weight:600}
 .sol-bar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:#0e1320e6;border:1px solid #ffffff22;border-radius:14px;padding:8px 12px;max-width:calc(100vw - 24px)}
 .sol-bar input,.sol-bar select{background:#ffffff12;color:#e9edf5;border:1px solid #ffffff2a;border-radius:8px;padding:5px 8px;font:inherit;font-size:13px;color-scheme:dark}
 .sol-bar button{white-space:nowrap}
+.sol-list{position:absolute;left:16px;top:84px;bottom:84px;width:236px;display:flex;flex-direction:column;gap:6px;background:#0e1320d9;border:1px solid #ffffff1f;border-radius:14px;padding:10px;backdrop-filter:blur(10px)}
+.sol-list input,.sol-list select{background:#ffffff12;color:#e9edf5;border:1px solid #ffffff2a;border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;color-scheme:dark}
+#solItems{overflow:auto;flex:1;scrollbar-width:thin}
+.sol-it{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:8px;cursor:pointer;font-size:13px}
+.sol-it:hover{background:#ffffff14}.sol-it.off{opacity:.4}
+.sol-it span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sol-it small{color:#9aa4b8}
+.sol-it i{width:8px;height:8px;border-radius:50%;flex:none;background:#9aa4b8}
+.sol-it i.d-active{background:#73ff99}.sol-it i.d-unknown{background:#ffcc66}
+.sol-plab{color:#9be8b3}.sol-plab.sel{color:#ffe08a}
+.sol-sum{font-size:12.5px;line-height:1.55;color:#c9d1e0;margin:8px 0 4px}
+.sol-link{font-size:12.5px;color:#7fb6ff}.sol-src{font-size:11px;color:#7f8aa0;margin-top:6px}
+#solClock{font-variant-numeric:tabular-nums;font-size:13px;color:#cfd6e4}
+@media(max-width:800px){.sol-list{display:none}}
+.sol-r span{white-space:nowrap}

@@ -84,7 +84,7 @@ function buildHash() {
   const off = Object.keys(filters.orbits).filter((o) => !filters.orbits[o]);
   if (off.length) add('oo', off.join(','));
   if (dashOpen()) add('dash', 1);
-  if (solarOpen()) add('solar', 1);
+  if (solarOpen()) { add('solar', 1); if (SOL.sel) add('solsel', SOL.sel.t + ':' + SOL.sel.k); }
   if (selected) { add('sat', selected.id); if (following) add('f', 1); }
   const m = viewer.clock.multiplier, simT = C.JulianDate.toDate(viewer.clock.currentTime);
   if (m !== 1 || Math.abs(simT - Date.now()) > 60000) { add('t', simT.toISOString()); add('x', m); }
@@ -193,7 +193,7 @@ async function init() {
     }
   }
   if (H.dash === '1') openDash();
-  if (H.solar === '1') solOpen();
+  if (H.solar === '1') { SOL.pending = H.solsel; solOpen(); }
   writeHash();
 }
 

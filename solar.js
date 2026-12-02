@@ -1,54 +1,87 @@
-/* 太陽系模式(S1 原型):點 🪐 打開,全螢幕 Three.js 場景(地球畫面暫停)。
- * 行星位置:astronomy-engine(瀏覽器內離線計算,任何日期都行)。
- * 比例:「對數」(內行星不會擠成一點,非等比例)/「真實」(線性 AU,行星小到幾乎看不見)。
+/* 太陽系模式:點 🪐 打開,全螢幕 Three.js 場景(地球畫面暫停)。
+ * 預設「真實」:真實距離(線性 AU)、真實天體大小、真實時間(1 秒 = 1 秒),天體依真實自轉週期與軸傾角旋轉。
+ * 行星 / 月球位置:astronomy-engine(瀏覽器內離線計算,任何日期)。
+ * 探測器位置:data/ephem.json(JPL Horizons 日心黃道座標,scripts/solar/fetch_ephem.py 產生),前端做三次內插。
+ * 「示意(對數)」比例只用來看清楚內行星,畫面上會標示非真實比例。
  * 時間:打開時從地球模式的時鐘接過來,關閉時再交回去(共用時間)。
  * Three.js 與 astronomy-engine 只在第一次打開時才從 CDN 載入,首頁仍只載入 Cesium。
  */
 'use strict';
 
-const SOL = { open: false, ready: false, el: null, loading: null, mode: 'log', t: 0, speed: 1, playing: true, last: 0, sel: null, raf: 0 };
+const SOL = { open: false, ready: false, el: null, loading: null, mode: 'real', t: 0, speed: 1, playing: true, last: 0, sel: null, raf: 0, probes: [], lastLabel: 0 };
 const SOL_LIBS = [
   'https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js',
   'https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js',
 ];
-const AU_KM = 149597870.7, C_KMS = 299792.458;
-/* name_zh, name_en, Astronomy body, 顏色, 半徑(km), 公轉週期(天) */
+const AU_KM = 149597870.7, C_KMS = 299792.458, SOL_UNIT = 2;   // 真實比例:1 AU = 2 場景單位
+/* 中文名, 英文名, Astronomy body, 顏色, 半徑 km, 公轉週期 天, 自轉週期 小時(負=逆行), 軸傾角 度, 表面型態 */
 const SOL_BODIES = [
-  ['水星', 'Mercury', 'Mercury', 0xb5b0a8, 2440, 87.97],
-  ['金星', 'Venus', 'Venus', 0xe6c98a, 6052, 224.7],
-  ['地球', 'Earth', 'Earth', 0x4f9df7, 6371, 365.25],
-  ['火星', 'Mars', 'Mars', 0xd9694a, 3390, 687],
-  ['木星', 'Jupiter', 'Jupiter', 0xd8b48a, 69911, 4333],
-  ['土星', 'Saturn', 'Saturn', 0xe3d09a, 58232, 10759],
-  ['天王星', 'Uranus', 'Uranus', 0x8fd6d9, 25362, 30687],
-  ['海王星', 'Neptune', 'Neptune', 0x5877e8, 24622, 60190],
-  ['冥王星', 'Pluto', 'Pluto', 0xc9b8a6, 1188, 90560],
+  ['水星', 'Mercury', 'Mercury', 0xb5b0a8, 2440, 87.97, 1407.6, 0.03, 'rock'],
+  ['金星', 'Venus', 'Venus', 0xe6c98a, 6052, 224.7, -5832.5, 177.4, 'cloud'],
+  ['地球', 'Earth', 'Earth', 0x4f9df7, 6371, 365.25, 23.934, 23.44, 'earth'],
+  ['火星', 'Mars', 'Mars', 0xd9694a, 3390, 687, 24.623, 25.19, 'rock'],
+  ['木星', 'Jupiter', 'Jupiter', 0xd8b48a, 69911, 4333, 9.925, 3.13, 'bands'],
+  ['土星', 'Saturn', 'Saturn', 0xe3d09a, 58232, 10759, 10.656, 26.73, 'bands'],
+  ['天王星', 'Uranus', 'Uranus', 0x8fd6d9, 25362, 30687, -17.24, 97.77, 'cloud'],
+  ['海王星', 'Neptune', 'Neptune', 0x5877e8, 24622, 60190, 16.11, 28.32, 'bands'],
+  ['冥王星', 'Pluto', 'Pluto', 0xc9b8a6, 1188, 90560, -153.3, 122.5, 'rock'],
 ];
+const SOL_SUN = ['太陽', 'Sun', 'Sun', 0xffd36a, 695700, 0, 609.1, 7.25];
+const SOL_MOON = ['月球', 'Moon', 'Moon', 0xb8b5af, 1737.4, 27.32, 655.7, 6.7, 'rock'];
 const solLoadScript = (src) => new Promise((ok, no) => {
   const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.head.appendChild(s);
 });
 const solName = (b) => L(b[0], b[1]);
+const solJD = (ms) => ms / 86400000 + 2440587.5;
+const solSpan = (sec) => {   // 速度顯示
+  const a = Math.abs(sec); const s = sec < 0 ? '−' : '';
+  if (a >= 86400 * 365) return `${s}${a / 86400 / 365.25} ${L('年/秒', 'yr/s')}`;
+  if (a >= 86400) return `${s}${a / 86400} ${L('天/秒', 'd/s')}`;
+  if (a >= 3600) return `${s}${a / 3600} ${L('小時/秒', 'h/s')}`;
+  if (a >= 60) return `${s}${a / 60} ${L('分鐘/秒', 'min/s')}`;
+  return `${s}${a}×`;
+};
 
 /* 距離 → 場景單位。log: Neptune(30 AU) ≈ 60 單位;real: 每 AU 2 單位 */
-const solR = (au) => (SOL.mode === 'log' ? 10.5 * Math.log(1 + au / 0.1) : au * 2);
-function solPos(body, date) {                       // 日心黃道座標(AU)→ Three 座標(y 向上)
-  const v = Astronomy.RotateVector(Astronomy.Rotation_EQJ_ECL(), Astronomy.HelioVector(Astronomy.Body[body], date));
-  return { x: v.x, y: v.z, z: -v.y };
-}
+const solR = (au) => (SOL.mode === 'log' ? 10.5 * Math.log(1 + au / 0.1) : au * SOL_UNIT);
+function solEcl(vec) { const v = Astronomy.RotateVector(Astronomy.Rotation_EQJ_ECL(), vec); return { x: v.x, y: v.z, z: -v.y }; }   // → Three 座標(y 向上)
+const solPos = (body, date) => solEcl(Astronomy.HelioVector(Astronomy.Body[body], date));
 function solMap(p) {
   const r = Math.hypot(p.x, p.y, p.z) || 1e-9, k = solR(r) / r;
   return new THREE.Vector3(p.x * k, p.y * k, p.z * k);
 }
-const solSizes = () => (SOL.mode === 'log' ? { sun: 2.4, k: 1 } : { sun: 0.45, k: 0.2 });
-const solBodyR = (b) => (SOL.mode === 'log' ? 0.45 + Math.log10(b[4] / 1000) * 0.55 : Math.max(0.05, b[4] / AU_KM * 2 * 40));
+/* 天體半徑(場景單位):真實比例用真實半徑;示意比例放大 */
+const solBodyR = (b) => (SOL.mode === 'log' ? (b[2] === 'Sun' ? 2.4 : 0.45 + Math.log10(b[4] / 1000) * 0.55) : (b[4] / AU_KM) * SOL_UNIT);
 
 async function solLoad() {
   if (SOL.ready) return;
-  if (!SOL.loading) SOL.loading = (async () => { for (const s of SOL_LIBS) await solLoadScript(s); solBuild(); SOL.ready = true; })();
+  if (!SOL.loading) SOL.loading = (async () => {
+    for (const s of SOL_LIBS) await solLoadScript(s);
+    const [m, e] = await Promise.all([fetch('data/missions.json').then((r) => r.json()), fetch('data/ephem.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}))]);
+    solBuild(m.missions || [], e);
+    SOL.ready = true;
+  })();
   await SOL.loading;
 }
 
-function solBuild() {
+/* 程式產生的表面花紋(不用外部貼圖,沒有授權問題;只是讓自轉看得出來) */
+function solTexture(kind, color) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const g = c.getContext('2d'), col = new THREE.Color(color), css = (k, a = 1) => `rgba(${Math.round(col.r * 255 * k)},${Math.round(col.g * 255 * k)},${Math.round(col.b * 255 * k)},${a})`;
+  g.fillStyle = css(1); g.fillRect(0, 0, 256, 128);
+  let seed = color; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  if (kind === 'bands') { for (let y = 0; y < 128; y += 4) { g.fillStyle = css(0.7 + rnd() * 0.5, 0.75); g.fillRect(0, y, 256, 2 + rnd() * 4); } }
+  else if (kind === 'earth') {
+    g.fillStyle = '#2c6fd0'; g.fillRect(0, 0, 256, 128);
+    for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(${70 + rnd() * 60},${130 + rnd() * 50},${60},0.95)`; g.beginPath(); g.ellipse(rnd() * 256, 20 + rnd() * 88, 8 + rnd() * 24, 5 + rnd() * 12, rnd() * 3, 0, 6.28); g.fill(); }
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(0, 0, 256, 8); g.fillRect(0, 120, 256, 8);
+    for (let i = 0; i < 30; i++) { g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(rnd() * 256, rnd() * 128, 10 + rnd() * 24, 3 + rnd() * 5, 0, 0, 6.28); g.fill(); }
+  } else if (kind === 'cloud') { for (let i = 0; i < 40; i++) { g.fillStyle = css(0.85 + rnd() * 0.3, 0.5); g.beginPath(); g.ellipse(rnd() * 256, rnd() * 128, 14 + rnd() * 30, 3 + rnd() * 8, 0, 0, 6.28); g.fill(); } }
+  else { for (let i = 0; i < 70; i++) { g.fillStyle = css(0.55 + rnd() * 0.6, 0.6); g.beginPath(); g.arc(rnd() * 256, rnd() * 128, 2 + rnd() * 9, 0, 6.28); g.fill(); } }
+  const tx = new THREE.CanvasTexture(c); tx.wrapS = THREE.RepeatWrapping; return tx;
+}
+
+function solBuild(missions, eph) {
   const el = SOL.el;
   el.innerHTML = `
     <canvas id="solCv"></canvas>
@@ -56,97 +89,165 @@ function solBuild() {
     <div class="dtop sol-top">
       <div class="dtitle"><h1>🪐 <span id="solH"></span></h1><p id="solSub"></p></div>
       <div class="dnav">
-        <span class="sol-seg" id="solMode"><a data-m="log"></a><a data-m="real"></a></span>
+        <span class="sol-seg" id="solMode"><a data-m="real"></a><a data-m="log"></a></span>
         <button class="dbtn" id="solBack"></button>
       </div>
     </div>
+    <div id="solList" class="sol-list"><input id="solQ" type="search" autocomplete="off"><select id="solF"></select><div id="solItems"></div></div>
     <div id="solInfo" class="sol-info hidden"></div>
     <div id="solScaleNote" class="sol-note"></div>
     <div class="sol-bar">
       <button class="mini" id="solPlay">⏸</button>
+      <span id="solClock"></span>
       <input type="date" id="solDate">
       <select id="solSpeed"></select>
       <button class="mini" id="solNow"></button>
     </div>`;
   const cv = el.querySelector('#solCv');
-  const R = (SOL.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true }));
+  const R = (SOL.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, logarithmicDepthBuffer: true }));
   R.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   SOL.scene = new THREE.Scene();
-  SOL.cam = new THREE.PerspectiveCamera(45, 1, 0.01, 4000);
-  SOL.cam.up.set(0, 1, 0);
-  SOL.view = { az: 0.6, el: 0.55, dist: 150, target: new THREE.Vector3(), follow: null };
+  SOL.cam = new THREE.PerspectiveCamera(45, 1, 1e-6, 1e5);
+  SOL.view = { az: 0.6, el: 0.55, dist: 110, target: new THREE.Vector3(), follow: null };
 
-  // 星空
   const sp = [];
   for (let i = 0; i < 1800; i++) {
-    const u = Math.random() * 2 - 1, a = Math.random() * 6.2832, r = Math.sqrt(1 - u * u), d = 1800;
+    const u = Math.random() * 2 - 1, a = Math.random() * 6.2832, r = Math.sqrt(1 - u * u), d = 3000;
     sp.push(d * r * Math.cos(a), d * u, d * r * Math.sin(a));
   }
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
-  SOL.scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.7 })));
+  SOL.stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.7 }));
+  SOL.scene.add(SOL.stars);
 
-  // 太陽
-  SOL.sun = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.MeshBasicMaterial({ color: 0xffd36a }));
+  SOL.sun = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.MeshBasicMaterial({ color: 0xffd36a }));
   SOL.scene.add(SOL.sun);
-  const cvs = document.createElement('canvas'); cvs.width = cvs.height = 128;
-  const g = cvs.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  const gc = document.createElement('canvas'); gc.width = gc.height = 128;
+  const g = gc.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
   gr.addColorStop(0, 'rgba(255,220,120,.95)'); gr.addColorStop(0.25, 'rgba(255,180,60,.35)'); gr.addColorStop(1, 'rgba(255,160,40,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
-  SOL.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cvs), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  SOL.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   SOL.scene.add(SOL.glow);
-  SOL.scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-  SOL.scene.add(new THREE.PointLight(0xffffff, 2.2, 0, 0));
+  SOL.scene.add(new THREE.AmbientLight(0xffffff, 0.22));
+  SOL.scene.add(new THREE.PointLight(0xffffff, 2.6, 0, 0));
 
-  // 行星、軌道線、標籤
-  SOL.bodies = SOL_BODIES.map((b) => {
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), new THREE.MeshStandardMaterial({ color: b[3], roughness: 0.9, metalness: 0 }));
-    SOL.scene.add(mesh);
-    const line = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: b[3], transparent: true, opacity: 0.38 }));
-    SOL.scene.add(line);
-    const lab = document.createElement('div'); lab.className = 'sol-lab';
-    el.querySelector('#solLabels').appendChild(lab);
-    lab.onclick = () => solSelect(b[2]);
-    return { def: b, mesh, line, lab, pos: new THREE.Vector3(), au: 0 };
-  });
-  // 土星環
-  const ring = new THREE.Mesh(new THREE.RingGeometry(1.3, 2.1, 64), new THREE.MeshBasicMaterial({ color: 0xd9c690, side: THREE.DoubleSide, transparent: true, opacity: 0.55 }));
-  ring.rotation.x = Math.PI / 2 - 0.47; SOL.ring = ring; SOL.scene.add(ring);
+  const mkBody = (def, withOrbit) => {
+    const grp = new THREE.Group(), tilt = new THREE.Group();
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.MeshStandardMaterial({ map: solTexture(def[8], def[3]), roughness: 0.95, metalness: 0 }));
+    tilt.rotation.z = (def[7] * Math.PI) / 180; tilt.add(mesh); grp.add(tilt); SOL.scene.add(grp);
+    const o = { def, grp, mesh, tilt, pos: new THREE.Vector3(), au: 0 };
+    if (withOrbit) { o.line = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: def[3], transparent: true, opacity: 0.38 })); SOL.scene.add(o.line); }
+    const lab = document.createElement('div'); lab.className = 'sol-lab'; el.querySelector('#solLabels').appendChild(lab);
+    lab.onclick = () => solSelect({ t: 'b', k: def[2] });
+    o.lab = lab; return o;
+  };
+  SOL.bodies = SOL_BODIES.map((b) => mkBody(b, true));
+  SOL.moon = mkBody(SOL_MOON, false);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.28, 2.41, 96), new THREE.MeshBasicMaterial({ color: 0xd9c690, side: THREE.DoubleSide, transparent: true, opacity: 0.55 }));
+  ring.rotation.x = Math.PI / 2; SOL.bodies[5].tilt.add(ring); SOL.ring = ring;
+  // 固定像素大小的標記點(真實比例下行星小到看不見,靠這個找得到)
+  SOL.markGeo = new THREE.BufferGeometry();
+  SOL.marks = new THREE.Points(SOL.markGeo, new THREE.PointsMaterial({ color: 0x9fb4d8, size: 4, sizeAttenuation: false, transparent: true, opacity: 0.9, depthTest: false }));
+  SOL.scene.add(SOL.marks);
 
-  // 小行星帶(示意:隨機點,不是真實小行星位置)
-  const ap = [];
-  for (let i = 0; i < 2500; i++) {
-    const r = 2.1 + Math.random() * 1.2, a = Math.random() * 6.2832, y = (Math.random() - 0.5) * 0.25 * r * 0.3;
-    ap.push(r, y, a);
-  }
+  const ap = [];                                   // 小行星帶(示意點,不是真實小行星位置)
+  for (let i = 0; i < 2500; i++) ap.push(2.1 + Math.random() * 1.2, (Math.random() - 0.5) * 0.08, Math.random() * 6.2832);
   SOL.beltRaw = ap;
   SOL.belt = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: 0x8a8378, size: 1.5, sizeAttenuation: false, transparent: true, opacity: 0.6 }));
   SOL.scene.add(SOL.belt);
 
+  solBuildProbes(missions, eph);
   solControls(cv);
   el.querySelector('#solBack').onclick = solClose;
   el.querySelector('#solMode').onclick = (e) => { const m = e.target.dataset && e.target.dataset.m; if (m) solSetMode(m); };
   el.querySelector('#solPlay').onclick = () => { SOL.playing = !SOL.playing; solUi(); };
-  el.querySelector('#solNow').onclick = () => { SOL.t = Date.now(); SOL.speed = 1; solUi(); };
-  el.querySelector('#solSpeed').onchange = (e) => { SOL.speed = +e.target.value; SOL.playing = SOL.speed !== 0 || SOL.playing; solUi(); };
-  el.querySelector('#solDate').onchange = (e) => { const d = new Date(e.target.value + 'T00:00:00Z'); if (!isNaN(d)) SOL.t = d.getTime(); };
+  el.querySelector('#solNow').onclick = () => { SOL.t = Date.now(); SOL.speed = 1; SOL.playing = true; solUi(); };
+  el.querySelector('#solSpeed').onchange = (e) => { SOL.speed = +e.target.value; SOL.playing = true; solUi(); };
+  el.querySelector('#solDate').onchange = (e) => { const d = new Date(e.target.value + 'T' + new Date(SOL.t).toISOString().slice(11, 19) + 'Z'); if (!isNaN(d)) { SOL.t = d.getTime(); solRebuildOrbits(); } };
+  el.querySelector('#solQ').oninput = solList;
+  el.querySelector('#solF').onchange = solList;
   addEventListener('resize', solResize);
   solRebuildOrbits();
 }
 
-/* 滑鼠 / 觸控:拖曳旋轉、滾輪縮放、點選天體 */
+/* ---------- 探測器 ---------- */
+function solBuildProbes(missions, eph) {
+  SOL.probes = [];
+  for (const m of missions) {
+    const e = eph[m.launch_tag]; if (!e) continue;
+    const n = e.n, P = new Float64Array(n * 3); let x = 0, y = 0, z = 0;
+    for (let i = 0; i < n; i++) { x += e.d[i * 3]; y += e.d[i * 3 + 1]; z += e.d[i * 3 + 2]; P[i * 3] = x / 1e6; P[i * 3 + 1] = z / 1e6; P[i * 3 + 2] = -y / 1e6; }   // → Three 座標
+    SOL.probes.push({ m, e, P, j0: e.j0, dt: e.dt, n, pos: new THREE.Vector3(), au: 0, on: false });
+  }
+  SOL.probes.sort((a, b) => (b.m.status === 'active') - (a.m.status === 'active') || a.m.launch.localeCompare(b.m.launch));
+  // 路徑:全部畫淡線
+  SOL.pathGeo = new THREE.BufferGeometry();
+  SOL.paths = new THREE.LineSegments(SOL.pathGeo, new THREE.LineBasicMaterial({ color: 0x5f7fb8, transparent: true, opacity: 0.22 }));
+  SOL.scene.add(SOL.paths);
+  SOL.selPast = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffd36a }));
+  SOL.selFuture = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0x7fb6ff, dashSize: 0.4, gapSize: 0.3, transparent: true, opacity: 0.8 }));
+  SOL.scene.add(SOL.selPast, SOL.selFuture);
+  SOL.pGeo = new THREE.BufferGeometry();
+  SOL.pPts = new THREE.Points(SOL.pGeo, new THREE.PointsMaterial({ size: 7, sizeAttenuation: false, vertexColors: true, depthTest: false, transparent: true }));
+  SOL.scene.add(SOL.pPts);
+  for (const p of SOL.probes) {
+    const lab = document.createElement('div'); lab.className = 'sol-lab sol-plab'; SOL.el.querySelector('#solLabels').appendChild(lab);
+    lab.onclick = () => solSelect({ t: 'p', k: p.m.launch_tag });
+    p.lab = lab;
+  }
+}
+/* Catmull-Rom 內插;超出範圍回傳 null */
+function solProbeAt(p, jd, out) {
+  const f = (jd - p.j0) / p.dt;
+  if (f < 0 || f > p.n - 1) return null;
+  const i = Math.min(p.n - 2, Math.floor(f)), u = f - i, P = p.P, n = p.n;
+  const i0 = Math.max(0, i - 1), i1 = i, i2 = i + 1, i3 = Math.min(n - 1, i + 2), u2 = u * u, u3 = u2 * u;
+  for (let k = 0; k < 3; k++) {
+    const a = P[i0 * 3 + k], b = P[i1 * 3 + k], c = P[i2 * 3 + k], d = P[i3 * 3 + k];
+    out[k] = 0.5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3);
+  }
+  return out;
+}
+const probeColor = (p) => (p.m.status === 'active' ? [0.45, 1, 0.6] : p.m.status === 'ended' ? [0.7, 0.72, 0.78] : [1, 0.8, 0.4]);
+function solProbeLines() {
+  const seg = [];
+  for (const p of SOL.probes) {
+    let prev = null;
+    for (let i = 0; i < p.n; i += 2) {
+      const v = solMap({ x: p.P[i * 3], y: p.P[i * 3 + 1], z: p.P[i * 3 + 2] });
+      if (prev) seg.push(prev.x, prev.y, prev.z, v.x, v.y, v.z);
+      prev = v;
+    }
+  }
+  SOL.pathGeo.setAttribute('position', new THREE.Float32BufferAttribute(seg, 3)); SOL.pathGeo.computeBoundingSphere();
+}
+function solSelLines() {
+  const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k);
+  if (!p) { SOL.selPast.visible = SOL.selFuture.visible = false; return; }
+  const jd = solJD(SOL.t), past = [], fut = [];
+  for (let i = 0; i < p.n; i++) {
+    const v = solMap({ x: p.P[i * 3], y: p.P[i * 3 + 1], z: p.P[i * 3 + 2] });
+    (p.j0 + i * p.dt <= jd ? past : fut).push(v);
+  }
+  if (past.length && fut.length) fut.unshift(past[past.length - 1]);
+  const set = (line, arr) => { line.geometry.setFromPoints(arr); if (line.material.isLineDashedMaterial) line.computeLineDistances(); line.visible = arr.length > 1; };
+  set(SOL.selPast, past); set(SOL.selFuture, fut);
+}
+
+/* ---------- 操作 ---------- */
 function solControls(cv) {
   const v = SOL.view; let down = null, pinch = 0; const pts = new Map();
+  const zoom = (f) => { v.dist = Math.min(500, Math.max(solMinDist(), v.dist * f)); };
   cv.onpointerdown = (e) => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, e); down = { x: e.clientX, y: e.clientY, moved: 0 }; };
   cv.onpointermove = (e) => {
     const p = pts.get(e.pointerId); if (!p) return;
     if (pts.size === 2) {
       const [a, b] = [...pts.values()]; const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-      if (pinch) v.dist = Math.min(1500, Math.max(0.5, v.dist * (pinch / d)));
+      if (pinch) zoom(pinch / d);
       pinch = d; pts.set(e.pointerId, e); return;
     }
     const dx = e.clientX - p.clientX, dy = e.clientY - p.clientY;
     if (down) down.moved += Math.abs(dx) + Math.abs(dy);
-    v.az -= dx * 0.006; v.el = Math.max(-1.45, Math.min(1.45, v.el + dy * 0.006));
+    v.az -= dx * 0.006; v.el = Math.max(-1.5, Math.min(1.5, v.el + dy * 0.006));
     pts.set(e.pointerId, e);
   };
   cv.onpointerup = cv.onpointercancel = (e) => {
@@ -154,51 +255,75 @@ function solControls(cv) {
     if (down && down.moved < 5 && e.type === 'pointerup') solPick(e.clientX, e.clientY);
     down = null;
   };
-  cv.onwheel = (e) => { e.preventDefault(); v.dist = Math.min(1500, Math.max(0.5, v.dist * Math.exp(e.deltaY * 0.0012))); };
+  cv.onwheel = (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012)); };
 }
+function solSelRadius() {
+  const s = SOL.sel; if (!s || s.t !== 'b') return 0;
+  const b = s.k === 'Sun' ? SOL_SUN : s.k === 'Moon' ? SOL_MOON : SOL_BODIES.find((x) => x[2] === s.k);
+  return solBodyR(b);
+}
+const solMinDist = () => Math.max(2e-6, solSelRadius() * 1.15);
 function solPick(x, y) {
-  const cv = SOL.el.querySelector('#solCv'), r = cv.getBoundingClientRect();
-  let best = null, bd = 28;
-  const list = [{ k: 'Sun', v: new THREE.Vector3() }, ...SOL.bodies.map((b) => ({ k: b.def[2], v: b.pos }))];
+  const r = SOL.el.querySelector('#solCv').getBoundingClientRect();
+  let best = null, bd = 16;
+  const list = [{ s: { t: 'b', k: 'Sun' }, v: new THREE.Vector3() }, ...SOL.bodies.map((b) => ({ s: { t: 'b', k: b.def[2] }, v: b.pos })), { s: { t: 'b', k: 'Moon' }, v: SOL.moon.pos },
+    ...SOL.probes.filter((p) => p.on).map((p) => ({ s: { t: 'p', k: p.m.launch_tag }, v: p.pos }))];
   for (const o of list) {
     const p = o.v.clone().project(SOL.cam); if (p.z > 1) continue;
     const d = Math.hypot((p.x * 0.5 + 0.5) * r.width + r.left - x, (-p.y * 0.5 + 0.5) * r.height + r.top - y);
-    if (d < bd) { bd = d; best = o.k; }
+    if (d < bd) { bd = d; best = o.s; }
   }
   solSelect(best);
 }
-function solSelect(k) {
-  SOL.sel = k;
-  SOL.view.follow = k;
+function solSelect(s) {
+  SOL.sel = s; SOL.view.follow = s; scheduleHash();
+  solSelLines();
   const info = SOL.el.querySelector('#solInfo');
-  if (!k) { info.classList.add('hidden'); SOL.view.follow = null; return; }
+  if (!s) { info.classList.add('hidden'); return; }
   info.classList.remove('hidden');
-  if (SOL.view.dist > 60 && k !== 'Sun') SOL.view.dist = Math.max(4, solBodyR(SOL_BODIES.find((b) => b[2] === k)) * 14);
+  if (s.t === 'b') SOL.view.dist = Math.max(solSelRadius() * 4, solMinDist());
+  else SOL.view.dist = Math.max(SOL.view.dist > 40 ? 0.05 : SOL.view.dist, 0.002);
   solInfoRender();
 }
 function solInfoRender() {
-  const k = SOL.sel; if (!k) return;
-  const info = SOL.el.querySelector('#solInfo'), date = new Date(SOL.t);
-  const sun = k === 'Sun';
-  const b = sun ? ['太陽', 'Sun', 'Sun', 0, 695700, 0] : SOL_BODIES.find((x) => x[2] === k);
-  let rows = '';
-  if (sun) {
-    const e = solPos('Earth', date), d = Math.hypot(e.x, e.y, e.z);
-    rows = row(L('離地球', 'From Earth'), `${d.toFixed(3)} AU`) + row(L('光時', 'Light time'), solLight(d * AU_KM));
+  const s = SOL.sel; if (!s) return;
+  const info = SOL.el.querySelector('#solInfo'), date = new Date(SOL.t), row = (a, v) => `<div class="sol-r"><span>${a}</span><b>${v}</b></div>`;
+  const earth = solPos('Earth', date), km = (au) => `${au.toFixed(au < 1 ? 4 : 3)} AU（${fmt(Math.round(au * AU_KM / 1e6 * 10) / 10)} ${L('百萬公里', 'M km')}）`;
+  let title, rows = '', extra = '';
+  if (s.t === 'p') {
+    const p = SOL.probes.find((x) => x.m.launch_tag === s.k), m = p.m, jd = solJD(SOL.t);
+    title = L(m.name_zh || m.name, m.name);
+    const a = solProbeAt(p, jd, [0, 0, 0]);
+    const stLbl = { active: L('運作中', 'Active'), ended: L('已結束', 'Ended'), unknown: L('狀態未知', 'Unknown') }[m.status];
+    rows += row(L('機構', 'Agency'), esc(m.agency || '–')) + row(L('發射', 'Launched'), esc(m.launch)) + row(L('狀態', 'Status'), stLbl + (m.end_date ? ` · ${esc(m.end_date)}` : ''));
+    if (a) {
+      const b = solProbeAt(p, jd + 1 / 24, [0, 0, 0]), e = { x: earth.x, y: earth.y, z: earth.z };
+      const rs = Math.hypot(a[0], a[1], a[2]), re = Math.hypot(a[0] - e.x, a[1] - e.y, a[2] - e.z);
+      rows += row(L('離太陽', 'From Sun'), km(rs)) + row(L('離地球', 'From Earth'), km(re)) + row(L('光時(到地球)', 'Light time (to Earth)'), solLight(re * AU_KM));
+      if (b) rows += row(L('相對太陽速度', 'Speed vs Sun'), `${(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * AU_KM / 3600).toFixed(2)} km/s`);
+    } else rows += row(L('此時間點', 'At this time'), jd < p.j0 ? L('尚未發射', 'Not launched yet') : L('星曆資料已結束', 'Ephemeris ends'));
+    const sum = lang === 'zh' ? m.summary_zh || m.summary_en : m.summary_en || m.summary_zh;
+    const L2 = m.links || {}, wl = (lang === 'zh' ? L2.wikipedia_zh : L2.wikipedia_en) || L2.wikipedia_en || L2.official;
+    extra = (sum ? `<p class="sol-sum">${esc(sum)}</p>` : '') + (wl ? `<a class="sol-link" target="_blank" rel="noopener" href="${esc(wl)}">${L('延伸閱讀 ↗', 'Read more ↗')}</a>` : '')
+      + `<div class="sol-src">${L('位置:JPL Horizons 星曆 · 狀態查證等級見 missions 報告', 'Position: JPL Horizons ephemeris')}${m.status_verified ? '' : L(' · 狀態未經第二輪查證', ' · status not second-round verified')}</div>`;
   } else {
-    const p = solPos(k, date), e = solPos('Earth', date);
-    const rs = Math.hypot(p.x, p.y, p.z), re = Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z);
-    const p2 = solPos(k, new Date(SOL.t + 3600e3)), sp = Math.hypot(p2.x - p.x, p2.y - p.y, p2.z - p.z) * AU_KM / 3600;
-    rows = row(L('離太陽', 'From Sun'), `${rs.toFixed(3)} AU（${fmt(Math.round(rs * AU_KM / 1e6))} ${L('百萬公里', 'M km')}）`)
-      + (k === 'Earth' ? '' : row(L('離地球', 'From Earth'), `${re.toFixed(3)} AU（${fmt(Math.round(re * AU_KM / 1e6))} ${L('百萬公里', 'M km')}）`)
-        + row(L('光時(到地球)', 'Light time (to Earth)'), solLight(re * AU_KM)))
-      + row(L('軌道速度', 'Orbital speed'), `${sp.toFixed(1)} km/s`)
-      + row(L('公轉週期', 'Orbital period'), `${b[5] >= 730 ? (b[5] / 365.25).toFixed(1) + L(' 年', ' yr') : b[5] + L(' 天', ' d')}`);
+    const k = s.k, b = k === 'Sun' ? SOL_SUN : k === 'Moon' ? SOL_MOON : SOL_BODIES.find((x) => x[2] === k);
+    title = solName(b);
+    if (k === 'Sun') { const d = Math.hypot(earth.x, earth.y, earth.z); rows = row(L('離地球', 'From Earth'), km(d)) + row(L('光時', 'Light time'), solLight(d * AU_KM)); }
+    else if (k === 'Moon') {
+      const mv = Astronomy.GeoMoon(date), d = Math.hypot(mv.x, mv.y, mv.z);
+      rows = row(L('離地球', 'From Earth'), `${fmt(Math.round(d * AU_KM))} km`) + row(L('光時', 'Light time'), solLight(d * AU_KM)) + row(L('公轉週期', 'Orbital period'), `${b[5]} ${L('天', 'd')}`);
+    } else {
+      const p = solPos(k, date), p2 = solPos(k, new Date(SOL.t + 3600e3));
+      const rs = Math.hypot(p.x, p.y, p.z), re = Math.hypot(p.x - earth.x, p.y - earth.y, p.z - earth.z);
+      rows = row(L('離太陽', 'From Sun'), km(rs)) + (k === 'Earth' ? '' : row(L('離地球', 'From Earth'), km(re)) + row(L('光時(到地球)', 'Light time (to Earth)'), solLight(re * AU_KM)))
+        + row(L('軌道速度', 'Orbital speed'), `${(Math.hypot(p2.x - p.x, p2.y - p.y, p2.z - p.z) * AU_KM / 3600).toFixed(1)} km/s`)
+        + row(L('公轉週期', 'Orbital period'), b[5] >= 730 ? `${(b[5] / 365.25).toFixed(1)} ${L('年', 'yr')}` : `${b[5]} ${L('天', 'd')}`);
+    }
+    rows += row(L('半徑', 'Radius'), `${fmt(b[4])} km`) + row(L('自轉週期', 'Rotation'), `${Math.abs(b[6]).toFixed(b[6] > 100 ? 0 : 2)} ${L('小時', 'h')}${b[6] < 0 ? L('(逆行)', ' (retro)') : ''}`) + row(L('軸傾角', 'Axial tilt'), `${b[7]}°`);
   }
-  rows += row(L('半徑', 'Radius'), `${fmt(b[4])} km`);
-  info.innerHTML = `<div class="sol-ih"><b>${esc(solName(b))}</b><a id="solX">✕</a></div>${rows}`;
+  info.innerHTML = `<div class="sol-ih"><b>${esc(title)}</b><a id="solX">✕</a></div>${rows}${extra}`;
   info.querySelector('#solX').onclick = () => solSelect(null);
-  function row(a, v) { return `<div class="sol-r"><span>${a}</span><b>${v}</b></div>`; }
 }
 function solLight(km) {
   const s = km / C_KMS;
@@ -206,63 +331,86 @@ function solLight(km) {
   if (s < 5400) return `${(s / 60).toFixed(1)} ${L('分鐘', 'min')}`;
   return `${(s / 3600).toFixed(2)} ${L('小時', 'h')}`;
 }
+function solList() {
+  const q = SOL.el.querySelector('#solQ').value.trim().toLowerCase(), f = SOL.el.querySelector('#solF').value;
+  const jd = solJD(SOL.t);
+  SOL.el.querySelector('#solItems').innerHTML = SOL.probes.filter((p) => (f === 'all' || p.m.status === f) && (!q || `${p.m.name} ${p.m.name_zh || ''}`.toLowerCase().includes(q))).map((p) => {
+    const on = jd >= p.j0 && jd <= p.j0 + p.dt * (p.n - 1);
+    return `<div class="sol-it${on ? '' : ' off'}" data-k="${esc(p.m.launch_tag)}"><i class="d-${p.m.status}"></i><span>${esc(L(p.m.name_zh || p.m.name, p.m.name))}</span><small>${esc(p.m.launch.slice(0, 4))}</small></div>`;
+  }).join('') || `<div class="sol-it off">${L('沒有符合的任務', 'No matches')}</div>`;
+  SOL.el.querySelectorAll('.sol-it[data-k]').forEach((d) => (d.onclick = () => solSelect({ t: 'p', k: d.dataset.k })));
+}
 
 function solRebuildOrbits() {
   const date = new Date(SOL.t);
   for (const b of SOL.bodies) {
     const pts = [], N = b.def[2] === 'Mercury' ? 90 : 180, T = b.def[5] * 86400e3;
-    for (let i = 0; i < N; i++) {
-      const p = solMap(solPos(b.def[2], new Date(date.getTime() + (i / N) * T)));
-      pts.push(p.x, p.y, p.z);
-    }
-    b.line.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-    b.line.geometry.computeBoundingSphere();
+    for (let i = 0; i < N; i++) { const p = solMap(solPos(b.def[2], new Date(date.getTime() + (i / N) * T))); pts.push(p.x, p.y, p.z); }
+    b.line.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); b.line.geometry.computeBoundingSphere();
   }
   const bp = [];
-  for (let i = 0; i < SOL.beltRaw.length; i += 3) {
-    const r = solR(SOL.beltRaw[i]), a = SOL.beltRaw[i + 2];
-    bp.push(r * Math.cos(a), SOL.beltRaw[i + 1] * 2, r * Math.sin(a));
-  }
-  SOL.belt.geometry.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3));
-  SOL.belt.geometry.computeBoundingSphere();
+  for (let i = 0; i < SOL.beltRaw.length; i += 3) { const r = solR(SOL.beltRaw[i]), a = SOL.beltRaw[i + 2]; bp.push(r * Math.cos(a), SOL.beltRaw[i + 1] * solR(3), r * Math.sin(a)); }
+  SOL.belt.geometry.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); SOL.belt.geometry.computeBoundingSphere();
+  solProbeLines(); solSelLines();
   SOL.orbitsAt = SOL.t;
 }
 function solSetMode(m) {
-  SOL.mode = m; solRebuildOrbits(); SOL.view.dist = m === 'log' ? 150 : 90; solUi(); solSync(true);
+  SOL.mode = m; solRebuildOrbits(); SOL.view.dist = SOL.sel ? Math.max(SOL.view.dist, solMinDist()) : (m === "log" ? 150 : 110); solUi(); solSync(true);
 }
+const solRot = (b) => ((SOL.t / 3600e3 / b[6]) * Math.PI * 2) % (Math.PI * 2);
 function solSync(force) {
-  const date = new Date(SOL.t), sz = solSizes();
-  SOL.sun.scale.setScalar(sz.sun);
-  SOL.glow.scale.setScalar(sz.sun * 6);
+  const date = new Date(SOL.t), log = SOL.mode === 'log';
+  SOL.sun.scale.setScalar(solBodyR(SOL_SUN)); SOL.glow.scale.setScalar(Math.max(solBodyR(SOL_SUN) * 6, 0.05));
+  const marks = [];
   for (const b of SOL.bodies) {
     const p = solPos(b.def[2], date);
     b.au = Math.hypot(p.x, p.y, p.z);
-    b.pos.copy(solMap(p));
-    b.mesh.position.copy(b.pos);
-    b.mesh.scale.setScalar(solBodyR(b.def) * sz.k);
+    b.pos.copy(solMap(p)); b.grp.position.copy(b.pos);
+    b.mesh.scale.setScalar(solBodyR(b.def)); b.mesh.rotation.y = solRot(b.def);
     b.lab.textContent = solName(b.def);
+    marks.push(b.pos.x, b.pos.y, b.pos.z);
   }
-  const sat = SOL.bodies[5];
-  SOL.ring.position.copy(sat.pos); SOL.ring.scale.setScalar(solBodyR(sat.def) * sz.k);
-  if (SOL.sel && (force || (performance.now() - (SOL.infoAt || 0) > 250))) { SOL.infoAt = performance.now(); solInfoRender(); }
+  const sat = SOL.bodies[5]; SOL.ring.scale.setScalar(solBodyR(sat.def));
+  const earth = SOL.bodies[2];
+  SOL.moon.grp.visible = !log;
+  if (!log) {
+    const mv = solEcl(Astronomy.GeoMoon(date));
+    SOL.moon.pos.set(earth.pos.x + mv.x * SOL_UNIT, earth.pos.y + mv.y * SOL_UNIT, earth.pos.z + mv.z * SOL_UNIT);
+    SOL.moon.grp.position.copy(SOL.moon.pos); SOL.moon.mesh.scale.setScalar(solBodyR(SOL_MOON)); SOL.moon.mesh.rotation.y = solRot(SOL_MOON);
+    SOL.moon.lab.textContent = solName(SOL_MOON);
+  }
+  SOL.moon.lab.style.display = log ? 'none' : '';
+  SOL.marks.geometry.setAttribute('position', new THREE.Float32BufferAttribute(marks, 3));
+  // 探測器
+  const jd = solJD(SOL.t), pp = [], pc = [], tmp = [0, 0, 0];
+  for (const p of SOL.probes) {
+    const a = solProbeAt(p, jd, tmp); p.on = !!a;
+    if (a) { p.pos.copy(solMap({ x: a[0], y: a[1], z: a[2] })); p.au = Math.hypot(a[0], a[1], a[2]); pp.push(p.pos.x, p.pos.y, p.pos.z); pc.push(...probeColor(p)); }
+  }
+  SOL.pGeo.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); SOL.pGeo.setAttribute('color', new THREE.Float32BufferAttribute(pc, 3));
+  if (SOL.sel && (force || performance.now() - (SOL.infoAt || 0) > 250)) { SOL.infoAt = performance.now(); solInfoRender(); }
 }
 
 function solUi() {
   const el = SOL.el;
   el.querySelector('#solH').textContent = L('太陽系', 'Solar System');
-  el.querySelector('#solSub').textContent = L('行星位置為即時計算(任何日期)。探測器將在下一階段加入。', 'Planet positions are computed live for any date. Spacecraft arrive in the next stage.');
+  el.querySelector('#solSub').textContent = L(`行星依真實軌道計算;${SOL.probes.length} 個探測器位置來自 JPL Horizons`, `Planets from real orbits; ${SOL.probes.length} spacecraft from JPL Horizons`);
   el.querySelector('#solBack').textContent = '← ' + L('回到地球', 'Back to Earth');
   const [a, b] = el.querySelectorAll('#solMode a');
-  a.textContent = L('對數比例', 'Log scale'); b.textContent = L('真實比例', 'True scale');
-  a.classList.toggle('active', SOL.mode === 'log'); b.classList.toggle('active', SOL.mode === 'real');
+  a.textContent = L('真實比例', 'True scale'); b.textContent = L('示意(對數)', 'Schematic (log)');
+  a.classList.toggle('active', SOL.mode === 'real'); b.classList.toggle('active', SOL.mode === 'log');
   el.querySelector('#solScaleNote').textContent = SOL.mode === 'log'
-    ? L('⚠ 對數比例:距離經過壓縮,行星大小也放大了,僅供辨識,不是真實比例', '⚠ Log scale: distances are compressed and planets enlarged — not to scale')
-    : L('真實距離(線性 AU),天體大小仍略為放大才看得見', 'True distances (linear AU); bodies slightly enlarged to stay visible');
+    ? L('⚠ 示意比例:距離經過壓縮、天體也被放大,不是真實比例', '⚠ Schematic: distances compressed and bodies enlarged — not to scale')
+    : L('真實距離與真實大小(行星在這個尺度下小到看不見,以小點標示;選取後可放大看)', 'True distances and sizes (planets are tiny at this scale; marked by dots — select one to zoom in)');
   el.querySelector('#solPlay').textContent = SOL.playing ? '⏸' : '▶';
-  const sp = el.querySelector('#solSpeed'), opts = [[-365, '−1 ' + L('年/秒', 'yr/s')], [-30, '−30 ' + L('天/秒', 'd/s')], [0, L('暫停', 'Paused')], [1 / 86400, '1×'], [1, '1 ' + L('天/秒', 'd/s')], [10, '10 ' + L('天/秒', 'd/s')], [30, '30 ' + L('天/秒', 'd/s')], [365, '1 ' + L('年/秒', 'yr/s')], [3650, '10 ' + L('年/秒', 'yr/s')]];
-  if (sp.dataset.lang !== lang) { sp.innerHTML = opts.map(([v, s]) => `<option value="${v}">${s}</option>`).join(''); sp.dataset.lang = lang; }
+  const sp = el.querySelector('#solSpeed'), vals = [-86400 * 365.25, -86400 * 30, -86400, -3600, 1, 60, 3600, 86400, 864000, 86400 * 30, 86400 * 365.25, 86400 * 3652.5];
+  if (sp.dataset.lang !== lang) { sp.innerHTML = vals.map((v) => `<option value="${v}">${v === 1 ? L('即時 1×', 'Real time 1×') : solSpan(v)}</option>`).join(''); sp.dataset.lang = lang; }
   sp.value = String(SOL.speed);
   el.querySelector('#solNow').textContent = L('現在', 'Now');
+  const q = el.querySelector('#solQ'); q.placeholder = L('搜尋任務…', 'Search missions…');
+  const f = el.querySelector('#solF'), fv = f.value || 'all';
+  f.innerHTML = [['all', L('全部', 'All')], ['active', L('運作中', 'Active')], ['ended', L('已結束', 'Ended')], ['unknown', L('未知', 'Unknown')]].map(([k, s]) => `<option value="${k}">${s}</option>`).join(''); f.value = fv;
+  solList();
 }
 function solResize() {
   if (!SOL.open || !SOL.r) return;
@@ -273,24 +421,41 @@ function solFrame(now) {
   if (!SOL.open) return;
   SOL.raf = requestAnimationFrame(solFrame);
   const dt = Math.min(0.1, (now - (SOL.last || now)) / 1000); SOL.last = now;
-  if (SOL.playing) SOL.t += dt * SOL.speed * 86400e3;
+  if (SOL.playing) SOL.t += dt * SOL.speed * 1000;
   const di = SOL.el.querySelector('#solDate'); if (document.activeElement !== di) di.value = new Date(SOL.t).toISOString().slice(0, 10);
+  SOL.el.querySelector('#solClock').textContent = new Date(SOL.t).toISOString().slice(11, 19) + ' UTC';
+  if (Math.abs(SOL.t - SOL.orbitsAt) > 86400e3 * 3 && Math.abs(SOL.speed) >= 86400) solRebuildOrbits();
   solSync(false);
-  const v = SOL.view;
-  let tgt = new THREE.Vector3();
-  if (v.follow && v.follow !== 'Sun') { const b = SOL.bodies.find((x) => x.def[2] === v.follow); if (b) tgt = b.pos; }
-  v.target.lerp(tgt, 0.12);
+  const v = SOL.view; let tgt = new THREE.Vector3();
+  const f = v.follow;
+  if (f) tgt = f.t === 'p' ? (SOL.probes.find((x) => x.m.launch_tag === f.k) || {}).pos || tgt : f.k === 'Sun' ? tgt : f.k === 'Moon' ? SOL.moon.pos : SOL.bodies.find((x) => x.def[2] === f.k).pos;
+  if (v.snap) { v.target.copy(tgt); v.snap = false; }
+  v.target.lerp(tgt, f ? Math.min(1, 0.2 + 0.8 * (v.target.distanceTo(tgt) < v.dist * 0.02)) : 0.12);
+  v.dist = Math.max(v.dist, solMinDist());
   const ce = Math.cos(v.el);
   SOL.cam.position.set(v.target.x + v.dist * ce * Math.cos(v.az), v.target.y + v.dist * Math.sin(v.el), v.target.z + v.dist * ce * Math.sin(v.az));
+  SOL.cam.near = Math.max(1e-8, v.dist * 0.002); SOL.cam.far = 1e5; SOL.cam.updateProjectionMatrix();
   SOL.cam.lookAt(v.target);
+  SOL.stars.position.copy(SOL.cam.position);
   SOL.r.render(SOL.scene, SOL.cam);
-  // 標籤
-  const w = innerWidth, h = innerHeight, show = (el, vec, extra) => {
-    const p = vec.clone().project(SOL.cam), on = p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05;
+  // 標籤:行星一定顯示;探測器依序放置,太近的略過(避免擠成一團)
+  const w = innerWidth, h = innerHeight, placed = [], sel = SOL.sel;
+  const put = (el, vec, must) => {
+    const p = vec.clone().project(SOL.cam), x = (p.x * 0.5 + 0.5) * w + 8, y = (-p.y * 0.5 + 0.5) * h - 8;
+    let on = p.z < 1 && x > -50 && x < w + 50 && y > -20 && y < h + 20;
+    if (on && !must && placed.some((q) => Math.abs(q[0] - x) < 90 && Math.abs(q[1] - y) < 15)) on = false;
     el.style.display = on ? '' : 'none';
-    if (on) el.style.transform = `translate(${(p.x * 0.5 + 0.5) * w + 8}px,${(-p.y * 0.5 + 0.5) * h - 8}px)`;
+    if (on) { el.style.transform = `translate(${x}px,${y}px)`; placed.push([x, y]); }
   };
-  for (const b of SOL.bodies) { show(b.lab, b.pos); b.lab.classList.toggle('sel', SOL.sel === b.def[2]); }
+  for (const b of SOL.bodies) { put(b.lab, b.pos, true); b.lab.classList.toggle('sel', !!sel && sel.t === 'b' && sel.k === b.def[2]); }
+  if (SOL.mode === 'real') { put(SOL.moon.lab, SOL.moon.pos, false); SOL.moon.lab.classList.toggle('sel', !!sel && sel.k === 'Moon'); }
+  for (const p of SOL.probes) {
+    const isSel = !!sel && sel.t === 'p' && sel.k === p.m.launch_tag;
+    if (!p.on) { p.lab.style.display = 'none'; continue; }
+    p.lab.textContent = L(p.m.name_zh || p.m.name, p.m.name);
+    p.lab.classList.toggle('sel', isSel);
+    put(p.lab, p.pos, isSel);
+  }
 }
 
 async function solOpen() {
@@ -311,6 +476,8 @@ async function solOpen() {
   SOL.t = C.JulianDate.toDate(viewer.clock.currentTime).getTime();
   SOL.speed = 1; SOL.playing = true; SOL.last = 0;
   solResize(); solUi(); solRebuildOrbits(); solSync(true);
+  const hs = SOL.pending || ''; SOL.pending = '';
+  if (hs && !SOL.sel) { const [tt, kk] = hs.split(':'); if (tt === 'p' ? SOL.probes.some((x) => x.m.launch_tag === kk) : kk) { solSelect({ t: tt, k: kk }); SOL.view.snap = true; } }
   cancelAnimationFrame(SOL.raf); SOL.raf = requestAnimationFrame(solFrame);
   scheduleHash();
 }
@@ -325,7 +492,7 @@ function solClose() {
   scheduleHash();
 }
 const solarOpen = () => SOL.open;
-function solarLangChanged() { if (SOL.open && SOL.ready) { solUi(); solSync(true); } }
+function solarLangChanged() { if (SOL.open && SOL.ready) { SOL.el.querySelector('#solSpeed').dataset.lang = ''; solUi(); solSync(true); } }
 function initSolar() {
   $('#solarBtn').onclick = () => (SOL.open ? solClose() : solOpen());
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && SOL.open) solClose(); });

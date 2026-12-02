@@ -1,0 +1,26 @@
+# 每週更新探測器星曆(JPL Horizons → data/ephem.json),運作中任務的未來預測位置會隨新軌道解而微調。
+name: ephem
+on:
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ephem:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 抓星曆
+        env:
+          PYTHONUTF8: '1'
+        run: python scripts/solar/fetch_ephem.py
+      - name: 有變動才提交
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ephem.json
+          git diff --cached --quiet || (git commit -m "chore: refresh ephemeris" && git pull --rebase && git push)
