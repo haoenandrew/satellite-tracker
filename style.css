@@ -322,7 +322,7 @@ summary{font-weight:600}
 .dt td:last-child{text-align:right;color:var(--mute)}
 .dt tr[data-l]{cursor:pointer}.dt tr[data-l]:hover{background:var(--ov1)}
 
-.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 2px}
+.quick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0 2px}
 .qbtn{display:flex;align-items:center;justify-content:center;gap:5px;background:var(--surface2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:6px 2px;font:inherit;font-size:12px;cursor:pointer;transition:background .15s,border-color .15s;white-space:nowrap}
 .qbtn i{font-style:normal;font-size:13px}
 .qbtn:hover{background:var(--surface3);border-color:var(--line2)}
@@ -347,3 +347,26 @@ summary{font-weight:600}
 .msn dl{margin:8px 0 4px}
 .msn dd{max-width:62%}
 #satPhoto:empty{display:none}
+
+/* ===== 太陽系模式 ===== */
+#solar{position:fixed;inset:0;z-index:50;background:#05070d;color:#e9edf5;overflow:hidden}
+#solar.hidden{display:none}
+#solCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#solCv:active{cursor:grabbing}
+#solLabels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sol-lab{position:absolute;left:0;top:0;font-size:12.5px;color:#cfd6e4;text-shadow:0 1px 3px #000;white-space:nowrap;pointer-events:auto;cursor:pointer;padding:2px 4px}
+.sol-lab.sel{color:#fff;font-weight:700}
+.sol-top{position:absolute;left:0;right:0;top:0;background:linear-gradient(#05070dcc,transparent);border:0;backdrop-filter:none;-webkit-backdrop-filter:none;color:#e9edf5}
+.sol-top .dtitle p{color:#9aa4b8}
+.sol-seg{display:inline-flex;gap:4px}
+.sol-seg a{color:#9aa4b8;font-size:14px;padding:7px 14px;border-radius:12px;cursor:pointer;border:1px solid transparent}
+.sol-seg a.active{color:#fff;background:#ffffff1a;border-color:#ffffff33}
+.sol-info{position:absolute;right:20px;top:86px;width:300px;max-width:calc(100vw - 40px);background:#0e1320e6;border:1px solid #ffffff22;border-radius:16px;padding:14px 16px;backdrop-filter:blur(10px)}
+.sol-ih{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:8px}
+.sol-ih a{cursor:pointer;color:#9aa4b8}
+.sol-r{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:4px 0;border-top:1px solid #ffffff14}
+.sol-r span{color:#9aa4b8}.sol-r b{font-weight:600;text-align:right}
+.sol-note{position:absolute;left:20px;bottom:76px;font-size:12px;color:#c9a85a;max-width:calc(100vw - 40px)}
+.sol-bar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:#0e1320e6;border:1px solid #ffffff22;border-radius:14px;padding:8px 12px;max-width:calc(100vw - 24px)}
+.sol-bar input,.sol-bar select{background:#ffffff12;color:#e9edf5;border:1px solid #ffffff2a;border-radius:8px;padding:5px 8px;font:inherit;font-size:13px;color-scheme:dark}
+.sol-bar button{white-space:nowrap}
