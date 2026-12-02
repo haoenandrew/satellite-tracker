@@ -57,9 +57,12 @@ async function solLoad() {
   if (SOL.ready) return;
   if (!SOL.loading) SOL.loading = (async () => {
     for (const s of SOL_LIBS) await solLoadScript(s);
-    const [m, e] = await Promise.all([fetch('data/missions.json').then((r) => r.json()), fetch('data/ephem.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}))]);
-    solBuild(m.missions || [], e);
+    const j = (u) => fetch(u).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    const [m, e, o] = await Promise.all([fetch('data/missions.json').then((r) => r.json()), j('data/ephem.json'), j('data/orbits.json')]);
+    solBuild(m.missions || [], e, o);
+    await SOL.texPromise;                       // 所有貼圖都載入(或確定失敗)才進畫面
     SOL.ready = true;
+    const ov = SOL.el.querySelector('#solLoading'); if (ov) ov.remove();
   })();
   await SOL.loading;
 }
@@ -72,27 +75,37 @@ const SOL_TEX = {
   Mercury: 'mercury_4k.jpg', Venus: 'venusmap.jpg', Earth: 'earth_4k.jpg', Mars: 'mars_4k.jpg', Jupiter: 'jupitermap.jpg',
   Saturn: 'saturnmap.jpg', Uranus: 'uranusmap.jpg', Neptune: 'neptunemap.jpg', Pluto: 'plutomap1k.jpg', Moon: 'moon_4k.jpg',
 };
+function solTexProgress(done) {
+  SOL.texD = (SOL.texD || 0) + (done ? 1 : 0);
+  const o = SOL.el && SOL.el.querySelector('#solLoading'); if (o) o.textContent = `${L('載入天體貼圖', 'Loading planet textures')} ${SOL.texD}/${SOL.texN}`;
+}
 function solApplyTextures() {
-  const ld = new THREE.TextureLoader();
-  const load = (file, ok) => ld.load('assets/planets/' + file, (tx) => {
-    tx.anisotropy = 8; if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace; ok(tx);
-  }, undefined, () => console.warn('貼圖載入失敗', file));
+  const ld = new THREE.TextureLoader(); SOL.texN = 0; SOL.texD = 0; const all = [];
+  const load = (file, ok) => { SOL.texN++; const pr = new Promise((res) => ld.load('assets/planets/' + file, (tx) => {
+    tx.anisotropy = 8; if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace; try { ok(tx); } catch (e) { console.warn(e); } solTexProgress(true); res();
+  }, undefined, () => { console.warn('貼圖載入失敗', file); solTexProgress(true); res(); })); all.push(pr); return pr; };
   for (const b of [...SOL.bodies, SOL.moon]) {
     const f = SOL_TEX[b.def[2]]; if (!f) continue;
     load(f, (tx) => { tx.wrapS = THREE.RepeatWrapping; const m = b.mesh.material; m.map = tx; m.color.set(0xffffff); m.needsUpdate = true; });
   }
   const cm = SOL.bodies[2].clouds.material;
-  load('earthcloudmap.jpg', (c1) => load('earthcloudmaptrans.jpg', (c2) => { if (cm.userData.live) return; c1.wrapS = c2.wrapS = THREE.RepeatWrapping; cm.map = c1; cm.alphaMap = c2; cm.needsUpdate = true; }));
+  let c1 = null, c2 = null;
+  const pc = [load('earthcloudmap.jpg', (t) => { c1 = t; }), load('earthcloudmaptrans.jpg', (t) => { c2 = t; })];
+  Promise.all(pc).then(() => { if (cm.userData.live || !c1 || !c2) return; c1.wrapS = c2.wrapS = THREE.RepeatWrapping; cm.map = c1; cm.alphaMap = c2; cm.needsUpdate = true; });
   if (typeof CLOUD_URL === 'string') {
-    const im = new Image(); im.crossOrigin = 'anonymous';
-    im.onload = () => { const tx = new THREE.Texture(im); tx.needsUpdate = true; tx.wrapS = THREE.RepeatWrapping; tx.anisotropy = 8; if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace; cm.userData.live = true; cm.map = tx; cm.alphaMap = null; cm.needsUpdate = true; };
-    im.src = CLOUD_URL;
+    SOL.texN++;
+    all.push(new Promise((res) => { const fin = () => { solTexProgress(true); res(); }; setTimeout(fin, 7000);   // 即時雲圖最多等 7 秒,不擋住進入畫面
+    const im = new Image(); im.crossOrigin = 'anonymous'; im.onerror = fin;
+    im.onload = () => { const tx = new THREE.Texture(im); tx.needsUpdate = true; tx.wrapS = THREE.RepeatWrapping; tx.anisotropy = 8; if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace; cm.userData.live = true; cm.map = tx; cm.alphaMap = null; cm.needsUpdate = true; fin(); };
+    im.src = CLOUD_URL; }));
   }
   load('saturnringcolor.jpg', (tx) => {
     const m = SOL.ring.material, pos = SOL.ring.geometry.attributes.position, uv = SOL.ring.geometry.attributes.uv;
     for (let i = 0; i < pos.count; i++) uv.setXY(i, (Math.hypot(pos.getX(i), pos.getY(i)) - 1.28) / (2.41 - 1.28), 0.5);
     uv.needsUpdate = true; m.map = tx; m.alphaMap = tx; m.color.set(0xffffff); m.opacity = 0.95; m.needsUpdate = true;
   });
+  SOL.texPromise = Promise.all(all);
+  solTexProgress(false);
 }
 
 /* 真實自轉姿態:IAU 轉軸(astronomy-engine 的 RotationAxis)→ 本體座標軸 → Three 座標 */
@@ -126,9 +139,10 @@ function solTexture(kind, color) {
   const tx = new THREE.CanvasTexture(c); tx.wrapS = THREE.RepeatWrapping; return tx;
 }
 
-function solBuild(missions, eph) {
+function solBuild(missions, eph, orbits) {
   const el = SOL.el;
   el.innerHTML = `
+    <div id="solLoading" class="sol-loading"></div>
     <canvas id="solCv"></canvas>
     <div id="solLabels"></div>
     <div class="dtop sol-top">
@@ -210,7 +224,7 @@ function solBuild(missions, eph) {
   SOL.belt = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: 0x8a8378, size: 1.5, sizeAttenuation: false, transparent: true, opacity: 0.6 }));
   SOL.scene.add(SOL.belt);
 
-  solBuildProbes(missions, eph);
+  solBuildProbes(missions, eph, orbits || {});
   solControls(cv);
   el.querySelector('#solBack').onclick = solClose;
   el.querySelector('#solMode').onclick = (e) => { const m = e.target.dataset && e.target.dataset.m; if (m) solSetMode(m); };
@@ -225,13 +239,47 @@ function solBuild(missions, eph) {
 }
 
 /* ---------- 探測器 ---------- */
-function solBuildProbes(missions, eph) {
+/* 火星著陸器:降落日、結束日、地點(緯度 °N、經度 °E)。降落後位置固定在地表,隨火星自轉 */
+const SOL_LAND = {
+  '1996-068': { w: 'Mars', from: '1997-07-04', to: '1997-09-27', lat: 19.13, lon: 326.75 },   // Mars Pathfinder
+  '2003-027': { w: 'Mars', from: '2004-01-04', to: '2011-05-25', lat: -14.57, lon: 175.47 },  // Spirit
+  '2003-032': { w: 'Mars', from: '2004-01-25', to: '2019-02-13', lat: -1.95, lon: 354.47 },   // Opportunity
+  '2007-034': { w: 'Mars', from: '2008-05-25', to: '2008-11-02', lat: 68.22, lon: 234.25 },   // Phoenix
+  '2011-070': { w: 'Mars', from: '2012-08-06', to: null, lat: -4.59, lon: 137.44 },            // Curiosity(蓋爾撞擊坑)
+  '2018-042': { w: 'Mars', from: '2018-11-26', to: '2022-12-21', lat: 4.50, lon: 135.62 },     // InSight
+  '2020-052': { w: 'Mars', from: '2021-02-18', to: null, lat: 18.44, lon: 77.45 },             // Perseverance(傑澤羅撞擊坑)
+};
+/* 二體(克卜勒)傳播:由 Horizons 的行星中心狀態向量(km, km/s,黃道座標)求軌道要素,畫橢圓並算即時位置 */
+function solKepler(o) {
+  const r = o.r, v = o.v, mu = o.mu, rm = Math.hypot(...r), v2 = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+  const a = 1 / (2 / rm - v2 / mu); if (!(a > 0)) return null;
+  const cr = (x, y) => [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
+  const h = cr(r, v), vh = cr(v, h), ev = [0, 1, 2].map((i) => vh[i] / mu - r[i] / rm), e = Math.hypot(...ev);
+  if (!(e < 0.98)) return null;
+  const hm = Math.hypot(...h), W = h.map((x) => x / hm), P = e > 1e-6 ? ev.map((x) => x / e) : r.map((x) => x / rm), Q = cr(W, P);
+  const rv = r[0] * v[0] + r[1] * v[1] + r[2] * v[2], E0 = Math.atan2(rv / Math.sqrt(mu * a), 1 - rm / a), M0 = E0 - e * Math.sin(E0);
+  return { a, e, b: a * Math.sqrt(1 - e * e), n: Math.sqrt(mu / (a * a * a)), M0, P, Q, t0: o.jd, period: (2 * Math.PI) / Math.sqrt(mu / (a * a * a)) };
+}
+function solKeplerAt(k, jd, E) {   // → 行星中心黃道座標 km;E 省略就依時間算
+  if (E === undefined) {
+    let M = (k.M0 + k.n * (jd - k.t0) * 86400) % (2 * Math.PI); E = M;
+    for (let i = 0; i < 8; i++) E -= (E - k.e * Math.sin(E) - M) / (1 - k.e * Math.cos(E));
+  }
+  const x = k.a * (Math.cos(E) - k.e), y = k.b * Math.sin(E);
+  return [0, 1, 2].map((i) => x * k.P[i] + y * k.Q[i]);
+}
+const solKmToScene = (v) => new THREE.Vector3(v[0], v[2], -v[1]).multiplyScalar(SOL_UNIT / AU_KM);   // 黃道 → Three,km → 場景單位
+
+function solBuildProbes(missions, eph, orbits) {
   SOL.probes = [];
   for (const m of missions) {
     const e = eph[m.launch_tag]; if (!e) continue;
     const n = e.n, P = new Float64Array(n * 3); let x = 0, y = 0, z = 0;
     for (let i = 0; i < n; i++) { x += e.d[i * 3]; y += e.d[i * 3 + 1]; z += e.d[i * 3 + 2]; P[i * 3] = x / 1e6; P[i * 3 + 1] = z / 1e6; P[i * 3 + 2] = -y / 1e6; }   // → Three 座標
-    SOL.probes.push({ m, e, P, j0: e.j0, dt: e.dt, n, pos: new THREE.Vector3(), au: 0, on: false });
+    const pr = { m, e, P, j0: e.j0, dt: e.dt, n, pos: new THREE.Vector3(), au: 0, on: false, orb: null, land: SOL_LAND[m.launch_tag] || null };
+    const ob = orbits[m.launch_tag];
+    if (ob) { const k = solKepler(ob); if (k) pr.orb = { k, center: ob.center, ring: null }; }
+    SOL.probes.push(pr);
   }
   SOL.probes.sort((a, b) => (b.m.status === 'active') - (a.m.status === 'active') || a.m.launch.localeCompare(b.m.launch));
   // 路徑:全部畫淡線
@@ -248,6 +296,11 @@ function solBuildProbes(missions, eph) {
     const lab = document.createElement('div'); lab.className = 'sol-lab sol-plab'; SOL.el.querySelector('#solLabels').appendChild(lab);
     lab.onclick = () => solSelect({ t: 'p', k: p.m.launch_tag });
     p.lab = lab;
+    if (p.orb) {   // 軌道橢圓(行星中心座標,畫面上跟著行星移動)
+      const pts = []; for (let i = 0; i < 180; i++) pts.push(solKmToScene(solKeplerAt(p.orb.k, 0, (i / 180) * 2 * Math.PI)));
+      const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: p.m.status === 'active' ? 0x73ff99 : 0xaab0c0, transparent: true, opacity: 0.75 }));
+      ring.visible = false; SOL.scene.add(ring); p.orb.ring = ring;
+    }
   }
 }
 /* Catmull-Rom 內插;超出範圍回傳 null */
@@ -337,7 +390,11 @@ function solSelect(s) {
   if (!s) { info.classList.add('hidden'); return; }
   info.classList.remove('hidden');
   if (s.t === 'b') SOL.view.dist = Math.max(solSelRadius() * 4, solMinDist());
-  else SOL.view.dist = Math.max(SOL.view.dist > 40 ? 0.05 : SOL.view.dist, 0.002);
+  else {
+    const pr = SOL.probes.find((x) => x.m.launch_tag === s.k), W = pr && (pr.orb ? pr.orb.center : pr.land ? pr.land.w : null), cb = W && SOL.bodies.find((x) => x.def[2] === W);
+    if (cb && SOL.mode === 'real') SOL.view.dist = Math.max(solBodyR(cb.def) * 3.2, pr.orb ? (pr.orb.k.a * (1 + pr.orb.k.e) * SOL_UNIT / AU_KM) * 2.6 : 0);
+    else SOL.view.dist = Math.max(SOL.view.dist > 40 ? 0.05 : SOL.view.dist, 0.002);
+  }
   solInfoRender();
 }
 function solInfoRender() {
@@ -356,6 +413,8 @@ function solInfoRender() {
       const rs = Math.hypot(a[0], a[1], a[2]), re = Math.hypot(a[0] - e.x, a[1] - e.y, a[2] - e.z);
       rows += row(L('離太陽', 'From Sun'), km(rs)) + row(L('離地球', 'From Earth'), km(re)) + row(L('光時(到地球)', 'Light time (to Earth)'), solLight(re * AU_KM));
       if (b) rows += row(L('相對太陽速度', 'Speed vs Sun'), `${(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * AU_KM / 3600).toFixed(2)} km/s`);
+      if (p.mode === 'orbit') { const k = p.orb.k, T = k.period / 3600; rows += row(L('繞行', 'Orbiting'), esc(p.orb.center === 'Mars' ? L('火星', 'Mars') : L('木星', 'Jupiter'))) + row(L('軌道週期', 'Orbital period'), T < 48 ? `${T.toFixed(2)} ${L('小時', 'h')}` : `${(T / 24).toFixed(1)} ${L('天', 'd')}`) + row(L('離心率', 'Eccentricity'), k.e.toFixed(3)); }
+      if (p.mode === 'land') rows += row(L('位置', 'Location'), `${Math.abs(p.land.lat).toFixed(2)}°${p.land.lat >= 0 ? 'N' : 'S'}, ${p.land.lon.toFixed(2)}°E`);
     } else rows += row(L('此時間點', 'At this time'), jd < p.j0 ? L('尚未發射', 'Not launched yet') : L('星曆資料已結束', 'Ephemeris ends'));
     const sum = lang === 'zh' ? m.summary_zh || m.summary_en : m.summary_en || m.summary_zh;
     const L2 = m.links || {}, wl = (lang === 'zh' ? L2.wikipedia_zh : L2.wikipedia_en) || L2.wikipedia_en || L2.official;
@@ -443,8 +502,25 @@ function solSync(force) {
   // 探測器
   const jd = solJD(SOL.t), pp = [], pc = [], tmp = [0, 0, 0];
   for (const p of SOL.probes) {
+    if (p.orb) p.orb.ring.visible = false;
     const a = solProbeAt(p, jd, tmp); p.on = !!a;
-    if (a) { p.pos.copy(solMap({ x: a[0], y: a[1], z: a[2] })); p.au = Math.hypot(a[0], a[1], a[2]); pp.push(p.pos.x, p.pos.y, p.pos.z); pc.push(...probeColor(p)); }
+    if (a) { p.pos.copy(solMap({ x: a[0], y: a[1], z: a[2] })); p.au = Math.hypot(a[0], a[1], a[2]); }
+    p.mode = 'helio';
+    if (!log && p.orb) {                                   // 環繞行星:行星位置 + 二體軌道位置
+      const cb = SOL.bodies.find((b) => b.def[2] === p.orb.center), fresh = Math.abs(jd - p.orb.k.t0) < 20;
+      p.orb.ring.visible = !!(cb && fresh);
+      if (cb && fresh) { p.pos.copy(cb.pos).add(solKmToScene(solKeplerAt(p.orb.k, jd))); p.orb.ring.position.copy(cb.pos); p.on = true; p.mode = 'orbit'; }
+    }
+    if (!log && p.land) {                                  // 著陸器:固定在地表(隨行星自轉)
+      const L = p.land, t0 = Date.parse(L.from) / 86400000 + 2440587.5, t1 = L.to ? Date.parse(L.to) / 86400000 + 2440587.5 : 1e9;
+      const cb = SOL.bodies.find((b) => b.def[2] === L.w);
+      if (cb && jd >= t0 && jd <= t1) {
+        const la = (L.lat * Math.PI) / 180, lo = (L.lon * Math.PI) / 180, R = solBodyR(cb.def) * 1.0008;
+        p.pos.set(Math.cos(la) * Math.cos(lo), Math.sin(la), -Math.cos(la) * Math.sin(lo)).multiplyScalar(R).applyQuaternion(cb.tilt.quaternion).add(cb.pos);
+        p.on = true; p.mode = 'land';
+      }
+    }
+    if (p.on) { pp.push(p.pos.x, p.pos.y, p.pos.z); pc.push(...probeColor(p)); }
   }
   SOL.pGeo.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); SOL.pGeo.setAttribute('color', new THREE.Float32BufferAttribute(pc, 3));
   if (SOL.sel && (force || performance.now() - (SOL.infoAt || 0) > 250)) { SOL.infoAt = performance.now(); solInfoRender(); }
