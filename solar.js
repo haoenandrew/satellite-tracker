@@ -151,7 +151,7 @@ function solBuild(missions, eph, orbits) {
     <div class="dtop sol-top">
       <div class="dtitle"><h1>🪐 <span id="solH"></span></h1><p id="solSub"></p></div>
       <div class="dnav">
-        <button class="dbtn" id="solHistBtn"></button><button class="dbtn" id="solDistBtn"></button><button class="dbtn" id="solDsnBtn"></button>
+        <button class="dbtn" id="solFreeBtn"></button><button class="dbtn" id="solHistBtn"></button><button class="dbtn" id="solDistBtn"></button><button class="dbtn" id="solDsnBtn"></button>
         <button class="dbtn" id="solBack"></button>
       </div>
     </div>
@@ -160,6 +160,7 @@ function solBuild(missions, eph, orbits) {
     <div id="solTool" class="sol-info sol-tool hidden"></div>
     <div id="solHist" class="sol-hist hidden"></div>
     <div id="solScaleNote" class="sol-note"></div>
+    <div id="solFreeHint" class="sol-freehint hidden"></div>
     <div id="solCredit" class="sol-credit"></div>
     <div class="sol-bar">
       <button class="mini" id="solPlay">⏸</button>
@@ -242,6 +243,7 @@ function solBuild(missions, eph, orbits) {
   el.querySelector('#solSpeed').onchange = (e) => { SOL.speed = +e.target.value; SOL.playing = true; solUi(); };
   el.querySelector('#solDate').onchange = (e) => { const d = new Date(e.target.value + 'T' + new Date(SOL.t).toISOString().slice(11, 19) + 'Z'); if (!isNaN(d)) { SOL.t = d.getTime(); solRebuildOrbits(); } };
   el.querySelector('#solQ').oninput = solList;
+  el.querySelector('#solFreeBtn').onclick = () => solFreeToggle(!FREE.on);
   ['#solF', '#solC', '#solT', '#solK'].forEach((q) => (el.querySelector(q).onchange = solList));
   addEventListener('resize', solResize);
   solS5Init();
@@ -376,12 +378,13 @@ function solControls(cv) {
     const p = pts.get(e.pointerId); if (!p) return;
     if (pts.size === 2) {
       const [a, b] = [...pts.values()]; const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-      if (pinch) zoom(pinch / d);
+      if (pinch) { if (FREE.on) solFreeWheel(pinch - d, 1); else zoom(pinch / d); }
       pinch = d; pts.set(e.pointerId, e); return;
     }
     const dx = e.clientX - p.clientX, dy = e.clientY - p.clientY;
     if (down) down.moved += Math.abs(dx) + Math.abs(dy);
-    v.az += dx * 0.006; v.el = Math.max(-1.5, Math.min(1.5, v.el + dy * 0.006));
+    if (FREE.on) { FREE.fly = null; FREE.yaw -= dx * 0.004; FREE.pitch = Math.max(-1.55, Math.min(1.55, FREE.pitch + dy * 0.004)); }   // 自由模式:拖曳轉向(畫面跟著滑鼠走)
+    else { v.az += dx * 0.006; v.el = Math.max(-1.5, Math.min(1.5, v.el + dy * 0.006)); }
     pts.set(e.pointerId, e);
   };
   cv.onpointerup = cv.onpointercancel = (e) => {
@@ -390,7 +393,7 @@ function solControls(cv) {
     down = null;
   };
   let wt = 0, boost = 1;
-  cv.onwheel = (e) => { e.preventDefault(); const n = performance.now(); boost = n - wt < 180 ? Math.min(5, boost * 1.25) : 1; wt = n; zoom(Math.exp(e.deltaY * 0.0012 * boost)); };   // 連續滾動會加速
+  cv.onwheel = (e) => { e.preventDefault(); const n = performance.now(); boost = n - wt < 180 ? Math.min(5, boost * 1.25) : 1; wt = n; if (FREE.on) solFreeWheel(e.deltaY, boost); else zoom(Math.exp(e.deltaY * 0.0012 * boost)); };   // 連續滾動會加速
 }
 function solSelRadius() {
   const s = SOL.sel; if (!s || s.t !== 'b') return 0;
@@ -424,6 +427,7 @@ function solSelect(s) {
     if (tb) { const bd = tb === 'Sun' ? SOL_SUN : tb === 'Moon' ? SOL_MOON : SOL_BODIES.find((x) => x[2] === tb); SOL.view.dist = Math.max(solBodyR(bd) * 4, 2e-6); }
   }
   solSelLines();
+  if (FREE.on) solFreeReanchor(s);
   const info = SOL.el.querySelector('#solInfo');
   if (!s) { info.classList.add('hidden'); return; }
   info.classList.remove('hidden');
@@ -640,6 +644,13 @@ function solUi() {
   solFilterOptions();
   solList();
   solS5Ui();
+  const fb = el.querySelector('#solFreeBtn');
+  fb.textContent = FREE.on ? L('🕹 自由移動中', '🕹 Free flight') : L('🕹 自由移動', '🕹 Free flight');
+  fb.classList.toggle('on', FREE.on); fb.title = L('切換自由移動(快捷鍵 F)', 'Toggle free flight (key F)');
+  const hint = el.querySelector('#solFreeHint');
+  hint.classList.toggle('hidden', !FREE.on);
+  hint.innerHTML = L('<b>W A S D</b> 前後左右 · <b>Q / E</b> 下降 / 上升 · <b>Shift</b> 加速 · <b>拖曳</b> 轉向 · <b>滾輪</b> 前進 / 後退 · 點天體或任務會飛過去 · <b>F</b> 回到環繞',
+    '<b>W A S D</b> move · <b>Q / E</b> down / up · <b>Shift</b> faster · <b>drag</b> to look · <b>wheel</b> forward / back · click a body or mission to fly there · <b>F</b> back to orbit');
 }
 function solResize() {
   if (!SOL.open || !SOL.r) return;
@@ -674,11 +685,14 @@ function solFrame(now) {
   v.prevKey = fkey; v.prevTgt = (v.prevTgt || new THREE.Vector3()).copy(tgt);
   v.target.lerp(tgt, f ? 0.2 : 0.12);
   if (f && v.target.distanceTo(tgt) < v.dist * 0.001) v.target.copy(tgt);
-  v.dist = Math.max(v.dist, solMinDist());
-  const ce = Math.cos(v.el);
-  SOL.cam.position.set(v.target.x + v.dist * ce * Math.cos(v.az), v.target.y + v.dist * Math.sin(v.el), v.target.z + v.dist * ce * Math.sin(v.az));
-  SOL.cam.near = Math.max(1e-16, v.dist * 0.002); SOL.cam.far = 1e5; SOL.cam.updateProjectionMatrix();
-  SOL.cam.lookAt(v.target);
+  if (FREE.on) solFreeFrame(dt, tgt);
+  else {
+    v.dist = Math.max(v.dist, solMinDist());
+    const ce = Math.cos(v.el);
+    SOL.cam.position.set(v.target.x + v.dist * ce * Math.cos(v.az), v.target.y + v.dist * Math.sin(v.el), v.target.z + v.dist * ce * Math.sin(v.az));
+    SOL.cam.near = Math.max(1e-16, v.dist * 0.002); SOL.cam.far = 1e5; SOL.cam.updateProjectionMatrix();
+    SOL.cam.lookAt(v.target);
+  }
   SOL.stars.position.copy(SOL.cam.position);
   SOL.r.render(SOL.scene, SOL.cam);
   // 標籤:行星一定顯示;探測器依序放置,太近的略過(避免擠成一團)
@@ -739,6 +753,7 @@ function solClose() {
   if (!SOL.open) return;
   modeFade();
   if (typeof BV !== 'undefined' && BV.open) bodyClose(true);
+  FREE.on = false; FREE.keys.clear();
   SOL.open = false; cancelAnimationFrame(SOL.raf);
   SOL.el.classList.add('hidden');
   if (SOL.ready) viewer.clock.currentTime = C.JulianDate.fromDate(new Date(SOL.t));   // 時間交還給地球模式
@@ -836,3 +851,98 @@ function solModelsFrame() {
   }
 }
 const solModelRadius = (tag) => { const r = SOLM.inst[tag]; return r ? r.userData.radius : 0; };
+
+/* ---------- 自由移動(🕹):WASD 移動、拖曳轉向、滾輪前進後退,不再鎖定繞著某個天體轉 ----------
+ * 鏡頭位置記成「相對錨點」:沒有選取時錨點是太陽;選取了天體或探測器時錨點就是它,
+ * 這樣靠近一顆以每秒十幾公里移動的探測器時,鏡頭會跟著它一起飛,不會一眨眼就被甩開。
+ * 移動速度 = 離最近物體的距離 × 1.2 / 秒(Shift 再 ×5):在太陽系外圍一秒飛幾 AU,
+ * 到了探測器旁邊一秒只移動幾公尺,所以同一套按鍵可以從行星尺度一路飛到模型旁邊。 */
+const FREE = { on: false, yaw: 0, pitch: 0, rel: null, keys: new Set(), fly: null };
+function solFollowPos() {
+  const f = SOL.view.follow; let p = null;
+  if (f) p = f.t === 'p' ? (SOL.probes.find((x) => x.m.launch_tag === f.k) || {}).pos : f.k === 'Sun' ? null : f.k === 'Moon' ? SOL.moon.pos : (SOL.bodies.find((x) => x.def[2] === f.k) || {}).pos;
+  return p ? p.clone() : new THREE.Vector3();
+}
+function solNearest(c) {          // 鏡頭到最近物體「表面」的距離(場景單位)
+  let d = Math.max(1e-14, c.length() - solBodyR(SOL_SUN));
+  for (const b of SOL.bodies) d = Math.min(d, Math.max(1e-14, c.distanceTo(b.pos) - solBodyR(b.def)));
+  if (SOL.mode === 'real') d = Math.min(d, Math.max(1e-14, c.distanceTo(SOL.moon.pos) - solBodyR(SOL_MOON)));
+  for (const p of SOL.probes) if (p.on) d = Math.min(d, Math.max(1e-14, c.distanceTo(p.pos) - solModelRadius(p.m.launch_tag)));
+  return d;
+}
+const solFwd = () => new THREE.Vector3(Math.cos(FREE.pitch) * Math.cos(FREE.yaw), Math.sin(FREE.pitch), Math.cos(FREE.pitch) * Math.sin(FREE.yaw));
+function solFreeSetDir(d) { d = d.clone().normalize(); FREE.yaw = Math.atan2(d.z, d.x); FREE.pitch = Math.asin(Math.max(-1, Math.min(1, d.y))); }
+function solFreeToggle(on) {
+  if (on === FREE.on) return;
+  const v = SOL.view, anchor = solFollowPos();
+  if (on) {
+    FREE.rel = SOL.cam.position.clone().sub(anchor);
+    solFreeSetDir(v.target.clone().sub(SOL.cam.position));
+    FREE.fly = null; FREE.on = true;
+  } else {                                   // 回到環繞:從目前位置接手,不跳
+    const r = FREE.rel, d = r.length() || v.dist;
+    v.target.copy(anchor); v.dist = d; v.el = Math.asin(Math.max(-1, Math.min(1, r.y / d))); v.az = Math.atan2(r.z, r.x);
+    FREE.on = false; FREE.keys.clear();
+  }
+  solUi();
+}
+/* 自由模式下選取東西:鏡頭不跳,先換錨點,再花 1.5 秒飛到它前面、面向它 */
+function solFreeReanchor(s) {
+  const cam = SOL.cam.position.clone(), anchor = solFollowPos();
+  FREE.rel = cam.clone().sub(anchor);
+  if (!s) { FREE.fly = null; return; }
+  let d;
+  if (s.t === 'p') {                       // 有 3D 模型就飛到模型旁邊(模型還沒載入時用 models.json 的尺寸估半徑)
+    const fn = modelFor(s.k), pose = fn && MDL_POSE[fn], meta = fn && MDL.list && MDL.list[fn];
+    const est = pose && meta && !MDL_NOT_SCENE.has(fn) ? Math.hypot(...meta.size) / 2 * pose.scale / M_PER_UNIT : 0;
+    d = (solModelRadius(s.k) || est) * 3 || 3e-7;
+  }
+  else { const k = s.t === 'b' ? s.k : null, b = k === 'Sun' ? SOL_SUN : k === 'Moon' ? SOL_MOON : SOL_BODIES.find((x) => x[2] === (k || (SOL.view.follow && SOL.view.follow.k))); d = b ? solBodyR(b) * 4 : FREE.rel.length(); }
+  const dir = FREE.rel.clone().negate().normalize();
+  if (!isFinite(dir.x)) return;
+  const y1 = Math.atan2(dir.z, dir.x), p1 = Math.asin(Math.max(-1, Math.min(1, dir.y)));
+  let dy = y1 - FREE.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+  FREE.fly = { t: 0, from: FREE.rel.clone(), to: dir.clone().multiplyScalar(-d), y0: FREE.yaw, dy, p0: FREE.pitch, p1 };
+}
+function solFreeFrame(dt, anchor) {
+  const cam = SOL.cam, near = solNearest(cam.position);
+  if (FREE.fly) {
+    const F = FREE.fly; F.t = Math.min(1, F.t + dt / 1.5);
+    const e = F.t < 0.5 ? 4 * F.t ** 3 : 1 - (-2 * F.t + 2) ** 3 / 2;   // ease in-out
+    // 距離用對數內插(從幾 AU 飛到幾公尺時,前段快、後段慢,看起來才自然)
+    const l0 = Math.log(F.from.length() || 1e-12), l1 = Math.log(F.to.length() || 1e-12);
+    const dir = F.from.clone().normalize().lerp(F.to.clone().normalize(), e).normalize();
+    FREE.rel = dir.multiplyScalar(Math.exp(l0 + (l1 - l0) * e));
+    FREE.yaw = F.y0 + F.dy * e; FREE.pitch = F.p0 + (F.p1 - F.p0) * e;
+    if (F.t >= 1) FREE.fly = null;
+  } else if (FREE.keys.size) {
+    const k = FREE.keys, sp = near * 1.2 * (k.has('shift') ? 5 : 1) * dt;
+    const f = solFwd(), r = new THREE.Vector3().crossVectors(f, new THREE.Vector3(0, 1, 0)).normalize(), u = new THREE.Vector3(0, 1, 0);
+    const m = new THREE.Vector3()
+      .addScaledVector(f, (k.has('w') ? 1 : 0) - (k.has('s') ? 1 : 0))
+      .addScaledVector(r, (k.has('d') ? 1 : 0) - (k.has('a') ? 1 : 0))
+      .addScaledVector(u, (k.has('e') ? 1 : 0) - (k.has('q') ? 1 : 0));
+    if (m.lengthSq()) FREE.rel.addScaledVector(m.normalize(), sp);
+  }
+  cam.position.copy(anchor).add(FREE.rel);
+  cam.near = Math.max(1e-16, solNearest(cam.position) * 0.01); cam.far = 1e5; cam.updateProjectionMatrix();
+  cam.lookAt(cam.position.clone().add(solFwd()));
+}
+function solFreeWheel(deltaY, boost) {
+  const near = solNearest(SOL.cam.position);
+  FREE.fly = null;
+  FREE.rel.addScaledVector(solFwd(), -Math.sign(deltaY) * near * 0.22 * boost);
+}
+(function solFreeKeys() {
+  const typing = (e) => /^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || '');
+  const keyOf = (e) => (e.key === 'Shift' ? 'shift' : (e.key || '').toLowerCase());
+  document.addEventListener('keydown', (e) => {
+    if (!SOL.open || typing(e) || (typeof BV !== 'undefined' && BV.open)) return;
+    const k = keyOf(e);
+    if (k === 'f' && !e.ctrlKey && !e.metaKey) { solFreeToggle(!FREE.on); return; }
+    if (!FREE.on || !['w', 'a', 's', 'd', 'q', 'e', 'shift'].includes(k)) return;
+    FREE.keys.add(k); FREE.fly = null; e.preventDefault();
+  });
+  document.addEventListener('keyup', (e) => FREE.keys.delete(keyOf(e)));
+  addEventListener('blur', () => FREE.keys.clear());
+})();
