@@ -16,7 +16,7 @@ TREK = 'https://trek.nasa.gov/tiles/%s/1.0.0/default/default028mm/3/%d/%d.jpg'
 JOBS = {
     'moon': ('trek', 'Moon/EQ/LRO_WAC_Mosaic_Global_303ppd_v02'),
     'mars': ('trek', 'Mars/EQ/Mars_Viking_MDIM21_ClrMosaic_global_232m'),
-    'mercury': ('trek', 'Mercury/EQ/Mercury_MESSENGER_MDIS_Basemap_EnhancedColor_Mosaic_Global_665m'),
+    'mercury': ('trek', 'Mercury/EQ/Mercury_MESSENGER_MDIS_Basemap_LOI_Mosaic_Global_166m'),
     'earth': ('gibs', 'BlueMarble_ShadedRelief_Bathymetry'),
 }
 

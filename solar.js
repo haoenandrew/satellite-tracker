@@ -81,6 +81,13 @@ function solApplyTextures() {
     const f = SOL_TEX[b.def[2]]; if (!f) continue;
     load(f, (tx) => { tx.wrapS = THREE.RepeatWrapping; const m = b.mesh.material; m.map = tx; m.color.set(0xffffff); m.needsUpdate = true; });
   }
+  const cm = SOL.bodies[2].clouds.material;
+  load('earthcloudmap.jpg', (c1) => load('earthcloudmaptrans.jpg', (c2) => { if (cm.userData.live) return; c1.wrapS = c2.wrapS = THREE.RepeatWrapping; cm.map = c1; cm.alphaMap = c2; cm.needsUpdate = true; }));
+  if (typeof CLOUD_URL === 'string') {
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => { const tx = new THREE.Texture(im); tx.needsUpdate = true; tx.wrapS = THREE.RepeatWrapping; tx.anisotropy = 8; if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace; cm.userData.live = true; cm.map = tx; cm.alphaMap = null; cm.needsUpdate = true; };
+    im.src = CLOUD_URL;
+  }
   load('saturnringcolor.jpg', (tx) => {
     const m = SOL.ring.material, pos = SOL.ring.geometry.attributes.position, uv = SOL.ring.geometry.attributes.uv;
     for (let i = 0; i < pos.count; i++) uv.setXY(i, (Math.hypot(pos.getX(i), pos.getY(i)) - 1.28) / (2.41 - 1.28), 0.5);
@@ -181,12 +188,15 @@ function solBuild(missions, eph) {
   };
   SOL.bodies = SOL_BODIES.map((b) => mkBody(b, true));
   SOL.moon = mkBody(SOL_MOON, false);
-  solApplyTextures();
   const eb = SOL.bodies[2];
   eb.mesh.material.color.set(0xffffff); eb.mesh.material.roughness = 0.8;
   const atm = new THREE.Mesh(new THREE.SphereGeometry(1.018, 48, 24), new THREE.MeshBasicMaterial({ color: 0x5aa2ff, transparent: true, opacity: 0.16, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false }));
   eb.tilt.add(atm);
   eb.atm = atm;
+  // 雲層:先用專案內的靜態雲圖,再嘗試換成即時衛星雲圖(和地球模式同一份);雲跟著地球自轉(固定在經緯度上)
+  eb.clouds = new THREE.Mesh(new THREE.SphereGeometry(1.006, 64, 32), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.72, roughness: 1, metalness: 0, depthWrite: false }));
+  eb.tilt.add(eb.clouds);
+  solApplyTextures();
   const ring = new THREE.Mesh(new THREE.RingGeometry(1.28, 2.41, 96), new THREE.MeshBasicMaterial({ color: 0xd9c690, side: THREE.DoubleSide, transparent: true, opacity: 0.55 }));
   SOL.bodies[5].grp.add(ring); SOL.ring = ring;
   // 固定像素大小的標記點(真實比例下行星小到看不見,靠這個找得到)
@@ -415,7 +425,7 @@ function solSync(force) {
     if (b.def[2] === 'Earth') b.mesh.rotation.y = solRot(b.def);
     else { try { b.tilt.quaternion.copy(solOrient(b.def[2], date, true)); b.mesh.rotation.set(0, 0, 0); } catch (e) { b.mesh.rotation.y = solRot(b.def); } }
     if (b.def[2] === 'Saturn') { try { SOL.ring.quaternion.copy(solOrient('Saturn', date, false)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2)); } catch (e) { SOL.ring.rotation.x = Math.PI / 2; } }
-    if (b.atm) b.atm.scale.setScalar(solBodyR(b.def));
+    if (b.atm) { b.atm.scale.setScalar(solBodyR(b.def)); b.clouds.scale.setScalar(solBodyR(b.def)); }
     b.lab.textContent = solName(b.def);
     marks.push(b.pos.x, b.pos.y, b.pos.z);
   }
@@ -451,7 +461,7 @@ function solUi() {
   el.querySelector('#solScaleNote').textContent = SOL.mode === 'log'
     ? L('⚠ 示意比例:距離經過壓縮、天體也被放大,不是真實比例', '⚠ Schematic: distances compressed and bodies enlarged — not to scale')
     : L('真實距離與真實大小(行星在這個尺度下小到看不見,以小點標示;選取後可放大看)', 'True distances and sizes (planets are tiny at this scale; marked by dots — select one to zoom in)');
-  el.querySelector('#solCredit').textContent = L('貼圖:地球 NASA GIBS Blue Marble · 月球/火星/水星 NASA Trek · 其餘行星 threex.planets(J. Hastings-Trew)· 軌道 astronomy-engine · 探測器 JPL Horizons', 'Textures: Earth NASA GIBS Blue Marble · Moon/Mars/Mercury NASA Trek · other planets threex.planets (J. Hastings-Trew) · orbits astronomy-engine · spacecraft JPL Horizons');
+  el.querySelector('#solCredit').textContent = L('貼圖:地球 NASA GIBS Blue Marble · 月球/火星/水星 NASA Trek · 其餘行星 threex.planets(J. Hastings-Trew)· 雲層 matteason(即時衛星合成)· 軌道 astronomy-engine · 探測器 JPL Horizons', 'Textures: Earth NASA GIBS Blue Marble · Moon/Mars/Mercury NASA Trek · other planets threex.planets (J. Hastings-Trew) · clouds matteason (live satellite composite) · orbits astronomy-engine · spacecraft JPL Horizons');
   el.querySelector('#solPlay').textContent = SOL.playing ? '⏸' : '▶';
   const sp = el.querySelector('#solSpeed'), vals = [-86400 * 365.25, -86400 * 30, -86400, -3600, 1, 60, 3600, 86400, 864000, 86400 * 30, 86400 * 365.25, 86400 * 3652.5];
   if (sp.dataset.lang !== lang) { sp.innerHTML = vals.map((v) => `<option value="${v}">${v === 1 ? L('即時 1×', 'Real time 1×') : solSpan(v)}</option>`).join(''); sp.dataset.lang = lang; }
