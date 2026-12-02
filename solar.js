@@ -53,13 +53,14 @@ function solMap(p) {
 /* 天體半徑(場景單位):真實比例用真實半徑;示意比例放大 */
 const solBodyR = (b) => (SOL.mode === 'log' ? (b[2] === 'Sun' ? 2.4 : 0.45 + Math.log10(b[4] / 1000) * 0.55) : (b[4] / AU_KM) * SOL_UNIT);
 
+const solMissionsP = () => (SOL.mp = SOL.mp || fetch('data/missions.json').then((r) => r.json()).then((j) => j.missions || []).catch(() => []));
 async function solLoad() {
   if (SOL.ready) return;
   if (!SOL.loading) SOL.loading = (async () => {
     for (const s of SOL_LIBS) await solLoadScript(s);
     const j = (u) => fetch(u).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-    const [m, e, o] = await Promise.all([fetch('data/missions.json').then((r) => r.json()), j('data/ephem.json'), j('data/orbits.json')]);
-    solBuild(m.missions || [], e, o);
+    const [ms, e, o] = await Promise.all([solMissionsP(), j('data/ephem.json'), j('data/orbits.json')]);
+    solBuild(ms, e, o);
     await SOL.texPromise;                       // 所有貼圖都載入(或確定失敗)才進畫面
     SOL.ready = true;
     const ov = SOL.el.querySelector('#solLoading'); if (ov) ov.remove();
@@ -152,7 +153,7 @@ function solBuild(missions, eph, orbits) {
         <button class="dbtn" id="solBack"></button>
       </div>
     </div>
-    <div id="solList" class="sol-list"><input id="solQ" type="search" autocomplete="off"><select id="solF"></select><div id="solItems"></div></div>
+    <div id="solList" class="sol-list"><input id="solQ" type="search" autocomplete="off"><div class="sol-flt"><select id="solF"></select><select id="solC"></select><select id="solT"></select><select id="solK"></select></div><div id="solN" class="sol-n"></div><div id="solItems"></div></div>
     <div id="solInfo" class="sol-info hidden"></div>
     <div id="solScaleNote" class="sol-note"></div>
     <div id="solCredit" class="sol-credit"></div>
@@ -233,7 +234,7 @@ function solBuild(missions, eph, orbits) {
   el.querySelector('#solSpeed').onchange = (e) => { SOL.speed = +e.target.value; SOL.playing = true; solUi(); };
   el.querySelector('#solDate').onchange = (e) => { const d = new Date(e.target.value + 'T' + new Date(SOL.t).toISOString().slice(11, 19) + 'Z'); if (!isNaN(d)) { SOL.t = d.getTime(); solRebuildOrbits(); } };
   el.querySelector('#solQ').oninput = solList;
-  el.querySelector('#solF').onchange = solList;
+  ['#solF', '#solC', '#solT', '#solK'].forEach((q) => (el.querySelector(q).onchange = solList));
   addEventListener('resize', solResize);
   solRebuildOrbits();
 }
@@ -281,6 +282,13 @@ function solBuildProbes(missions, eph, orbits) {
     if (ob) { const k = solKepler(ob); if (k) pr.orb = { k, center: ob.center, ring: null }; }
     SOL.probes.push(pr);
   }
+  const byP = new Map(SOL.probes.map((p) => [p.m.launch_tag, p]));
+  SOL.all = missions.map((m) => ({ m, p: byP.get(m.launch_tag) || null }));
+  SOL.byTag = new Map(SOL.all.map((x) => [x.m.launch_tag, x]));
+  SOL.byBody = {};
+  for (const x of SOL.all) for (const t of new Set((x.m.targets || []).map((t) => t.body))) (SOL.byBody[t] = SOL.byBody[t] || []).push(x);
+  const rk = { active: 0, unknown: 1, ended: 2 };
+  SOL.all.sort((a, b) => rk[a.m.status] - rk[b.m.status] || b.m.launch.localeCompare(a.m.launch));
   SOL.probes.sort((a, b) => (b.m.status === 'active') - (a.m.status === 'active') || a.m.launch.localeCompare(b.m.launch));
   // 路徑:全部畫淡線
   SOL.pathGeo = new THREE.BufferGeometry();
@@ -385,12 +393,17 @@ function solPick(x, y) {
 }
 function solSelect(s) {
   SOL.sel = s; SOL.view.follow = s; scheduleHash();
+  if (s && s.t === 'm') {   // 沒有星曆的任務:飛到它的目標天體(優先非地球)
+    const ent = SOL.byTag.get(s.k), bs = (ent.m.targets || []).map((t) => t.body).filter((b) => SOL_BODY_KEYS.has(b)), tb = bs.find((b) => b !== 'Earth') || bs[0];
+    SOL.view.follow = tb ? { t: 'b', k: tb } : null;
+    if (tb) { const bd = tb === 'Sun' ? SOL_SUN : tb === 'Moon' ? SOL_MOON : SOL_BODIES.find((x) => x[2] === tb); SOL.view.dist = Math.max(solBodyR(bd) * 4, 2e-6); }
+  }
   solSelLines();
   const info = SOL.el.querySelector('#solInfo');
   if (!s) { info.classList.add('hidden'); return; }
   info.classList.remove('hidden');
   if (s.t === 'b') SOL.view.dist = Math.max(solSelRadius() * 4, solMinDist());
-  else {
+  else if (s.t === 'p') {
     const pr = SOL.probes.find((x) => x.m.launch_tag === s.k), W = pr && (pr.orb ? pr.orb.center : pr.land ? pr.land.w : null), cb = W && SOL.bodies.find((x) => x.def[2] === W);
     if (cb && SOL.mode === 'real') SOL.view.dist = Math.max(solBodyR(cb.def) * 3.2, pr.orb ? (pr.orb.k.a * (1 + pr.orb.k.e) * SOL_UNIT / AU_KM) * 2.6 : 0);
     else SOL.view.dist = Math.max(SOL.view.dist > 40 ? 0.05 : SOL.view.dist, 0.002);
@@ -402,13 +415,14 @@ function solInfoRender() {
   const info = SOL.el.querySelector('#solInfo'), date = new Date(SOL.t), row = (a, v) => `<div class="sol-r"><span>${a}</span><b>${v}</b></div>`;
   const earth = solPos('Earth', date), km = (au) => `${au.toFixed(au < 1 ? 4 : 3)} AU（${fmt(Math.round(au * AU_KM / 1e6 * 10) / 10)} ${L('百萬公里', 'M km')}）`;
   let title, rows = '', extra = '';
-  if (s.t === 'p') {
-    const p = SOL.probes.find((x) => x.m.launch_tag === s.k), m = p.m, jd = solJD(SOL.t);
+  if (s.t === 'p' || s.t === 'm') {
+    const ent = SOL.byTag.get(s.k), p = ent.p, m = ent.m, jd = solJD(SOL.t);
     title = L(m.name_zh || m.name, m.name);
-    const a = solProbeAt(p, jd, [0, 0, 0]);
+    const a = p ? solProbeAt(p, jd, [0, 0, 0]) : null;
     const stLbl = { active: L('運作中', 'Active'), ended: L('已結束', 'Ended'), unknown: L('狀態未知', 'Unknown') }[m.status];
     rows += row(L('機構', 'Agency'), esc(m.agency || '–')) + row(L('發射', 'Launched'), esc(m.launch)) + row(L('狀態', 'Status'), stLbl + (m.end_date ? ` · ${esc(m.end_date)}` : ''));
-    if (a) {
+    if (!p) rows += row(L('位置', 'Position'), L('尚無即時星曆(僅提供任務資料)', 'No live ephemeris (mission data only)'));
+    else if (a) {
       const b = solProbeAt(p, jd + 1 / 24, [0, 0, 0]), e = { x: earth.x, y: earth.y, z: earth.z };
       const rs = Math.hypot(a[0], a[1], a[2]), re = Math.hypot(a[0] - e.x, a[1] - e.y, a[2] - e.z);
       rows += row(L('離太陽', 'From Sun'), km(rs)) + row(L('離地球', 'From Earth'), km(re)) + row(L('光時(到地球)', 'Light time (to Earth)'), solLight(re * AU_KM));
@@ -419,7 +433,8 @@ function solInfoRender() {
     const sum = lang === 'zh' ? m.summary_zh || m.summary_en : m.summary_en || m.summary_zh;
     const L2 = m.links || {}, wl = (lang === 'zh' ? L2.wikipedia_zh : L2.wikipedia_en) || L2.wikipedia_en || L2.official;
     extra = (sum ? `<p class="sol-sum">${esc(sum)}</p>` : '') + (wl ? `<a class="sol-link" target="_blank" rel="noopener" href="${esc(wl)}">${L('延伸閱讀 ↗', 'Read more ↗')}</a>` : '')
-      + `<div class="sol-src">${L('位置:JPL Horizons 星曆 · 狀態查證等級見 missions 報告', 'Position: JPL Horizons ephemeris')}${m.status_verified ? '' : L(' · 狀態未經第二輪查證', ' · status not second-round verified')}</div>`;
+      + `<div class="sol-chips">${(m.targets || []).map((t) => t.body).filter((b, i, arr) => arr.indexOf(b) === i).map((b) => `<a ${SOL_BODY_KEYS.has(b) ? `data-body="${b}"` : 'class="dim"'}>${esc(solTgtName(b))}</a>`).join('')}</div>`
+      + `<div class="sol-src">${p ? L('位置:JPL Horizons 星曆', 'Position: JPL Horizons ephemeris') : L('任務資料:GCAT + 維基百科', 'Mission data: GCAT + Wikipedia')}${m.status_verified ? '' : L(' · 狀態未經第二輪查證', ' · status not second-round verified')}</div>`;
   } else {
     const k = s.k, b = k === 'Sun' ? SOL_SUN : k === 'Moon' ? SOL_MOON : SOL_BODIES.find((x) => x[2] === k);
     title = solName(b);
@@ -434,10 +449,14 @@ function solInfoRender() {
         + row(L('軌道速度', 'Orbital speed'), `${(Math.hypot(p2.x - p.x, p2.y - p.y, p2.z - p.z) * AU_KM / 3600).toFixed(1)} km/s`)
         + row(L('公轉週期', 'Orbital period'), b[5] >= 730 ? `${(b[5] / 365.25).toFixed(1)} ${L('年', 'yr')}` : `${b[5]} ${L('天', 'd')}`);
     }
+    const ml = (SOL.byBody && SOL.byBody[k]) || [];
+    if (ml.length) extra = `<div class="sol-sub">${L(`以${solName(b)}為目標的任務(${ml.length})`, `Missions targeting ${solName(b)} (${ml.length})`)}</div><div class="sol-chips">${ml.slice(0, 16).map(({ m }) => `<a data-tag="${esc(m.launch_tag)}">${esc(L(m.name_zh || m.name, m.name))}</a>`).join('')}${ml.length > 16 ? `<a class="dim">+${ml.length - 16}</a>` : ''}</div>`;
     rows += row(L('半徑', 'Radius'), `${fmt(b[4])} km`) + row(L('自轉週期', 'Rotation'), `${Math.abs(b[6]).toFixed(b[6] > 100 ? 0 : 2)} ${L('小時', 'h')}${b[6] < 0 ? L('(逆行)', ' (retro)') : ''}`) + row(L('軸傾角', 'Axial tilt'), `${b[7]}°`);
   }
   info.innerHTML = `<div class="sol-ih"><b>${esc(title)}</b><a id="solX">✕</a></div>${rows}${extra}`;
   info.querySelector('#solX').onclick = () => solSelect(null);
+  info.querySelectorAll('[data-body]').forEach((a) => (a.onclick = () => solSelect({ t: 'b', k: a.dataset.body })));
+  info.querySelectorAll('[data-tag]').forEach((a) => (a.onclick = () => solSelectMission(a.dataset.tag)));
 }
 function solLight(km) {
   const s = km / C_KMS;
@@ -445,14 +464,34 @@ function solLight(km) {
   if (s < 5400) return `${(s / 60).toFixed(1)} ${L('分鐘', 'min')}`;
   return `${(s / 3600).toFixed(2)} ${L('小時', 'h')}`;
 }
+const SOL_TGT_ZH = { Moon: '月球', Mars: '火星', Venus: '金星', Mercury: '水星', Jupiter: '木星', Saturn: '土星', Uranus: '天王星', Neptune: '海王星', Pluto: '冥王星', Earth: '地球', Sun: '太陽', heliocentric: '日心軌道', interstellar: '星際空間', Titan: '土衛六', Europa: '木衛二', Ganymede: '木衛三', Callisto: '木衛四', Phobos: '火衛一', Deimos: '火衛二' };
+const SOL_KIND_ZH = { lander: '著陸器', orbiter: '軌道器', flyby: '飛掠', heliophysics: '太陽物理', observatory: '太空望遠鏡', technology: '技術驗證', rover: '探測車', 'sample-return': '採樣返回', crewed: '載人', 'atmospheric-probe': '大氣探測', impactor: '撞擊器', other: '其他', relay: '中繼' };
+const SOL_STATE_ZH = { US: '美國', SU: '蘇聯', CN: '中國', J: '日本', IN: '印度', RU: '俄羅斯', 'I-ESA': '歐洲(ESA)', 'I-ESRO': '歐洲(ESRO)', D: '德國', IL: '以色列', UAE: '阿聯', KR: '韓國' };
+const solTgtName = (b) => { const n = String(b); if (/^Sun.+L1$/.test(n)) return L('日地 L1', 'Sun–Earth L1'); if (/^Sun.+L2$/.test(n)) return L('日地 L2', 'Sun–Earth L2'); return L(SOL_TGT_ZH[n] || n, n); };
+const SOL_BODY_KEYS = new Set(['Sun', 'Moon', 'Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto']);
+function solFilterOptions() {
+  const el = SOL.el, set = (id, first, opts) => { const f = el.querySelector(id), v = f.value || 'all'; f.innerHTML = `<option value="all">${first}</option>` + opts.map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join(''); f.value = [...f.options].some((o) => o.value === v) ? v : 'all'; };
+  set('#solF', L('全部狀態', 'Any status'), [['active', L('運作中', 'Active')], ['ended', L('已結束', 'Ended')], ['unknown', L('未知', 'Unknown')]]);
+  const cnt = (fn) => { const c = {}; SOL.all.forEach((x) => fn(x.m).forEach((k) => (c[k] = (c[k] || 0) + 1))); return Object.entries(c).sort((a, b) => b[1] - a[1]); };
+  set('#solC', L('全部國家', 'Any country'), cnt((m) => [m.state]).map(([k, n]) => [k, `${L(SOL_STATE_ZH[k] || k, k)} (${n})`]));
+  set('#solT', L('全部目標', 'Any target'), cnt((m) => [...new Set((m.targets || []).map((t) => t.body))]).slice(0, 30).map(([k, n]) => [k, `${solTgtName(k)} (${n})`]));
+  set('#solK', L('全部類型', 'Any type'), cnt((m) => m.kinds || []).map(([k, n]) => [k, `${L(SOL_KIND_ZH[k] || k, k)} (${n})`]));
+}
 function solList() {
-  const q = SOL.el.querySelector('#solQ').value.trim().toLowerCase(), f = SOL.el.querySelector('#solF').value;
-  const jd = solJD(SOL.t);
-  SOL.el.querySelector('#solItems').innerHTML = SOL.probes.filter((p) => (f === 'all' || p.m.status === f) && (!q || `${p.m.name} ${p.m.name_zh || ''}`.toLowerCase().includes(q))).map((p) => {
-    const on = jd >= p.j0 && jd <= p.j0 + p.dt * (p.n - 1);
-    return `<div class="sol-it${on ? '' : ' off'}" data-k="${esc(p.m.launch_tag)}"><i class="d-${p.m.status}"></i><span>${esc(L(p.m.name_zh || p.m.name, p.m.name))}</span><small>${esc(p.m.launch.slice(0, 4))}</small></div>`;
+  const el = SOL.el, q = el.querySelector('#solQ').value.trim().toLowerCase(), v = (id) => el.querySelector(id).value;
+  const f = v('#solF'), c = v('#solC'), t = v('#solT'), k = v('#solK'), jd = solJD(SOL.t);
+  const hit = SOL.all.filter(({ m }) => (f === 'all' || m.status === f) && (c === 'all' || m.state === c) && (t === 'all' || (m.targets || []).some((x) => x.body === t)) && (k === 'all' || (m.kinds || []).includes(k))
+    && (!q || `${m.name} ${m.name_zh || ''} ${(m.aliases || []).join(' ')} ${m.launch_tag}`.toLowerCase().includes(q)));
+  el.querySelector('#solN').textContent = L(`${hit.length} / ${SOL.all.length} 個任務(📍 = 有即時位置)`, `${hit.length} / ${SOL.all.length} missions (📍 = live position)`);
+  el.querySelector('#solItems').innerHTML = hit.map(({ m, p }) => {
+    const on = p && jd >= p.j0 && jd <= p.j0 + p.dt * (p.n - 1);
+    return `<div class="sol-it${p ? (on ? '' : ' off') : ' noeph'}" data-k="${esc(m.launch_tag)}"><i class="d-${m.status}"></i><span>${esc(L(m.name_zh || m.name, m.name))}</span><small>${p ? '📍 ' : ''}${esc(m.launch.slice(0, 4))}</small></div>`;
   }).join('') || `<div class="sol-it off">${L('沒有符合的任務', 'No matches')}</div>`;
-  SOL.el.querySelectorAll('.sol-it[data-k]').forEach((d) => (d.onclick = () => solSelect({ t: 'p', k: d.dataset.k })));
+  el.querySelectorAll('.sol-it[data-k]').forEach((d) => (d.onclick = () => solSelectMission(d.dataset.k)));
+}
+function solSelectMission(tag) {
+  const x = SOL.byTag && SOL.byTag.get(tag); if (!x) return;
+  solSelect({ t: x.p ? 'p' : 'm', k: tag });
 }
 
 function solRebuildOrbits() {
@@ -544,8 +583,7 @@ function solUi() {
   sp.value = String(SOL.speed);
   el.querySelector('#solNow').textContent = L('現在', 'Now');
   const q = el.querySelector('#solQ'); q.placeholder = L('搜尋任務…', 'Search missions…');
-  const f = el.querySelector('#solF'), fv = f.value || 'all';
-  f.innerHTML = [['all', L('全部', 'All')], ['active', L('運作中', 'Active')], ['ended', L('已結束', 'Ended')], ['unknown', L('未知', 'Unknown')]].map(([k, s]) => `<option value="${k}">${s}</option>`).join(''); f.value = fv;
+  solFilterOptions();
   solList();
 }
 function solResize() {
@@ -613,7 +651,7 @@ async function solOpen() {
   SOL.speed = 1; SOL.playing = true; SOL.last = 0;
   solResize(); solUi(); solRebuildOrbits(); solSync(true);
   const hs = SOL.pending || ''; SOL.pending = '';
-  if (hs && !SOL.sel) { const [tt, kk] = hs.split(':'); if (tt === 'p' ? SOL.probes.some((x) => x.m.launch_tag === kk) : kk) { solSelect({ t: tt, k: kk }); SOL.view.snap = true; } }
+  if (hs && !SOL.sel) { const [tt, kk] = hs.split(':'); if (tt === 'b' ? kk : SOL.byTag.has(kk)) { if (tt === 'b') solSelect({ t: 'b', k: kk }); else solSelectMission(kk); SOL.view.snap = true; } }
   cancelAnimationFrame(SOL.raf); SOL.raf = requestAnimationFrame(solFrame);
   scheduleHash();
 }
@@ -628,6 +666,10 @@ function solClose() {
   scheduleHash();
 }
 const solarOpen = () => SOL.open;
+function solOpenMission(tag) {                 // 從地球模式的搜尋框跳進太陽系並選到該任務
+  if (SOL.open && SOL.ready) { solSelectMission(tag); return; }
+  SOL.pending = 'p:' + tag; solOpen();
+}
 function solarLangChanged() { if (SOL.open && SOL.ready) { SOL.el.querySelector('#solSpeed').dataset.lang = ''; solUi(); solSync(true); } }
 function initSolar() {
   $('#solarBtn').onclick = () => (SOL.open ? solClose() : solOpen());

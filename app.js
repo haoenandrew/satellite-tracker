@@ -1070,17 +1070,22 @@ function buildUI() {
   }));
 
   const input = $('#search'), box = $('#results');
+  let solMs = null;
   input.oninput = () => {
     const q = input.value.trim().toLowerCase();
     if (q.length < 2) { box.classList.add('hidden'); return; }
     const m = active.filter((s) => s.name.toLowerCase().includes(q) || s.id === q).slice(0, 10);
+    if (!solMs && typeof solMissionsP === 'function') solMissionsP().then((ms) => { solMs = ms; if (input.value.trim().toLowerCase() === q) input.oninput(); });
+    const dm = (solMs || []).filter((x) => `${x.name} ${x.name_zh || ''} ${(x.aliases || []).join(' ')}`.toLowerCase().includes(q)).slice(0, 6);
     let html = m.map((s, i) => `<div data-i="${i}">${esc(s.name)} <small>#${esc(s.id)}</small></div>`).join('');
+    html += dm.map((x) => `<div data-dm="${esc(x.launch_tag)}">🪐 ${esc(lang === 'zh' ? x.name_zh || x.name : x.name)} <small>${esc(x.launch.slice(0, 4))} · ${esc(t('deep_space'))}</small></div>`).join('');
     if (/^\d{1,6}$/.test(q) && !m.some((s) => s.id === String(+q))) html += `<div data-load="${+q}">${t('load_norad', { id: +q })}</div>`;
     box.innerHTML = html || `<div><small>${t('no_match')}</small></div>`;
     box.classList.remove('hidden');
     box.querySelectorAll('[data-i]').forEach((d) => (d.onclick = () => {
       const s = m[+d.dataset.i]; box.classList.add('hidden'); input.value = ''; select(s); flyToSat(s);
     }));
+    box.querySelectorAll('[data-dm]').forEach((d) => (d.onclick = () => { box.classList.add('hidden'); input.value = ''; solOpenMission(d.dataset.dm); }));
     box.querySelectorAll('[data-load]').forEach((d) => (d.onclick = async () => {
       box.classList.add('hidden'); input.value = '';
       try { const s = await loadSingle(d.dataset.load); if (s) { select(s); flyToSat(s); } } catch (e) { setStatus(t('err_celestrak', { m: e.message }), 6000); }
