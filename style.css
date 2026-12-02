@@ -414,3 +414,25 @@ summary{font-weight:600}
 #bodyView .bv-list{display:flex;flex-direction:column;bottom:96px}
 #bvItems{overflow:auto;flex:1;min-height:0;scrollbar-width:thin}
 #bodyView .sol-bar{white-space:nowrap}
+
+/* ===== S5:探索史 / 距離 / DSN ===== */
+#solar .dbtn.on{background:#7fb6ff2e;border-color:#7fb6ff88}
+.sol-tool{z-index:6}
+.sol-info.sol-under{display:none}
+.s5-d{padding:6px 0;border-top:1px solid #ffffff14;cursor:pointer}
+.s5-d:hover,.s5-dish[data-tag]:hover{background:#ffffff0d}
+.s5-dt{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.s5-dt b{font-weight:600;white-space:nowrap}
+.s5-d small,.s5-dish small{font-size:11.5px;color:#8b95aa}
+.s5-bar{height:5px;background:#ffffff12;border-radius:3px;margin:4px 0 2px;overflow:hidden}
+.s5-bar i{display:block;height:100%;border-radius:3px}
+.s5-site{margin:12px 0 4px;font-size:12.5px;color:#9aa4b8;letter-spacing:.05em}
+.s5-dish{padding:5px 8px;border-left:2px solid #ffffff1f;margin:3px 0;font-size:13px}
+.s5-dish.live{border-left-color:#5fd4ff}
+.s5-dish.live .s5-dt small{color:#5fd4ff}
+.s5-dish[data-tag]{cursor:pointer}
+.sol-hist{position:absolute;left:50%;top:92px;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:4;width:min(640px,90vw)}
+.s5-year{font-size:64px;font-weight:800;letter-spacing:.04em;color:#fff;text-shadow:0 2px 24px #000;font-variant-numeric:tabular-nums}
+.s5-cnt{font-size:14px;color:#cfd6e4;margin-top:-4px}
+.s5-rec{margin-top:10px;font-size:14px;color:#e9edf5;line-height:1.7;text-shadow:0 1px 6px #000}
+.s5-rec small{color:#9aa4b8}

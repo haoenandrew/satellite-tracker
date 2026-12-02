@@ -151,11 +151,14 @@ function solBuild(missions, eph, orbits) {
     <div class="dtop sol-top">
       <div class="dtitle"><h1>🪐 <span id="solH"></span></h1><p id="solSub"></p></div>
       <div class="dnav">
+        <button class="dbtn" id="solHistBtn"></button><button class="dbtn" id="solDistBtn"></button><button class="dbtn" id="solDsnBtn"></button>
         <button class="dbtn" id="solBack"></button>
       </div>
     </div>
     <div id="solList" class="sol-list"><input id="solQ" type="search" autocomplete="off"><div class="sol-flt"><select id="solF"></select><select id="solC"></select><select id="solT"></select><select id="solK"></select></div><div id="solN" class="sol-n"></div><div id="solItems"></div></div>
     <div id="solInfo" class="sol-info hidden"></div>
+    <div id="solTool" class="sol-info sol-tool hidden"></div>
+    <div id="solHist" class="sol-hist hidden"></div>
     <div id="solScaleNote" class="sol-note"></div>
     <div id="solCredit" class="sol-credit"></div>
     <div class="sol-bar">
@@ -241,6 +244,7 @@ function solBuild(missions, eph, orbits) {
   el.querySelector('#solQ').oninput = solList;
   ['#solF', '#solC', '#solT', '#solK'].forEach((q) => (el.querySelector(q).onchange = solList));
   addEventListener('resize', solResize);
+  solS5Init();
   solRebuildOrbits();
 }
 
@@ -441,13 +445,14 @@ function solInfoRender() {
     const a = p ? solProbeAt(p, jd, [0, 0, 0]) : null;
     const stLbl = { active: L('運作中', 'Active'), ended: L('已結束', 'Ended'), unknown: L('狀態未知', 'Unknown') }[m.status];
     rows += row(L('機構', 'Agency'), esc(m.agency || '–')) + row(L('發射', 'Launched'), esc(m.launch)) + row(L('狀態', 'Status'), stLbl + (m.end_date ? ` · ${esc(m.end_date)}` : ''));
-    if (!p) rows += row(L('位置', 'Position'), L('尚無即時星曆(僅提供任務資料)', 'No live ephemeris (mission data only)'));
+    if (!p) rows += row(L('位置', 'Position'), L('尚無即時星曆(僅提供任務資料)', 'No live ephemeris (mission data only)')) + solDsnRow(m, row);
     else if (a) {
       const b = solProbeAt(p, jd + 1 / 24, [0, 0, 0]), e = { x: earth.x, y: earth.y, z: earth.z };
       const rs = Math.hypot(a[0], a[1], a[2]), re = Math.hypot(a[0] - e.x, a[1] - e.y, a[2] - e.z);
       rows += row(L('離太陽', 'From Sun'), km(rs)) + row(L('離地球', 'From Earth'), km(re)) + row(L('光時(到地球)', 'Light time (to Earth)'), solLight(re * AU_KM));
       if (b) rows += row(L('相對太陽速度', 'Speed vs Sun'), `${(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * AU_KM / 3600).toFixed(2)} km/s`);
       if (p.mode === 'orbit') { const k = p.orb.k, T = k.period / 3600; rows += row(L('繞行', 'Orbiting'), esc(solTgtName(p.orb.center))) + row(L('軌道週期', 'Orbital period'), T < 48 ? `${T.toFixed(2)} ${L('小時', 'h')}` : `${(T / 24).toFixed(1)} ${L('天', 'd')}`) + row(L('離心率', 'Eccentricity'), k.e.toFixed(3)); }
+      rows += solDsnRow(m, row);
       if (p.mode === 'land') rows += row(L('位置', 'Location'), `${Math.abs(p.land.lat).toFixed(2)}°${p.land.lat >= 0 ? 'N' : 'S'}, ${p.land.lon.toFixed(2)}°E`);
     } else rows += row(L('此時間點', 'At this time'), jd < p.j0 ? L('尚未發射', 'Not launched yet') : L('星曆資料已結束', 'Ephemeris ends'));
     const sum = lang === 'zh' ? m.summary_zh || m.summary_en : m.summary_en || m.summary_zh;
@@ -622,11 +627,14 @@ function solUi() {
   el.querySelector('#solPlay').textContent = SOL.playing ? '⏸' : '▶';
   const sp = el.querySelector('#solSpeed'), vals = [-86400 * 365.25, -86400 * 30, -86400, -3600, 1, 60, 3600, 86400, 864000, 86400 * 30, 86400 * 365.25, 86400 * 3652.5];
   if (sp.dataset.lang !== lang) { sp.innerHTML = vals.map((v) => `<option value="${v}">${v === 1 ? L('即時 1×', 'Real time 1×') : solSpan(v)}</option>`).join(''); sp.dataset.lang = lang; }
+  sp.querySelectorAll('option[data-tmp]').forEach((o) => o.remove());
+  if (![...sp.options].some((o) => o.value === String(SOL.speed))) sp.insertAdjacentHTML('beforeend', `<option data-tmp value="${SOL.speed}">${L('探索史快轉', 'History')}</option>`);
   sp.value = String(SOL.speed);
   el.querySelector('#solNow').textContent = L('現在', 'Now');
   const q = el.querySelector('#solQ'); q.placeholder = L('搜尋任務…', 'Search missions…');
   solFilterOptions();
   solList();
+  solS5Ui();
 }
 function solResize() {
   if (!SOL.open || !SOL.r) return;
@@ -640,8 +648,9 @@ function solFrame(now) {
   if (SOL.playing) SOL.t += dt * SOL.speed * 1000;
   const di = SOL.el.querySelector('#solDate'); if (document.activeElement !== di) di.value = new Date(SOL.t).toISOString().slice(0, 10);
   SOL.el.querySelector('#solClock').textContent = new Date(SOL.t).toISOString().slice(11, 19) + ' UTC';
-  if (Math.abs(SOL.t - SOL.orbitsAt) > 86400e3 * 3 && Math.abs(SOL.speed) >= 86400) solRebuildOrbits();
+  if (Math.abs(SOL.t - SOL.orbitsAt) > 86400e3 * 3 && Math.abs(SOL.speed) >= 86400 && now - (SOL.rbAt || 0) > 400) { SOL.rbAt = now; solRebuildOrbits(); }   // 快轉時最多每 0.4 秒重算一次軌道線
   solSync(false);
+  solS5Frame();
   const v = SOL.view; let tgt = new THREE.Vector3();
   const f = v.follow;
   if (f) tgt = f.t === 'p' ? (SOL.probes.find((x) => x.m.launch_tag === f.k) || {}).pos || tgt : f.k === 'Sun' ? tgt : f.k === 'Moon' ? SOL.moon.pos : SOL.bodies.find((x) => x.def[2] === f.k).pos;
@@ -694,6 +703,7 @@ async function solOpen() {
   solResize(); solUi(); solRebuildOrbits(); solSync(true);
   if (SOL.pendingView) { const [a, e, d] = String(SOL.pendingView).split(',').map(Number); if (isFinite(d)) Object.assign(SOL.view, { az: a, el: e, dist: d }); SOL.pendingView = ''; }   // 分享連結可帶鏡頭 solv=方位,仰角,距離
   const hs = SOL.pending || ''; SOL.pending = '';
+  if (SOL.pendingTool) { const pt = SOL.pendingTool; SOL.pendingTool = ''; if (pt === 'hist') solHistStart(); else solTool(pt); }   // 分享連結:soltool=dist|dsn|hist
   if (SOL.pendingBody) { const pb = SOL.pendingBody; SOL.pendingBody = ''; setTimeout(() => bodyOpen(pb), 0); }
   if (hs && !SOL.sel) { const [tt, kk] = hs.split(':'); if (tt === 'b' ? kk : SOL.byTag.has(kk)) { if (tt === 'b') solSelect({ t: 'b', k: kk }); else solSelectMission(kk); SOL.view.snap = true; } }
   cancelAnimationFrame(SOL.raf); SOL.raf = requestAnimationFrame(solFrame);
