@@ -603,7 +603,7 @@ function bindAstro(el) {
     if (!id) return;
     let s = satMap.get(id);
     if (!s) { try { s = await loadSingle(id); } catch {} }
-    if (s) { if (!s.vis) { layerState.stations.on = true; await loadLayer('stations'); applyVisibility(); } select(s); flyToSat(s); }
+    if (s) { if (!s.vis) { layerState.stations.on = true; await loadLayer('stations'); applyVisibility(); } select(s); }
   }));
 }
 

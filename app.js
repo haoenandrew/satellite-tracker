@@ -189,7 +189,7 @@ async function init() {
     let s = satMap.get(String(+H.sat));
     if (!s) { try { s = await loadSingle(H.sat); } catch (e) { console.warn(e); } }
     if (s && s.vis) {
-      select(s);
+      select(s, { noFollow: true });
       if (H.f === '1') setFollow(true);
       else if (!H.c) flyToSat(s);
     }
@@ -534,7 +534,8 @@ function updateOrbit(date, gmst) {
 }
 
 /* ---------------- 選取 / 資訊面板 ---------------- */
-function select(s) {
+function select(s, opt = {}) {
+  const prev = selected;
   if (selected) { selected.point.pixelSize = 3; selected.point.color = satColor(selected); }
   selected = s;
   observerSelectionChanged(s);
@@ -551,6 +552,7 @@ function select(s) {
   infoCtx = { kind: 'sat', s };
   renderInfo();
   update(true);
+  if (!opt.noFollow && s !== prev) flyToSat(s);   // 點選衛星就飛過去並自動跟隨
   scheduleHash();
 }
 
@@ -778,13 +780,17 @@ function restoreView() {
   const v = savedView; savedView = null;
   viewer.camera.flyTo({ destination: v.pos, orientation: { heading: v.heading, pitch: v.pitch, roll: v.roll }, duration: 1.5 });
 }
-function setFollow(on) {
+function setFollow(on, keepView) {
   if (on && !selected) return;
   if (on === following) return;
   const cam = viewer.camera;
-  if (on) saveView();
+  if (on && !keepView) saveView();
   cam.cancelFlight();
-  if (on) {
+  if (on && keepView) {      // 從目前鏡頭位置接手跟隨,畫面不跳
+    const enu = C.Transforms.eastNorthUpToFixedFrame(selected.cart);
+    const off = C.Matrix4.multiplyByPoint(C.Matrix4.inverseTransformation(enu, new C.Matrix4()), cam.positionWC, new C.Cartesian3());
+    cam.lookAtTransform(enu, off);
+  } else if (on) {
     const range = Math.max(2e6, (selected.alt || 500) * 1e3 * 0.5);
     cam.lookAtTransform(C.Transforms.eastNorthUpToFixedFrame(selected.cart), new C.HeadingPitchRange(0, -0.7, range));
   } else cam.lookAtTransform(C.Matrix4.IDENTITY);
@@ -800,7 +806,7 @@ function flyToSat(s) {
   const range = Math.max(3e6, (s.alt || 500) * 1e3 * 0.8);
   viewer.camera.flyToBoundingSphere(new C.BoundingSphere(s.cart.clone(), 1), {
     offset: new C.HeadingPitchRange(0, -0.6, range), duration: 1.6,
-    complete: () => viewer.camera.lookAtTransform(C.Matrix4.IDENTITY),
+    complete: () => { viewer.camera.lookAtTransform(C.Matrix4.IDENTITY); if (selected === s) setFollow(true, true); },   // 飛到後自動跟隨
     cancel: () => viewer.camera.lookAtTransform(C.Matrix4.IDENTITY),
   });
 }
@@ -1109,12 +1115,12 @@ function buildUI() {
     box.innerHTML = html || `<div><small>${t('no_match')}</small></div>`;
     box.classList.remove('hidden');
     box.querySelectorAll('[data-i]').forEach((d) => (d.onclick = () => {
-      const s = m[+d.dataset.i]; box.classList.add('hidden'); input.value = ''; select(s); flyToSat(s);
+      const s = m[+d.dataset.i]; box.classList.add('hidden'); input.value = ''; select(s);
     }));
     box.querySelectorAll('[data-dm]').forEach((d) => (d.onclick = () => { box.classList.add('hidden'); input.value = ''; solOpenMission(d.dataset.dm); }));
     box.querySelectorAll('[data-load]').forEach((d) => (d.onclick = async () => {
       box.classList.add('hidden'); input.value = '';
-      try { const s = await loadSingle(d.dataset.load); if (s) { select(s); flyToSat(s); } } catch (e) { setStatus(t('err_celestrak', { m: e.message }), 6000); }
+      try { const s = await loadSingle(d.dataset.load); if (s) select(s); } catch (e) { setStatus(t('err_celestrak', { m: e.message }), 6000); }
     }));
   };
 }

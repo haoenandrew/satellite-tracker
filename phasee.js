@@ -74,7 +74,7 @@ async function showConj(ev) {
   viewer.clock.currentTime = C.JulianDate.fromDate(new Date(Date.parse(ev.tca) - 60e3));
   viewer.clock.multiplier = 1; viewer.clock.shouldAnimate = true; $('#speed').value = '1';
   lastUpd = 0; update(true);
-  select(s1);
+  select(s1, { noFollow: true });
   s2.point.pixelSize = 9; s2.point.color = C.Color.YELLOW;
   const ent = viewer.entities.add({
     position: new C.CallbackProperty(() => C.Cartesian3.midpoint(s1.cart, s2.cart, new C.Cartesian3()), false),
@@ -134,7 +134,7 @@ function renderCmp() {
       ${txt(t('p_size'), list.map((s) => (s ? (m(s).RCS != null && m(s).RCS !== '' ? (+m(s).RCS).toFixed(2) + ' m²' : '–') : null)))}
       ${txt(t('p_tle'), list.map((s) => (s ? s.epoch.toISOString().slice(0, 10) : null)))}
     </table>`;
-  el.querySelectorAll('.nm').forEach((c) => (c.onclick = () => { const s = list[+c.dataset.s]; if (s) { select(s); flyToSat(s); } }));
+  el.querySelectorAll('.nm').forEach((c) => (c.onclick = () => { const s = list[+c.dataset.s]; if (s) select(s); }));
   bindCmp();
 }
 function bindCmp() {
@@ -254,7 +254,7 @@ function renderTw() {
   el.querySelectorAll('.twsat').forEach((d) => (d.onclick = async () => {
     if (!layerState.taiwan.on) await toggleLayer('taiwan', true);
     const s = satMap.get(String(+d.dataset.id));
-    if (s) { select(s); flyToSat(s); renderTw(); }
+    if (s) { select(s); renderTw(); }
   }));
   el.querySelectorAll('.cj[data-l]').forEach((d) => (d.onclick = () => { const l = launchById[d.dataset.l]; if (l) { if (l._site) flyToSite(l._site, true); showLaunchPanel(l); } }));
 }

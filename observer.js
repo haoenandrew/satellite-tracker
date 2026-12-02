@@ -105,7 +105,7 @@ function bindPassRows(root, sat, passes) {
       if (e.target.closest('.bell')) return;
       viewer.clock.currentTime = C.JulianDate.fromDate(new Date(p.maxT));
       const real = satMap.get(sat.id);
-      if (real && real.vis && selected !== real) select(real);
+      if (real && real.vis && selected !== real) select(real, { noFollow: true });
       setStatus(t('jumped', { t: fmtT(p.maxT) }), 3000);
       update(true);
     };
