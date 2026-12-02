@@ -1,0 +1,526 @@
+{
+ "license": "NASA 3D Resources — \"free and without copyright\"; NASA media usage guidelines apply",
+ "models": {
+  "voyager.glb": {
+   "size": [
+    7.7522,
+    11.0374,
+    16.9091
+   ],
+   "meshes": 4,
+   "tris": 20390,
+   "textures": 4,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "voyager.glb",
+   "bytes": 1720864,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Voyager%20Probe%20%28B%29",
+   "tags": [
+    "1977-084",
+    "1977-076"
+   ]
+  },
+  "jwst.glb": {
+   "size": [
+    12.8706,
+    11.2575,
+    20.9962
+   ],
+   "meshes": 1,
+   "tris": 99239,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "jwst.glb",
+   "bytes": 1004248,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/James%20Webb%20Space%20Telescope%20%28B%29",
+   "tags": [
+    "2021-130"
+   ]
+  },
+  "juno.glb": {
+   "size": [
+    23.2596,
+    8.7299,
+    22.9228
+   ],
+   "meshes": 1,
+   "tris": 29856,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "juno.glb",
+   "bytes": 262360,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Juno%20%28B%29",
+   "tags": [
+    "2011-040"
+   ]
+  },
+  "cassini.glb": {
+   "size": [
+    67.5214,
+    51.732,
+    59.728
+   ],
+   "meshes": 306,
+   "tris": 9199,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression",
+    "KHR_materials_specular"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "cassini.glb",
+   "bytes": 413640,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Cassini-Huygens%20%28B%29",
+   "tags": [
+    "1997-061"
+   ]
+  },
+  "parker.glb": {
+   "size": [
+    6.0803,
+    5.5696,
+    6.2116
+   ],
+   "meshes": 14,
+   "tris": 39257,
+   "textures": 4,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "parker.glb",
+   "bytes": 443572,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Parker%20Solar%20Probe",
+   "tags": [
+    "2018-065"
+   ]
+  },
+  "pioneer10.glb": {
+   "size": [
+    6.3071,
+    8.1788,
+    2.667
+   ],
+   "meshes": 11,
+   "tris": 8189,
+   "textures": 16,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "pioneer10.glb",
+   "bytes": 2049840,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Pioneer%2010",
+   "tags": [
+    "1972-012",
+    "1973-019"
+   ]
+  },
+  "galileo.glb": {
+   "size": [
+    194.0236,
+    146.7096,
+    232.1288
+   ],
+   "meshes": 58,
+   "tris": 13414,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "galileo.glb",
+   "bytes": 248532,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Galileo",
+   "tags": [
+    "1989-084"
+   ]
+  },
+  "dawn.glb": {
+   "size": [
+    19.6985,
+    2.2002,
+    2.2153
+   ],
+   "meshes": 8,
+   "tris": 32096,
+   "textures": 6,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "dawn.glb",
+   "bytes": 927020,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Dawn",
+   "tags": [
+    "2007-043"
+   ]
+  },
+  "messenger.glb": {
+   "size": [
+    5.2761,
+    2.6395,
+    6.9568
+   ],
+   "meshes": 11,
+   "tris": 11572,
+   "textures": 18,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "messenger.glb",
+   "bytes": 2673396,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/MErcury%20Surface%2C%20Space%20ENvironment%2C%20GEochemistry%2C%20and%20Ranging%20%28MESSENGER%29",
+   "tags": [
+    "2004-030"
+   ]
+  },
+  "mro.glb": {
+   "size": [
+    13.1804,
+    4.3585,
+    6.0346
+   ],
+   "meshes": 7,
+   "tris": 14753,
+   "textures": 8,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "mro.glb",
+   "bytes": 1219800,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Mars%20Reconnaissance%20Orbiter%20%28MRO%29%20%28C%29",
+   "tags": [
+    "2005-029"
+   ]
+  },
+  "osirisrex.glb": {
+   "size": [
+    13.7241,
+    12.008,
+    34.6507
+   ],
+   "meshes": 1,
+   "tris": 184407,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "osirisrex.glb",
+   "bytes": 1281308,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Origins%2C%20Spectral%20Interpretation%2C%20Resource%20Identification%2C%20and%20Security%20-%20Regolith%20Explorer%20%28OSIRIS-REx%29",
+   "tags": [
+    "2016-055"
+   ]
+  },
+  "rosetta.glb": {
+   "size": [
+    16.3169,
+    7.4969,
+    5.0352
+   ],
+   "meshes": 12,
+   "tris": 17432,
+   "textures": 10,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "rosetta.glb",
+   "bytes": 2262728,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Rosetta",
+   "tags": [
+    "2004-006"
+   ]
+  },
+  "deepspace1.glb": {
+   "size": [
+    11.8113,
+    2.2378,
+    2.2647
+   ],
+   "meshes": 5,
+   "tris": 13800,
+   "textures": 8,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "deepspace1.glb",
+   "bytes": 934676,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Deep%20Space%201",
+   "tags": [
+    "1998-061"
+   ]
+  },
+  "deepimpact.glb": {
+   "size": [
+    3.8649,
+    2.612,
+    3.2096
+   ],
+   "meshes": 11,
+   "tris": 27631,
+   "textures": 12,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "deepimpact.glb",
+   "bytes": 2870776,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Deep%20Impact%20%28EPOXI%29",
+   "tags": [
+    "2005-001"
+   ]
+  },
+  "stereo.glb": {
+   "size": [
+    3142.1888,
+    2425.1759,
+    2434.484
+   ],
+   "meshes": 1,
+   "tris": 41169,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "stereo.glb",
+   "bytes": 354212,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Solar%20TErrestrial%20RElations%20Observatory%20%28STEREO%29",
+   "tags": [
+    "2006-047"
+   ]
+  },
+  "soho.glb": {
+   "size": [
+    43.2685,
+    14.428,
+    17.3439
+   ],
+   "meshes": 1,
+   "tris": 26547,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "soho.glb",
+   "bytes": 83268,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Solar%20and%20Heliospheric%20Observatory",
+   "tags": [
+    "1995-065"
+   ]
+  },
+  "wind.glb": {
+   "size": [
+    41.6237,
+    52.4315,
+    37.3018
+   ],
+   "meshes": 2,
+   "tris": 25844,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "wind.glb",
+   "bytes": 233988,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Wind",
+   "tags": [
+    "1994-071"
+   ]
+  },
+  "spitzer.glb": {
+   "size": [
+    1.6172,
+    4.4878,
+    2.1062
+   ],
+   "meshes": 1,
+   "tris": 62256,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "spitzer.glb",
+   "bytes": 251388,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Spitzer%20Space%20Telescope",
+   "tags": [
+    "2003-038"
+   ]
+  },
+  "roman.glb": {
+   "size": [
+    411.9174,
+    131.2231,
+    364.0831
+   ],
+   "meshes": 6,
+   "tris": 37680,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "roman.glb",
+   "bytes": 342672,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Nancy%20Grace%20Roman%20Space%20Telescope%20%28B%29",
+   "tags": [
+    "2026-199"
+   ]
+  },
+  "dscovr.glb": {
+   "size": [
+    266.3713,
+    96.4084,
+    102.5396
+   ],
+   "meshes": 1,
+   "tris": 8786,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "dscovr.glb",
+   "bytes": 112488,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Deep%20Space%20Climate%20Observatory%20%28DSCOVR%29%20%28Triana%29",
+   "tags": [
+    "2015-007"
+   ]
+  },
+  "near.glb": {
+   "size": [
+    5.2936,
+    2.684,
+    5.2936
+   ],
+   "meshes": 4,
+   "tris": 9312,
+   "textures": 6,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "near.glb",
+   "bytes": 701808,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/NEAR%20Shoemaker",
+   "tags": [
+    "1996-008"
+   ]
+  },
+  "lro.glb": {
+   "size": [
+    33.2766,
+    26.2938,
+    32.258
+   ],
+   "meshes": 5,
+   "tris": 76349,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "lro.glb",
+   "bytes": 654500,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Lunar%20Reconnaissance%20Orbiter%20%28A%29",
+   "tags": [
+    "2009-031"
+   ]
+  },
+  "perseverance.glb": {
+   "size": [
+    2.7046,
+    0.9885,
+    2.7853
+   ],
+   "meshes": 68,
+   "tris": 199521,
+   "textures": 44,
+   "ext": [
+    "EXT_texture_webp",
+    "KHR_draco_mesh_compression",
+    "KHR_materials_clearcoat",
+    "KHR_materials_ior",
+    "KHR_materials_specular",
+    "KHR_materials_transmission"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "perseverance.glb",
+   "bytes": 4987176,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Mars%202020%20Perseverance%20Rover",
+   "tags": [
+    "2020-052"
+   ]
+  },
+  "viking_lander.glb": {
+   "size": [
+    16.7394,
+    8.9722,
+    12.5515
+   ],
+   "meshes": 2,
+   "tris": 99526,
+   "textures": 0,
+   "ext": [
+    "KHR_materials_specular"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "viking_lander.glb",
+   "bytes": 1849384,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Viking%20Lander",
+   "tags": [
+    "1975-075",
+    "1975-083"
+   ]
+  },
+  "mer.glb": {
+   "size": [
+    8.6907,
+    12.7082,
+    7.3055
+   ],
+   "meshes": 1,
+   "tris": 3845,
+   "textures": 0,
+   "ext": [
+    "KHR_draco_mesh_compression",
+    "KHR_materials_specular"
+   ],
+   "generator": "Khronos glTF Blender I/O v4.2.57",
+   "file": "mer.glb",
+   "bytes": 36668,
+   "source": "https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Mars%20Exploration%20Rover%20-%20Opportunity%20%28MER-B%29",
+   "tags": [
+    "2003-027",
+    "2003-032"
+   ]
+  }
+ }
+}

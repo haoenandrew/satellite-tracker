@@ -101,7 +101,8 @@ function bodyOpen(body) {
   cancelAnimationFrame(SOL.raf);                         // 太陽系畫面先暫停
   const el = bodyBuildUi(), ell = D.ellipsoid();
   const v = (BV.viewer = new C.Viewer('bvCesium', {
-    globe: new C.Globe(ell), baseLayer: false, baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false,
+    globe: new C.Globe(ell), mapProjection: new C.GeographicProjection(ell), baseLayer: false,   // 投影也要用同一個橢球,否則相機高度用地球算,拉近就被當成「在地底」而整顆變黑
+    baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false,
     navigationHelpButton: false, animation: false, timeline: false, fullscreenButton: false, infoBox: false, selectionIndicator: false,
     skyAtmosphere: false, shouldAnimate: true,
   }));
@@ -114,7 +115,7 @@ function bodyOpen(body) {
   sc.globe.depthTestAgainstTerrain = true;
   if (sc.sun) sc.sun.show = false; if (sc.moon) sc.moon.show = false;
   sc.globe.baseColor = C.Color.fromCssColorString('#3a3a3a');
-  sc.screenSpaceCameraController.minimumZoomDistance = 2000;
+  sc.screenSpaceCameraController.minimumZoomDistance = 15;   // 可以拉近到看得到著陸器模型
   sc.screenSpaceCameraController.maximumZoomDistance = D.radius * 30;
   v.clock.currentTime = C.JulianDate.fromDate(new Date(SOL.t)); v.clock.multiplier = 1; v.clock.shouldAnimate = true;
   v.camera.setView({ destination: C.Cartesian3.fromDegrees(body === 'Moon' ? 10 : 100, 10, D.alt, ell) });
@@ -124,7 +125,7 @@ function bodyOpen(body) {
   for (const [en, zh, lat, lon, date] of BODY_SITES[body]) {
     const m = bodyMission(en);
     const e = v.entities.add({
-      position: C.Cartesian3.fromDegrees(lon, lat, 300, ell),
+      position: C.Cartesian3.fromDegrees(lon, lat, 0.3, ell),
       point: { pixelSize: 8, color: C.Color.fromCssColorString('#ffcf5a'), outlineColor: C.Color.BLACK, outlineWidth: 1.5, disableDepthTestDistance: Number.POSITIVE_INFINITY },
       label: { text: bL(zh, en), font: '13px "Noto Sans TC", sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.BLACK, outlineWidth: 3,
         style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(10, -10), horizontalOrigin: C.HorizontalOrigin.LEFT,
@@ -159,10 +160,20 @@ function bodyOpen(body) {
         outlineWidth: 3, style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(10, -10), horizontalOrigin: C.HorizontalOrigin.LEFT, disableDepthTestDistance: Number.POSITIVE_INFINITY },
       polyline: { positions: new C.CallbackProperty(ring, false), width: 1.5, arcType: C.ArcType.NONE, material: C.Color.fromCssColorString('#73ff99').withAlpha(0.55) },
     });
+    e.viewFrom = new C.Cartesian3(-40, -40, 25);   // 被追蹤時鏡頭的起始位置(相對它幾十公尺,看得到模型)
     e.bv = { kind: 'orbiter', m, k };
     BV.list.push(e);
   }
   v.selectedEntityChanged.addEventListener((e) => bodyInfo(e));
+  // 有 NASA 模型的軌道器與著陸器:直接放 glTF(Cesium 內建 Draco 解碼);遠看時保持最小像素大小,著陸器只在拉近時出現
+  mdlLoadList().then(() => {
+    if (BV.viewer !== v) return;
+    for (const e of BV.list) {
+      const m = e.bv.m, fn = m && modelFor(m.launch_tag); if (!fn) continue;
+      e.model = new C.ModelGraphics({ uri: modelUrl(fn), scale: modelScale(fn), minimumPixelSize: e.bv.kind === 'site' ? 56 : 44, maximumScale: 5e4,
+        distanceDisplayCondition: new C.DistanceDisplayCondition(0, D.radius * (e.bv.kind === 'site' ? 0.9 : 2.2)) });
+    }
+  });
   // 每一幀:被天體擋住的(在背面)整個隱藏;文字互相重疊時只留一個(選取中的優先),避免字疊在一起或被地表切掉
   const occ = new C.EllipsoidalOccluder(ell, C.Cartesian3.ZERO), wpos = new C.Cartesian2();
   v.scene.preRender.addEventListener(() => {
@@ -197,7 +208,7 @@ function bodyUi() {
   el.querySelector('#bvSub').textContent = bL('著陸點為公開資料整理的近似坐標;軌道器位置由 JPL Horizons 狀態向量推算', 'Landing sites are approximate public coordinates; orbiters propagated from JPL Horizons state vectors');
   el.querySelector('#bvBack').textContent = '← ' + bL('太陽系', 'Solar system');
   el.querySelector('#bvNow').textContent = bL('現在', 'Now');
-  el.querySelector('#bvCredit').textContent = bL(`底圖:${D.credit}(NASA,公有領域)`, `Imagery: ${D.credit} (NASA, public domain)`);
+  el.querySelector('#bvCredit').textContent = bL(`底圖:${D.credit}(NASA,公有領域)· 3D 模型:NASA 3D Resources`, `Imagery: ${D.credit} (NASA, public domain) · 3D models: NASA 3D Resources`);
   const sites = BV.list.filter((e) => e.bv.kind === 'site'), orbs = BV.list.filter((e) => e.bv.kind === 'orbiter');
   el.querySelector('#bvN').textContent = bL(`${orbs.length} 個軌道器 · ${sites.length} 個著陸點`, `${orbs.length} orbiters · ${sites.length} landing sites`);
   const item = (e, i) => {
@@ -210,7 +221,7 @@ function bodyUi() {
     const e = BV.list[+d.dataset.i], v = BV.viewer, D2 = BODY_DEF[BV.body];
     v.selectedEntity = e;
     if (e.bv.kind === 'site') { v.trackedEntity = undefined; v.camera.flyTo({ destination: C.Cartesian3.fromDegrees(e.bv.lon, e.bv.lat, D2.radius * 0.35, v.scene.globe.ellipsoid), duration: 1.6 }); }
-    else v.flyTo(e, { duration: 1.6, offset: new C.HeadingPitchRange(0, -0.6, D2.radius * 1.6) });
+    else { v.trackedEntity = undefined; v.trackedEntity = e; }   // 軌道器:鏡頭跟著它(看得到模型),拉遠或點著陸點就解除
   }));
 }
 
@@ -234,11 +245,13 @@ function bodyInfo(e) {
     rows = row(bL('機構', 'Agency'), esc(m.agency || '–')) + row(bL('發射', 'Launched'), esc(m.launch)) + row(bL('狀態', 'Status'), st + (m.end_date ? ` · ${esc(m.end_date)}` : '')) + rows;
     const sum = lang === 'zh' ? m.summary_zh || m.summary_en : m.summary_en || m.summary_zh, Lk = m.links || {};
     const wl = (lang === 'zh' ? Lk.wikipedia_zh : Lk.wikipedia_en) || Lk.wikipedia_en || Lk.official;
-    extra = (sum ? `<p class="sol-sum">${esc(sum)}</p>` : '') + (wl ? `<a class="sol-link" target="_blank" rel="noopener" href="${esc(wl)}">${bL('延伸閱讀 ↗', 'Read more ↗')}</a>` : '');
+    const mfn = modelFor(m.launch_tag);
+    extra = modelButton(m.launch_tag) + (mfn && !modelVerified(mfn) ? `<div class="sol-src">${bL('場景中的 3D 模型比例未核對(NASA 原始檔沒有可靠單位)', 'The 3D model in the scene is not to verified scale (NASA source file has no reliable units)')}</div>` : '') + (sum ? `<p class="sol-sum">${esc(sum)}</p>` : '') + (wl ? `<a class="sol-link" target="_blank" rel="noopener" href="${esc(wl)}">${bL('延伸閱讀 ↗', 'Read more ↗')}</a>` : '');
   }
   box.innerHTML = `<div class="sol-ih"><b>${esc(title)}</b><a id="bvX">✕</a></div>${rows}${extra}`;
   box.classList.remove('hidden');
   box.querySelector('#bvX').onclick = () => { BV.viewer.selectedEntity = undefined; };
+  bindModelButtons(box, title);
 }
 
 function bodyClose(switching) {

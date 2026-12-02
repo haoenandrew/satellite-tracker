@@ -10,7 +10,6 @@
 
 const SOL = { open: false, ready: false, el: null, loading: null, mode: 'real', t: 0, speed: 1, playing: true, last: 0, sel: null, raf: 0, probes: [], lastLabel: 0 };
 const SOL_LIBS = [
-  'https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js',
   'https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js',
 ];
 const AU_KM = 149597870.7, C_KMS = 299792.458, SOL_UNIT = 2;   // 真實比例:1 AU = 2 場景單位
@@ -57,6 +56,7 @@ const solMissionsP = () => (SOL.mp = SOL.mp || fetch('data/missions.json').then(
 async function solLoad() {
   if (SOL.ready) return;
   if (!SOL.loading) SOL.loading = (async () => {
+    if (!window.THREE) window.THREE = await import('three');   // ES 模組版(和 glTF / Draco 載入器共用同一份 Three)
     for (const s of SOL_LIBS) await solLoadScript(s);
     const j = (u) => fetch(u).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
     const [ms, e, o] = await Promise.all([solMissionsP(), j('data/ephem.json'), j('data/orbits.json')]);
@@ -458,6 +458,7 @@ function solInfoRender() {
     const sum = lang === 'zh' ? m.summary_zh || m.summary_en : m.summary_en || m.summary_zh;
     const L2 = m.links || {}, wl = (lang === 'zh' ? L2.wikipedia_zh : L2.wikipedia_en) || L2.wikipedia_en || L2.official;
     extra = (sum ? `<p class="sol-sum">${esc(sum)}</p>` : '') + (wl ? `<a class="sol-link" target="_blank" rel="noopener" href="${esc(wl)}">${L('延伸閱讀 ↗', 'Read more ↗')}</a>` : '')
+      + modelButton(m.launch_tag)
       + `<div class="sol-chips">${(m.targets || []).map((t) => t.body).filter((b, i, arr) => arr.indexOf(b) === i).map((b) => `<a ${SOL_BODY_KEYS.has(b) ? `data-body="${b}"` : 'class="dim"'}>${esc(solTgtName(b))}</a>`).join('')}</div>`
       + `<div class="sol-src">${p ? L('位置:JPL Horizons 星曆', 'Position: JPL Horizons ephemeris') : L('任務資料:GCAT + 維基百科', 'Mission data: GCAT + Wikipedia')}${m.status_verified ? '' : L(' · 狀態未經第二輪查證', ' · status not second-round verified')}</div>`;
   } else {
@@ -482,6 +483,7 @@ function solInfoRender() {
   }
   info.innerHTML = `<div class="sol-ih"><b>${esc(title)}</b><a id="solX">✕</a></div>${rows}${extra}`;
   info.querySelector('#solX').onclick = () => solSelect(null);
+  bindModelButtons(info, title);
   const bb = info.querySelector('#solBody'); if (bb) bb.onclick = () => bodyOpen(s.k);
   const be = info.querySelector('#solEarth'); if (be) be.onclick = () => solClose();
   info.querySelectorAll('[data-body]').forEach((a) => (a.onclick = () => solSelect({ t: 'b', k: a.dataset.body })));
@@ -625,7 +627,7 @@ function solUi() {
   el.querySelector('#solScaleNote').textContent = SOL.mode === 'log'
     ? L('⚠ 示意比例:距離經過壓縮、天體也被放大,不是真實比例', '⚠ Schematic: distances compressed and bodies enlarged — not to scale')
     : L('真實距離與真實大小(行星在這個尺度下小到看不見,以小點標示;選取後可放大看)', 'True distances and sizes (planets are tiny at this scale; marked by dots — select one to zoom in)');
-  el.querySelector('#solCredit').textContent = L('貼圖:地球 NASA GIBS Blue Marble · 月球/火星/水星 NASA Trek · 太陽與其餘行星 threex.planets(J. Hastings-Trew)· 雲層 matteason(即時衛星合成)· 軌道 astronomy-engine · 探測器 JPL Horizons', 'Textures: Earth NASA GIBS Blue Marble · Moon/Mars/Mercury NASA Trek · Sun and other planets threex.planets (J. Hastings-Trew) · clouds matteason (live satellite composite) · orbits astronomy-engine · spacecraft JPL Horizons');
+  el.querySelector('#solCredit').textContent = L('貼圖:地球 NASA GIBS Blue Marble · 月球/火星/水星 NASA Trek · 太陽與其餘行星 threex.planets(J. Hastings-Trew)· 雲層 matteason(即時衛星合成)· 軌道 astronomy-engine · 探測器 JPL Horizons · 3D 模型 NASA 3D Resources', 'Textures: Earth NASA GIBS Blue Marble · Moon/Mars/Mercury NASA Trek · Sun and other planets threex.planets (J. Hastings-Trew) · clouds matteason (live satellite composite) · orbits astronomy-engine · spacecraft JPL Horizons · 3D models NASA 3D Resources');
   el.querySelector('#solPlay').textContent = SOL.playing ? '⏸' : '▶';
   const sp = el.querySelector('#solSpeed'), vals = [-86400 * 365.25, -86400 * 30, -86400, -3600, 1, 60, 3600, 86400, 864000, 86400 * 30, 86400 * 365.25, 86400 * 3652.5];
   if (sp.dataset.lang !== lang) { sp.innerHTML = vals.map((v) => `<option value="${v}">${v === 1 ? L('即時 1×', 'Real time 1×') : solSpan(v)}</option>`).join(''); sp.dataset.lang = lang; }
