@@ -383,8 +383,8 @@ function solControls(cv) {
     }
     const dx = e.clientX - p.clientX, dy = e.clientY - p.clientY;
     if (down) down.moved += Math.abs(dx) + Math.abs(dy);
-    if (FREE.on) { FREE.fly = null; FREE.yaw -= dx * 0.004; FREE.pitch = Math.max(-1.55, Math.min(1.55, FREE.pitch + dy * 0.004)); }   // 自由模式:拖曳轉向(畫面跟著滑鼠走)
-    else { v.az += dx * 0.006; v.el = Math.max(-1.5, Math.min(1.5, v.el + dy * 0.006)); }
+    if (FREE.on) { FREE.fly = null; FREE.yaw -= dx * 0.0018; FREE.pitch = Math.max(-1.55, Math.min(1.55, FREE.pitch + dy * 0.0018)); }   // 自由模式:拖曳轉向(畫面跟著滑鼠走)
+    else { v.az += dx * 0.0035; v.el = Math.max(-1.5, Math.min(1.5, v.el + dy * 0.0035)); }
     pts.set(e.pointerId, e);
   };
   cv.onpointerup = cv.onpointercancel = (e) => {
