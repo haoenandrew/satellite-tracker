@@ -60,6 +60,7 @@ async function solLoad() {
     for (const s of SOL_LIBS) await solLoadScript(s);
     const j = (u) => fetch(u).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
     const [ms, e, o] = await Promise.all([solMissionsP(), j('data/ephem.json'), j('data/orbits.json')]);
+    SOL.orbitsRaw = o || {};
     solBuild(ms, e, o);
     await SOL.texPromise;                       // 所有貼圖都載入(或確定失敗)才進畫面
     SOL.ready = true;
@@ -446,7 +447,7 @@ function solInfoRender() {
       const rs = Math.hypot(a[0], a[1], a[2]), re = Math.hypot(a[0] - e.x, a[1] - e.y, a[2] - e.z);
       rows += row(L('離太陽', 'From Sun'), km(rs)) + row(L('離地球', 'From Earth'), km(re)) + row(L('光時(到地球)', 'Light time (to Earth)'), solLight(re * AU_KM));
       if (b) rows += row(L('相對太陽速度', 'Speed vs Sun'), `${(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * AU_KM / 3600).toFixed(2)} km/s`);
-      if (p.mode === 'orbit') { const k = p.orb.k, T = k.period / 3600; rows += row(L('繞行', 'Orbiting'), esc(p.orb.center === 'Mars' ? L('火星', 'Mars') : L('木星', 'Jupiter'))) + row(L('軌道週期', 'Orbital period'), T < 48 ? `${T.toFixed(2)} ${L('小時', 'h')}` : `${(T / 24).toFixed(1)} ${L('天', 'd')}`) + row(L('離心率', 'Eccentricity'), k.e.toFixed(3)); }
+      if (p.mode === 'orbit') { const k = p.orb.k, T = k.period / 3600; rows += row(L('繞行', 'Orbiting'), esc(solTgtName(p.orb.center))) + row(L('軌道週期', 'Orbital period'), T < 48 ? `${T.toFixed(2)} ${L('小時', 'h')}` : `${(T / 24).toFixed(1)} ${L('天', 'd')}`) + row(L('離心率', 'Eccentricity'), k.e.toFixed(3)); }
       if (p.mode === 'land') rows += row(L('位置', 'Location'), `${Math.abs(p.land.lat).toFixed(2)}°${p.land.lat >= 0 ? 'N' : 'S'}, ${p.land.lon.toFixed(2)}°E`);
     } else rows += row(L('此時間點', 'At this time'), jd < p.j0 ? L('尚未發射', 'Not launched yet') : L('星曆資料已結束', 'Ephemeris ends'));
     const sum = lang === 'zh' ? m.summary_zh || m.summary_en : m.summary_en || m.summary_zh;
@@ -469,11 +470,13 @@ function solInfoRender() {
         + row(L('公轉週期', 'Orbital period'), b[5] >= 730 ? `${(b[5] / 365.25).toFixed(1)} ${L('年', 'yr')}` : `${b[5]} ${L('天', 'd')}`);
     }
     const ml = (SOL.byBody && SOL.byBody[k]) || [];
-    if (ml.length) extra = `<div class="sol-sub">${L(`以${solName(b)}為目標的任務(${ml.length})`, `Missions targeting ${solName(b)} (${ml.length})`)}</div><div class="sol-chips">${ml.slice(0, 16).map(({ m }) => `<a data-tag="${esc(m.launch_tag)}">${esc(L(m.name_zh || m.name, m.name))}</a>`).join('')}${ml.length > 16 ? `<a class="dim">+${ml.length - 16}</a>` : ''}</div>`;
+    if (k === 'Moon' || k === 'Mars') extra = `<button class="sol-cta" id="solBody">🔭 ${L('進入近距離模式(著陸點、軌道器)', 'Close-up mode (landing sites, orbiters)')}</button>`;
+    if (ml.length) extra += `<div class="sol-sub">${L(`以${solName(b)}為目標的任務(${ml.length})`, `Missions targeting ${solName(b)} (${ml.length})`)}</div><div class="sol-chips">${ml.slice(0, 16).map(({ m }) => `<a data-tag="${esc(m.launch_tag)}">${esc(L(m.name_zh || m.name, m.name))}</a>`).join('')}${ml.length > 16 ? `<a class="dim">+${ml.length - 16}</a>` : ''}</div>`;
     rows += row(L('半徑', 'Radius'), `${fmt(b[4])} km`) + row(L('自轉週期', 'Rotation'), `${Math.abs(b[6]).toFixed(b[6] > 100 ? 0 : 2)} ${L('小時', 'h')}${b[6] < 0 ? L('(逆行)', ' (retro)') : ''}`) + row(L('軸傾角', 'Axial tilt'), `${b[7]}°`);
   }
   info.innerHTML = `<div class="sol-ih"><b>${esc(title)}</b><a id="solX">✕</a></div>${rows}${extra}`;
   info.querySelector('#solX').onclick = () => solSelect(null);
+  const bb = info.querySelector('#solBody'); if (bb) bb.onclick = () => bodyOpen(s.k);
   info.querySelectorAll('[data-body]').forEach((a) => (a.onclick = () => solSelect({ t: 'b', k: a.dataset.body })));
   info.querySelectorAll('[data-tag]').forEach((a) => (a.onclick = () => solSelectMission(a.dataset.tag)));
 }
@@ -691,12 +694,14 @@ async function solOpen() {
   solResize(); solUi(); solRebuildOrbits(); solSync(true);
   if (SOL.pendingView) { const [a, e, d] = String(SOL.pendingView).split(',').map(Number); if (isFinite(d)) Object.assign(SOL.view, { az: a, el: e, dist: d }); SOL.pendingView = ''; }   // 分享連結可帶鏡頭 solv=方位,仰角,距離
   const hs = SOL.pending || ''; SOL.pending = '';
+  if (SOL.pendingBody) { const pb = SOL.pendingBody; SOL.pendingBody = ''; setTimeout(() => bodyOpen(pb), 0); }
   if (hs && !SOL.sel) { const [tt, kk] = hs.split(':'); if (tt === 'b' ? kk : SOL.byTag.has(kk)) { if (tt === 'b') solSelect({ t: 'b', k: kk }); else solSelectMission(kk); SOL.view.snap = true; } }
   cancelAnimationFrame(SOL.raf); SOL.raf = requestAnimationFrame(solFrame);
   scheduleHash();
 }
 function solClose() {
   if (!SOL.open) return;
+  if (typeof BV !== 'undefined' && BV.open) bodyClose(true);
   SOL.open = false; cancelAnimationFrame(SOL.raf);
   SOL.el.classList.add('hidden');
   if (SOL.ready) viewer.clock.currentTime = C.JulianDate.fromDate(new Date(SOL.t));   // 時間交還給地球模式
