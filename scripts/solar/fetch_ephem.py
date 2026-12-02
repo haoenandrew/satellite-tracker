@@ -50,7 +50,7 @@ def horizons(naif, start, stop, n):
     return 'ERROR ' + err
 
 
-def fetch_one(m):
+def fetch_one(m, per_day=None):
     naif = m['naif_id']
     start = parse_date(m['launch']) + dt.timedelta(days=1)
     end = parse_date(m['end_date']) if m['status'] == 'ended' and m['end_date'] else None
@@ -58,7 +58,7 @@ def fetch_one(m):
     if stop <= start + dt.timedelta(days=3):
         stop = start + dt.timedelta(days=30)
     for attempt in range(4):
-        n = int(max(120, min(900, (stop - start).days / 2.5)))
+        n = int(max(120, min(900, (stop - start).days / 2.5))) if not per_day else int(min(16000, (stop - start).days * per_day))
         txt = horizons(naif, start, stop, n)
         if '$$SOE' in txt:
             break
@@ -102,6 +102,16 @@ def main():
         if m['launch_tag'] in SKIP or (only and m['launch_tag'] not in only):
             continue
         r, err = fetch_one(m)
+        if r:   # 很靠近太陽(近日點 < 0.5 AU)的探測器繞一圈只要幾十天,改成每天一點,否則路徑會變成多邊形
+            x = y = z = 0; rmin = 99
+            for i in range(r['n']):
+                x += r['d'][i * 3]; y += r['d'][i * 3 + 1]; z += r['d'][i * 3 + 2]
+                rmin = min(rmin, (x * x + y * y + z * z) ** 0.5 / 1e6)
+            if rmin < 0.5 and r['dt'] > 1.2:
+                r2, _ = fetch_one(m, per_day=3.0 if rmin < 0.1 else 1.0)
+                if r2:
+                    r = r2
+                    print('    dense: min r %.3f AU -> %d pts' % (rmin, r['n']))
         if r:
             out[m['launch_tag']] = r
             print('ok ', m['launch_tag'], m['name'], '->', r['hname'][:40], r['n'], 'pts')

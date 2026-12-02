@@ -193,7 +193,7 @@ async function init() {
     }
   }
   if (H.dash === '1') openDash();
-  if (H.solar === '1') { SOL.pending = H.solsel; solOpen(); }
+  if (H.solar === '1') { SOL.pending = H.solsel; SOL.pendingView = H.solv; solOpen(); }
   writeHash();
 }
 

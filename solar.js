@@ -334,7 +334,7 @@ function solProbeAt(p, jd, out) {
   return out;
 }
 const probeColor = (p) => (p.m.status === 'active' ? [0.45, 1, 0.6] : p.m.status === 'ended' ? [0.7, 0.72, 0.78] : [1, 0.8, 0.4]);
-const SOL_TRAIL_N = 24, SOL_TRAIL_DAYS = 180;   // 尾跡:最近 180 天,24 段
+const SOL_TRAIL_N = 180, SOL_TRAIL_DAYS = 180;   // 尾跡:最近 180 天;段數依星曆密度(12~180 段),快速探測器才不會變多邊形
 function solProbeLines_unused() {
   const seg = [];
   for (const p of SOL.probes) {
@@ -583,8 +583,9 @@ function solSync(force) {
   }
   // 尾跡(日心星曆內插;被選取的探測器改畫完整路徑,不畫尾跡)
   {
-    const TP = SOL.trPos, TC = SOL.trCol, TN = SOL_TRAIL_N, tmp2 = [0, 0, 0]; let o = 0;
+    const TP = SOL.trPos, TC = SOL.trCol, tmp2 = [0, 0, 0]; let o = 0;
     for (const p of SOL.probes) {
+      const TN = Math.max(12, Math.min(SOL_TRAIL_N, Math.ceil((SOL_TRAIL_DAYS / p.dt) * 2)));
       if (SOL.sel && SOL.sel.t === 'p' && SOL.sel.k === p.m.launch_tag) continue;
       const col = probeColor(p); let prev = null;
       for (let i = 0; i <= TN; i++) {
@@ -688,6 +689,7 @@ async function solOpen() {
   SOL.t = C.JulianDate.toDate(viewer.clock.currentTime).getTime();
   SOL.speed = 1; SOL.playing = true; SOL.last = 0;
   solResize(); solUi(); solRebuildOrbits(); solSync(true);
+  if (SOL.pendingView) { const [a, e, d] = String(SOL.pendingView).split(',').map(Number); if (isFinite(d)) Object.assign(SOL.view, { az: a, el: e, dist: d }); SOL.pendingView = ''; }   // 分享連結可帶鏡頭 solv=方位,仰角,距離
   const hs = SOL.pending || ''; SOL.pending = '';
   if (hs && !SOL.sel) { const [tt, kk] = hs.split(':'); if (tt === 'b' ? kk : SOL.byTag.has(kk)) { if (tt === 'b') solSelect({ t: 'b', k: kk }); else solSelectMission(kk); SOL.view.snap = true; } }
   cancelAnimationFrame(SOL.raf); SOL.raf = requestAnimationFrame(solFrame);
