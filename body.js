@@ -101,7 +101,7 @@ function bodyOpen(body) {
   const el = bodyBuildUi(), ell = D.ellipsoid();
   const v = (BV.viewer = new C.Viewer('bvCesium', {
     globe: new C.Globe(ell), baseLayer: false, baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false,
-    navigationHelpButton: false, animation: false, timeline: false, fullscreenButton: false, infoBox: false, selectionIndicator: true,
+    navigationHelpButton: false, animation: false, timeline: false, fullscreenButton: false, infoBox: false, selectionIndicator: false,
     skyAtmosphere: false, shouldAnimate: true,
   }));
   v.imageryLayers.addImageryProvider(new C.UrlTemplateImageryProvider({
@@ -124,10 +124,10 @@ function bodyOpen(body) {
     const m = bodyMission(en);
     const e = v.entities.add({
       position: C.Cartesian3.fromDegrees(lon, lat, 300, ell),
-      point: { pixelSize: 8, color: C.Color.fromCssColorString('#ffcf5a'), outlineColor: C.Color.BLACK, outlineWidth: 1.5 },
+      point: { pixelSize: 8, color: C.Color.fromCssColorString('#ffcf5a'), outlineColor: C.Color.BLACK, outlineWidth: 1.5, disableDepthTestDistance: Number.POSITIVE_INFINITY },
       label: { text: bL(zh, en), font: '13px "Noto Sans TC", sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.BLACK, outlineWidth: 3,
         style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(10, -10), horizontalOrigin: C.HorizontalOrigin.LEFT,
-        distanceDisplayCondition: new C.DistanceDisplayCondition(0, D.radius * 6), eyeOffset: new C.Cartesian3(0, 0, -D.radius * 0.03) },   // 往鏡頭方向推一點,文字才不會被附近地表切掉
+        disableDepthTestDistance: Number.POSITIVE_INFINITY },   // 往鏡頭方向推一點,文字才不會被附近地表切掉
     });
     e.bv = { kind: 'site', en, zh, lat, lon, date, m };
     BV.list.push(e);
@@ -153,15 +153,34 @@ function bodyOpen(body) {
     };
     const e = v.entities.add({
       position: new C.CallbackProperty(posAt, false),
-      point: { pixelSize: 9, color: C.Color.fromCssColorString('#73ff99'), outlineColor: C.Color.BLACK, outlineWidth: 1.5, disableDepthTestDistance: 0 },
+      point: { pixelSize: 9, color: C.Color.fromCssColorString('#73ff99'), outlineColor: C.Color.BLACK, outlineWidth: 1.5, disableDepthTestDistance: Number.POSITIVE_INFINITY },
       label: { text: bL(m.name_zh || m.name, m.name), font: '13px "Noto Sans TC", sans-serif', fillColor: C.Color.fromCssColorString('#b6ffc9'), outlineColor: C.Color.BLACK,
-        outlineWidth: 3, style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(10, -10), horizontalOrigin: C.HorizontalOrigin.LEFT },
+        outlineWidth: 3, style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(10, -10), horizontalOrigin: C.HorizontalOrigin.LEFT, disableDepthTestDistance: Number.POSITIVE_INFINITY },
       polyline: { positions: new C.CallbackProperty(ring, false), width: 1.5, arcType: C.ArcType.NONE, material: C.Color.fromCssColorString('#73ff99').withAlpha(0.55) },
     });
     e.bv = { kind: 'orbiter', m, k };
     BV.list.push(e);
   }
   v.selectedEntityChanged.addEventListener((e) => bodyInfo(e));
+  // 每一幀:被天體擋住的(在背面)整個隱藏;文字互相重疊時只留一個(選取中的優先),避免字疊在一起或被地表切掉
+  const occ = new C.EllipsoidalOccluder(ell, C.Cartesian3.ZERO), wpos = new C.Cartesian2();
+  v.scene.preRender.addEventListener(() => {
+    const t = v.clock.currentTime, cam = v.camera.positionWC, placed = [], sel = v.selectedEntity;
+    occ.cameraPosition = cam;
+    const order = [...BV.list].sort((a, b) => (b === sel) - (a === sel) || (b.bv.kind === 'orbiter') - (a.bv.kind === 'orbiter'));
+    for (const e of order) {
+      const p = e.position.getValue(t);
+      const vis = !!p && occ.isPointVisible(p);
+      e.point.show = vis;
+      let lab = vis;
+      if (vis && C.SceneTransforms.wgs84ToWindowCoordinates(v.scene, p, wpos)) {
+        const w = (e.label.text.getValue(t) || '').length * 13 + 14;
+        if (placed.some((q) => wpos.x < q[0] + q[2] && wpos.x + w > q[0] && Math.abs(wpos.y - q[1]) < 17)) lab = e === sel;
+        if (lab) placed.push([wpos.x, wpos.y, w]);
+      }
+      e.label.show = lab;
+    }
+  });
   el.querySelector('#bvBack').onclick = () => bodyClose(false);
   el.querySelector('#bvSpeed').onchange = (e) => { v.clock.multiplier = +e.target.value; };
   el.querySelector('#bvNow').onclick = () => { v.clock.currentTime = C.JulianDate.now(); v.clock.multiplier = 1; el.querySelector('#bvSpeed').value = '1'; };

@@ -411,3 +411,6 @@ summary{font-weight:600}
 .sol-cta{display:block;width:100%;margin:10px 0 4px;padding:9px 12px;border-radius:10px;border:1px solid #7fb6ff66;background:#7fb6ff22;color:#dbe9ff;font:inherit;font-size:13.5px;cursor:pointer}
 .sol-cta:hover{background:#7fb6ff38}
 #bvClock{font-variant-numeric:tabular-nums;font-size:13px;color:#cfd6e4}
+#bodyView .bv-list{display:flex;flex-direction:column;bottom:96px}
+#bvItems{overflow:auto;flex:1;min-height:0;scrollbar-width:thin}
+#bodyView .sol-bar{white-space:nowrap}
