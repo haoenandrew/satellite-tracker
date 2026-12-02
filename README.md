@@ -26,8 +26,6 @@
 - [數據儀表板](#數據儀表板)
 - [分享連結(網址參數)](#分享連結網址參數)
 - [資料來源與授權](#資料來源與授權)
-- [資料更新(GitHub Actions)](#資料更新github-actions)
-- [專案結構](#專案結構)
 - [已知限制](#已知限制)
 
 ---
@@ -192,49 +190,6 @@
 引擎:[CesiumJS](https://cesium.com/platform/cesiumjs/) 1.114(地球、近距離模式)、[Three.js](https://threejs.org/) r158(太陽系)、[satellite.js](https://github.com/shashwatak/satellite-js)。
 
 本網站為非商業的個人專案。
-
----
-
-## 資料更新(GitHub Actions)
-
-| 工作流程 | 頻率 | 內容 |
-|---|---|---|
-| `prefetch.yml` | 每小時 / 每天 | 發射、太空人;每天更新發射場、歷年統計、衛星目錄統計 |
-| `prefetch-gp.yml` | 每 3 小時 | 衛星軌道(GP)、相撞預警、台灣衛星,發布到 `gpdata` 分支(避免撐大主分支) |
-| `ephem.yml` | 每天 / 每週一 | 每天更新環繞行星探測器的軌道起始狀態;每週一更新完整探測器星曆 |
-
-GitHub 的排程不保證準時,資料可能延遲數小時。
-
----
-
-## 專案結構
-
-```
-index.html            頁面
-style.css             樣式(深色 / 淺色主題)
-i18n.js               中英文字串
-app.js                地球模式主程式(Cesium、衛星、時間軸、網址參數)
-catalog.js            衛星群組定義
-sites.js              發射場
-observer.js           觀測者、過境預測、星空圖
-phasec.js             發射詳情、天氣、上升段動畫、統計、太空人
-phased.js             雲層、極光、時間軸、衛星 3D 模型(地球模式)
-phasee.js             相撞預警、衛星比較、Starlink 與台灣專區
-satmission.js         衛星任務說明
-dashboard.js          數據儀表板、主題切換、圖表提示
-solar.js              太陽系模式(Three.js)
-solar5.js             探索史、距離、DSN
-body.js               月球 / 火星近距離模式
-models.js             3D 模型載入
-assets/planets/       行星貼圖
-assets/models/        探測器 3D 模型(glTF)
-data/                 預先抓好的資料(任務、星曆、軌道、統計…)
-scripts/prefetch.py   資料預抓(GitHub Actions 執行)
-scripts/missions/     建立深空任務清單(GCAT + Horizons + 查證)
-scripts/solar/        星曆、軌道、貼圖、3D 模型的下載與檢查
-docs/missions-report.md  任務清單的查證報告
-PLAN.md、PLAN-SOLAR.md   開發規劃
-```
 
 ---
 
