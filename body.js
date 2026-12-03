@@ -88,7 +88,9 @@ function bodyBuildUi() {
       <select id="bvSpeed"><option value="1">1×</option><option value="60">60×</option><option value="600">600×</option><option value="3600">3600×</option></select>
       <button class="mini" id="bvNow"></button>
     </div>
-    <div class="sol-credit" id="bvCredit"></div>`;
+    <div class="sol-credit" id="bvCredit"></div>
+    <button class="m-listbtn" id="bvListBtn"></button>`;
+  mobileListBtn(el, '.bv-list');
   el.classList.remove('hidden');
   return el;
 }
@@ -98,18 +100,20 @@ function bodyOpen(body) {
   if (BV.open) bodyClose(true);
   modeFade();
   BV.open = true; BV.body = body;
-  cancelAnimationFrame(SOL.raf);                         // 太陽系畫面先暫停
+  cancelAnimationFrame(SOL.raf);
+  solReleaseGpu();                                       // 先釋放太陽系的貼圖記憶體,避免手機同時開兩個 WebGL 而爆掉                         // 太陽系畫面先暫停
   const el = bodyBuildUi(), ell = D.ellipsoid();
   const v = (BV.viewer = new C.Viewer('bvCesium', {
     globe: new C.Globe(ell), mapProjection: new C.GeographicProjection(ell), baseLayer: false,   // 投影也要用同一個橢球,否則相機高度用地球算,拉近就被當成「在地底」而整顆變黑
     baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false,
     navigationHelpButton: false, animation: false, timeline: false, fullscreenButton: false, infoBox: false, selectionIndicator: false,
-    skyAtmosphere: false, shouldAnimate: true,
+    skyAtmosphere: false, shouldAnimate: true, showRenderLoopErrors: false,
   }));
   v.imageryLayers.addImageryProvider(new C.UrlTemplateImageryProvider({
     url: D.trek + '/{z}/{y}/{x}.jpg', tilingScheme: new C.GeographicTilingScheme({ ellipsoid: ell }), maximumLevel: D.maxLevel, credit: D.credit,
   }));
   const sc = v.scene;
+  v.scene.renderError.addEventListener((_, err) => { console.error(err); bvFail(); });
   sc.globe.showGroundAtmosphere = false; sc.globe.enableLighting = false; sc.fog.enabled = false;
   // Cesium 1.114 的「深度平面」寫死用地球橢球(半徑 6378 km),比火星大 → 會把火星上的點和軌道擋掉。改成直接用地表深度測試,深度平面就不會啟用
   sc.globe.depthTestAgainstTerrain = true;
@@ -254,6 +258,17 @@ function bodyInfo(e) {
   bindModelButtons(box, title);
 }
 
+function bvFail() {
+  const el = document.getElementById('bodyView'); if (!el || el.querySelector('.bv-fail')) return;
+  el.insertAdjacentHTML('beforeend', `<div class="bv-fail" style="position:absolute;left:12px;right:12px;top:30%;z-index:90;background:#0e1320f2;border:1px solid #ffffff30;border-radius:12px;padding:16px;text-align:center;font-size:14px">${bL('這台裝置的顯示記憶體不足,無法顯示近距離畫面。請按「返回」,或重新整理頁面再試。', 'This device ran out of graphics memory for the close-up view. Press Back, or reload the page and try again.')}</div>`);
+}
+function solReleaseGpu() {                               // 釋放太陽系場景的貼圖(進入近距離前);回來時 solApplyTextures() 會重新載入
+  try {
+    const ms = [...SOL.bodies, SOL.moon].flatMap((b) => [b.mesh, b.clouds]).concat([SOL.sun, SOL.ring]).filter(Boolean);
+    for (const o of ms) for (const mm of [].concat(o.material)) for (const k of ['map', 'alphaMap']) if (mm[k]) { mm[k].dispose(); mm[k] = null; mm.needsUpdate = true; }
+    SOL.texReleased = true;
+  } catch (e) { console.warn(e); }
+}
 function bodyClose(switching) {
   if (!BV.open) return;
   if (!switching) modeFade();
@@ -261,7 +276,7 @@ function bodyClose(switching) {
   if (v) { SOL.t = C.JulianDate.toDate(v.clock.currentTime).getTime(); v.destroy(); }
   BV.viewer = null; BV.open = false; BV.list = [];
   const el = document.getElementById('bodyView'); if (el) { el.innerHTML = ''; el.classList.add('hidden'); }
-  if (!switching && SOL.open) { SOL.last = 0; SOL.raf = requestAnimationFrame(solFrame); solRebuildOrbits(); }
+  if (!switching && SOL.open) { if (SOL.texReleased) { SOL.texReleased = false; solApplyTextures(); } SOL.last = 0; SOL.raf = requestAnimationFrame(solFrame); solRebuildOrbits(); }
   scheduleHash();
 }
 const bodyViewOpen = () => (BV.open ? BV.body : null);

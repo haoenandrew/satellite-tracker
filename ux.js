@@ -86,6 +86,9 @@ function uxInit() {
   // 資訊卡:加一個收合鈕(只留標題列)
   const info = $('#info');
   new MutationObserver(() => {
+    if (innerWidth < 760 && !info.classList.contains('hidden') && info.dataset.mseen !== info.textContent.slice(0, 30)) {   // 手機:選到衛星 → 收起左側面板,資訊卡先縮成標題列
+      info.dataset.mseen = info.textContent.slice(0, 30); uxSetLeft(false); info.classList.add('mini-card');
+    }
     if (!info.querySelector('.ux-min') && info.querySelector('.close')) {
       info.querySelector('.close').insertAdjacentHTML('beforebegin', `<button class="ux-min" data-ic="minus"></button>`);
       applyIcons(info); uxLabels();
@@ -174,3 +177,11 @@ function uxGroupView() {
     document.body.setAttribute('data-perf', res); document.title = 'PERF ' + res;
   })();
 })();
+
+/* 手機:太陽系資訊卡點標題收合 */
+document.addEventListener('click', (e) => {
+  if (innerWidth >= 760) return;
+  const h = e.target.closest('.sol-info > h3, .sol-info > .sol-h, .sol-info > :first-child'); if (!h) return;
+  if (e.target.closest('button,a,select,input')) return;
+  h.parentElement.classList.toggle('sol-min');
+});

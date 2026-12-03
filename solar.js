@@ -142,6 +142,12 @@ function solTexture(kind, color) {
   const tx = new THREE.CanvasTexture(c); tx.wrapS = THREE.RepeatWrapping; return tx;
 }
 
+function mobileListBtn(el, sel) {           // 手機:清單預設收起,用左下角按鈕開關
+  const b = el.querySelector('.m-listbtn'), l = el.querySelector(sel); if (!b || !l) return;
+  b.innerHTML = ic('menu') + '<span>' + L('清單', 'List') + '</span>';
+  b.onclick = () => l.classList.toggle('open');
+  l.addEventListener('click', (e) => { if (e.target.closest('.sol-it[data-k],.sol-it[data-i]')) setTimeout(() => l.classList.remove('open'), 50); });
+}
 function solBuild(missions, eph, orbits) {
   const el = SOL.el;
   el.innerHTML = `
@@ -169,7 +175,9 @@ function solBuild(missions, eph, orbits) {
       <input type="date" id="solDate">
       <select id="solSpeed"></select>
       <button class="mini" id="solNow"></button>
-    </div>`;
+    </div>
+    <button class="m-listbtn" id="solListBtn"></button>`;
+  mobileListBtn(el, '.sol-list');
   const cv = el.querySelector('#solCv');
   const R = (SOL.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, logarithmicDepthBuffer: true }));
   R.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -490,6 +498,8 @@ function solInfoRender() {
     if (ml.length) extra += `<div class="sol-sub">${L(`以${solName(b)}為目標的任務(${ml.length})`, `Missions targeting ${solName(b)} (${ml.length})`)}</div><div class="sol-chips">${ml.slice(0, 16).map(({ m }) => `<a data-tag="${esc(m.launch_tag)}">${esc(L(m.name_zh || m.name, m.name))}</a>`).join('')}${ml.length > 16 ? `<a class="dim">+${ml.length - 16}</a>` : ''}</div>`;
     rows += row(L('半徑', 'Radius'), `${fmt(b[4])} km`) + row(L('自轉週期', 'Rotation'), `${Math.abs(b[6]).toFixed(b[6] > 100 ? 0 : 2)} ${L('小時', 'h')}${b[6] < 0 ? L('(逆行)', ' (retro)') : ''}`) + row(L('軸傾角', 'Axial tilt'), `${b[7]}°`);
   }
+  if (innerWidth < 760 && info.dataset.t !== title) info.classList.add('sol-min');
+  info.dataset.t = title;
   info.innerHTML = `<div class="sol-ih"><b>${esc(title)}</b><a id="solX">${ic('close')}</a></div>${rows}${extra}`;
   info.querySelector('#solX').onclick = () => solSelect(null);
   bindModelButtons(info, title);
