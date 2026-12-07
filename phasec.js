@@ -22,7 +22,7 @@ Object.assign(I18N.zh, {
   sp_sso: 'SSO 運載量', sp_thrust: '起飛推力', sp_stages: '節數', sp_reuse: '可重複使用', sp_flights: '累計發射', sp_first: '首飛',
   yes: '是', no: '否', ld_desc: '任務說明', ld_mt: '機器翻譯,原文為英文', ld_orig: '看原文', ld_trans: '看翻譯',
   ld_translating: '翻譯中…', ld_tr_fail: '無法自動翻譯,以下為英文原文:', ld_links: '直播與連結', ld_live: '直播中', ld_webcast: '直播',
-  ld_fly_pad: '飛到發射台', ld_ascent: '播放示意軌跡', ld_ascent_note: '示意軌跡:依目標軌道估算方位與爬升曲線,不是真實彈道。',
+  ld_fly_pad: '飛到發射台', ld_ascent: '播放示意軌跡', ld_ascent_note: '示意動畫:方位依目標軌道推算,時間表依該型火箭的典型飛行(級間分離、入軌時刻),高度與速度為估算,不是即時遙測。',
   ld_wx: '發射台天氣', ld_wx_note: '預報僅供參考,不是官方的發射氣象判斷。', ld_cd: '倒數', ld_launched: '已於 {t}前發射', ld_tbd: '時間未定',
   ld_ago_d: '{n} 天', ld_ago_h: '{n} 小時', ld_ago_m: '{n} 分鐘', ld_src_static: '資料更新於 {t}(預先抓取)', ld_src_live: '資料來自 Launch Library 2(即時)',
   wx_temp: '氣溫', wx_wind: '風速', wx_gust: '陣風', wx_cloud: '雲量', wx_rain: '降水', wx_now: '現在', wx_at: '預定時間',
@@ -47,7 +47,7 @@ Object.assign(I18N.en, {
   sp_sso: 'SSO capacity', sp_thrust: 'Liftoff thrust', sp_stages: 'Stages', sp_reuse: 'Reusable', sp_flights: 'Total launches', sp_first: 'Maiden flight',
   yes: 'Yes', no: 'No', ld_desc: 'Mission description', ld_mt: 'machine translated', ld_orig: 'Show original', ld_trans: 'Show translation',
   ld_translating: 'Translating…', ld_tr_fail: 'Could not translate; showing the original:', ld_links: 'Webcast & links', ld_live: 'LIVE', ld_webcast: 'Webcast',
-  ld_fly_pad: 'Fly to pad', ld_ascent: 'Play ascent illustration', ld_ascent_note: 'Illustration: azimuth and climb curve are estimated from the target orbit — not a real trajectory.',
+  ld_fly_pad: 'Fly to pad', ld_ascent: 'Play ascent illustration', ld_ascent_note: 'Illustration: azimuth from the target orbit, timeline from the typical flight of this rocket type (stage separation, orbit insertion); altitude and speed are estimates, not live telemetry.',
   ld_wx: 'Weather at the pad', ld_wx_note: 'Forecast for reference only; not an official launch-weather assessment.', ld_cd: 'Countdown', ld_launched: 'Launched {t} ago', ld_tbd: 'Time TBD',
   ld_ago_d: '{n} d', ld_ago_h: '{n} h', ld_ago_m: '{n} min', ld_src_static: 'Data updated {t} (prefetched)', ld_src_live: 'Data from Launch Library 2 (live)',
   wx_temp: 'Temperature', wx_wind: 'Wind', wx_gust: 'Gusts', wx_cloud: 'Cloud cover', wx_rain: 'Precipitation', wx_now: 'Now', wx_at: 'At launch time',
@@ -470,7 +470,10 @@ function showLaunchPanel(l, keepCtx) {
     <div class="btnrow">
       ${pad.latitude != null ? `<button class="btn" id="ldFly">${esc(t('ld_fly_pad'))}</button><button class="btn" id="ldAscent">▶ ${esc(t('ld_ascent'))}</button>` : ''}
     </div>
-    <div class="muted small">${esc(t('ld_ascent_note'))}</div>
+    <div class="ld-spd muted small">${esc(t('ld_ascent_note'))} <select id="ldAscSpd"><option value="1">1×</option><option value="10">10×</option><option value="30" selected>30×</option></select></div>
+    <div id="ldHud" class="ld-hud hidden"></div>
+    ${ytId(l) ? `<div class="sec"><h3>${esc(t('lw_title'))}</h3><div id="ldWeb"><button class="btn" id="ldWebBtn">▶ ${esc(t('lw_play'))}</button></div></div>` : ''}
+    ${net && Date.now() > +net - 3 * 86400e3 && Date.now() < +net + 30 * 86400e3 && pad.latitude != null ? `<div class="sec"><h3>${esc(t('lo_title'))}</h3><div id="ldOrb" class="muted small">…</div></div>` : ''}
     ${mi?.description ? `<div class="sec"><h3>${esc(t('ld_desc'))}</h3><div id="ldDesc" class="ldesc"></div></div>` : ''}
     ${pad.latitude != null ? `<div class="sec"><h3>${esc(t('ld_wx'))}</h3><div id="ldWx" class="wx">…</div><div class="muted small">${esc(t('ld_wx_note'))}</div></div>` : ''}
     ${spec ? `<div class="sec"><h3>${esc(t('ld_spec'))}</h3><dl>${spec}</dl></div>` : ''}
@@ -485,6 +488,9 @@ function showLaunchPanel(l, keepCtx) {
   const asc = $('#ldAscent');
   if (asc) asc.onclick = () => playAscent(l);
   startCountdown(l);
+  const wb = $('#ldWebBtn');
+  if (wb) wb.onclick = () => { $('#ldWeb').innerHTML = `<div class="ld-vid"><iframe src="https://www.youtube-nocookie.com/embed/${ytId(l)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><small class="muted">${esc(t('lw_note'))}</small>`; };
+  if ($('#ldOrb')) fillLiveOrbit(l, pad, net);
   if (mi?.description) fillDescription(l, mi.description);
   if (pad.latitude != null) fillLaunchWeather(l, pad, net);
 }
@@ -536,32 +542,67 @@ function launchBearing(lat, inc) {
   const az = Math.asin(c) / D2R;
   return inc >= 90 ? 180 - az : az; // 逆行/極軌道一律往南發射(示意)
 }
+/* 各型火箭的典型飛行時間表(秒):[一級關機/分離, 入軌(二級關機)]。查不到的型號用二節式預設值。 */
+const ASC_PROFILES = [
+  [/falcon heavy/i, 154, 500], [/falcon 9/i, 162, 520], [/electron/i, 153, 540],
+  [/soyuz/i, 118, 530], [/long march|changzheng|cz-/i, 150, 540], [/ariane 6/i, 130, 560],
+  [/ariane 5/i, 140, 540], [/atlas v/i, 270, 1000], [/vulcan/i, 105, 600], [/h-?iia|h3|h-iii/i, 120, 530],
+  [/pslv/i, 110, 640], [/gslv/i, 140, 1000], [/new glenn/i, 200, 570], [/starship/i, 160, 520],
+];
+function ascProfile(l) {
+  const n = l.rocket?.configuration?.full_name || l.rocket?.configuration?.name || l.name || '';
+  for (const [re, m, e] of ASC_PROFILES) if (re.test(n)) return { meco: m, seco: e, known: true };
+  return { meco: 160, seco: 540, known: false };
+}
+/* 時間 → 距離發射台的地面距離(km)與高度(km):一級燃燒陡升,分離後二級加速平飛入軌 */
+function ascState(t, P, alt) {
+  const tm = P.meco, ts = P.seco, A = Math.min(alt, 300);
+  if (t <= tm) { const u = t / tm; return { dr: 90 * Math.pow(u, 2.2), h: 68 * Math.pow(u, 1.6) }; }
+  const u = Math.min(1, (t - tm) / (ts - tm));
+  return { dr: 90 + 2000 * Math.pow(u, 1.3), h: 68 + (A - 68) * (1 - Math.pow(1 - u, 2.2)) };
+}
 function stopAscent() {
   if (!ascent) return;
   viewer.scene.preRender.removeEventListener(ascentTick);
   ascent.ents.forEach((e) => viewer.entities.remove(e));
   ascent = null;
+  const h = $('#ldHud'); if (h) h.classList.add('hidden');
 }
 function ascentTick() {
   if (!ascent) return;
   if (infoCtx?.kind !== 'launch' || infoCtx.l !== ascent.l) { stopAscent(); return; }
-  const k = Math.min(1, (performance.now() - ascent.t0) / ascent.dur), N = ascent.pts.length - 1, f = k * N, i = Math.min(N - 1, Math.floor(f));
-  ascent.head = C.Cartesian3.lerp(ascent.pts[i], ascent.pts[i + 1], f - i, new C.Cartesian3());
-  ascent.cur = ascent.pts.slice(0, i + 1).concat([ascent.head]);
-  ascent.done = k >= 1;
+  const A = ascent, k = Math.min(1, (performance.now() - A.t0) / A.dur), N = A.pts.length - 1, f = k * N, i = Math.min(N - 1, Math.floor(f));
+  A.head = C.Cartesian3.lerp(A.pts[i], A.pts[i + 1], f - i, new C.Cartesian3());
+  A.cur = A.pts.slice(0, i + 1).concat([A.head]);
+  A.done = k >= 1;
+  const T = k * A.P.seco, st = A.st[Math.min(N, Math.round(f))], hud = $('#ldHud');
+  if (hud && performance.now() - (A.lastHud || 0) > 120) {
+    A.lastHud = performance.now();
+    const mm = (x) => String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(Math.floor(x % 60)).padStart(2, '0');
+    const ev = T >= A.P.seco ? t('as_orbit') : T >= A.P.meco ? t('as_stage2') : t('as_stage1');
+    hud.classList.remove('hidden');
+    hud.innerHTML = `<b>T+${mm(T)}</b> · ${esc(ev)}<br>${esc(t('as_alt'))} <b>${st.h.toFixed(0)} km</b> · ${esc(t('as_spd'))} <b>${st.v.toFixed(1)} km/s</b> <small>${esc(t('as_est'))}</small>`;
+  }
 }
 function playAscent(l) {
   stopAscent();
   const pad = l.pad; if (!pad || pad.latitude == null) return;
-  const lat = +pad.latitude, lon = +pad.longitude, o = guessOrbit(l, lat), az = launchBearing(lat, o.inc), N = 80, pts = [];
+  const lat = +pad.latitude, lon = +pad.longitude, o = guessOrbit(l, lat), az = launchBearing(lat, o.inc), N = 120, pts = [], st = [];
+  const P = ascProfile(l), spd = +($('#ldAscSpd')?.value || 30);
+  let prev = null;
   for (let i = 0; i <= N; i++) {
-    const s = i / N, [la, lo] = destPoint(lat, lon, az, 2600 * Math.pow(s, 1.5));
-    pts.push(C.Cartesian3.fromDegrees(lo, la, o.alt * 1000 * Math.sin((Math.PI / 2) * Math.pow(s, 0.55))));
+    const T = (i / N) * P.seco, g = ascState(T, P, o.alt), [la, lo] = destPoint(lat, lon, az, g.dr);
+    pts.push(C.Cartesian3.fromDegrees(lo, la, g.h * 1000));
+    const dt = P.seco / N, v = prev ? Math.hypot(g.dr - prev.dr, g.h - prev.h) / dt : 0;
+    st.push({ h: g.h, v }); prev = g;
   }
-  ascent = { l, pts, t0: performance.now(), dur: 14000, cur: [pts[0], pts[1]], head: pts[0], done: false, ents: [] };
+  ascent = { l, pts, st, P, t0: performance.now(), dur: (P.seco / spd) * 1000, cur: [pts[0], pts[1]], head: pts[0], done: false, ents: [] };
   const A = ascent;
   A.ents.push(viewer.entities.add({ polyline: { positions: pts, width: 2, material: new C.PolylineDashMaterialProperty({ color: C.Color.WHITE.withAlpha(0.35), dashLength: 16 }) } }));
   A.ents.push(viewer.entities.add({ polyline: { positions: new C.CallbackProperty(() => A.cur, false), width: 5, material: new C.PolylineGlowMaterialProperty({ glowPower: 0.25, color: C.Color.ORANGE }) } }));
+  const mecoIdx = Math.round((P.meco / P.seco) * N);
+  A.ents.push(viewer.entities.add({ position: pts[mecoIdx], point: { pixelSize: 7, color: C.Color.YELLOW, outlineColor: C.Color.BLACK, outlineWidth: 1 },
+    label: { text: t('as_sep'), font: '12px sans-serif', fillColor: C.Color.YELLOW, outlineColor: C.Color.BLACK, outlineWidth: 3, style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(10, -10), horizontalOrigin: C.HorizontalOrigin.LEFT } }));
   A.ents.push(viewer.entities.add({
     position: new C.CallbackProperty(() => A.head, false),
     point: { pixelSize: 11, color: C.Color.WHITE, outlineColor: C.Color.ORANGE, outlineWidth: 3 },
@@ -574,6 +615,100 @@ function playAscent(l) {
     offset: new C.HeadingPitchRange(az * D2R, -0.55, Math.max(1.8e6, sph.radius * 3.2)), duration: 1.8,
     complete: () => viewer.camera.lookAtTransform(C.Matrix4.IDENTITY), cancel: () => viewer.camera.lookAtTransform(C.Matrix4.IDENTITY),
   });
+}
+
+/* ---------------- 直播(YouTube 嵌入) ---------------- */
+function ytId(l) {
+  for (const v of l.vid_urls || []) {
+    const m = /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|live\/|embed\/))([\w-]{11})/.exec(v.url || '');
+    if (m) return m[1];
+  }
+  return null;
+}
+
+/* ---------------- 發射後的真實軌道(CelesTrak 近 30 天發射) ---------------- */
+function hav(la1, lo1, la2, lo2) {
+  const dp = (la2 - la1) * D2R, dl = (lo2 - lo1) * D2R, a = Math.sin(dp / 2) ** 2 + Math.cos(la1 * D2R) * Math.cos(la2 * D2R) * Math.sin(dl / 2) ** 2;
+  return 12742 * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+/* 步驟 1:SATCAT 近 30 天有「發射日期」,先用日期挑出當天的發射組(國際編號 YYYY-NNN)。
+ * 步驟 2:當天有多組時,把各組軌道倒推回發射時刻,選軌跡通過發射台的那組。 */
+function trackMinDist(rec, pad, netMs) {
+  let min = 1e9;
+  for (let m = -5; m <= 25; m += 0.5) {
+    const d = new Date(netMs + m * 60e3), pv = satellite.propagate(rec, d);
+    if (!pv.position) continue;
+    const g = satellite.eciToGeodetic(pv.position, satellite.gstime(d));
+    min = Math.min(min, hav(+pad.latitude, +pad.longitude, g.latitude / D2R, g.longitude / D2R));
+  }
+  return min;
+}
+/* 編號超過 99999 的新物體沒有 TLE,只有 OMM(JSON)。轉成 TLE 格式(編號用 Alpha-5:101527 → A1527)讓 satellite.js 與地圖使用。 */
+function a5(n) { if (n < 100000) return String(n).padStart(5, '0'); return 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(n / 10000) - 10] + String(n % 10000).padStart(4, '0'); }
+function tleCk(l) { let c = 0; for (const ch of l) { if (ch >= '0' && ch <= '9') c += +ch; else if (ch === '-') c++; } return l + (c % 10); }
+function expFmt(b) {
+  if (!b) return ' 00000-0';
+  let e = Math.floor(Math.log10(Math.abs(b))) + 1, m = Math.round(Math.abs(b) / Math.pow(10, e) * 1e5);
+  if (m >= 100000) { m = 10000; e++; }
+  return (b < 0 ? '-' : ' ') + String(m).padStart(5, '0') + (e < 0 ? '-' : '+') + Math.abs(e);
+}
+function ommToTle(o) {
+  const d = new Date(o.EPOCH.endsWith('Z') ? o.EPOCH : o.EPOCH + 'Z'), y0 = Date.UTC(d.getUTCFullYear(), 0, 1), doy = (d - y0) / 86400000 + 1;
+  const ep = String(d.getUTCFullYear() % 100).padStart(2, '0') + doy.toFixed(8).padStart(12, '0');
+  const num = a5(+o.NORAD_CAT_ID), id = String(o.OBJECT_ID || ''), im = /^(\d{4})-(\d{3})([A-Z]*)/.exec(id);
+  const intl = im ? (im[1].slice(2) + im[2] + im[3]).padEnd(8, ' ') : '        ';
+  const nd = +o.MEAN_MOTION_DOT || 0, ndS = (nd < 0 ? '-' : ' ') + Math.abs(nd).toFixed(8).slice(1);
+  const f4 = (v) => (+v).toFixed(4).padStart(8, ' ');
+  const l1 = tleCk(`1 ${num}U ${intl} ${ep} ${ndS} ${' 00000-0'} ${expFmt(+o.BSTAR)} 0 ${String(+o.ELEMENT_SET_NO || 0).padStart(4, ' ')}`);
+  const l2 = tleCk(`2 ${num} ${f4(o.INCLINATION)} ${f4(o.RA_OF_ASC_NODE)} ${Math.round(+o.ECCENTRICITY * 1e7).toString().padStart(7, '0')} ${f4(o.ARG_OF_PERICENTER)} ${f4(o.MEAN_ANOMALY)} ${(+o.MEAN_MOTION).toFixed(8).padStart(11, ' ')}${String(+o.REV_AT_EPOCH || 0).padStart(5, ' ')}`);
+  return [String(o.OBJECT_NAME || num).trim(), l1, l2];
+}
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, j) => setTimeout(() => j(new Error('timeout')), ms))]);
+async function findLaunchSats(pad, netMs) {
+  const sc = await withTimeout(fetchCached('sc_last30', 'https://celestrak.org/satcat/records.php?GROUP=last-30-days&FORMAT=json', true, 3 * 3600e3), 15000);
+  const day = (ms) => new Date(ms).toISOString().slice(0, 10), days = new Set([day(netMs), day(netMs - 86400e3), day(netMs + 86400e3)]);
+  const groups = new Map();
+  for (const r of sc || []) {
+    if (!days.has(r.LAUNCH_DATE) || !r.OBJECT_ID) continue;
+    const k = r.OBJECT_ID.slice(0, 8);
+    if (!groups.has(k)) groups.set(k, r.LAUNCH_DATE);
+  }
+  const cands = [];
+  for (const [k, ld] of groups) {
+    let js; try { js = await withTimeout(fetchCached('omm_i' + k, `https://celestrak.org/NORAD/elements/gp.php?INTDES=${k}&FORMAT=json`, true, 3600e3), 15000); } catch { continue; }
+    const arr = (Array.isArray(js) ? js : []).map(ommToTle);
+    if (!arr.length) continue;
+    const rec = satellite.twoline2satrec(arr[0][1], arr[0][2]); if (rec.error) continue;
+    cands.push({ key: k, ld, arr, rec, min: trackMinDist(rec, pad, netMs) });
+  }
+  if (!cands.length) return null;
+  cands.sort((x, y) => x.min - y.min);
+  const best = cands[0];
+  return cands.length === 1 || best.min < 400 ? best : null;     // 只有一組就採用;多組時要軌跡真的通過發射台才採用
+}
+async function fillLiveOrbit(l, pad, net) {
+  const box = $('#ldOrb'), alive = () => infoCtx?.kind === 'launch' && infoCtx.l === l && $('#ldOrb');
+  if (!box) return;
+  const stName = typeof l.status === 'object' ? l.status?.name : l.status;
+  if (+net > Date.now()) { box.textContent = t('lo_wait'); return; }
+  if (/fail/i.test(stName || '')) { box.textContent = t('lo_failed'); return; }
+  box.textContent = t('loading');
+  let m;
+  try { m = await findLaunchSats(pad, +net); }
+  catch (e) { if (alive()) box.textContent = t('lo_fail'); return; }
+  if (!alive()) return;
+  if (!m) { box.textContent = t('lo_none'); return; }
+  const rec = m.rec, per = (2 * Math.PI) / rec.no, a = Math.cbrt(398600.4418 * Math.pow(per * 60 / (2 * Math.PI), 2));
+  const perig = a * (1 - rec.ecco) - 6378.137, apog = a * (1 + rec.ecco) - 6378.137;
+  box.innerHTML = `<div>${esc(t('lo_found', { n: m.arr.length, id: m.key }))}</div>
+    <dl><dt>${esc(t('lo_inc'))}</dt><dd>${(rec.inclo / D2R).toFixed(1)}°</dd><dt>${esc(t('lo_alt'))}</dt><dd>${perig.toFixed(0)} × ${apog.toFixed(0)} km</dd><dt>${esc(t('lo_per'))}</dt><dd>${per.toFixed(1)} min</dd></dl>
+    <button class="btn" id="ldOrbShow">${esc(t('lo_show'))}</button><div class="muted small">${esc(t('lo_note'))}</div>`;
+  $('#ldOrbShow').onclick = () => {
+    const text = m.arr.map((r) => r.join('\n')).join('\n');
+    addSats('custom', text); applyVisibility();
+    const raw = m.arr[0][1].substring(2, 7).trim(), first = satMap.get(isNaN(+raw) ? raw : String(+raw));
+    if (first) { stopAscent(); select(first); }
+  };
 }
 
 /* ---------------- C7:太空中的人 ---------------- */
@@ -611,3 +746,20 @@ function phaseCLangChanged() {
   initStatsUI();
   if (infoCtx?.kind === 'launch') showLaunchPanel(infoCtx.l, true);
 }
+
+Object.assign(I18N.zh, {
+  lw_title: '直播', lw_play: '在此觀看直播(YouTube)', lw_note: '直播由發射服務商提供,可能因版權或地區無法播放;完整連結在下方。',
+  lo_title: '入軌後的真實位置', lo_wait: '發射後數小時內,CelesTrak 會公布新衛星的軌道,屆時這裡會自動出現真實位置。', lo_failed: '這次發射沒有成功入軌,沒有軌道資料。',
+  lo_fail: '暫時抓不到 CelesTrak 的軌道資料(同一份資料 2 小時內只能下載一次),稍後再試。', lo_none: 'CelesTrak 尚未公布這次發射的軌道(通常要等發射後數小時)。',
+  lo_found: '找到 {n} 個物體(國際編號 {id})', lo_inc: '軌道傾角', lo_alt: '近地點 × 遠地點', lo_per: '週期', lo_show: '在地圖上顯示並追蹤',
+  lo_note: '比對方式:用 CelesTrak 的發射日期找出當天的發射組;當天有多組時,把軌道倒推回發射時刻,選軌跡通過發射台的那組。軌道為 CelesTrak 的最新公布值。',
+  as_stage1: '一級燃燒', as_stage2: '二級燃燒', as_orbit: '入軌', as_alt: '高度', as_spd: '速度', as_est: '(估算)', as_sep: '一二級分離',
+});
+Object.assign(I18N.en, {
+  lw_title: 'Webcast', lw_play: 'Watch the webcast here (YouTube)', lw_note: 'Provided by the launch provider; may be blocked by copyright or region. Full links are below.',
+  lo_title: 'Real orbit after launch', lo_wait: 'Within hours after launch CelesTrak publishes the new orbit; the real position will appear here.', lo_failed: 'This launch did not reach orbit, so there is no orbit data.',
+  lo_fail: 'Could not fetch CelesTrak data right now (the same file can be downloaded once every 2 hours). Try again later.', lo_none: 'CelesTrak has not published this launch yet (usually a few hours after launch).',
+  lo_found: 'Found {n} object(s) (designator {id})', lo_inc: 'Inclination', lo_alt: 'Perigee × apogee', lo_per: 'Period', lo_show: 'Show on map and follow',
+  lo_note: 'Matching: CelesTrak launch date picks the launch group of that day; if several, orbits are propagated back to launch time and the one whose track passes the pad is chosen. Orbit = latest CelesTrak values.',
+  as_stage1: 'First stage burn', as_stage2: 'Second stage burn', as_orbit: 'Orbit insertion', as_alt: 'Altitude', as_spd: 'Speed', as_est: '(estimated)', as_sep: 'Stage separation',
+});
