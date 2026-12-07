@@ -415,7 +415,16 @@ function startCountdown(l) {
     if (d > 0) {
       const sec = Math.floor(d / 1000), dd = Math.floor(sec / 86400), hh = Math.floor((sec % 86400) / 3600), mm = Math.floor((sec % 3600) / 60), ss = sec % 60;
       el.innerHTML = `<small>${esc(t('ld_cd'))}</small> T-${dd > 0 ? dd + t('d') + ' ' : ''}${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
-    } else el.textContent = t('ld_launched', { t: durText(-d) });
+    } else {
+      el.textContent = t('ld_launched', { t: durText(-d) });
+      // 倒數結束 → 自動播放示意動畫(1 倍速,和真實時間同步);發射後飛行時間內才打開面板也會從對應的 T+ 開始
+      const pad = l.pad;
+      if (ascent && ascent.l !== l) stopAscent();
+      if (!l._autoAsc && !ascent && pad && pad.latitude != null && -d < ascProfile(l).seco * 1000 && !/fail/i.test((typeof l.status === 'object' ? l.status?.name : l.status) || '')) {
+        l._autoAsc = true;
+        playAscent(l, { speed: 1, offset: -d / 1000 });
+      }
+    }
   };
   tick(); cdTimer = setInterval(tick, 1000);
 }
@@ -584,11 +593,12 @@ function ascentTick() {
     hud.innerHTML = `<b>T+${mm(T)}</b> · ${esc(ev)}<br>${esc(t('as_alt'))} <b>${st.h.toFixed(0)} km</b> · ${esc(t('as_spd'))} <b>${st.v.toFixed(1)} km/s</b> <small>${esc(t('as_est'))}</small>`;
   }
 }
-function playAscent(l) {
+function playAscent(l, opt = {}) {
   stopAscent();
   const pad = l.pad; if (!pad || pad.latitude == null) return;
   const lat = +pad.latitude, lon = +pad.longitude, o = guessOrbit(l, lat), az = launchBearing(lat, o.inc), N = 120, pts = [], st = [];
-  const P = ascProfile(l), spd = +($('#ldAscSpd')?.value || 30);
+  const P = ascProfile(l), spd = opt.speed || +($('#ldAscSpd')?.value || 30);
+  if (opt.speed && $('#ldAscSpd')) $('#ldAscSpd').value = String(opt.speed);
   let prev = null;
   for (let i = 0; i <= N; i++) {
     const T = (i / N) * P.seco, g = ascState(T, P, o.alt), [la, lo] = destPoint(lat, lon, az, g.dr);
@@ -596,7 +606,7 @@ function playAscent(l) {
     const dt = P.seco / N, v = prev ? Math.hypot(g.dr - prev.dr, g.h - prev.h) / dt : 0;
     st.push({ h: g.h, v }); prev = g;
   }
-  ascent = { l, pts, st, P, t0: performance.now(), dur: (P.seco / spd) * 1000, cur: [pts[0], pts[1]], head: pts[0], done: false, ents: [] };
+  ascent = { l, pts, st, P, t0: performance.now() - ((opt.offset || 0) * 1000) / spd, dur: (P.seco / spd) * 1000, cur: [pts[0], pts[1]], head: pts[0], done: false, ents: [] };
   const A = ascent;
   A.ents.push(viewer.entities.add({ polyline: { positions: pts, width: 2, material: new C.PolylineDashMaterialProperty({ color: C.Color.WHITE.withAlpha(0.35), dashLength: 16 }) } }));
   A.ents.push(viewer.entities.add({ polyline: { positions: new C.CallbackProperty(() => A.cur, false), width: 5, material: new C.PolylineGlowMaterialProperty({ glowPower: 0.25, color: C.Color.ORANGE }) } }));
