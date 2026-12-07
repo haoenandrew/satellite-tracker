@@ -187,7 +187,7 @@ async function init() {
   applyVisibility();
 
   if (H.sat) {
-    let s = satMap.get(String(+H.sat));
+    let s = satMap.get(satKey(H.sat));
     if (!s) { try { s = await loadSingle(H.sat); } catch (e) { console.warn(e); } }
     if (s && s.vis) {
       select(s, { noFollow: true });
@@ -370,7 +370,17 @@ async function toggleLayer(k, on) {
 }
 
 // 依 NORAD 編號載入單顆衛星(搜尋或分享連結用)
+const satKey = (id) => (isNaN(+id) ? String(id).toUpperCase() : String(+id));   // 新編號(>99999)用 Alpha-5,例如 A1527 = 101527
+const a5num = (k) => 'ABCDEFGHJKLMNPQRSTUVWXYZ'.indexOf(k[0]) * 10000 + 100000 + +k.slice(1);
 async function loadSingle(id) {
+  if (isNaN(+id)) {                                             // 沒有 TLE,改用 OMM(JSON)轉成 TLE
+    const key = satKey(id), n = a5num(key);
+    const js = await fetchCached('omm_c' + n, `https://celestrak.org/NORAD/elements/gp.php?CATNR=${n}&FORMAT=json`, true, 3600e3);
+    if (!Array.isArray(js) || !js.length) throw new Error('not found');
+    addSats('custom', js.map((o) => ommToTle(o).join('\n')).join('\n'));
+    applyVisibility();
+    return satMap.get(key);
+  }
   id = String(+id);
   const tx = await fetchCached('tle_c' + id, `https://celestrak.org/NORAD/elements/gp.php?CATNR=${id}&FORMAT=tle`, false, 3600e3);
   addSats('custom', tx);
