@@ -112,6 +112,7 @@ function bodyOpen(body) {
   v.imageryLayers.addImageryProvider(new C.UrlTemplateImageryProvider({
     url: D.trek + '/{z}/{y}/{x}.jpg', tilingScheme: new C.GeographicTilingScheme({ ellipsoid: ell }), maximumLevel: D.maxLevel, credit: D.credit,
   }));
+  perfHiDpi(v);
   const sc = v.scene;
   v.scene.renderError.addEventListener((_, err) => { console.error(err); bvFail(); });
   sc.globe.showGroundAtmosphere = false; sc.globe.enableLighting = false; sc.fog.enabled = false;

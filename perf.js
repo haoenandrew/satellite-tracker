@@ -27,3 +27,12 @@ function perfInit() {
   viewer.camera.moveEnd.addEventListener(() => { PERF.moving = false; PERF.lastInput = performance.now(); });
   setInterval(perfTick, 250);
 }
+
+/* 畫質:Cesium 預設用 CSS 像素算圖再放大(螢幕縮放 125%~200% 時文字與圓點會糊),改成用實際像素,上限 2 倍(手機 1.5 倍,省記憶體) */
+function perfHiDpi(v) {
+  if (!v) return;
+  const dpr = window.devicePixelRatio || 1, cap = innerWidth < 760 ? 1.5 : 2;
+  if (dpr <= 1) return;
+  v.useBrowserRecommendedResolution = false;
+  v.resolutionScale = Math.min(dpr, cap) / dpr;
+}

@@ -112,6 +112,7 @@ async function init() {
     sceneModePicker: false, navigationHelpButton: false, animation: false, timeline: false,
     fullscreenButton: false, infoBox: false, selectionIndicator: false,
   });
+  perfHiDpi(viewer);
   const scene = viewer.scene;
   scene.globe.enableLighting = true;
   scene.globe.vertexShadowDarkness = 0.55; // 提高夜側亮度,讓大陸輪廓在夜側仍隱約可見
