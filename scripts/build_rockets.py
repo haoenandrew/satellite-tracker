@@ -160,7 +160,7 @@ A(R('vega-c', 'Vega-C', '織女星 C', 'EU', 'ESA / Avio', 'active', 2022, None,
     [('P120C 第一節', 13.5, 3.4, '固體', '固體'), ('Zefiro 40', 8.4, 2.3, '固體', '固體'), ('Zefiro 9', 4.2, 1.9, '固體', '固體'), ('AVUM+', 1.7, 1.9, '液體', '常溫推進劑')], 'fairing', 7.0, colors=(W, '#1f4fa3', W)))
 A(R('ariane-6', 'Ariane 6 (A64)', '阿麗安 6', 'EU', 'ESA / ArianeGroup', 'active', 2024, None, 63, 5.4, 860, None, 21650, 'Ariane 6',
     '歐洲新一代主力火箭,可點燃兩次的第二節支援多衛星任務。', 'Europe\'s new workhorse with a restartable upper stage for multi-satellite missions.',
-    [('第一節', 33.0, 5.4, 'Vulcain 2.1 × 1', '液氫 / 液氧'), ('第二節', 11.0, 5.4, 'Vinci × 1', '液氫 / 液氧')], 'fairing', 19.0, boosters=dict(n=4, h=12.0, d=3.4, engines='P120C 固體', nose=1.5), colors=(W, '#1f4fa3', W), approx=('mass',)))
+    [('第一節', 33.0, 5.4, 'Vulcain 2.1 × 1', '液氫 / 液氧'), ('第二節', 11.0, 5.4, 'Vinci × 1', '液氫 / 液氧')], 'fairing', 19.0, boosters=dict(n=4, h=22.0, d=3.4, engines='P120C 固體', nose=1.5), colors=(W, '#1f4fa3', W), approx=('mass',)))
 # ───────────── 中國 ─────────────
 A(R('cz-1', 'Long March 1', '長征一號', 'CN', 'CALT', 'retired', 1970, 1971, 29.5, 2.25, 81.6, None, 300, 'Long March 1',
     '1970 年把東方紅一號送上軌道,中國成為世界第五個自力發射衛星的國家。', 'Launched Dongfanghong-1 in 1970, making China the fifth nation to orbit its own satellite.',
