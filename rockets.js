@@ -52,7 +52,7 @@ function rkEntryButtons() {
   const pane = document.querySelector('.pane[data-pane="launch"]');
   if (pane && !$('#rkCard')) {
     const c = document.createElement('button'); c.id = 'rkCard'; c.className = 'rk-card';
-    c.innerHTML = `<span class="rk-card-i">🚀</span><span><b>${rkEsc(RK_L('各國火箭圖鑑', 'Rocket encyclopedia'))}</b><small>${rkEsc(RK_L('70 款火箭同比例比大小,含台灣篇', '70 rockets to scale, incl. a Taiwan chapter'))}</small></span><span class="rk-go">›</span>`;
+    c.innerHTML = `<span class="rk-card-i">${ic('rocket')}</span><span><b>${rkEsc(RK_L('各國火箭圖鑑', 'Rocket encyclopedia'))}</b><small>${rkEsc(RK_L('70 款火箭同比例比大小,含台灣篇', '70 rockets to scale, incl. a Taiwan chapter'))}</small></span><span class="rk-go">›</span>`;
     c.onclick = () => rocketsOpen(); pane.insertBefore(c, pane.firstChild);
   }
 }
@@ -78,7 +78,7 @@ function rkFilters() {
   <select id="rkC" aria-label="country">${opts(RK_CTRY, 'country', RK_L('全部國家', 'All countries'))}</select>
   <select id="rkE" aria-label="era">${opts(RK_ERA, 'era', RK_L('全部年代', 'All eras'))}</select>
   <select id="rkS" aria-label="status">${opts(RK_ST, 'status', RK_L('全部狀態', 'All statuses'))}</select>
-  <button id="rkTw" class="rk-chip ${RK.f.tw ? 'on' : ''}">🇹🇼 ${rkEsc(RK_L('台灣篇', 'Taiwan'))}</button>`;
+  <button id="rkTw" class="rk-chip ${RK.f.tw ? 'on' : ''}">${rkEsc(RK_L('台灣篇', 'Taiwan'))}</button>`;
 }
 function rkStage() {
   const list = rkVisible(); if (!list.length) return `<div class="rk-empty">${rkEsc(RK_L('沒有符合的火箭', 'No rockets match'))}</div>`;
@@ -106,24 +106,34 @@ function rkDetail() {
   const tw = r.country === 'TW' ? `<div class="rk-tw">🇹🇼 ${rkEsc(RK_L('台灣自製火箭', 'Made in Taiwan'))}</div>` : r.tw && r.tw.length ? `<div class="rk-tw">🇹🇼 ${rkEsc(RK_L('發射過台灣衛星:', 'Launched Taiwan satellites: '))}${rkEsc(r.tw.join('、'))}</div>` : '';
   const ph = r.photo ? `<figure class="rk-photo"><img src="${rkEsc(r.photo.url)}" alt="${rkEsc(rkName(r))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()"><figcaption>${rkEsc(RK_L('真實照片', 'Photo'))}:${rkEsc(r.photo.credit)}${r.photo.page ? ` · <a href="${rkEsc(r.photo.page)}" target="_blank" rel="noopener">Wikimedia</a>` : ''}</figcaption></figure>` : `<div class="rk-nophoto">${rkEsc(RK_L('這款暫無可用授權照片,以示意圖呈現', 'No freely licensed photo available — schematic shown'))}</div>`;
   const spec = (k, v) => `<div><dt>${rkEsc(k)}</dt><dd>${v}</dd></div>`;
-  return `<div class="rk-d">
+  return `<div class="rk-d">${ph}
     <div class="rk-dh"><div><h2>${rkEsc(rkName(r))}</h2><div class="rk-sub">${ct[0]} ${rkEsc(RK_L(ct[1], ct[2]))} · ${rkEsc(r.agency)} · ${rkEsc(RK_L(RK_ST[r.status][0], RK_ST[r.status][1]))}</div></div><button class="rk-xs" id="rkBack" aria-label="close">✕</button></div>
-    <p class="rk-intro">${rkEsc(rkTxt(r))}</p>${tw}${ph}
+    <p class="rk-intro">${rkEsc(rkTxt(r))}</p>${tw}
     <div class="rk-ana"><div class="rk-fig2">${o.svg}</div><div class="rk-sts"><div class="rk-h3">${rkEsc(RK_L('分節構造(點選高亮)', 'Stages (tap to highlight)'))}</div>${stRows}</div></div>
     <dl class="rk-spec">${spec(RK_L('全高', 'Height'), rkFmt(r.h, 'm', ap('h')))}${spec(RK_L('最大直徑', 'Diameter'), rkFmt(r.d, 'm', ap('d')))}${spec(RK_L('起飛重量', 'Liftoff mass'), rkFmt(r.mass, RK_L('噸', 't'), ap('mass')))}${spec(RK_L('起飛推力', 'Thrust'), rkFmt(r.thrust, 'kN', ap('thrust')))}${spec(RK_L('低軌酬載', 'LEO payload'), rkFmt(r.leo, 'kg', ap('leo')))}${spec(RK_L('首飛', 'First flight'), r.first + (r.last ? ' – ' + r.last : ''))}${spec(RK_L('重複使用', 'Reusable'), r.reusable ? RK_L('是', 'Yes') : RK_L('否', 'No'))}${spec(RK_L('載人', 'Crewed'), r.crewed ? RK_L('可載人', 'Yes') : RK_L('否', 'No'))}</dl>
     <div class="rk-h3">${rkEsc(RK_L('白話比一比', 'In everyday terms'))}</div><ul class="rk-ul">${rkAnalogy(r).map((x) => `<li>${rkEsc(x)}</li>`).join('')}</ul>
-    <div class="rk-act"><button class="btn" id="rkPost">🖼 ${rkEsc(RK_L('存成明信片', 'Save postcard'))}</button><button class="btn" id="rkShare">🔗 ${rkEsc(RK_L('複製連結', 'Copy link'))}</button></div>
+    <div class="rk-act"><button class="btn" id="rkPost">${ic('camera')} ${rkEsc(RK_L('存成明信片', 'Save postcard'))}</button><button class="btn" id="rkShare">${ic('link')} ${rkEsc(RK_L('複製連結', 'Copy link'))}</button></div>
     <p class="rk-note">${rkEsc(RK_L('尺寸、推力、酬載依公開資料整理,取代表構型;標 ≈ 的為約略值,形狀為示意圖。', 'Figures are rounded from public sources for a representative configuration; ≈ = approximate; shapes are schematic.'))}</p></div>`;
 }
 function rkRender() {
   if (!RK.root) return;
   const keepS = $('#rkScroll')?.scrollLeft || 0, keepD = RK.root.querySelector('.rk-side')?.scrollTop || 0;
-  RK.root.innerHTML = `<div class="rk-top"><h1>🚀 ${rkEsc(RK_L('各國火箭圖鑑', 'Rocket encyclopedia'))}</h1><div class="rk-filters">${rkFilters()}</div><div class="rk-zoom"><button id="rkZm" aria-label="zoom out">−</button><span>${RK.zoom}×</span><button id="rkZp" aria-label="zoom in">+</button></div><button class="rk-x" aria-label="close">✕ ${rkEsc(RK_L('關閉', 'Close'))}</button></div>
+  RK.root.innerHTML = `<div class="rk-top"><h1>${ic('rocket')}${rkEsc(RK_L('各國火箭圖鑑', 'Rocket encyclopedia'))}</h1><div class="rk-filters">${rkFilters()}</div><div class="rk-zoom"><button id="rkZm" aria-label="zoom out">−</button><span>${RK.zoom}×</span><button id="rkZp" aria-label="zoom in">+</button></div><button class="rk-x" aria-label="close">✕ ${rkEsc(RK_L('關閉', 'Close'))}</button></div>
     <div class="rk-main ${RK.sel ? 'has-sel' : ''}"><div class="rk-stage">${rkStage()}<div class="rk-foot">${rkEsc(RK_L('所有火箭使用同一比例尺;橫向捲動瀏覽,依高度由矮到高排列。', 'All rockets share one scale; scroll sideways — sorted short to tall.'))}</div></div><aside class="rk-side">${rkDetail()}</aside></div>`;
   const sc = $('#rkScroll'); if (sc) sc.scrollLeft = keepS; const sd = RK.root.querySelector('.rk-side'); if (sd) sd.scrollTop = keepD;
   rkBind();
 }
+function rkDragScroll(sc) {
+  if (!sc) return; let down = null, moved = false;
+  sc.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && !e.shiftKey) { sc.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  sc.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') return; down = { x: e.clientX, l: sc.scrollLeft, id: e.pointerId }; moved = false; });
+  sc.addEventListener('pointermove', (e) => { if (!down) return; const dx = e.clientX - down.x; if (!moved && Math.abs(dx) > 4) { moved = true; sc.classList.add('drag'); try { sc.setPointerCapture(down.id); } catch (er) { /* ignore */ } } if (moved) sc.scrollLeft = down.l - dx; });
+  const end = () => { down = null; sc.classList.remove('drag'); };
+  sc.addEventListener('pointerup', end); sc.addEventListener('pointercancel', end);
+  sc.addEventListener('click', (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+}
 function rkBind() {
+  rkDragScroll($('#rkScroll'));
   const R = RK.root, $$ = (s) => R.querySelector(s);
   R.querySelector('.rk-x').onclick = rocketsClose;
   const re = () => { rkRender(); };

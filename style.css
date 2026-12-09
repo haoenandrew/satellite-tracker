@@ -322,7 +322,7 @@ summary{font-weight:600}
 .dt td:last-child{text-align:right;color:var(--mute)}
 .dt tr[data-l]{cursor:pointer}.dt tr[data-l]:hover{background:var(--ov1)}
 
-.quick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0 2px}
+.quick{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0 2px}
 .qbtn{display:flex;align-items:center;justify-content:center;gap:5px;background:var(--surface2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:6px 2px;font:inherit;font-size:12px;cursor:pointer;transition:background .15s,border-color .15s;white-space:nowrap}
 .qbtn i{font-style:normal;font-size:13px}
 .qbtn:hover{background:var(--surface3);border-color:var(--line2)}

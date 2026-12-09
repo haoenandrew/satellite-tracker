@@ -89,7 +89,7 @@ function uxInit() {
   };
   $('#uxHelp').onclick = () => uxOnboard(true);
   $('#uxCollapse').onclick = () => uxSetLeft(false);
-  $('#uxOpenLeft').onclick = () => uxSetLeft(true);
+  $('#uxOpenLeft').onclick = () => { if (document.body.classList.contains('immersive')) uxSetImmersive(false); uxSetLeft(true); };
   $('#uxImm').onclick = () => uxSetImmersive(!document.body.classList.contains('immersive'));
   $('#uxHome').onclick = () => $('#homeBtn').click();
   $('#uxMe').onclick = () => {
@@ -230,4 +230,17 @@ function uxGroupView() {
     const res = JSON.stringify({ act, sats: active.length, earthFps: +(n / T).toFixed(1), solarFps: act.startsWith('solar') ? +(sn / T).toFixed(1) : null, bodyFps: act === 'body' ? +(bn / T).toFixed(1) : null, cpuMsPerSec: Math.round(busy / T), updateMsPerSec: Math.round(updMs / T) });
     document.body.setAttribute('data-perf', res); document.title = 'PERF ' + res;
   })();
+})();
+
+/* 手機:雙指縮放不要讓瀏覽器自己放大頁面(放開會彈回初始),也不要讓雙指誤觸按鈕 */
+(function pinchGuard() {
+  let multiAt = 0;
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((n) => document.addEventListener(n, (e) => e.preventDefault(), { passive: false }));
+  document.addEventListener('touchstart', (e) => { if (e.touches.length > 1) multiAt = performance.now(); }, { passive: true, capture: true });
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches.length > 1) { multiAt = performance.now(); if (!e.target.closest || !e.target.closest('.rk-page,#left,#info,.sol-info,.sol-list,#dash,.pp-card')) e.preventDefault(); }
+  }, { passive: false, capture: true });
+  document.addEventListener('click', (e) => {
+    if (performance.now() - multiAt < 700 && e.target.closest && e.target.closest('.ux-tools,.ux-fab,.ux-tltoggle,#timebar,.qbtn,.sol-bar')) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
 })();

@@ -24,7 +24,7 @@ body.left-closed .ux-fab{display:flex}
 .ux-tool{width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--mute);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .ux-tool:hover,.ux-tool.on{background:var(--ov2);color:var(--fg)}
 .ux-tool .ic{width:17px;height:17px}
-body.immersive #left,body.immersive #info,body.immersive #timebar,body.immersive .ux-fab,body.immersive #status,body.immersive .ux-tltoggle{display:none!important}
+body.immersive #left,body.immersive #info,body.immersive #timebar,body.immersive #status,body.immersive .ux-tltoggle{display:none!important}
 body.immersive .ux-tools{bottom:12px}
 .ux-tltoggle{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:6;width:28px;height:16px;border:0;border-radius:8px 8px 0 0;background:var(--pbg);color:var(--mute);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .ux-tltoggle .ic{width:14px;height:14px}
@@ -272,3 +272,6 @@ body.look-view .ux-fab,body.look-view .ux-unfollow{display:none!important}
 #solComet{width:100%}
 .sol-lab.com-lab{color:#8fe9ff}
 .ic-c{display:inline-block;width:16px;text-align:center;color:#6ef5c8}
+
+body.immersive .ux-fab{display:flex!important}
+body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:#ffd54f}

@@ -304,6 +304,27 @@ def photo(title, lang):
         return {'error': str(e)}
 
 
+def commons_search(r):
+    qs = [r['name'].split('(')[0].strip() + ' rocket', r['name'].split('(')[0].strip() + ' launch']
+    toks_src = re.sub(r'[^a-z0-9]+', ' ', r['name'].split('(')[0].lower()).split()
+    for q in qs:
+        try:
+            u = 'https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode(dict(action='query', list='search', srnamespace='6', srsearch=q, srlimit='15', format='json', formatversion='2'))
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=40) as rr:
+                hits = json.loads(rr.read().decode('utf-8'))['query']['search']
+            for h in hits:
+                fn = h['title'].split(':', 1)[1]
+                words = ' ' + re.sub(r'[^a-z0-9]+', ' ', fn.lower()) + ' '
+                if not re.search(r'\.jpe?g$', fn, re.I) or BAD.search(fn) or any((' ' + t + ' ') not in words for t in toks_src[:3]):
+                    continue
+                res = lic_ok(fn)
+                if res.get('url'):
+                    return res
+        except Exception:
+            pass
+    return None
+
+
 def main():
     photos = '--no-photos' not in sys.argv
     out = []
@@ -318,6 +339,8 @@ def main():
         r['era'] = next(e for a, b, e in ERAS if a <= r['first'] <= b)
         if photos:
             ph = photo(r['wiki'], r['lang'])
+            if not (ph and ph.get('url')):
+                ph = commons_search(r)
             if ph and ph.get('url'):
                 r['photo'] = ph
                 print('照片 OK', r['id'], ph['credit'][:50])
