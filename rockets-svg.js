@@ -16,7 +16,7 @@ const RK_SKIN = {
   'titan-ii-glv': { scheme: 'titan', bands: [0.31, 0.34, 0.73], nose: 'capsule' },
   'saturn-ib': { scheme: 'apollo', bands: [0.32, 0.36, 0.70, 0.74], nose: 'apollo' },
   'saturn-v': { scheme: 'apollo', bands: [0.39, 0.42, 0.67, 0.70], nose: 'apollo' },
-  'space-shuttle': { scheme: 'shuttle', bands: [0.80], nose: 'shuttle' },
+  'space-shuttle': { scheme: 'shuttle', bands: [], nose: 'shuttle' },
   'delta-ii': { scheme: 'delta', bands: [0.17, 0.20, 0.75], nose: 'fairing' },
   'atlas-v': { scheme: 'atlasv', bands: [0.36, 0.39], nose: 'fairing' },
   'delta-iv-heavy': { scheme: 'deltaiv', bands: [0.34, 0.38], nose: 'fairing' },
@@ -82,6 +82,20 @@ const RK_SKIN = {
   'tw-http3a': { scheme: 'taiwan', bands: [0.62, 0.66], nose: 'cone' },
 };
 
+// 各級與助推器獨立塗裝;僅加入公開照片/構型圖能明確辨認的配色。
+for (const [rocketId, paint] of Object.entries({
+  'space-shuttle': { stageColors: ['#d9772d'], boosterColor: '#e9edf0' },
+  sls: { stageColors: ['#d9772d', '#edf0f2'], boosterColor: '#e9edf0' },
+  'falcon-heavy': { stageColors: ['#eef0f2', '#eef0f2'], boosterColor: '#eef0f2' },
+  'falcon-9': { stageColors: ['#eef0f2', '#eef0f2'] },
+  'delta-iv-heavy': { stageColors: ['#e7782f', '#edf0f2'], boosterColor: '#e7782f' },
+  'ariane-5': { stageColors: ['#edf0f2', '#edf0f2'], boosterColor: '#edf0f2' },
+  'ariane-6': { stageColors: ['#edf0f2', '#edf0f2'], boosterColor: '#edf0f2' },
+  'cz-5': { stageColors: ['#edf0f2', '#edf0f2'], boosterColor: '#edf0f2' },
+  'h3': { stageColors: ['#edf0f2', '#edf0f2'], boosterColor: '#edf0f2' },
+  starship: { stageColors: ['#aeb5bc', '#9da5ac'], stageHeights: [72, 37] },
+})) Object.assign(RK_SKIN[rocketId], paint);
+
 const RK_PAL = {
   juno: ['#c8d0d9', '#16191e', '#b5342c'], redstone: ['#e9edf2', '#20242b', '#11151a'], atlas: ['#c9ced4', '#171b20', '#a52c2d'],
   titan: ['#f0f2f5', '#171b20', '#244a80'], apollo: ['#f5f6f7', '#15191e', '#d7dce3'], shuttle: ['#ed7e2c', '#eeeeec', '#191d22'],
@@ -108,11 +122,15 @@ function rocketSvg(r, s, opt = {}) {
   const hi = opt.hi == null ? -1 : opt.hi, stages = r.stages || [], nb = stages.length;
   const skin = RK_SKIN[r.id] || { scheme: 'longmarch', bands: [], nose: r.nose || 'fairing' };
   const palette = RK_PAL[skin.scheme] || [r.colors?.[0] || '#e8edf4', r.colors?.[1] || '#20242a', r.colors?.[2] || '#c0392b'];
-  const [bodyColor, ink, accent] = palette, booster = r.boosters, mainD = Math.max(r.d || 0, ...stages.map((x) => x.d || 0), 0.4);
+  const [bodyColor, ink, accent] = palette, booster = r.boosters;
+  // r.d 有些資料記的是整枚火箭含側掛助推器的總寬(例如 Falcon Heavy),主芯級直徑需獨立取級段值。
+  const mainD = stages[0]?.d || r.d || 0.4;
   const totalH = Math.max(r.h || stages.reduce((a, x) => a + x.h, 0), 1), noseH = Math.max(0, Math.min(r.nose_h || totalH * 0.1, totalH * 0.28));
-  const stageTotal = stages.reduce((a, x) => a + (x.h || 0), 0) || totalH - noseH, bodyH = totalH - noseH;
-  const stageHeights = stages.map((st) => (st.h || 0) * bodyH / stageTotal), drawnBoosters = booster ? 2 : 0;
-  const span = Math.max(mainD, booster ? mainD + booster.d * 2 + mainD * 0.3 : mainD, r.id === 'space-shuttle' ? mainD * 1.9 : 0);
+  const stageValues = skin.stageHeights || stages.map((st) => st.h || 0);
+  const stageTotal = stageValues.reduce((a, h) => a + h, 0) || totalH - noseH, bodyH = totalH - noseH;
+  const stageHeights = stageValues.map((h) => h * bodyH / stageTotal);
+  const boosterSpan = booster ? mainD + (booster.d || mainD * .3) * 2 : mainD;
+  const span = Math.max(r.d || 0, mainD, boosterSpan, r.id === 'space-shuttle' ? 23.8 : 0, r.id === 'starship' ? 17 : 0);
   const pad = Math.max(0.5, 0.35 / s), W = Math.max(span * s + pad * 2, 12), H = totalH * s + pad * 2, cx = W / 2, base = H - pad;
   const X = (m) => cx + m * s, Y = (m) => base - m * s, opacity = (i) => (hi < 0 || hi === i ? 1 : 0.24);
   const uid = 'rk' + String(r.id).replace(/[^a-z0-9]/gi, '') + (opt.uid || ''), defs = [], shapes = [];
@@ -127,16 +145,23 @@ function rocketSvg(r, s, opt = {}) {
   const addCylinder = (id, color) => grad(id, color);
 
   // 側邊助推器:輪廓、鼻錐、尾裙與噴嘴分開繪製,視圖呈現左右兩枚可見助推器。
-  if (booster && skin.scheme !== 'r7') {
-    const bh = Math.min(booster.h || totalH*.35, totalH*.88), bd = booster.d || mainD*.3, spacing = mainD*.52 + bd*.48;
-    for (const sign of [-1,1]) {
-      const x=X(sign*spacing), top=Y(bodyH-bh), bot=Y(0), color=skin.scheme==='shuttle'?'#eeeeeb':bodyColor, id=uid+'b'+sign;
-      addCylinder(id,color); shell(x,top,bot,bd*.88,bd,color,opacity(nb));
-      const nose=(booster.nose||bh*.08)*s;
-      path(`M${(x-bd*.44*s).toFixed(2)} ${(top+1).toFixed(2)}Q${(x-bd*.4*s).toFixed(2)} ${(top-nose*.8).toFixed(2)} ${x.toFixed(2)} ${(top-nose).toFixed(2)}Q${(x+bd*.4*s).toFixed(2)} ${(top-nose*.8).toFixed(2)} ${(x+bd*.44*s).toFixed(2)} ${top.toFixed(2)}Z`,RKS.shade(color,.08),`opacity="${opacity(nb)}" stroke="${RKS.shade(ink,.22)}" stroke-width="${Math.max(.2,s*.02).toFixed(2)}"`);
-      const yBand=Y(bh*.18); rect(x-bd*s*.46,yBand,bd*s*.92,Math.max(1,s*.22),skin.scheme==='shuttle'?'#f0f0eb':ink,`opacity="${opacity(nb)}"`);
-      for(let j=0;j<3;j++){const yy=bot-s*(1.4+j*.55);path(`M${(x-bd*s*.28).toFixed(2)} ${yy.toFixed(2)}L${(x-bd*s*.17).toFixed(2)} ${(yy+s*1.35).toFixed(2)}L${(x+bd*s*.17).toFixed(2)} ${(yy+s*1.35).toFixed(2)}L${(x+bd*s*.28).toFixed(2)} ${yy.toFixed(2)}Z`,ink,`opacity="${opacity(nb)}"`);}
-      if (hi===nb) rect(x-bd*s*.55,top-nose,bd*s*1.1,bh*s+nose+3,'none',`stroke="#ffd54f" stroke-width="1.5" rx="2"`);
+  if (booster && skin.scheme !== 'shuttle') {
+    const fullH=Math.min(booster.h||totalH*.35,totalH), bd=booster.d||mainD*.3, noseM=Math.min(booster.nose||fullH*.08,fullH*.18), tubeH=Math.max(.1,fullH-noseM),
+      color=skin.boosterColor||bodyColor, id=uid+'b', n=Math.max(1,Math.round(booster.n||2)), radial=mainD/2+bd/2;
+    addCylinder(id,color);
+    // 以環形座標投影每一枚助推器;主芯級稍後繪製,會自然遮住投影到機身後方的筒體。
+    const positions=Array.from({length:n},(_,i)=>radial*Math.cos(2*Math.PI*i/n)).sort((a,b)=>Math.abs(a)-Math.abs(b));
+    for(const xM of positions){
+      const x=X(xM), top=Y(fullH), bodyTop=Y(tubeH), bot=Y(0), half=bd*s/2, o=opacity(nb);
+      shell(x,bodyTop,bot,bd*.94,bd,color,o);
+      path(`M${(x-half*.94).toFixed(2)} ${bodyTop.toFixed(2)}Q${(x-half*.84).toFixed(2)} ${(top+noseM*s*.42).toFixed(2)} ${x.toFixed(2)} ${top.toFixed(2)}Q${(x+half*.84).toFixed(2)} ${(top+noseM*s*.42).toFixed(2)} ${(x+half*.94).toFixed(2)} ${bodyTop.toFixed(2)}Z`,RKS.shade(color,.05),`opacity="${o}" stroke="${RKS.shade(ink,.22)}" stroke-width="${Math.max(.2,s*.02).toFixed(2)}"`);
+      if(skin.boosterBand){const bandY=Y(tubeH*.21);rect(x-half*.94,bandY,half*1.88,Math.max(1,s*.24),skin.boosterBand,`opacity="${o}"`);}
+      // 尾裙與噴嘴置於基線下方少許,不額外延長資料標示的火箭高度。
+      for(let q=-1;q<=1;q++){
+        const nx=x+q*half*.48, w=half*.27, y=Y(0)+s*.08;
+        path(`M${(nx-w).toFixed(2)} ${y.toFixed(2)}L${(nx-w*1.25).toFixed(2)} ${(y+s*.78).toFixed(2)}Q${nx.toFixed(2)} ${(y+s*1.03).toFixed(2)} ${(nx+w*1.25).toFixed(2)} ${(y+s*.78).toFixed(2)}L${(nx+w).toFixed(2)} ${y.toFixed(2)}Z`,ink,`opacity="${o}"`);
+      }
+      if(hi===nb) rect(x-half*1.08,top,half*2.16,fullH*s,'none',`stroke="#ffd54f" stroke-width="1.2" rx="1"`);
     }
   }
 
@@ -144,7 +169,7 @@ function rocketSvg(r, s, opt = {}) {
   let bottomM=0; const centers=[];
   for(let i=0;i<nb;i++){
     const st=stages[i], sh=stageHeights[i], topM=bottomM+sh, width=st.d||mainD, nextD=i<nb-1?(stages[i+1].d||width):width;
-    const topY=Y(topM), botY=Y(bottomM), col=i===0?bodyColor:RKS.shade(bodyColor,i*.035-.04), id=uid+'s'+i;
+    const topY=Y(topM), botY=Y(bottomM), col=skin.stageColors?.[i]|| (i===0?bodyColor:RKS.shade(bodyColor,i*.035-.04)), id=uid+'s'+i;
     addCylinder(id,col);
     const adapter=Math.min(sh*.16,Math.max(0,(width-nextD)*.45));
     shell(cx,topY+adapter*s,botY,width,width,col,opacity(i));
@@ -156,13 +181,13 @@ function rocketSvg(r, s, opt = {}) {
     if(i>0) rect(cx-width*s*.51,topY,width*s*1.02,band,accent,`opacity="${opacity(i)}"`);
     // 級間黑帶/結構環。
     rect(cx-width*s*.51,botY-band*.55,width*s*1.02,band*.52,RKS.shade(ink,.03),`opacity="${opacity(i)}"`);
-    if(s*width>8){ for(let k=0;k<5;k++){const yy=topY+(botY-topY)*(k+1)/6;line(X(-width*.47),yy,X(width*.47),yy,RKS.shade(ink,.48),Math.max(.2,s*.018),`opacity="${opacity(i)*.38}"`);} }
+    // 不再把每級都畫成等距格線;只保留真實接縫與少量可核對的塗裝標記。
     if(hi===i) rect(cx-width*s*.53,topY-1,width*s*1.06,(topM-bottomM)*s+2,'none',`stroke="#ffd54f" stroke-width="1.7" rx="1.5"`);
     centers.push({topM,bottomM,width,st}); bottomM=topM;
   }
 
   // 已知的外觀特徵條帶/黑白棋盤或彩色帶;條帶按機身高度定位,不改變整體比例。
-  for(const ratio of (skin.bands||[])){
+  for(const ratio of (skin.bandsVerified ? skin.bands||[] : [])){
     const m=bodyH*ratio, seg=centers.find((x)=>m>=x.bottomM&&m<=x.topM); if(!seg) continue;
     const w=seg.width*s, yy=Y(m), h=Math.max(1.2,s*.42), color=(Math.round(ratio*100)%2)?ink:accent;
     rect(cx-w*.505,yy-h/2,w*1.01,h,color,`opacity="${opacity(centers.indexOf(seg))*.94}"`);
@@ -187,11 +212,28 @@ function rocketSvg(r, s, opt = {}) {
   } else if(fairing==='stack'){
     path(`M${nx.toFixed(2)} ${top.toFixed(2)}L${(cx-topW*.25).toFixed(2)} ${(top+nosePx*.3).toFixed(2)}L${(cx-topW*.2).toFixed(2)} ${(top+nosePx*.3).toFixed(2)}L${(cx-topW*.16).toFixed(2)} ${(top+nosePx*.56).toFixed(2)}L${(cx+topW*.16).toFixed(2)} ${(top+nosePx*.56).toFixed(2)}L${(cx+topW*.2).toFixed(2)} ${(top+nosePx*.3).toFixed(2)}L${(cx+topW*.25).toFixed(2)} ${(top+nosePx*.3).toFixed(2)}L${right.toFixed(2)} ${top.toFixed(2)}Z`,`url(#${uid}n)`,`stroke="${ink}" stroke-width=".5"`);
   } else if(fairing==='shuttle'){
-    const bodyX=cx+topW*.53, bodyY=Y(totalH*.77), wingY=Y(totalH*.47), noseX=cx+topW*1.1, shuttleFill='#f2f2ef';
-    path(`M${bodyX.toFixed(2)} ${top.toFixed(2)}Q${(bodyX+topW*.12).toFixed(2)} ${(top-nosePx*.48).toFixed(2)} ${noseX.toFixed(2)} ${tip.toFixed(2)}Q${(noseX+topW*.08).toFixed(2)} ${(tip+nosePx*.18).toFixed(2)} ${(bodyX+topW*.12).toFixed(2)} ${(top+nosePx*.34).toFixed(2)}L${(bodyX+topW*.12).toFixed(2)} ${Y(totalH*.18).toFixed(2)}L${(bodyX-topW*.2).toFixed(2)} ${Y(totalH*.32).toFixed(2)}L${bodyX.toFixed(2)} ${Y(totalH*.55).toFixed(2)}Z`,shuttleFill,`stroke="#353a40" stroke-width="${Math.max(.35,s*.025).toFixed(2)}"`);
-    path(`M${(bodyX+topW*.05).toFixed(2)} ${wingY.toFixed(2)}L${(cx+topW*1.35).toFixed(2)} ${Y(totalH*.25).toFixed(2)}L${(bodyX+topW*.12).toFixed(2)} ${Y(totalH*.22).toFixed(2)}Z`,'#d7dce1');
-    for(let j=0;j<3;j++) rect(bodyX+topW*.06+j*topW*.07,top+nosePx*.23,topW*.045,Math.max(1,nosePx*.09),'#24282d');
-    line(bodyX,top+nosePx*.42,bodyX+topW*.11,top+nosePx*.42,'#2e3338',Math.max(.5,s*.06));
+    // 太空梭採正面發射構型:中央橘色外燃料箱、兩枚白色 SRB、前方白色軌道器。
+    const etW=mainD*s, orbH=Math.min(37.1,totalH*.72), orbW=4.2*s, wingW=23.8*s;
+    const tankTop=Y(bodyH), tankTip=Y(totalH), tankHalf=etW*.5;
+    path(`M${(cx-tankHalf).toFixed(2)} ${tankTop.toFixed(2)}Q${(cx-tankHalf*.94).toFixed(2)} ${(tankTop-nosePx*.45).toFixed(2)} ${cx.toFixed(2)} ${tankTip.toFixed(2)}Q${(cx+tankHalf*.94).toFixed(2)} ${(tankTop-nosePx*.45).toFixed(2)} ${(cx+tankHalf).toFixed(2)} ${tankTop.toFixed(2)}Z`,bodyColor,`stroke="${RKS.shade(ink,.3)}" stroke-width="${Math.max(.3,s*.025).toFixed(2)}"`);
+    const srbD=3.7, srbH=45.5, srbX=mainD*.5+srbD*.5+.42;
+    for(const sign of [-1,1]){
+      const x=X(sign*srbX), half=srbD*s*.5, sbTop=Y(srbH), sbBodyTop=Y(srbH-3.1), sbBot=Y(0);
+      shell(x,sbBodyTop,sbBot,srbD*.94,srbD,'#e9edf0');
+      path(`M${(x-half*.94).toFixed(2)} ${sbBodyTop.toFixed(2)}Q${(x-half*.86).toFixed(2)} ${(sbTop+s*1.7).toFixed(2)} ${x.toFixed(2)} ${sbTop.toFixed(2)}Q${(x+half*.86).toFixed(2)} ${(sbTop+s*1.7).toFixed(2)} ${(x+half*.94).toFixed(2)} ${sbBodyTop.toFixed(2)}Z`,'#f0f2f4',`stroke="#41464b" stroke-width="${Math.max(.25,s*.02).toFixed(2)}"`);
+      for(const m of [8.2,9.1,10.0]) rect(x-half*.94,Y(m),half*1.88,Math.max(.8,s*.24),m===9.1?'#171a1e':'#b33b35');
+      for(const m of [13,23,33]) line(x-half*.9,Y(m),x+half*.9,Y(m),'#aeb5bb',Math.max(.25,s*.025));
+      const y=Y(0)+s*.16;path(`M${(x-half*.72).toFixed(2)} ${y.toFixed(2)}L${(x-half*.9).toFixed(2)} ${(y+s*1.1).toFixed(2)}Q${x.toFixed(2)} ${(y+s*1.45).toFixed(2)} ${(x+half*.9).toFixed(2)} ${(y+s*1.1).toFixed(2)}L${(x+half*.72).toFixed(2)} ${y.toFixed(2)}Z`,'#22272c');
+    }
+    // 軌道器縱向機身,尖頭在上;三角翼與黑色熱防護腹面採發射姿態投影。
+    const orbCx=cx-etW*.34, noseY=Y(orbH), tailY=Y(1.8), bodyHalf=orbW*.5, wingY=Y(14.5);
+    path(`M${(orbCx-bodyHalf*.72).toFixed(2)} ${Y(orbH-2).toFixed(2)}Q${(orbCx-bodyHalf*.55).toFixed(2)} ${(noseY+s*3).toFixed(2)} ${orbCx.toFixed(2)} ${noseY.toFixed(2)}Q${(orbCx+bodyHalf*.55).toFixed(2)} ${(noseY+s*3).toFixed(2)} ${(orbCx+bodyHalf*.72).toFixed(2)} ${Y(orbH-2).toFixed(2)}L${(orbCx+bodyHalf).toFixed(2)} ${tailY.toFixed(2)}L${(orbCx-bodyHalf).toFixed(2)} ${tailY.toFixed(2)}Z`,'#f5f6f7',`stroke="#43484d" stroke-width="${Math.max(.3,s*.025).toFixed(2)}"`);
+    path(`M${(orbCx-bodyHalf*.68).toFixed(2)} ${wingY.toFixed(2)}L${(cx-wingW*.5).toFixed(2)} ${Y(7.2).toFixed(2)}L${(cx-wingW*.23).toFixed(2)} ${Y(5.4).toFixed(2)}L${orbCx.toFixed(2)} ${Y(10.2).toFixed(2)}L${(cx+wingW*.23).toFixed(2)} ${Y(5.4).toFixed(2)}L${(cx+wingW*.5).toFixed(2)} ${Y(7.2).toFixed(2)}L${(orbCx+bodyHalf*.68).toFixed(2)} ${wingY.toFixed(2)}Z`,'#e9edf0',`stroke="#51565c" stroke-width="${Math.max(.35,s*.03).toFixed(2)}"`);
+    path(`M${(orbCx-bodyHalf*.56).toFixed(2)} ${Y(8.2).toFixed(2)}L${(cx-wingW*.38).toFixed(2)} ${Y(7.5).toFixed(2)}L${(orbCx-bodyHalf*.62).toFixed(2)} ${Y(3.2).toFixed(2)}L${(orbCx+bodyHalf*.62).toFixed(2)} ${Y(3.2).toFixed(2)}L${(cx+wingW*.38).toFixed(2)} ${Y(7.5).toFixed(2)}L${(orbCx+bodyHalf*.56).toFixed(2)} ${Y(8.2).toFixed(2)}Z`,'#252a30');
+    // 駕駛艙、垂直尾翼與三具 SSME 引擎,位置依軌道器而非外燃料箱。
+    path(`M${(orbCx-bodyHalf*.29).toFixed(2)} ${Y(orbH-3.7).toFixed(2)}L${orbCx.toFixed(2)} ${Y(orbH-2.1).toFixed(2)}L${(orbCx+bodyHalf*.29).toFixed(2)} ${Y(orbH-3.7).toFixed(2)}L${orbCx.toFixed(2)} ${Y(orbH-4.2).toFixed(2)}Z`,'#202a36');
+    path(`M${(orbCx+bodyHalf*.5).toFixed(2)} ${Y(16).toFixed(2)}L${(orbCx+bodyHalf*.82).toFixed(2)} ${Y(20).toFixed(2)}L${(orbCx+bodyHalf*.68).toFixed(2)} ${Y(11).toFixed(2)}Z`,'#eef0f2');
+    for(let j=-1;j<=1;j++){const x=orbCx+j*orbW*.24,y=Y(1.8);path(`M${(x-orbW*.08).toFixed(2)} ${y.toFixed(2)}L${(x-orbW*.12).toFixed(2)} ${(y+s*1.5).toFixed(2)}Q${x.toFixed(2)} ${(y+s*2).toFixed(2)} ${(x+orbW*.12).toFixed(2)} ${(y+s*1.5).toFixed(2)}L${(x+orbW*.08).toFixed(2)} ${y.toFixed(2)}Z`,'#171b20');}
   } else {
     let d;
     if(fairing==='ogive'||fairing==='fairing'||fairing==='starship'||fairing==='n1') d=`M${nx.toFixed(2)} ${top.toFixed(2)}C${nx.toFixed(2)} ${(top-nosePx*.5).toFixed(2)} ${(cx-topW*.2).toFixed(2)} ${(tip+nosePx*.05).toFixed(2)} ${cx.toFixed(2)} ${tip.toFixed(2)}C${(cx+topW*.2).toFixed(2)} ${(tip+nosePx*.05).toFixed(2)} ${right.toFixed(2)} ${(top-nosePx*.5).toFixed(2)} ${right.toFixed(2)} ${top.toFixed(2)}Z`;
@@ -217,11 +259,6 @@ function rocketSvg(r, s, opt = {}) {
     // 可回收級的落地支架/格柵以收起狀態描繪,不把展開著陸姿態誤當發射構型。
     const y=Y(bodyH*.18), w=mainD*s;line(cx-w*.49,y,cx-w*.63,y+s*1.2,ink,Math.max(.55,s*.07));line(cx+w*.49,y,cx+w*.63,y+s*1.2,ink,Math.max(.55,s*.07));
     if(skin.scheme==='falcon'){rect(cx-w*.52,Y(bodyH*.82),w*.12,Math.max(1,s*.7),ink);rect(cx+w*.40,Y(bodyH*.82),w*.12,Math.max(1,s*.7),ink);}
-  }
-  if(skin.scheme==='r7'){
-    // R-7 家族四個錐形一級助推器:正側視能看到一對外置核心。
-    const bD=mainD*.42, bH=totalH*.42, topY=Y(totalH*.79), botY=Y(totalH*.37);
-    for(const sign of [-1,1]){const x=X(sign*(mainD*.63));path(`M${(x-bD*s*.46).toFixed(2)} ${botY.toFixed(2)}L${(x-bD*s*.42).toFixed(2)} ${(topY+s*2).toFixed(2)}Q${x.toFixed(2)} ${(topY-s*2).toFixed(2)} ${(x+bD*s*.42).toFixed(2)} ${(topY+s*2).toFixed(2)}L${(x+bD*s*.46).toFixed(2)} ${botY.toFixed(2)}Z`,`url(#${uid}n)`,`stroke="${ink}" stroke-width="${Math.max(.28,s*.02).toFixed(2)}"`);line(x,topY+s*2,x,Y(totalH*.84),ink,Math.max(.4,s*.03));}
   }
   if(skin.scheme==='starship'){
     // 星艦兩組前/後襟翼的平面投影。
