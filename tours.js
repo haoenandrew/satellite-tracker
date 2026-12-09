@@ -11,6 +11,7 @@ const BADGES = [
   { id: 'dice', e: '🎲', zh: '好奇寶寶', en: 'Curious mind', hz: '按一次「隨機探索」骰子', he: 'Press the random-explore dice once' },
   { id: 'win', e: '🪟', zh: '太空人視角', en: 'Astronaut view', hz: '使用一次衛星「窗外視角」', he: 'Use the satellite window view once' },
   { id: 'card', e: '📸', zh: '明信片收藏家', en: 'Postcard collector', hz: '匯出一張太空明信片', he: 'Export a space postcard' },
+  { id: 'rocket', e: '🚀', zh: '火箭迷', en: 'Rocket fan', hz: '在火箭圖鑑存一張火箭明信片', he: 'Save a rocket postcard in the encyclopedia' },
   { id: 'tour', e: '🎬', zh: '故事迷', en: 'Story lover', hz: '完整看完一個太空故事劇場', he: 'Finish one Space Story' },
 ];
 let PP = [];

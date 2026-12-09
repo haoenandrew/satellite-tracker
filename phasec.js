@@ -467,7 +467,7 @@ function showLaunchPanel(l, keepCtx) {
       ${kv('ld_net', net ? esc(dt(net)) + (precision && precision !== 'MIN' ? ` <small>(${esc(precision)})</small>` : '') : esc(t('ld_tbd')))}
       ${ws && we && +ws !== +we ? kv('ld_window', esc(dt(ws)) + ' → ' + esc(we.toLocaleTimeString(locale(), { hour12: false }))) : ''}
       ${kv('ld_provider', provTxt)}
-      ${kv('ld_rocket', esc(cfg.full_name || cfg.name))}
+      ${kv('ld_rocket', cfg.full_name || cfg.name ? esc(cfg.full_name || cfg.name) + ` <a href="#" class="rk-inl" data-rkname="${esc(cfg.full_name || cfg.name)}">📖 ${esc(lang === 'zh' ? '火箭圖鑑' : 'Encyclopedia')}</a>` : '')}
       ${kv('ld_mission', mi?.name ? esc(mi.name) : '')}
       ${kv('ld_purpose', mi?.type ? esc(llMType(mi.type)) : '')}
       ${kv('ld_orbit', mi?.orbit ? esc(llOrbit(mi.orbit)) : '')}

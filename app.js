@@ -100,7 +100,7 @@ function buildHash() {
 }
 let hashTimer;
 function scheduleHash() { clearTimeout(hashTimer); hashTimer = setTimeout(writeHash, 600); }
-function writeHash() { try { history.replaceState(null, '', '#' + buildHash()); } catch {} }
+function writeHash() { if (typeof RK !== 'undefined' && RK.open) return; try { history.replaceState(null, '', '#' + buildHash()); } catch {} }
 
 /* ---------------- 初始化 ---------------- */
 async function init() {
@@ -1115,7 +1115,7 @@ function buildUI() {
 
   const input = $('#search'), box = $('#results');
   let solMs = null;
-  let comL = null;
+  let comL = null, rkL = null;
   input.oninput = () => {
     const q = input.value.trim().toLowerCase();
     if (q.length < 2) { box.classList.add('hidden'); return; }
@@ -1127,6 +1127,8 @@ function buildUI() {
       .filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc || a.s.name.length - b.s.name.length).slice(0, 8).map((x) => Object.assign(x.s, { _why: x.why }));
     if (!solMs && typeof solMissionsP === 'function') solMissionsP().then((ms) => { solMs = ms; if (input.value.trim().toLowerCase() === q) input.oninput(); });
     if (!comL && typeof cometDataP === 'function') cometDataP().then((l) => { comL = l; if (input.value.trim().toLowerCase() === q) input.oninput(); });
+    if (!rkL && typeof rocketsDataP === 'function') rocketsDataP().then((l) => { rkL = l; if (input.value.trim().toLowerCase() === q) input.oninput(); });
+    const rk = (rkL || []).filter((r) => (r.name + ' ' + r.name_zh).toLowerCase().includes(q)).slice(0, 4);
     const cm = (comL || []).map((c) => ({ c, sc: Math.max(score(c.name), score(c.name_zh), c.id.toLowerCase() === q ? 100 : 0, c.id.toLowerCase().startsWith(q) && /^\d/.test(q) ? 70 : 0) })).filter((o) => o.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, 4).map((o) => o.c);
     const dm = (solMs || []).map((x) => {
       const c = [[score(x.name), tx('名稱', 'name')], [score(x.name_zh), tx('中文名', 'Chinese name')], [Math.max(0, ...(x.aliases || []).map(score)), tx('別名', 'alias')], [x.launch_tag.toLowerCase() === q ? 100 : 0, tx('發射編號', 'launch ID')]].sort((a, b) => b[0] - a[0])[0];
@@ -1135,6 +1137,7 @@ function buildUI() {
     const why = (w) => `<em class="why">${esc(tx('符合', 'matches'))}${esc(w)}</em>`;
     let html = m.length ? `<div class="rh">${esc(tx('衛星', 'Satellites'))} · ${m.length}</div>` + m.map((s, i) => `<div data-i="${i}">${ic('sat', 'tiny')}<span class="rn">${esc(s.name)}</span><small>#${esc(s.id)}</small>${why(s._why)}</div>`).join('') : '';
     if (dm.length) html += `<div class="rh">${esc(tx('深空任務(太陽系模式)', 'Deep-space missions (solar system)'))} · ${dm.length}</div>` + dm.map((x) => `<div data-dm="${esc(x.launch_tag)}">${ic('planet', 'tiny')}<span class="rn">${esc(lang === 'zh' ? x.name_zh || x.name : x.name)}</span><small>${esc(x.launch.slice(0, 4))}</small>${why(x._why)}</div>`).join('');
+    if (rk.length) html += `<div class="rh">${esc(tx('火箭圖鑑', 'Rockets'))} · ${rk.length}</div>` + rk.map((r) => `<div data-rk="${esc(r.id)}"><span class="ic-c">🚀</span><span class="rn">${esc(lang === 'zh' ? r.name_zh : r.name)}</span><small>${r.first}</small></div>`).join('');
     if (cm.length) html += `<div class="rh">${esc(tx('彗星(太陽系模式)', 'Comets (solar system)'))} · ${cm.length}</div>` + cm.map((c) => `<div data-cm="${esc(c.id)}"><span class="ic-c">☄</span><span class="rn">${esc(lang === 'zh' ? c.name_zh || c.name : c.name)}</span><small>${esc(c.id.split('_')[0])}</small></div>`).join('');
     if (!solMs) html += `<div class="rh muted">${esc(tx('深空任務載入中…', 'Loading deep-space missions…'))}</div>`;
     if (/^\d{1,6}$/.test(q) && !m.some((s) => s.id === String(+q))) html += `<div data-load="${+q}">${t('load_norad', { id: +q })}</div>`;
@@ -1143,6 +1146,7 @@ function buildUI() {
     box.querySelectorAll('[data-i]').forEach((d) => (d.onclick = () => {
       const s = m[+d.dataset.i]; box.classList.add('hidden'); input.value = ''; select(s);
     }));
+    box.querySelectorAll('[data-rk]').forEach((d) => (d.onclick = () => { box.classList.add('hidden'); input.value = ''; rocketsOpen(d.dataset.rk); }));
     box.querySelectorAll('[data-cm]').forEach((d) => (d.onclick = () => { box.classList.add('hidden'); input.value = ''; solOpenComet(d.dataset.cm); }));
     box.querySelectorAll('[data-dm]').forEach((d) => (d.onclick = () => { box.classList.add('hidden'); input.value = ''; solOpenMission(d.dataset.dm); }));
     box.querySelectorAll('[data-load]').forEach((d) => (d.onclick = async () => {
