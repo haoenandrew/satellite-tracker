@@ -36,6 +36,7 @@ async function legendRandom() {
   if (!s) { setStatus(tx('這顆衛星目前抓不到資料,再試一次', 'Could not load this satellite, try again'), 3500); return; }
   uxSetLeft && innerWidth < 760 && uxSetLeft(false);
   select(s);
+  if (typeof earnBadge === 'function') earnBadge('dice');
   setStatus('🎲 ' + tx(zh, en), 12000);
   funTrivia(tx(zh, en));
 }
@@ -66,6 +67,7 @@ function nearestPlace(lat, lon) {
 function windowStart(s) {
   if (WIN.on) windowStop();
   WIN.on = true; WIN.sat = s; WIN.last = null;
+  if (typeof earnBadge === 'function') earnBadge('win');
   if (typeof setFollow === 'function') setFollow(false);
   if (typeof saveView === 'function') saveView();
   const om = $('#optModel'); WIN.model = om ? om.checked : false;
@@ -149,6 +151,7 @@ async function postcard() {
     const a = document.createElement('a'); a.href = URL.createObjectURL(b);
     a.download = `satellite-postcard-${now.toISOString().slice(0, 16).replace(/[:T]/g, '')}.png`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    if (typeof earnBadge === 'function') earnBadge('card');
     setStatus(tx('明信片已儲存(下載資料夾)', 'Postcard saved to your downloads'), 3500);
   }, 'image/png');
 }

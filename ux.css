@@ -153,3 +153,34 @@ html[lang=en] .head h1{letter-spacing:.03em;font-size:12px}
 .win-hud .win-where{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);padding:8px 16px;background:rgba(0,0,0,.5);border-radius:10px;text-align:center;font-size:14px;line-height:1.6;z-index:1;white-space:nowrap}
 .win-hud .win-btns{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto;z-index:1}
 .win-hud .win-btns .btn{width:auto;padding:0 14px;height:32px}
+
+/* 太空故事劇場 / 護照 */
+.pp-modal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)}
+.pp-modal.hidden{display:none}
+.pp-card{position:relative;width:min(560px,100%);max-height:86vh;overflow:auto;background:var(--pbg,#0e1118);border:1px solid var(--pline,rgba(255,255,255,.12));border-radius:14px;padding:18px 18px 14px;color:var(--fg,#e9edf5)}
+.pp-card h2{margin:0 0 10px;font-size:18px}
+.pp-card h2 small{font-weight:400;color:var(--mute,#8a93a6);margin-left:6px;font-size:13px}
+.pp-card .close{position:absolute;right:10px;top:8px}
+.pp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+.pp-b{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);opacity:.55;filter:grayscale(.8)}
+.pp-b.on{opacity:1;filter:none;background:rgba(255,213,79,.1);border-color:rgba(255,213,79,.45)}
+.pp-b .pp-e{font-size:24px}.pp-b small{color:var(--mute,#8a93a6);font-size:11.5px;line-height:1.4}
+.pp-toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-120%);z-index:300;display:flex;gap:10px;align-items:center;padding:10px 16px;border-radius:12px;background:#1b2233;border:1px solid rgba(255,213,79,.6);box-shadow:0 8px 30px rgba(0,0,0,.5);color:#fff;transition:transform .4s ease;max-width:92vw}
+.pp-toast.show{transform:translate(-50%,0)}
+.pp-toast .pp-e{font-size:28px}.pp-toast small{display:block;color:#aab3c5;font-size:12px}
+.pp-btn sup{font-size:9px;margin-left:1px;color:var(--mute,#8a93a6)}
+.tm-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.tm-item{display:flex;gap:12px;align-items:center;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:inherit;font:inherit;cursor:pointer}
+.tm-item:hover{background:rgba(255,255,255,.1)}
+.tm-item .pp-e{font-size:26px}.tm-item small{display:block;color:var(--mute,#8a93a6);font-size:12px}
+.tour-card{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:150;width:min(640px,calc(100vw - 24px));padding:12px 16px 14px;border-radius:14px;background:rgba(8,10,16,.86);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(14px);color:#f1f4fa;overflow:hidden}
+.tour-card .tc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.tour-card .tc-btns{display:flex;gap:4px}
+.tour-card .tc-btns .btn{width:auto;min-width:34px;height:28px;padding:0 8px}
+.tour-card .tc-text{font-size:15px;line-height:1.65;min-height:3.3em}
+.tour-card .tc-dots{display:flex;gap:5px;margin-top:8px}
+.tour-card .tc-dots i{width:18px;height:4px;border-radius:2px;background:rgba(255,255,255,.2)}
+.tour-card .tc-dots i.done{background:rgba(255,255,255,.55)}.tour-card .tc-dots i.on{background:#ffd54f}
+.tour-card .tc-bar{position:absolute;left:0;bottom:0;height:3px;background:#ffd54f;width:0}
+@keyframes tcbar{from{width:0}to{width:100%}}
+@media (max-width:760px){.tour-card{bottom:80px}.tour-card .tc-text{font-size:14px}}
