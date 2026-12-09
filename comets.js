@@ -201,3 +201,34 @@ function cometInfo(s, date, earth, row, km) {
   extra += (typeof cometLookBtn === 'function' ? cometLookBtn(c) : '') + `<div class="sol-src">${L('軌道:JPL 小天體資料庫(二體近似,離元期愈遠愈不準);彗尾長度與亮度為視覺化示意,方向才依太陽與軌道速度計算', 'Orbit: JPL Small-Body Database (two-body approximation); tail length and brightness are schematic, directions follow the Sun and orbital velocity')}</div>`;
   return { title: comN(c), rows, extra };
 }
+
+/* ---------- 跨模式:從地球夜空仰望、全站搜尋 ---------- */
+const cometLookBtn = (c) => `<button class="sol-cta" id="comLook">${ic('telescope')}${L('🔭 從地球夜空仰望此彗星', '🔭 Look up at it from Earth')}</button>`;
+function cometBindInfo(ex, s) {
+  if (s.t !== 'c') return;
+  const b = ex.querySelector('#comLook'); if (b) b.onclick = () => cometLookUp(s.k);
+}
+function cometLookUp(id) {
+  const c = COM.byId.get(id); if (!c) return;
+  solClose();
+  setTimeout(() => {
+    if (!obs) { const ct = CITIES[0]; setObserver(ct.lat, ct.lon, { city: ct }, false); }
+    const tms = C.JulianDate.toDate(viewer.clock.currentTime).getTime(), date = new Date(tms), time = Astronomy.MakeTime(date);
+    const q = comXY(c, solJD(tms)), ec = new Astronomy.Vector(q.x, -q.z, q.y, time);
+    const eq = Astronomy.RotateVector(Astronomy.Rotation_ECL_EQJ(), ec), e = Astronomy.HelioVector(Astronomy.Body.Earth, time);
+    const geo = new Astronomy.Vector(eq.x - e.x, eq.y - e.y, eq.z - e.z, time), co = Astronomy.EquatorFromVector(geo);
+    const ob = new Astronomy.Observer(obs.lat, obs.lon, 0), hz = Astronomy.Horizon(time, ob, co.ra, co.dec, 'normal');
+    const sun = Astronomy.Equator(Astronomy.Body.Sun, time, ob, true, true), sh = Astronomy.Horizon(time, ob, sun.ra, sun.dec, 'normal');
+    lookStart(obs.lon, obs.lat, hz.azimuth, hz.altitude, tms, null);
+    const where = tx(`${comN(c)}:方位 ${Math.round(hz.azimuth)}°、仰角 ${Math.round(hz.altitude)}°`, `${comN(c)}: azimuth ${Math.round(hz.azimuth)}°, altitude ${Math.round(hz.altitude)}°`);
+    const rr = Math.hypot(q.x, q.y, q.z), dd = Math.hypot(geo.x, geo.y, geo.z), mg = c.mag && c.mag.M1 != null && c.mag.K1 != null ? c.mag.M1 + 5 * Math.log10(Math.max(dd, 1e-4)) + c.mag.K1 * Math.log10(Math.max(rr, 1e-3)) : null;
+    const faint = mg != null && mg > 6 ? tx(` · 預估約 ${mg.toFixed(1)} 等,肉眼看不到`, ` · est. mag ${mg.toFixed(1)}, not visible to the naked eye`) : '';
+    const note = hz.altitude < 0 ? tx(' · 目前在地平線以下看不到', ' · below the horizon right now') : sh.altitude > -6 ? tx(' · 天還沒黑,看不到', ' · the sky is still bright') : '';
+    setStatus('☄ ' + where + note + faint, 8000);
+  }, 700);
+}
+const cometDataP = () => (COM.dp = COM.dp || fetch('data/comets.json').then((r) => r.json()).then((j) => j.comets || []).catch(() => []));
+function solOpenComet(id) {
+  if (SOL.open && SOL.ready) { solSelect({ t: 'c', k: id }); return; }
+  SOL.pending = 'c:' + id; solOpen();
+}
