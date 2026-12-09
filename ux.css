@@ -124,3 +124,11 @@ button:focus:not(:focus-visible),select:focus:not(:focus-visible){outline:none}
 .ld-hud{margin:8px 0;padding:8px 10px;border-radius:8px;background:rgba(255,160,40,.12);border:1px solid rgba(255,160,40,.35);font-size:13px;line-height:1.6;font-variant-numeric:tabular-nums}
 .ld-hud.hidden{display:none}
 .ld-spd select{margin-left:6px}
+
+/* 評估報告 P0:時間列維持單行;資訊卡打開時右下工具列移到它左邊 */
+#timebar.panel{flex-wrap:nowrap;white-space:nowrap}
+#timebar select{width:auto;margin-top:0;flex:none}
+@media (min-width:761px){body:has(#info:not(.hidden)) .ux-tools{right:372px}}
+
+.sm-series{margin:6px 0;padding:6px 8px;border-radius:8px;background:rgba(255,200,60,.12);border:1px solid rgba(255,200,60,.35);font-size:12px;line-height:1.5}
+html[lang=en] .head h1{letter-spacing:.03em;font-size:12px}

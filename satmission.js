@@ -108,6 +108,10 @@ async function smWiki(s) {
     const p = pages.find((q) => q.extract && !q.missing);
     if (p) {
       res = { title: p.title, url: p.fullurl, extract: p.extract, thumb: p.thumbnail?.source || '', zhTitle: p.langlinks?.[0]?.['*'] || '' };
+      // 找到的是「同系列但不是這一顆」的條目(例如 FORMOSAT-8A 配到 Formosat-5)→ 在畫面上標明
+      const a = smNorm(s.name.replace(/\(.*?\)|\[.*?\]/g, '')), b = smNorm(p.title.replace(/\(.*?\)/g, ''));
+      let k = 0; while (k < a.length && k < b.length && a[k] === b[k]) k++;
+      res.series = a !== b && !a.includes(b) && !b.includes(a) && k >= 5;
       res.infobox = await smInfobox(p.title);
     }
   } catch {}
@@ -175,6 +179,7 @@ async function fillSatMission(s) {
     $('#satPhoto img').onerror = () => { if ($('#satPhoto')) $('#satPhoto').innerHTML = ''; };
   }
   const box = $('#smWiki');
+  if (wiki.series) box.insertAdjacentHTML('beforebegin', `<div class="sm-series">${esc(t('sm_series', { title: wiki.title }))}</div>`);
   if (lang !== 'zh') { box.innerHTML = `<div class="smw">${esc(wiki.extract)}</div><div class="muted small">${esc(wiki.title)} · <a target="_blank" rel="noopener" href="${esc(wiki.url)}">${esc(t('sm_wiki_src'))}</a></div>`; return; }
   box.innerHTML = `<div class="muted small">${esc(t('sm_loading'))}</div>`;
   const z = await wikiZhExtract(wiki.title);
@@ -188,3 +193,6 @@ async function fillSatMission(s) {
   let orig = false;
   $('#smTog').onclick = (e) => { e.preventDefault(); orig = !orig; $('#smTxt').textContent = orig ? wiki.extract : tr; e.target.textContent = t(orig ? 'sm_trans' : 'sm_orig'); };
 }
+
+Object.assign(I18N.zh, { sm_series: '📌 延伸參考:此衛星沒有獨立條目,以下是同系列「{title}」的介紹,不是這一顆本身。' });
+Object.assign(I18N.en, { sm_series: '📌 Related reference: this satellite has no article of its own; the text below is about the same series, "{title}", not this exact satellite.' });
