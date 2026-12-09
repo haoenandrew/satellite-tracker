@@ -207,7 +207,37 @@ function issLive() {
 /* ================= 介面:按鈕與資訊卡掛勾 ================= */
 Object.assign(I18N.zh, { fun_dice: '隨機探索一顆傳奇衛星', fun_shot: '匯出太空明信片', fun_win: '窗外視角' });
 Object.assign(I18N.en, { fun_dice: 'Random legendary satellite', fun_shot: 'Export a space postcard', fun_win: 'Window view' });
+/* ================= 太空歷史上的今天 ================= */
+async function todayInit() {
+  const pane = document.querySelector('.pane[data-pane="sat"]'); if (!pane || $('#todayCard')) return;
+  let ms = [];
+  try { ms = (await fetch('data/missions.json').then((r) => r.json())).missions || []; } catch { return; }
+  const now = new Date(), doy = (m, d) => (Date.UTC(2001, m - 1, d) / 864e5);
+  const today = doy(now.getMonth() + 1, now.getDate());
+  let best = null;
+  for (const m of ms) {
+    if (!m.launch || m.launch.length < 10 || !m.name_zh) continue;
+    const [y, mo, d] = m.launch.split('-').map(Number);
+    let diff = Math.abs(doy(mo, d) - today); diff = Math.min(diff, 365 - diff);
+    const score = diff * 100 - (m.status === 'active' ? 0 : 0) - (y < 2000 ? 0 : 0) + (m.confidence === 'high' ? 0 : 5);
+    if (!best || score < best.score || (score === best.score && y < best.y)) best = { m, y, diff, score };
+  }
+  if (!best || best.diff > 6) return;
+  const { m, y, diff } = best, yrs = now.getFullYear() - y;
+  const when = diff === 0 ? tx('今天', 'Today') : tx('這幾天', 'This week');
+  const sum = (lang === 'zh' ? m.summary_zh : m.summary_en) || '';
+  const short = sum.length > 70 ? sum.slice(0, 70).replace(/[,，、 ]+\S*$/, '') + '…' : sum;
+  const card = document.createElement('button'); card.id = 'todayCard'; card.className = 'today-card';
+  card.innerHTML = `<span class="td-k">📅 ${esc(tx('太空歷史上的今天', 'This week in space history'))}</span><b>${esc(when)} · ${y} ${esc(tx('年', ''))} · ${esc(lang === 'zh' ? m.name_zh : m.name)}</b><small>${esc(tx(`距今 ${yrs} 年 · `, `${yrs} years ago · `) + short)}</small>`;
+  card.onclick = async () => {
+    await solOpen(); let n = 0; while (!(SOL.ready && SOL.byTag) && n++ < 80) await new Promise((r) => setTimeout(r, 300));
+    solSelectMission(m.launch_tag);
+  };
+  const ref = $('#presets'); if (ref) ref.after(card); else pane.insertBefore(card, pane.firstChild);
+}
+
 function funInit() {
+  todayInit();
   const box = $('.searchbox'); if (box && !$('#uxDice')) {
     box.insertAdjacentHTML('beforeend', `<button id="uxDice" class="ux-dice" title="${esc(t('fun_dice'))}" aria-label="${esc(t('fun_dice'))}">🎲</button>`);
     $('#uxDice').onclick = legendRandom;

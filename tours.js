@@ -158,6 +158,7 @@ function tourStart(t0) {
   TOUR.cur = t0; TOUR.i = -1; TOUR.paused = false; TOUR.usedSolar = false;
   if (typeof windowStop === 'function') windowStop();
   if (typeof saveView === 'function') saveView();
+  TOUR.layers = GROUPS.filter((g) => layerState[g.k].on).map((g) => g.k);   // 離開時還原圖層
   document.body.classList.add('touring');
   if (innerWidth < 760) uxSetLeft(false);
   document.body.insertAdjacentHTML('beforeend', `<div id="tourCard" class="tour-card"><div class="tc-top"><b id="tcTitle"></b><span class="tc-btns"><button class="btn" id="tcPrev">◀</button><button class="btn" id="tcPause">⏸</button><button class="btn" id="tcNext">▶</button><button class="btn" id="tcExit">✕</button></span></div><div id="tcText" class="tc-text"></div><div id="tcDots" class="tc-dots"></div><i id="tcBar" class="tc-bar"></i></div>`);
@@ -193,6 +194,7 @@ function tourExit(silent) {
   if (TOUR.usedSolar && typeof SOL !== 'undefined' && SOL.open) { try { solClose(); } catch {} }
   TOUR.usedSolar = false;
   if (!silent && typeof restoreView === 'function') restoreView();
+  if (!silent && TOUR.layers) { try { for (const g of GROUPS) layerState[g.k].on = TOUR.layers.includes(g.k); renderLayers(); applyVisibility(); update(true); } catch {} TOUR.layers = null; }
 }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && TOUR.cur) { e.stopImmediatePropagation(); tourExit(false); } }, true);
 

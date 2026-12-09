@@ -1,0 +1,79 @@
+# 專案交接:全球衛星追蹤系統(Satellite Tracker)
+
+給接手的 AI 代理(Antigravity / Gemini / 其他)與開發者。使用者是台灣學生,**溝通一律用繁體中文**;網站介面為繁中 / English 雙語。
+
+- 線上版:<https://haoenandrew.github.io/satellite-tracker/>(GitHub Pages,repo `haoenandrew/satellite-tracker`,分支 `main`)
+- 純靜態網站:HTML + 原生 JavaScript(**無建置步驟、無 npm、無框架**)。部署 = `git push`,約 1 分鐘後生效(看到舊版請 Ctrl+F5)。
+- 只用**免費**資料來源,不要引入需要付費 / 金鑰的服務。
+- 功能說明見 `README.md`;早期規劃見 `PLAN.md`、`PLAN-SOLAR.md`。
+
+## 三個模式
+1. **地球模式**:CesiumJS 1.114 + satellite.js 5.0.0(CDN),即時衛星位置、軌跡、過境預測、發射資訊。
+2. **太陽系模式**:Three.js r158 + astronomy-engine,行星與 277 個深空任務,真實比例。
+3. **月球 / 火星近距離**:第二個 Cesium viewer。
+另有數據儀表板(`dashboard.js`)。
+
+## 本機執行
+雙擊 `start-local.bat`(等同 `python -m http.server 8123`,開 http://localhost:8123/)。**不能用 file:// 開**(Cesium web worker 會被擋)。沒有 node。
+
+## 檔案地圖(載入順序見 `index.html` 底部 `<script>`)
+| 檔案 | 職責 |
+|---|---|
+| `app.js` | 地球模式核心:載入 TLE/OMM、`select()`、軌跡(`trailMode` faded/full)、資訊卡 `row()`、分享連結 |
+| `i18n.js` | `I18N.zh/en` 字典與 `t()`、`tx(zh,en)`;各模組再 `Object.assign(I18N.zh,{...})` 追加字串 |
+| `catalog.js` / `sites.js` | 衛星分類、發射場資料 |
+| `observer.js` | 觀測者位置 `obs`、`computePasses`、過境列表 `bindPassRows` |
+| `phasec.js` | 發射頁:倒數、直播嵌入、發射後即時軌道查詢(CelesTrak)、各火箭上升示意動畫(`ASC_PROFILES`,倒數歸零自動 1× 播放) |
+| `dashboard.js` | 儀表板圖表 |
+| `satmission.js` | 衛星任務資料卡(含同系列衛星 Wikipedia 提示) |
+| `phasee.js` | 相撞預警(SOCRATES)、衛星比較(`PE.cmp`)、星鏈專區、台灣專區 |
+| `beginner.js` | 新手友善:名詞 tooltip、日常類比、白話風險(`riskLabel`)、快速情境 `PRESETS`、過境天空弧線圖 |
+| `fun.js` | 🎲 隨機傳奇衛星+冷知識(`LEGENDS`)、窗外視角(`WIN`)、太空明信片 `postcard()`、ISS 直播 |
+| `tours.js` | 太空故事劇場 `TOURS`(4 條導覽)、太空觀測護照 `BADGES`(localStorage `passport`) |
+| `phased.js` / `body.js` / `earthmodels.js` / `models.js` | 月球火星近距離、3D 模型 |
+| `solar.js` / `solar5.js` | 太陽系模式、DSN 畫面 |
+| `perf.js` | 效能自適應、`perfHiDpi`(高 DPI 清晰度) |
+| `ux.js` / `ux.css` / `style.css` / `theme-pro.css` | 版面、手機版、新手引導;`ux.js` 的初始化函式依序呼叫 `presetsInit → funInit → toursInit` |
+| `icons.js` | 內嵌 SVG 圖示 `ic('name')` |
+
+腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 146)。
+
+## 資料管線(GitHub Actions,`.github/workflows/`)
+- `prefetch.yml`:每小時抓即將發射(Launch Library 2)與太空人;每日抓發射場與統計 → 寫入 `data/*.json`。
+- `prefetch-gp.yml`:每 3 小時抓 CelesTrak GP,發佈到 **`gpdata` 分支**(前端從那裡讀,避免被 CelesTrak 限流)。
+- `ephem.yml`:每日軌道狀態、每週完整星曆。
+- `scripts/prefetch.py`、`scripts/solar/*`、`scripts/missions/*` 為資料產生腳本(任務資料由 `build_missions.py` 等產生 `data/missions.json`,277 筆)。
+- 排程提交的 commit 訊息是 `chore: ...`,拉取時常有衝突 → 用 `git pull --rebase --autostash`。
+
+## 資料來源與已知坑
+- **CelesTrak**:同一檔案短時間重複下載會被限流 → 用 `fetchCached`,並加 `withTimeout`(15 秒)。
+- 新發射衛星:SATCAT JSON `GROUP=last-30-days`(有 LAUNCH_DATE / OBJECT_ID)→ 以 `gp.php?INTDES=YYYY-NNN&FORMAT=json` 取 OMM → `ommToTle` 轉 TLE。**NORAD > 99999 沒有 TLE**,轉換時用 Alpha-5 編號(101527 → A1527);分享連結用 `satKey`/`a5num` 處理。satellite.js 5.0.0 沒有 `json2satrec`。
+- 發射後軌道配對用 `trackMinDist`(地面軌跡與發射台的最小距離,net−5…+25 分鐘)。
+- `LEGENDS`(fun.js)的 NORAD 已對 SATCAT 驗證,已再入大氣的(Swift、Starlink-1007)已移除;新增前請先查是否仍在軌。
+- 影像清晰度:Cesium 設 `useBrowserRecommendedResolution=false` + `resolutionScale`;Three.js pixel ratio ≤ 2,效能不足自動降級。
+
+## 撰寫慣例與陷阱
+- i18n 字串用單引號時,**英文裡的撇號(`type's`)會造成 SyntaxError**,改寫措辭或用雙引號/跳脫。
+- 新 UI 字串同時給 zh/en;用 `tx(zh,en)` 或 I18N 鍵。
+- 手機版斷點 760px(`@media (max-width:760px)`):左側面板是底部抽屜、資訊卡自動收合。
+- 不要把使用者個資、金鑰寫進程式或 commit。
+- 未追蹤、**不要 commit**:`.claude/`、`*.mp4` 錄影、`*.docx`、評估報告 `.md`、`satellite-postcard-*.png`、`__pycache__`。
+
+## 目前狀態(2026-12-09)
+最新 commit:`cbf7ee5`(Review round 2 phase 3b)。「網站優化與趣味化建議報告.md」的四個階段已全部完成:
+1. Phase 1 修正(單行時間列、工具列位置、英文標題間距、折疊「更多」等)
+2. Phase 2 新手友善(淡出軌跡預設、快速情境、名詞提示、白話風險、過境天空圖)
+3. Phase 3a 趣味(隨機探索、窗外視角、太空明信片、ISS 直播)
+4. Phase 3b 故事劇場與護照
+
+**回滾點**(git tag):`v-before-review2`(本輪之前)、`v-before-review`(更早)。
+
+## 尚未驗證 / 待辦
+- 手機實機未測(僅用瀏覽器模擬);導覽卡與護照在 ≤760px 的版面只寫了 CSS 沒看過。
+- 發射動畫自動播放(倒數歸零)要等真實發射才能實測。
+- ISS 直播是 NASA 頻道串流,不保證是 ISS 畫面。明信片沒有 QR code。
+- 次要:狀態列與收合鈕偶爾重疊;太陽系模式在 1280×800 有少數面板重疊。
+- 導覽測試提醒:連續/重疊執行導覽腳本會互相干擾(太陽系 DOM 被關掉),測試請一次一條、重新整理後再測。
+
+## 驗證流程建議
+改完後本機起 server → 重新整理 → 看 console 有無錯誤 → 實際操作該功能(地球 / 太陽系 / 手機寬度 375×812)→ `git add` 指定檔案 → commit → `git pull --rebase --autostash` → `git push`。

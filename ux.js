@@ -24,11 +24,12 @@ function uxOnboard(force) {
         ${opt('search', 'search', tx('搜尋衛星', 'Find a satellite'), tx('例如 ISS、哈伯、福衛', 'e.g. ISS, Hubble'))}
         ${opt('pass', 'pin', tx('看我這裡的過境', 'Passes over me'), tx('設定位置,看何時能看到衛星', 'Set your location to see passes'))}
         ${opt('launch', 'rocket', tx('近期發射', 'Upcoming launches'), tx('倒數計時與發射場', 'Countdowns and launch sites'))}
-        ${opt('solar', 'planet', tx('探索太陽系', 'Explore the solar system'), tx('真實比例的行星與 65 個探測器', 'True-scale planets and 65 spacecraft'))}
+        ${opt('solar', 'planet', tx('探索太陽系', 'Explore the solar system'), tx('真實比例的行星與 277 個深空任務', 'True-scale planets and 277 deep-space missions'))}
       </div>
       <div class="onb-tips">${tx('操作:拖曳旋轉 · 滾輪縮放 · 點衛星看資料 · 按 <kbd>/</kbd> 搜尋 · 面板上方的 <b>?</b> 可再打開這個說明', 'Drag to rotate · scroll to zoom · click a satellite for details · press <kbd>/</kbd> to search · the <b>?</b> at the top of the panel reopens this')}</div>
     </div>`;
   document.body.appendChild(el);
+  if (matchMedia('(pointer:coarse)').matches) el.querySelector('.onb-tips').innerHTML = tx('操作:單指拖曳旋轉 · 雙指縮放 · 點衛星看資料 · 面板上方的 <b>?</b> 可再打開這個說明', 'One finger to rotate · pinch to zoom · tap a satellite for details · the <b>?</b> at the top of the panel reopens this');
   const done = () => { try { localStorage.setItem('onboarded', '1'); } catch {} el.remove(); };
   el.querySelector('.onb-x').onclick = done;
   el.onclick = (e) => { if (e.target === el) done(); };

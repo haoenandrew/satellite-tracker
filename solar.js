@@ -62,7 +62,7 @@ async function solLoad() {
     const [ms, e, o] = await Promise.all([solMissionsP(), j('data/ephem.json'), j('data/orbits.json')]);
     SOL.orbitsRaw = o || {};
     solBuild(ms, e, o);
-    await SOL.texPromise;                       // 所有貼圖都載入(或確定失敗)才進畫面
+    await Promise.race([SOL.texPromise, new Promise((r) => setTimeout(r, 20000))]);  // 所有貼圖都載入才進畫面,但最多等 20 秒
     SOL.ready = true;
     const ov = SOL.el.querySelector('#solLoading'); if (ov) ov.remove();
   })();
