@@ -226,7 +226,7 @@ function rocketSvg(r, s, opt = {}) {
       const y=Y(0)+s*.16;path(`M${(x-half*.72).toFixed(2)} ${y.toFixed(2)}L${(x-half*.9).toFixed(2)} ${(y+s*1.1).toFixed(2)}Q${x.toFixed(2)} ${(y+s*1.45).toFixed(2)} ${(x+half*.9).toFixed(2)} ${(y+s*1.1).toFixed(2)}L${(x+half*.72).toFixed(2)} ${y.toFixed(2)}Z`,'#22272c');
     }
     // 依參考圖採正面發射構型:軌道器與外燃料箱共中線,先畫分開的左右三角翼。
-    const orbCx=cx, bodyHalf=1.95*s, wingTip=wingW*.5;
+    const orbCx=cx, bodyHalf=3.4*s, wingTip=wingW*.5;
     path(`M${(orbCx-bodyHalf*.66).toFixed(2)} ${Y(13.5).toFixed(2)}L${(cx-wingTip).toFixed(2)} ${Y(7.1).toFixed(2)}L${(cx-wingW*.34).toFixed(2)} ${Y(3.2).toFixed(2)}L${(orbCx-bodyHalf*.74).toFixed(2)} ${Y(6.0).toFixed(2)}Z`,'#eef0f2',`stroke="#41474c" stroke-width="${Math.max(.3,s*.025).toFixed(2)}"`);
     path(`M${(orbCx+bodyHalf*.66).toFixed(2)} ${Y(13.5).toFixed(2)}L${(cx+wingTip).toFixed(2)} ${Y(7.1).toFixed(2)}L${(cx+wingW*.34).toFixed(2)} ${Y(3.2).toFixed(2)}L${(orbCx+bodyHalf*.74).toFixed(2)} ${Y(6.0).toFixed(2)}Z`,'#eef0f2',`stroke="#41474c" stroke-width="${Math.max(.3,s*.025).toFixed(2)}"`);
     // 翼下黑色隔熱磚只落在翼根附近,不把整對機翼塗成一大片黑三角。
