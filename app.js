@@ -27,6 +27,7 @@ function applyLang() {
   $$('[data-i18n-ph]').forEach((e) => (e.placeholder = t(e.dataset.i18nPh)));
   $$('[data-i18n-title]').forEach((e) => (e.title = t(e.dataset.i18nTitle)));
   $('#langBtn').textContent = lang === 'zh' ? 'EN' : '中文';
+  if (typeof presetsRedraw === 'function') presetsRedraw();
 }
 
 /* ---------------- 常數與狀態 ---------------- */
@@ -44,7 +45,9 @@ let satsHidden = false, sitesHidden = false, zoomFactorNow = 5;
 const FADE_START = 0.5; // 從門檻的 60% 開始逐漸變淡,到門檻時完全消失
 const orbAlpha = { LEO: 1, MEO: 1, GEO: 1, HEO: 1 };
 const farHidden = (s) => orbAlpha[s.cls] <= 0 && s !== selected;
-const trailColor = (s) => s.color.withAlpha(0.55 * (s === selected ? 1 : orbAlpha[s.cls]));
+let trailMode = 'faded';                // faded=未選取的淡化顯示(預設) / all=全部完整 / sel=只顯示選取的
+try { trailMode = localStorage.getItem('trailMode') || 'faded'; } catch {}
+const trailColor = (s) => s.color.withAlpha(0.55 * (s === selected ? 1 : orbAlpha[s.cls] * (trailMode === 'faded' ? 0.22 : 1)));
 const satColor = (s) => (orbAlpha[s.cls] < 1 ? s.color.withAlpha(orbAlpha[s.cls]) : s.color);
 const TYPE_COLORS = { PAY: C.Color.fromCssColorString('#4fc3f7'), 'R/B': C.Color.fromCssColorString('#ffb74d'), DEB: C.Color.fromCssColorString('#ef5350'), UNK: C.Color.fromCssColorString('#bdbdbd') };
 const HOME_VIEW = { lon: 121, lat: 24, h: 1.9e7 };
@@ -468,7 +471,7 @@ function update(force) {
 
   // 軌跡:一次全部重算會每秒卡一下(幾百條線 × 每條 25 次軌道計算 + 更新線條),
   // 所以平常分批更新(每次約 1/10 的衛星,大約一秒輪完一圈),只有圖層/時間大幅改變時才一次全部重算
-  const trailOn = $('#optTrails').checked && active.length <= TRAIL_MAX;
+  const trailOn = $('#optTrails').checked && trailMode !== 'sel' && active.length <= TRAIL_MAX;
   const refreshTrail = (s) => {
     const want = s === selected || (trailOn && s.ok && !farHidden(s));
     if (want) {
@@ -588,7 +591,7 @@ function showSatPanel(s) {
   const m = s.meta;
   const near = active.filter((o) => o !== s && o.ok && C.Cartesian3.distance(o.cart, s.cart) < 3000).slice(0, 14);
   const purposes = [...new Set(GROUPS.filter((g) => s.groups.has(g.k) && g.k !== 'active').map((g) => pick(g, 'purpose')))];
-  const row = (k, v) => `<dt>${t(k)}</dt><dd>${v}</dd>`;
+  const row = (k, v, note) => `<dt${glossAttr(k)}>${t(k)}</dt><dd>${v}${note ? `<small class="gl-note">${esc(note)}</small>` : ''}</dd>`;
   const metaRows = m ? [
     row('p_owner', esc(pair(OWNERS, m.OWNER))),
     row('p_type', esc(pair(OBJTYPES, m.OBJECT_TYPE))),
@@ -607,9 +610,9 @@ function showSatPanel(s) {
       ${row('p_intl', esc(s.intl))}
       ${metaRows}
       ${row('p_purpose', esc(purposes.join(' / ') || '–'))}
-      ${row('p_incl', (s.rec.inclo / D2R).toFixed(2) + '°')}
-      ${row('p_period', ((2 * Math.PI) / s.rec.no).toFixed(1) + ' ' + t('min'))}
-      ${row('p_pa', peri.toFixed(0) + ' / ' + apo.toFixed(0) + ' km')}
+      ${row('p_incl', (s.rec.inclo / D2R).toFixed(2) + '°', inclNote(s.rec.inclo / D2R))}
+      ${row('p_period', ((2 * Math.PI) / s.rec.no).toFixed(1) + ' ' + t('min'), periodNote(s.rec.no, a))}
+      ${row('p_pa', peri.toFixed(0) + ' / ' + apo.toFixed(0) + ' km', altNote((peri + apo) / 2))}
       ${row('p_ecc', s.rec.ecco.toFixed(5))}
       ${row('p_tle', s.epoch.toISOString().slice(0, 10))}
     </dl>
@@ -1082,6 +1085,8 @@ function buildUI() {
   $('#optLight').onchange = (e) => { viewer.scene.globe.enableLighting = e.target.checked; if (nightLayer) nightLayer.show = e.target.checked; };
   $('#optSites').onchange = (e) => { sites.forEach((s) => (s.entity.show = e.target.checked && !sitesHidden)); padsShow(e.target.checked); };
   $('#optTrails').onchange = () => update(true);
+  const tmSel = $('#trailMode');
+  if (tmSel) { tmSel.value = trailMode; tmSel.onchange = () => { trailMode = tmSel.value; try { localStorage.setItem('trailMode', trailMode); } catch {} update(true); }; }
   $('#colorMode').onchange = (e) => { colorMode = e.target.value; applyVisibility(); };
   $('#fCountry').onchange = (e) => { filters.country = e.target.value; applyVisibility(); };
   $('#fType').onchange = (e) => { filters.type = e.target.value; applyVisibility(); };

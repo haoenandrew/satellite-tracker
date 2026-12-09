@@ -95,6 +95,7 @@ function uxInit() {
       info.querySelector('.ux-min').onclick = () => info.classList.toggle('mini-card');
     }
   }).observe(info, { childList: true });
+  if (typeof presetsInit === 'function') presetsInit();
   uxOnboard(false);
 }
 /* 圖示按鈕的文字標籤(螢幕閱讀器與滑鼠提示) */

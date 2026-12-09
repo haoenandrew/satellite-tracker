@@ -132,3 +132,14 @@ button:focus:not(:focus-visible),select:focus:not(:focus-visible){outline:none}
 
 .sm-series{margin:6px 0;padding:6px 8px;border-radius:8px;background:rgba(255,200,60,.12);border:1px solid rgba(255,200,60,.35);font-size:12px;line-height:1.5}
 html[lang=en] .head h1{letter-spacing:.03em;font-size:12px}
+
+.gl{border-bottom:1px dotted var(--mute,#8a93a6);cursor:help}
+.gl-note{display:block;color:var(--mute,#8a93a6);font-size:11px;line-height:1.4;margin-top:1px}
+.presets{margin-bottom:10px}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}
+.pchip{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--pline,rgba(255,255,255,.12));background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:12px;cursor:pointer}
+.pchip:hover{background:rgba(255,255,255,.1)}
+.pchip .ic{width:12px;height:12px}
+.pass .arc{display:flex;align-items:center;gap:10px;margin:6px 0 2px}
+.pass .arc .skyarc{flex:none;color:var(--fg,#cfd6e4)}
+.pass .arc .look{width:auto;padding:0 10px;height:28px;font-size:12px}
