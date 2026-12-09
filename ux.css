@@ -134,11 +134,12 @@ body.win-view #left,body.win-view #info,body.win-view #toSolar,body.win-view .ux
   .sol-bar{left:8px!important;right:8px!important;transform:none!important;bottom:8px!important;justify-content:space-between;min-height:44px}
   .sol-bar .mini,#solPlay,#solNow{min-width:38px;height:38px}
   #solDate{display:none}
-  .sol-credit,.sol-note,.sol-texnote{display:none}
+  .sol-credit,.sol-note{display:none}
   .sol-freehint{white-space:normal;top:96px;font-size:11.5px;pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;padding:8px 12px;z-index:9}
   .sol-list,#bodyView .bv-list{display:none;left:8px!important;right:8px!important;top:auto!important;bottom:62px!important;width:auto!important;max-height:50vh}
   .sol-list.open,#bodyView .bv-list.open{display:flex}
   .m-listbtn{left:8px;top:96px;z-index:70;height:38px;padding:0 14px;border-radius:19px;border:1px solid rgba(255,255,255,.18);background:rgba(10,12,17,.88);color:#e9edf5;font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:6px;position:absolute}
+  #solar:has(#solLoading) .m-listbtn{display:none!important}
   #solar:has(#solFreeHint:not(.hidden)) .m-listbtn{top:164px}
 }
 
@@ -220,8 +221,6 @@ body.look-view .ux-fab,body.look-view .ux-unfollow{display:none!important}
 .tour-card .tc-dots i.done{background:rgba(255,255,255,.55)}.tour-card .tc-dots i.on{background:#ffd54f}
 .tour-card .tc-bar{position:absolute;left:0;bottom:0;height:3px;background:#ffd54f;width:0}
 @keyframes tcbar{from{width:0}to{width:100%}}
-.sol-texnote{position:absolute;left:20px;bottom:56px;z-index:6;pointer-events:none;padding:4px 10px;border-radius:999px;background:rgba(10,14,22,.76);border:1px solid rgba(255,255,255,.12);font-size:11.5px;color:#9fb0c9}
-.sol-texnote:empty{display:none}
 .sol-flt #solS,.sol-flt .sol-livechk{grid-column:1/-1}
 .sol-ibtns{display:inline-flex;align-items:center;gap:8px;flex:none}
 .sol-imin{display:none;background:none;border:0;color:#9aa4b8;cursor:pointer;padding:0;border-radius:8px;align-items:center;justify-content:center}

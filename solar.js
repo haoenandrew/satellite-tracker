@@ -62,9 +62,9 @@ async function solLoad() {
     const [ms, e, o] = await Promise.all([solMissionsP(), j('data/ephem.json'), j('data/orbits.json')]);
     SOL.orbitsRaw = o || {};
     solBuild(ms, e, o);
+    await SOL.texPromise;                       // 所有貼圖都載入(或確定失敗)才進畫面
     SOL.ready = true;
     const ov = SOL.el.querySelector('#solLoading'); if (ov) ov.remove();
-    if (SOL.texPromise) SOL.texPromise.then(() => { const tn = SOL.el && SOL.el.querySelector('#solTexNote'); if (tn) tn.remove(); });
   })();
   await SOL.loading;
 }
@@ -79,13 +79,7 @@ const SOL_TEX = {
 };
 function solTexProgress(done) {
   SOL.texD = (SOL.texD || 0) + (done ? 1 : 0);
-  const o = SOL.el && SOL.el.querySelector('#solLoading');
-  if (o) o.innerHTML = `<div class="ld"><div class="ld-t">${L('正在準備太陽系', 'Preparing the solar system')}</div><div class="ld-bar"><i style="width:${SOL.texN ? Math.round(SOL.texD / SOL.texN * 100) : 0}%"></i></div><div class="ld-s">${L('載入行星與太陽的貼圖', 'Loading planet textures')} ${SOL.texD} / ${SOL.texN}</div></div>`;
-  const tn = SOL.el && SOL.el.querySelector('#solTexNote');
-  if (tn) {
-    if (SOL.texN && SOL.texD >= SOL.texN) tn.remove();
-    else if (SOL.texN) tn.textContent = `${L('高解析貼圖載入中', 'Loading HD textures')} ${SOL.texD} / ${SOL.texN}`;
-  }
+  const o = SOL.el && SOL.el.querySelector('#solLoading'); if (o) o.innerHTML = `<div class="ld"><div class="ld-t">${L('正在準備太陽系', 'Preparing the solar system')}</div><div class="ld-bar"><i style="width:${SOL.texN ? Math.round(SOL.texD / SOL.texN * 100) : 0}%"></i></div><div class="ld-s">${L('載入行星與太陽的貼圖', 'Loading planet textures')} ${SOL.texD} / ${SOL.texN}</div></div>`;
 }
 function solApplyTextures() {
   const ld = new THREE.TextureLoader(); SOL.texN = 0; SOL.texD = 0; const all = [];
@@ -179,7 +173,6 @@ function solBuild(missions, eph, orbits) {
     <div id="solTool" class="sol-info sol-tool hidden"></div>
     <div id="solHist" class="sol-hist hidden"></div>
     <div id="solScaleNote" class="sol-note"></div>
-    <div id="solTexNote" class="sol-texnote"></div>
     <div id="solFreeHint" class="sol-freehint hidden"></div>
     <div id="solCredit" class="sol-credit"></div>
     <div class="sol-bar">
