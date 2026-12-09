@@ -96,6 +96,7 @@ function uxInit() {
     }
   }).observe(info, { childList: true });
   if (typeof presetsInit === 'function') presetsInit();
+  if (typeof funInit === 'function') funInit();
   uxOnboard(false);
 }
 /* 圖示按鈕的文字標籤(螢幕閱讀器與滑鼠提示) */

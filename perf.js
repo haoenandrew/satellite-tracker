@@ -18,7 +18,7 @@ const perfIdle = () => performance.now() - PERF.lastInput > PERF.GRACE;
 function perfTick() {
   if (typeof viewer === 'undefined' || !viewer) return;
   const fol = typeof following !== 'undefined' && following;
-  const fast = Math.abs(viewer.clock.multiplier) > 60 || (PERF.moving && !fol) || (typeof ascent !== 'undefined' && ascent && !ascent.done);
+  const fast = Math.abs(viewer.clock.multiplier) > 60 || (PERF.moving && !fol) || (typeof ascent !== 'undefined' && ascent && !ascent.done) || (typeof WIN !== 'undefined' && WIN.on);
   viewer.targetFrameRate = !fast && perfIdle() ? (typeof following !== 'undefined' && following ? PERF.FOLLOW_FPS : PERF.IDLE_FPS) : undefined;
   if (typeof BV !== 'undefined' && BV.viewer) BV.viewer.targetFrameRate = perfIdle() && Math.abs(BV.viewer.clock.multiplier) <= 60 ? 30 : undefined;
 }
