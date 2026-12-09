@@ -192,6 +192,12 @@ function rocketSvg(r, s, opt = {}) {
       const tipX=xTop;
       path(`M${(xTop-half*.94).toFixed(2)} ${bodyTop.toFixed(2)}Q${(xTop-half*.84).toFixed(2)} ${(top+noseM*s*.42).toFixed(2)} ${tipX.toFixed(2)} ${top.toFixed(2)}Q${(xTop+half*.84).toFixed(2)} ${(top+noseM*s*.42).toFixed(2)} ${(xTop+half*.94).toFixed(2)} ${bodyTop.toFixed(2)}Z`,`url(#${gradId})`,`opacity="${o}" stroke="${RKS.shade(ink,.22)}" stroke-width="${Math.max(.2,s*.02).toFixed(2)}"`);
       if(skin.boosterBand){const bandY=Y(tubeH*.21);rect(xBot-half*.94,bandY,half*1.88,Math.max(1,s*.24),skin.boosterBand,`opacity="${o}"`);}
+      if(r.id==='sls'){
+        for(const m of [12,22,32,42]) if(m<tubeH)line(xBot-half*.91,Y(m),xBot+half*.91,Y(m),'#59616a',Math.max(.28,s*.028),`opacity="${o*.72}"`);
+        const checkM=Math.min(tubeH-1,39), cy=Y(checkM), ch=Math.max(1,s*.72), cells=10;
+        for(let k=0;k<cells;k++)rect(xBot-half*.94+k*(half*1.88/cells),cy,half*1.88/cells,ch,k%2?'#f1f3f5':'#171a1e',`opacity="${o*.9}"`);
+        rect(xBot-half*.94,Y(Math.min(tubeH-1,36)),half*1.88,Math.max(.8,s*.22),'#b33b35',`opacity="${o}"`);
+      }
       // 尾裙與噴嘴置於基線下方少許,不額外延長資料標示的火箭高度。
       for(let q=-1;q<=1;q++){
         const nx=xBot+q*half*.48, w=half*.27, y=Y(stageBase), yBot=Y(0);
@@ -209,8 +215,16 @@ function rocketSvg(r, s, opt = {}) {
     addCylinder(id,col);
     const adapter=Math.min(sh*.16,Math.max(0,(width-nextD)*.45));
     const topD=skin.taper?nextD:width, shellTopD=skin.taper?topD:width;
-    shell(cx,topY+adapter*s,botY,shellTopD,width,`url(#${id})`,opacity(i));
-    if(!skin.taper && adapter>.04 && i>0) shell(cx,topY,topY+adapter*s,nextD,width,RKS.shade(ink,.65),opacity(i));
+    if(skin.clusteredStage===i){
+      const coreD=skin.saturnIB?2.67:4.15, tankD=skin.saturnIB?1.78:1.6, offset=(coreD+tankD)/2;
+      for(const side of [-1,1])shell(X(side*offset),topY+adapter*s,botY,tankD*.96,tankD,`url(#${id})`,opacity(i));
+      shell(cx,topY+adapter*s,botY,coreD,coreD,`url(#${id})`,opacity(i));
+      // The annular tank cluster narrows into a shoulder at the next stage.
+      if(adapter>.04)shell(cx,topY,topY+adapter*s,nextD,width,RKS.shade(ink,.65),opacity(i));
+    }else{
+      shell(cx,topY+adapter*s,botY,shellTopD,width,`url(#${id})`,opacity(i));
+      if(!skin.taper && adapter>.04 && i>0) shell(cx,topY,topY+adapter*s,nextD,width,RKS.shade(ink,.65),opacity(i));
+    }
     // 外殼縱向高光與細小接縫。
     line(X(-width*.27),topY+adapter*s,X(-width*.27),botY,RKS.shade(col,.36),Math.max(.28,s*.045),`opacity="${opacity(i)*.75}"`);
     line(X(width*.39),topY+adapter*s,X(width*.39),botY,RKS.shade(ink,.35),Math.max(.22,s*.025),`opacity="${opacity(i)*.65}"`);
@@ -282,6 +296,10 @@ function rocketSvg(r, s, opt = {}) {
       line(cx-baseW*.43,baseY,cx+innerHalf,innerY,ink,rail*.78);line(cx+baseW*.43,baseY,cx-innerHalf,innerY,ink,rail*.78);
       const headColor=fairing==='shenzhou'?accent:ink, headTop=tip, motorW=headW*.78;
       path(`M${(cx-motorW/2).toFixed(2)} ${(crownY+s*.8).toFixed(2)}L${(cx-motorW*.42).toFixed(2)} ${headTop.toFixed(2)}L${(cx+motorW*.42).toFixed(2)} ${headTop.toFixed(2)}L${(cx+motorW/2).toFixed(2)} ${(crownY+s*.8).toFixed(2)}Z`,headColor,`stroke="${ink}" stroke-width="${Math.max(.5,rail*.7).toFixed(2)}"`);
+      if(skin.escapeGridFins)for(const side of [-1,1]){
+        const y=top+nosePx*.36, fw=Math.max(s*.16,topW*.095), fh=Math.max(s*.42,1);
+        path(`M${(cx+side*baseW*.43).toFixed(2)} ${y.toFixed(2)}L${(cx+side*(baseW*.43+fw)).toFixed(2)} ${(y+fh*.3).toFixed(2)}L${(cx+side*(baseW*.43+fw)).toFixed(2)} ${(y+fh).toFixed(2)}L${(cx+side*baseW*.43).toFixed(2)} ${(y+fh).toFixed(2)}Z`,'#d5d9dc',`stroke="${ink}" stroke-width="${Math.max(.25,s*.02)}"`);
+      }
     } else if(fairing==='apollo'){
       const th=nosePx*.7, crownY=top-th, baseY=top+nosePx*.2, baseW=topW*.28, headW=topW*.32, rail=Math.max(.55,s*.085);
       path(`M${(cx-baseW/2).toFixed(2)} ${baseY.toFixed(2)}L${(cx-headW/2).toFixed(2)} ${(crownY+s*.8).toFixed(2)}L${cx.toFixed(2)} ${crownY.toFixed(2)}L${(cx+headW/2).toFixed(2)} ${(crownY+s*.8).toFixed(2)}L${(cx+baseW/2).toFixed(2)} ${baseY.toFixed(2)}Z`,RKS.shade(bodyColor,-.08),`stroke="${ink}" stroke-width="${rail.toFixed(2)}"`);
