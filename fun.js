@@ -196,11 +196,11 @@ async function postcard() {
 function issLive() {
   const info = $('#info'); if (!info || info.querySelector('.iss-live')) return;
   const box = document.createElement('div'); box.className = 'sec iss-live';
-  box.innerHTML = `<h3>${esc(tx('太空站直播', 'Space station live'))}</h3><div id="issWeb"><button class="btn" id="issBtn">▶ ${esc(tx('觀看 NASA 直播(YouTube)', 'Watch NASA live (YouTube)'))}</button></div>`;
+  box.innerHTML = `<h3>${esc(tx('太空站直播', 'Space station live'))}</h3><div id="issWeb"><button class="btn" id="issBtn">▶ ${esc(tx('觀看太空站直播(YouTube)', 'Watch the station live (YouTube)'))}</button></div>`;
   const h = info.querySelector('.photo') || info.querySelector('h2');
   (info.querySelector('.sec.msn') || h).insertAdjacentElement('beforebegin', box);
   $('#issBtn').onclick = () => {
-    $('#issWeb').innerHTML = `<div class="ld-vid"><iframe src="https://www.youtube-nocookie.com/embed/live_stream?channel=UCLA_DiR1FfKNvjuUpBHmylQ&autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><small class="muted">${esc(tx('這是 NASA 官方頻道目前的直播,不一定是太空站畫面;太空站轉入夜晚或失去訊號時會是黑畫面。', 'This is NASA\'s channel live stream; it is not always the station view, and it may be black during night passes or signal loss.'))}</small>`;
+    $('#issWeb').innerHTML = `<div class="ld-vid"><iframe src="https://www.youtube-nocookie.com/embed/zY-ep8L9KGQ?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><small class="muted">${esc(tx('畫面來自 YouTube 直播;太空站進入夜晚或訊號中斷時可能是黑畫面或靜態圖。', 'This is NASA\'s channel live stream; it is not always the station view, and it may be black during night passes or signal loss.'))}</small>`;
   };
 }
 
