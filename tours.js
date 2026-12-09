@@ -21,7 +21,7 @@ function earnBadge(id) {
   PP.push(id);
   try { localStorage.setItem('passport', JSON.stringify(PP)); } catch {}
   const el = document.createElement('div'); el.className = 'pp-toast';
-  el.innerHTML = `<span class="pp-e">${b.e}</span><div><b>${esc(tx('獲得徽章', 'Badge earned'))}:${esc(tx(b.zh, b.en))}</b><small>${esc(tx(b.hz, b.he))}</small></div>`;
+  el.innerHTML = `<span class="pp-e">${b.e}</span><div><b>${esc(tx('獲得徽章', 'Badge earned'))}: ${esc(tx(b.zh, b.en))}</b><small>${esc(tx(b.hz, b.he))}</small></div>`;
   document.body.appendChild(el); setTimeout(() => el.classList.add('show'), 20);
   setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 500); }, 4800);
   ppRedraw();

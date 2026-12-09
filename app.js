@@ -568,6 +568,7 @@ function select(s, opt = {}) {
   renderInfo();
   update(true);
   if (!opt.noFollow && s !== prev) flyToSat(s);   // 點選衛星就飛過去並自動跟隨
+  if (typeof uxFollowSync === 'function') uxFollowSync();
   scheduleHash();
 }
 
@@ -810,6 +811,8 @@ function setFollow(on, keepView) {
     cam.lookAtTransform(C.Transforms.eastNorthUpToFixedFrame(selected.cart), new C.HeadingPitchRange(0, -0.7, range));
   } else cam.lookAtTransform(C.Matrix4.IDENTITY);
   following = on;
+  document.body.classList.toggle('following', on);
+  if (typeof uxFollowSync === 'function') uxFollowSync();
   viewer.scene.screenSpaceCameraController.minimumZoomDistance = on ? 3 : 500;   // 跟隨衛星時可以一路拉近到 3 公尺,看得到真實大小的 3D 模型
   const b = $('#followBtn');
   if (b) { b.textContent = on ? t('unfollow') : t('follow'); b.classList.toggle('on', on); }
@@ -1078,6 +1081,8 @@ function buildUI() {
   $('#basemap').onchange = (e) => setBaseMap(e.target.value);
   $('#speed').onchange = (e) => { viewer.clock.multiplier = +e.target.value; scheduleHash(); };
   $('#homeBtn').onclick = () => {
+    if (typeof lookStop === 'function' && typeof LOOK !== 'undefined' && LOOK.on) lookStop(false);
+    if (typeof windowStop === 'function' && typeof WIN !== 'undefined' && WIN.on) windowStop();
     setFollow(false); savedView = null; viewer.camera.lookAtTransform(C.Matrix4.IDENTITY);
     viewer.camera.flyTo({ destination: C.Cartesian3.fromDegrees(HOME_VIEW.lon, HOME_VIEW.lat, HOME_VIEW.h), duration: 1.5 });
   };
@@ -1147,7 +1152,10 @@ function bindPicking() {
   const pickAt = (pos, drill) => {
     if (drill) {
       // 多個物件重疊時(例如對接在 ISS 上的太空船),優先選 NORAD 編號最小者(通常是主體)
-      const all = viewer.scene.drillPick(pos, 12, 8, 8);
+      let all = viewer.scene.drillPick(pos, 12, 8, 8);
+      if (!all.length && (innerWidth <= 760 || (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches))) {
+        all = viewer.scene.drillPick(pos, 12, 28, 28);
+      }
       const ss = all.filter((p) => p.id && p.id.rec).map((p) => p.id).sort((a, b) => +a.id - +b.id);
       if (ss.length) return { sat: ss[0] };
       const e = all.find((p) => p.id instanceof C.Entity && siteFromEntity(p.id));
@@ -1165,6 +1173,30 @@ function bindPicking() {
     if (!o) return;
     if (o.sat) select(o.sat); else if (o.site) showSitePanel(o.site);
   }, C.ScreenSpaceEventType.LEFT_CLICK);
+
+  // 拉遠時地球周圍都是黑色太空:Cesium 預設點在地球外滑動不會轉,這裡補上「太空黑底單指旋轉地球」
+  {
+    const cv = viewer.scene.canvas, sp = new Map(); let activeSpin = false;
+    cv.addEventListener('pointerdown', (e) => {
+      sp.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (sp.size !== 1 || following || pickMode || (typeof WIN !== 'undefined' && WIN.on) || (typeof LOOK !== 'undefined' && LOOK.on)) { activeSpin = false; return; }
+      const rect = cv.getBoundingClientRect();
+      const hit = viewer.camera.pickEllipsoid(new C.Cartesian2(e.clientX - rect.left, e.clientY - rect.top));
+      activeSpin = !hit;
+    });
+    cv.addEventListener('pointermove', (e) => {
+      if (!sp.has(e.pointerId)) return;
+      const prev = sp.get(e.pointerId);
+      sp.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (!activeSpin || sp.size !== 1 || following) return;
+      const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+      viewer.camera.rotate(C.Cartesian3.UNIT_Z, -dx * 0.0045);
+      viewer.camera.rotateUp(-dy * 0.0035);
+    });
+    const end = (e) => { sp.delete(e.pointerId); if (sp.size !== 1) activeSpin = false; };
+    cv.addEventListener('pointerup', end);
+    cv.addEventListener('pointercancel', end);
+  }
 
   let tm = 0;
   const tip = $('#tip');

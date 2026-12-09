@@ -211,7 +211,9 @@ function bodyUi() {
   const el = document.getElementById('bodyView'), D = BODY_DEF[BV.body];
   el.querySelector('#bvH').innerHTML = ic(BV.body === 'Moon' ? 'moon' : 'mars') + esc(bL(`${D.zh}近距離`, `${D.en} close-up`));
   el.querySelector('#bvSub').textContent = bL('著陸點為公開資料整理的近似坐標;軌道器位置由 JPL Horizons 狀態向量推算', 'Landing sites are approximate public coordinates; orbiters propagated from JPL Horizons state vectors');
-  el.querySelector('#bvBack').innerHTML = ic('planet') + esc(bL('太陽系', 'Solar system'));
+  const bkTxt = bL('太陽系', 'Solar system');
+  const bk = el.querySelector('#bvBack');
+  bk.innerHTML = ic('planet') + `<span>${esc(bkTxt)}</span>`; bk.title = bkTxt; bk.setAttribute('aria-label', bkTxt);
   el.querySelector('#bvNow').textContent = bL('現在', 'Now');
   el.querySelector('#bvCredit').textContent = bL(`底圖:${D.credit}(NASA,公有領域)· 3D 模型:NASA 3D Resources`, `Imagery: ${D.credit} (NASA, public domain) · 3D models: NASA 3D Resources`);
   const sites = BV.list.filter((e) => e.bv.kind === 'site'), orbs = BV.list.filter((e) => e.bv.kind === 'orbiter');

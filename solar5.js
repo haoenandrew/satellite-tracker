@@ -24,15 +24,24 @@ function solS5Init() {
 }
 function solS5Ui() {
   const el = SOL.el; if (!el.querySelector('#solHistBtn')) return;
-  el.querySelector('#solHistBtn').innerHTML = ic('history') + esc(S5.hist ? L('停止', 'Stop') : L('探索史', 'History'));
-  el.querySelector('#solHistBtn').classList.toggle('on', !!S5.hist);
-  el.querySelector('#solDistBtn').innerHTML = ic('ruler') + esc(L('距離', 'Distances'));
-  el.querySelector('#solDsnBtn').innerHTML = ic('dish') + 'DSN';
-  el.querySelector('#solDistBtn').classList.toggle('on', S5.tool === 'dist');
-  el.querySelector('#solDsnBtn').classList.toggle('on', S5.tool === 'dsn');
+  const hTxt = S5.hist ? L('停止', 'Stop') : L('探索史', 'History');
+  const dTxt = L('距離', 'Distances');
+  const hb = el.querySelector('#solHistBtn'), db = el.querySelector('#solDistBtn'), nb = el.querySelector('#solDsnBtn');
+  hb.innerHTML = ic('history') + `<span>${esc(hTxt)}</span>`; hb.title = hTxt; hb.setAttribute('aria-label', hTxt);
+  hb.classList.toggle('on', !!S5.hist);
+  db.innerHTML = ic('ruler') + `<span>${esc(dTxt)}</span>`; db.title = dTxt; db.setAttribute('aria-label', dTxt);
+  const dsnTip = L('DSN 深太空網路', 'Deep Space Network (DSN)');
+  nb.innerHTML = ic('dish') + '<span>DSN</span>'; nb.title = dsnTip; nb.setAttribute('aria-label', dsnTip);
+  db.classList.toggle('on', S5.tool === 'dist');
+  nb.classList.toggle('on', S5.tool === 'dsn');
   if (S5.tool) solToolRender();
 }
 function solTool(t) {
+  if (t && S5.hist) solHistStop(false);
+  if (t) {
+    SOL.el.querySelector('#solHist')?.classList.add('hidden');
+    if (innerWidth <= 760) SOL.el.querySelector('#solList')?.classList.remove('open');
+  }
   S5.tool = t;
   const box = SOL.el.querySelector('#solTool');
   box.classList.toggle('hidden', !t);
@@ -146,6 +155,7 @@ function solToolRender() {
 /* ---------- 探索史動畫 ---------- */
 function solHistStart() {
   solTool(null); solSelect(null);
+  SOL.el.querySelector('#solList')?.classList.remove('open');
   const all = (SOL.all || []).map((x) => ({ x, t: Date.parse(String(x.m.launch).length === 4 ? x.m.launch + '-07-01' : x.m.launch) })).filter((o) => isFinite(o.t)).sort((a, b) => a.t - b.t);
   S5.hist = { list: all, i: 0, recent: [], end: Date.now(), byState: {} };
   SOL.t = Date.UTC(1957, 9, 4); SOL.speed = (365.25 * 86400) / 2; SOL.playing = true;   // 速度在每一幀依「這一年有幾個發射」調整

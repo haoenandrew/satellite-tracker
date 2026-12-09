@@ -46,7 +46,20 @@ function uxOnboard(force) {
 /* ---------- 可收合的面板 ---------- */
 function uxSetLeft(open) {
   document.body.classList.toggle('left-closed', !open);
+  if (open && innerWidth <= 760) {
+    const info = document.getElementById('info');
+    if (info && !info.classList.contains('hidden')) info.classList.add('mini-card');
+  }
   try { localStorage.setItem('leftOpen', open ? '1' : '0'); } catch {}
+}
+function uxFollowSync() {
+  const b = document.getElementById('uxUnfollow'); if (!b) return;
+  const on = typeof following !== 'undefined' && following && typeof selected !== 'undefined' && selected;
+  b.classList.toggle('hidden', !on);
+  if (on) {
+    const nm = selected.name.length > 18 ? selected.name.slice(0, 17) + '…' : selected.name;
+    b.innerHTML = `🔒 <span>${esc(tx(`跟隨 ${nm} · 點此自由移動`, `Following ${nm} · Tap to pan`))}</span>`;
+  }
 }
 function uxSetImmersive(on) {
   document.body.classList.toggle('immersive', on);
@@ -66,8 +79,13 @@ function uxInit() {
       <button id="uxHome" class="ux-tool" data-ic="globe"></button>
       <button id="uxMe" class="ux-tool" data-ic="pin"></button>
     </div>
-    <button id="uxTlToggle" class="ux-tltoggle" data-ic="chevdown"></button>`);
+    <button id="uxTlToggle" class="ux-tltoggle" data-ic="chevdown"></button>
+    <button id="uxUnfollow" class="ux-unfollow hidden"></button>`);
   applyIcons();
+  $('#uxUnfollow').onclick = () => {
+    if (typeof setFollow === 'function') setFollow(false);
+    if (typeof setStatus === 'function') setStatus(tx('已解除跟隨，可自由拖曳與移動地球', 'Follow unlocked — drag freely to explore'), 2800);
+  };
   $('#uxHelp').onclick = () => uxOnboard(true);
   $('#uxCollapse').onclick = () => uxSetLeft(false);
   $('#uxOpenLeft').onclick = () => uxSetLeft(true);
@@ -90,15 +108,39 @@ function uxInit() {
       info.dataset.mseen = info.textContent.slice(0, 30); uxSetLeft(false); info.classList.add('mini-card');
     }
     if (!info.querySelector('.ux-min') && info.querySelector('.close')) {
-      info.querySelector('.close').insertAdjacentHTML('beforebegin', `<button class="ux-min" data-ic="minus"></button>`);
-      applyIcons(info); uxLabels();
-      info.querySelector('.ux-min').onclick = () => info.classList.toggle('mini-card');
+      info.querySelector('.close').insertAdjacentHTML('beforebegin', `<button class="ux-min" data-ic="chevdown"></button>`);
+      info.querySelector('.ux-min').onclick = (e) => {
+        e.stopPropagation();
+        const mini = info.classList.toggle('mini-card');
+        if (!mini && innerWidth <= 760) uxSetLeft(false);
+        uxSyncMin(info);
+      };
+      const h2 = info.querySelector('h2');
+      if (h2 && !h2.dataset.uxTap) {
+        h2.dataset.uxTap = '1';
+        h2.onclick = () => {
+          if (innerWidth > 760 && !info.classList.contains('mini-card')) return;
+          const mini = info.classList.toggle('mini-card');
+          if (!mini && innerWidth <= 760) uxSetLeft(false);
+          uxSyncMin(info);
+        };
+      }
     }
+    uxSyncMin(info);
+    uxLabels();
   }).observe(info, { childList: true });
   if (typeof presetsInit === 'function') presetsInit();
   if (typeof funInit === 'function') funInit();
   if (typeof toursInit === 'function') toursInit();
   uxOnboard(false);
+}
+function uxSyncMin(info) {
+  const b = info && info.querySelector('.ux-min'); if (!b) return;
+  const mini = info.classList.contains('mini-card');
+  const want = mini ? 'chevup' : 'chevdown';
+  if (b.dataset.ic !== want) { b.dataset.ic = want; b.dataset.icDone = ''; applyIcons(info); }
+  const lbl = mini ? tx('展開資訊卡', 'Expand card') : tx('收合資訊卡', 'Collapse card');
+  b.title = lbl; b.setAttribute('aria-label', lbl);
 }
 /* 圖示按鈕的文字標籤(螢幕閱讀器與滑鼠提示) */
 function uxLabels() {
@@ -107,9 +149,17 @@ function uxLabels() {
     uxImm: tx('沉浸模式(隱藏所有面板)', 'Immersive mode (hide panels)'), uxHome: tx('重設視角', 'Reset view'), uxMe: tx('回到我的位置', 'Go to my location'),
     uxTlToggle: tx('收合 / 展開時間列', 'Collapse / expand the time bar'), themeBtn: tx('切換深色 / 淺色', 'Toggle dark / light'),
     tlBack: tx('倒退 1 小時', 'Back 1 hour'), tlFwd: tx('前進 1 小時', 'Forward 1 hour'), tlPlay: tx('播放 / 暫停', 'Play / pause'),
+    uxDice: tx('隨機探索一顆傳奇衛星', 'Random legendary satellite'), uxShot: tx('匯出太空明信片', 'Export a space postcard'),
+    uxTour: tx('太空故事劇場', 'Space Stories'), uxPass: tx('太空觀測護照', 'Space Passport'),
   };
   for (const [id, s] of Object.entries(L2)) { const e = document.getElementById(id); if (e) { e.title = s; e.setAttribute('aria-label', s); } }
-  document.querySelectorAll('#info .ux-min').forEach((b) => { b.title = tx('收合資訊卡', 'Collapse card'); b.setAttribute('aria-label', b.title); });
+  document.querySelectorAll('.fun-shot').forEach((b) => {
+    const sp = b.querySelector('span'), tip = tx('匯出太空明信片', 'Export a space postcard');
+    if (sp) sp.textContent = tx('明信片', 'Postcard');
+    b.title = tip; b.setAttribute('aria-label', tip);
+  });
+  uxFollowSync();
+  const info = document.getElementById('info'); if (info) uxSyncMin(info);
   document.querySelectorAll('#info .close').forEach((b) => { b.title = tx('關閉', 'Close'); b.setAttribute('aria-label', b.title); });
   document.querySelectorAll('button[title]:not([aria-label])').forEach((b) => b.setAttribute('aria-label', b.title));
 }
@@ -180,11 +230,3 @@ function uxGroupView() {
     document.body.setAttribute('data-perf', res); document.title = 'PERF ' + res;
   })();
 })();
-
-/* 手機:太陽系資訊卡點標題收合 */
-document.addEventListener('click', (e) => {
-  if (innerWidth >= 760) return;
-  const h = e.target.closest('.sol-info > h3, .sol-info > .sol-h, .sol-info > :first-child'); if (!h) return;
-  if (e.target.closest('button,a,select,input')) return;
-  h.parentElement.classList.toggle('sol-min');
-});

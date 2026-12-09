@@ -174,9 +174,15 @@ async function fillSatMission(s) {
   const wiki = await smWiki(s);
   if (!alive() || !wiki) return;
   $('#smFacts').innerHTML = smFacts(gi, wiki);
-  if (wiki.thumb && $('#satPhoto')) {                    // 有圖才顯示
-    $('#satPhoto').innerHTML = `<img src="${esc(wiki.thumb)}" alt="${esc(wiki.title)}" referrerpolicy="no-referrer"><div class="cap">${esc(wiki.title)} · <a target="_blank" rel="noopener" href="${esc(wiki.url || '#')}">Wikipedia</a></div>`;
-    $('#satPhoto img').onerror = () => { if ($('#satPhoto')) $('#satPhoto').innerHTML = ''; };
+  if (wiki.thumb && $('#satPhoto')) {                    // 有圖才顯示(等圖片確實載入成功再插入,避免破圖或載入前留一塊黑框)
+    const ph = $('#satPhoto'), im = new Image();
+    im.referrerPolicy = 'no-referrer'; im.alt = wiki.title || '';
+    im.onload = () => {
+      if (!alive() || !$('#satPhoto')) return;
+      ph.innerHTML = `<div class="cap">${esc(wiki.title)} · <a target="_blank" rel="noopener" href="${esc(wiki.url || '#')}">Wikipedia</a></div>`;
+      ph.insertBefore(im, ph.firstChild);
+    };
+    im.src = wiki.thumb;
   }
   const box = $('#smWiki');
   if (wiki.series) box.insertAdjacentHTML('beforebegin', `<div class="sm-series">${esc(t('sm_series', { title: wiki.title }))}</div>`);

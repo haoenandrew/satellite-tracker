@@ -82,12 +82,25 @@ button:focus:not(:focus-visible),select:focus:not(:focus-visible){outline:none}
 /* 減少動態效果 */
 .reduce-motion *,.reduce-motion *::before,.reduce-motion *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 
-/* ---------- 手機 / 平板 ---------- */
+/* ---------- 手機 / 平板與觸控手勢防護 ---------- */
+html,body,#cesiumContainer{touch-action:none}
+#timebar,.sol-bar,.ux-tools,.ux-fab,.ux-tltoggle,#toSolar,.win-hud,.tour-card,.ux-unfollow{touch-action:manipulation}
+#timebar #tlSlider{touch-action:pan-x}
+#left,#left .lbody,#info,.results,.tabbody,.pp-card,#dash,.sol-info,.sol-list{touch-action:pan-y;overscroll-behavior:contain}
+.dacts{display:flex;align-items:center;gap:6px;flex:none}
+.ux-unfollow{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:7;height:34px;padding:0 14px;border-radius:999px;border:1px solid rgba(88,166,255,.45);background:rgba(12,18,30,.88);color:#e9f2ff;font:inherit;font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 6px 20px rgba(0,0,0,.45);white-space:nowrap;max-width:calc(100vw - 116px);overflow:hidden;text-overflow:ellipsis}
+.ux-unfollow span{overflow:hidden;text-overflow:ellipsis}
+.ux-unfollow:hover{background:rgba(30,48,80,.92)}
+body.immersive .ux-unfollow,body.win-view .ux-unfollow,body.touring .ux-unfollow,body:has(#dash:not(.hidden)) .ux-unfollow,body:has(#solar:not(.hidden)) .ux-unfollow{display:none!important}
+body.win-view #left,body.win-view #info,body.win-view #toSolar,body.win-view .ux-fab{display:none!important}
 
 .m-listbtn{display:none}
 @media (max-width:760px){
-  #left{left:8px;right:8px;top:auto;bottom:70px;width:auto!important;max-height:52vh}
-  #info{left:8px;right:8px;top:auto;bottom:70px;width:auto;max-height:34vh}
+  #left{left:8px;right:8px;top:auto;bottom:70px;width:auto!important;max-height:56vh}
+  #info{left:8px;right:8px;top:auto;bottom:70px;width:auto;max-height:42vh}
+  body:not(.left-closed) #info{display:none!important}
+  body:not(.left-closed) #toSolar,body:has(#info:not(.hidden):not(.mini-card)) #toSolar{opacity:0!important;pointer-events:none!important}
+  body:has(#info.mini-card:not(.hidden)) #toSolar{bottom:136px}
   #timebar.panel{left:8px;right:8px;transform:none;min-width:0;max-width:none;bottom:24px;padding:4px 8px 4px 4px;gap:4px}
   #timebar #tlRange,#timebar #tlSpeed{display:none}
   #timebar #tlLabel{font-size:11px}
@@ -99,24 +112,34 @@ button:focus:not(:focus-visible),select:focus:not(:focus-visible){outline:none}
   #status{display:none}
   .onb-grid{grid-template-columns:1fr}
   .dtop{flex-wrap:wrap;gap:8px;padding:10px 14px}
-  .dnav{margin-left:0;overflow-x:auto;flex-wrap:nowrap;width:100%}
+  .dtop .dtitle{flex:1;min-width:0}
+  .dtop .dtitle h1{font-size:15.5px}
+  .dtop .dtitle p{display:none}
+  .dtop .dacts{order:2;margin-left:auto}
+  .dtop .dacts .dbtn{margin-left:0;padding:0 10px;height:36px;font-size:12.5px}
+  .dnav{order:3;margin-left:0;overflow-x:auto;flex-wrap:nowrap;width:100%;padding-bottom:2px}
   .dwrap{padding:16px 12px 60px}
-  /* 太陽系 / 近距離:按鈕只留圖示,面板改成底部 */
-  #solar .dbtn,#bodyView .dbtn{font-size:0;padding:0 9px}
-  #solar .dbtn .ic,#bodyView .dbtn .ic{width:18px;height:18px}
-  .sol-top{padding:10px 12px}
+  /* 太陽系 / 近距離:圖示配短標籤,面板改成底部並互斥 */
+  .sol-top{flex-wrap:wrap;gap:6px;padding:8px 10px}
+  .sol-top .dtitle{width:100%}
   .sol-top .dtitle p{display:none}
-  .sol-info,.sol-tool,.sol-hist{left:8px!important;right:8px!important;top:auto!important;bottom:70px;width:auto!important;max-height:34vh!important;overflow:auto}
+  .sol-top .dnav{width:100%;margin-left:0;overflow-x:auto;flex-wrap:nowrap;gap:2px;justify-content:space-between}
+  #solar .dbtn,#bodyView .dbtn{font-size:10px!important;flex-direction:column;gap:2px;height:44px;min-width:44px;padding:3px 5px;margin-left:0;white-space:nowrap;line-height:1.1}
+  #solar .dbtn .ic,#bodyView .dbtn .ic{width:17px;height:17px}
+  .sol-info,.sol-tool,.sol-hist{left:8px!important;right:8px!important;top:auto!important;bottom:62px!important;width:auto!important;max-height:38vh!important;overflow:auto;padding-bottom:18px!important}
   .sol-hist{max-height:40vh!important}
-  .sol-info.sol-min{max-height:44px!important;overflow:hidden}
-  .sol-bar{left:8px!important;right:8px!important;transform:none!important;bottom:10px!important}
+  .sol-info.sol-min{max-height:52px!important;overflow:hidden;padding-top:8px!important;padding-bottom:8px!important}
+  .sol-info.sol-min #solIBody{display:none!important}
+  #solar:has(.sol-list.open) #solInfo,#solar:has(.sol-list.open) #solTool,#solar:has(.sol-list.open) #solHist{display:none!important}
+  .sol-bar{left:8px!important;right:8px!important;transform:none!important;bottom:8px!important;justify-content:space-between;min-height:44px}
+  .sol-bar .mini,#solPlay,#solNow{min-width:38px;height:38px}
   #solDate{display:none}
-  .sol-credit,.sol-note{display:none}
-  .sol-freehint{white-space:normal;top:62px;font-size:11.5px}
-  .sol-list,#bodyView .bv-list{display:none;left:8px!important;right:8px!important;top:auto!important;bottom:122px!important;width:auto!important;max-height:46vh}
+  .sol-credit,.sol-note,.sol-texnote{display:none}
+  .sol-freehint{white-space:normal;top:96px;font-size:11.5px;pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;padding:8px 12px;z-index:9}
+  .sol-list,#bodyView .bv-list{display:none;left:8px!important;right:8px!important;top:auto!important;bottom:62px!important;width:auto!important;max-height:50vh}
   .sol-list.open,#bodyView .bv-list.open{display:flex}
-  .m-listbtn{left:8px;top:104px;z-index:70;height:34px;padding:0 12px;border-radius:18px;border:1px solid rgba(255,255,255,.15);background:rgba(10,12,17,.85);color:#e9edf5;font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:6px}
-  .m-listbtn{display:inline-flex;position:absolute}
+  .m-listbtn{left:8px;top:96px;z-index:70;height:38px;padding:0 14px;border-radius:19px;border:1px solid rgba(255,255,255,.18);background:rgba(10,12,17,.88);color:#e9edf5;font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:6px;position:absolute}
+  #solar:has(#solFreeHint:not(.hidden)) .m-listbtn{top:164px}
 }
 
 .ld-vid{position:relative;width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;margin:6px 0}
@@ -126,14 +149,28 @@ button:focus:not(:focus-visible),select:focus:not(:focus-visible){outline:none}
 .ld-spd select{margin-left:6px}
 
 /* 評估報告 P0:時間列維持單行;資訊卡打開時右下工具列移到它左邊 */
-#timebar.panel{flex-wrap:nowrap;white-space:nowrap}
+#timebar.panel{flex-wrap:nowrap;white-space:nowrap;max-width:calc(100vw - 24px);box-sizing:border-box}
+#timebar #tlSlider{flex:1 1 110px;min-width:56px}
 #timebar select{width:auto;margin-top:0;flex:none}
 @media (min-width:761px){body:has(#info:not(.hidden)) .ux-tools{right:372px}}
 
 .sm-series{margin:6px 0;padding:6px 8px;border-radius:8px;background:rgba(255,200,60,.12);border:1px solid rgba(255,200,60,.35);font-size:12px;line-height:1.5}
-html[lang=en] .head h1{letter-spacing:.03em;font-size:12px}
+#left .head{flex-wrap:wrap;gap:6px 8px;margin-bottom:8px}
+#left .head h1{flex:1 1 100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;letter-spacing:.08em}
+html[lang=en] #left .head h1{letter-spacing:.035em;font-size:12.5px}
+#left .head .hbtns{display:flex;align-items:center;justify-content:flex-end;gap:4px;width:100%}
+html[lang=en] #ptabs .ptab{font-size:10.3px;letter-spacing:-.01em;padding-left:2px;padding-right:2px}
 
-.gl{border-bottom:1px dotted var(--mute,#8a93a6);cursor:help}
+.gl{border-bottom:1px dotted var(--mute,#8a93a6);cursor:pointer}
+.gl-pop{position:fixed;z-index:260;max-width:min(280px,calc(100vw - 20px));padding:9px 12px;border-radius:10px;background:var(--bg-solid,#121621);border:1px solid rgba(88,166,255,.45);box-shadow:0 10px 28px rgba(0,0,0,.55);color:var(--fg,#e9edf5);font-size:12.5px;line-height:1.55}
+.gl-pop.hidden{display:none}
+.gl-pop b{display:block;color:var(--acc,#58a6ff);font-size:12px;margin-bottom:2px}
+.look-hud{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:8;display:inline-flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;border-radius:999px;background:rgba(10,14,22,.88);border:1px solid rgba(255,213,79,.45);color:#f3f6fc;font-size:12.5px;backdrop-filter:blur(12px);box-shadow:0 6px 24px rgba(0,0,0,.5);max-width:calc(100vw - 24px);white-space:nowrap}
+.look-hud span{overflow:hidden;text-overflow:ellipsis}
+.look-hud .btn{width:auto;margin:0;height:30px;padding:0 12px;border-radius:999px;font-size:12px;flex:none}
+body.look-view .ux-fab,body.look-view .ux-unfollow{display:none!important}
+#info h2{padding-right:78px}
+#info.mini-card h2{cursor:pointer;margin:0}
 .gl-note{display:block;color:var(--mute,#8a93a6);font-size:11px;line-height:1.4;margin-top:1px}
 .presets{margin-bottom:10px}
 .pchips{display:flex;flex-wrap:wrap;gap:6px}
@@ -165,7 +202,7 @@ html[lang=en] .head h1{letter-spacing:.03em;font-size:12px}
 .pp-b{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);opacity:.55;filter:grayscale(.8)}
 .pp-b.on{opacity:1;filter:none;background:rgba(255,213,79,.1);border-color:rgba(255,213,79,.45)}
 .pp-b .pp-e{font-size:24px}.pp-b small{color:var(--mute,#8a93a6);font-size:11.5px;line-height:1.4}
-.pp-toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-120%);z-index:300;display:flex;gap:10px;align-items:center;padding:10px 16px;border-radius:12px;background:#1b2233;border:1px solid rgba(255,213,79,.6);box-shadow:0 8px 30px rgba(0,0,0,.5);color:#fff;transition:transform .4s ease;max-width:92vw}
+.pp-toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-120%);z-index:300;display:flex;gap:10px;align-items:center;padding:10px 16px;border-radius:12px;background:#1b2233;border:1px solid rgba(255,213,79,.6);box-shadow:0 8px 30px rgba(0,0,0,.5);color:#fff;transition:transform .4s ease;max-width:92vw;pointer-events:none}
 .pp-toast.show{transform:translate(-50%,0)}
 .pp-toast .pp-e{font-size:28px}.pp-toast small{display:block;color:#aab3c5;font-size:12px}
 .pp-btn sup{font-size:9px;margin-left:1px;color:var(--mute,#8a93a6)}
@@ -183,4 +220,43 @@ html[lang=en] .head h1{letter-spacing:.03em;font-size:12px}
 .tour-card .tc-dots i.done{background:rgba(255,255,255,.55)}.tour-card .tc-dots i.on{background:#ffd54f}
 .tour-card .tc-bar{position:absolute;left:0;bottom:0;height:3px;background:#ffd54f;width:0}
 @keyframes tcbar{from{width:0}to{width:100%}}
-@media (max-width:760px){.tour-card{bottom:80px}.tour-card .tc-text{font-size:14px}}
+.sol-texnote{position:absolute;left:20px;bottom:56px;z-index:6;pointer-events:none;padding:4px 10px;border-radius:999px;background:rgba(10,14,22,.76);border:1px solid rgba(255,255,255,.12);font-size:11.5px;color:#9fb0c9}
+.sol-texnote:empty{display:none}
+.sol-flt #solS,.sol-flt .sol-livechk{grid-column:1/-1}
+.sol-ibtns{display:inline-flex;align-items:center;gap:8px;flex:none}
+.sol-imin{display:none;background:none;border:0;color:#9aa4b8;cursor:pointer;padding:0;border-radius:8px;align-items:center;justify-content:center}
+.sol-fbtns{display:inline-flex;gap:6px}
+.sol-fbtns button{height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(88,166,255,.45);background:rgba(88,166,255,.18);color:#e9f2ff;font:inherit;font-size:12px;cursor:pointer;touch-action:none}
+.sol-fbtns button:active{background:rgba(88,166,255,.38)}
+@media (max-width:760px){
+  .tour-card{bottom:80px}.tour-card .tc-text{font-size:14px}
+  .ux-fab{width:44px;height:44px}
+  .ux-tool{width:40px;height:40px}
+  .ux-tltoggle{width:48px;height:22px;bottom:0;border-radius:10px 10px 0 0}
+  #timebar.panel{bottom:24px;min-height:44px}
+  #timebar .mini{width:38px;height:38px;min-width:38px}
+  #timebar #tlNow{height:38px;padding:0 10px!important}
+  #info{padding:12px 14px}
+  #info h2{padding-right:98px;min-height:36px;display:flex;align-items:center;cursor:pointer}
+  #info .close,#info .ux-min{width:38px;height:38px;top:7px;display:flex;align-items:center;justify-content:center;border-radius:8px;padding:0}
+  #info .close{right:6px;font-size:22px}
+  #info .ux-min{right:56px}
+  #info .ux-min .ic{width:18px;height:18px}
+  .sol-ih{min-height:36px;cursor:pointer;margin-bottom:4px}
+  .sol-imin{display:inline-flex;width:36px;height:36px}
+  .sol-imin .ic{width:18px;height:18px}
+  .sol-ih #solX{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px}
+  #left .head .hbtns{justify-content:space-between}
+  #left .head .icon,#left .head .mini{min-width:40px;height:38px}
+  .searchbox input#search{min-height:42px;padding-right:46px;font-size:15px}
+  .searchbox .ux-dice{width:38px;height:38px;top:2px;right:3px;font-size:19px}
+  .lrow{padding:8px 6px;min-height:40px;font-size:14px}
+  .chk input[type=checkbox]{width:18px;height:18px}
+  .pchip,.chip{min-height:36px;padding:4px 12px;font-size:12.5px}
+  .pass .arc .look{min-height:36px;padding:0 12px;font-size:12.5px}
+  .pass .bell{min-width:38px;min-height:36px;padding:4px 8px;font-size:15px}
+  #info .btn,#left .btn{min-height:40px}
+  .pp-card .close{width:38px;height:38px;top:6px;right:6px;display:flex;align-items:center;justify-content:center}
+  .tour-card .tc-btns .btn{min-width:38px;height:36px}
+  .win-hud .win-btns .btn,.look-hud .btn{min-height:38px;padding:0 14px}
+}

@@ -51,7 +51,7 @@ function funTrivia(text) {      // 冷知識小卡:放在資訊卡最上方
 }
 
 /* ================= 衛星窗外視角 ================= */
-const WIN = { on: false, tilt: 38, sat: null, last: null };
+const WIN = { on: false, tilt: 38, yaw: 0, fov: null, sat: null, last: null, pts: new Map(), pinch: 0 };
 function nearestPlace(lat, lon) {
   let best = null, bd = 1e9;
   for (const c of CITIES) { const d = hav(lat, lon, c.lat, c.lon); if (d < bd) { bd = d; best = c; } }
@@ -65,8 +65,11 @@ function nearestPlace(lat, lon) {
   return tx('歐亞大陸上空', 'over Eurasia');
 }
 function windowStart(s) {
+  if (typeof lookStop === 'function' && typeof LOOK !== 'undefined' && LOOK.on) lookStop(false);
   if (WIN.on) windowStop();
-  WIN.on = true; WIN.sat = s; WIN.last = null;
+  WIN.on = true; WIN.sat = s; WIN.last = null; WIN.yaw = 0; WIN.tilt = 38;
+  WIN.fov = viewer.camera.frustum.fov;
+  viewer.scene.screenSpaceCameraController.enableInputs = false;
   if (typeof earnBadge === 'function') earnBadge('win');
   if (typeof setFollow === 'function') setFollow(false);
   if (typeof saveView === 'function') saveView();
@@ -75,7 +78,7 @@ function windowStart(s) {
   document.body.classList.add('win-view');
   document.body.insertAdjacentHTML('beforeend', `<div id="winHud" class="win-hud"><div class="win-where" id="winWhere"></div><div class="win-btns"><button class="btn" id="winTilt">${esc(tx('換角度', 'Change angle'))}</button><button class="btn" id="winExit">${esc(tx('離開窗外視角', 'Exit'))}</button></div><div class="win-vig"></div></div>`);
   $('#winExit').onclick = windowStop;
-  $('#winTilt').onclick = () => { WIN.tilt = WIN.tilt === 38 ? 75 : WIN.tilt === 75 ? 0 : 38; };
+  $('#winTilt').onclick = () => { WIN.yaw = 0; WIN.tilt = WIN.tilt < 20 ? 38 : WIN.tilt < 55 ? 75 : 0; };
   viewer.scene.preRender.addEventListener(windowTick);
   windowTick();
 }
@@ -91,8 +94,11 @@ function windowTick() {
   // 去掉徑向分量,只留水平前進方向
   const rad = C.Cartesian3.multiplyByScalar(up, C.Cartesian3.dot(fwd, up), new C.Cartesian3());
   fwd = C.Cartesian3.normalize(C.Cartesian3.subtract(fwd, rad, new C.Cartesian3()), new C.Cartesian3());
+  const side = C.Cartesian3.normalize(C.Cartesian3.cross(fwd, up, new C.Cartesian3()), new C.Cartesian3());
+  const yw = C.Math.toRadians(WIN.yaw);
+  const lookH = C.Cartesian3.normalize(C.Cartesian3.add(C.Cartesian3.multiplyByScalar(fwd, Math.cos(yw), new C.Cartesian3()), C.Cartesian3.multiplyByScalar(side, Math.sin(yw), new C.Cartesian3()), new C.Cartesian3()), new C.Cartesian3());
   const th = C.Math.toRadians(WIN.tilt);
-  const dir = C.Cartesian3.normalize(C.Cartesian3.add(C.Cartesian3.multiplyByScalar(nadir, Math.cos(th), new C.Cartesian3()), C.Cartesian3.multiplyByScalar(fwd, Math.sin(th), new C.Cartesian3()), new C.Cartesian3()), new C.Cartesian3());
+  const dir = C.Cartesian3.normalize(C.Cartesian3.add(C.Cartesian3.multiplyByScalar(nadir, Math.cos(th), new C.Cartesian3()), C.Cartesian3.multiplyByScalar(lookH, Math.sin(th), new C.Cartesian3()), new C.Cartesian3()), new C.Cartesian3());
   const right = C.Cartesian3.normalize(C.Cartesian3.cross(dir, up, new C.Cartesian3()), new C.Cartesian3());
   const camUp = C.Cartesian3.normalize(C.Cartesian3.cross(right, dir, new C.Cartesian3()), new C.Cartesian3());
   const pos = C.Cartesian3.add(p, C.Cartesian3.multiplyByScalar(up, 4, new C.Cartesian3()), new C.Cartesian3());
@@ -106,12 +112,42 @@ function windowTick() {
 }
 function windowStop() {
   if (!WIN.on) return;
-  WIN.on = false; WIN.sat = null;
+  WIN.on = false; WIN.sat = null; WIN.pts.clear(); WIN.pinch = 0;
+  if (WIN.fov) viewer.camera.frustum.fov = WIN.fov;
+  viewer.scene.screenSpaceCameraController.enableInputs = true;
   viewer.scene.preRender.removeEventListener(windowTick);
   document.body.classList.remove('win-view'); $('#winHud')?.remove();
   const om = $('#optModel'); if (om && WIN.model && !om.checked) { om.checked = true; om.dispatchEvent(new Event('change')); }
   if (typeof restoreView === 'function') restoreView();
 }
+(function initWinControls() {
+  const getCv = () => typeof viewer !== 'undefined' && viewer && viewer.canvas;
+  document.addEventListener('pointerdown', (e) => {
+    if (!WIN.on || e.target !== getCv()) return;
+    WIN.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  });
+  document.addEventListener('pointermove', (e) => {
+    if (!WIN.on || !WIN.pts.has(e.pointerId)) return;
+    const prev = WIN.pts.get(e.pointerId);
+    WIN.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (WIN.pts.size === 2) {
+      const [a, b] = [...WIN.pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (WIN.pinch > 0 && d > 0) viewer.camera.frustum.fov = C.Math.clamp(viewer.camera.frustum.fov * (WIN.pinch / d), C.Math.toRadians(25), C.Math.toRadians(95));
+      WIN.pinch = d; return;
+    }
+    const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+    WIN.yaw = Math.max(-75, Math.min(75, WIN.yaw - dx * 0.22));
+    WIN.tilt = Math.max(2, Math.min(82, WIN.tilt + dy * 0.22));
+  });
+  const up = (e) => { WIN.pts.delete(e.pointerId); WIN.pinch = 0; };
+  document.addEventListener('pointerup', up);
+  document.addEventListener('pointercancel', up);
+  document.addEventListener('wheel', (e) => {
+    if (!WIN.on || e.target !== getCv()) return;
+    e.preventDefault();
+    viewer.camera.frustum.fov = C.Math.clamp(viewer.camera.frustum.fov * Math.exp(e.deltaY * 0.001), C.Math.toRadians(25), C.Math.toRadians(95));
+  }, { passive: false });
+})();
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && WIN.on) { e.stopImmediatePropagation(); windowStop(); } }, true);
 
 /* ================= 太空明信片 ================= */

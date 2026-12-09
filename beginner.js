@@ -24,7 +24,33 @@ const GLOSS = {
   p_size: ['雷達看到的大小(Radar Cross-Section),不等於實際尺寸。', 'Size as seen by radar; not the physical size.'],
   p_status: ['+ 表示仍在運作;− 表示已停止運作但還在軌道上。', '+ means operational; − means no longer operating but still in orbit.'],
 };
-const glossAttr = (k) => (GLOSS[k] ? ` class="gl" title="${esc(GLOSS[k][lang === 'en' ? 1 : 0])}"` : '');
+const glossAttr = (k) => (GLOSS[k] ? ` class="gl" tabindex="0" role="button" data-gl="${k}" title="${esc(GLOSS[k][lang === 'en' ? 1 : 0])}"` : '');
+
+/* ---------- 點擊 / 觸控名詞小氣泡(支援手機觸控與鍵盤) ---------- */
+(function initGlossPop() {
+  let pop = null, cur = null;
+  const hide = () => { if (pop) pop.classList.add('hidden'); cur = null; };
+  const show = (el) => {
+    const k = el.dataset.gl, txt = (k && GLOSS[k] ? GLOSS[k][lang === 'en' ? 1 : 0] : el.getAttribute('title')) || '';
+    if (!txt) return;
+    if (cur === el && pop && !pop.classList.contains('hidden')) { hide(); return; }
+    cur = el;
+    if (!pop) { pop = document.createElement('div'); pop.id = 'glPop'; pop.className = 'gl-pop hidden'; document.body.appendChild(pop); }
+    pop.innerHTML = `<b>${esc(el.textContent)}</b><span>${esc(txt)}</span>`;
+    pop.classList.remove('hidden');
+    const r = el.getBoundingClientRect(), pw = pop.offsetWidth || 240, ph = pop.offsetHeight || 64;
+    let left = Math.max(10, Math.min(innerWidth - pw - 10, r.left));
+    let top = r.top - ph - 8;
+    if (top < 10) top = Math.min(innerHeight - ph - 10, r.bottom + 8);
+    pop.style.left = left + 'px'; pop.style.top = top + 'px';
+  };
+  document.addEventListener('click', (e) => {
+    const g = e.target.closest && e.target.closest('.gl');
+    if (g) { e.stopPropagation(); show(g); }
+    else if (pop && !pop.classList.contains('hidden') && !(e.target.closest && e.target.closest('#glPop'))) hide();
+  });
+  document.addEventListener('scroll', hide, true);
+})();
 
 /* ---------- 生活化比喻 ---------- */
 function altNote(km) {
@@ -103,6 +129,83 @@ function skyArcSvg(pts, p) {
   const lab = [['N', 0], ['E', 90], ['S', 180], ['W', 270]].map(([n, a]) => `<text x="${(cx + (R + 7) * Math.sin(a * D2R)).toFixed(1)}" y="${(cy - (R + 7) * Math.cos(a * D2R) + 3).toFixed(1)}" text-anchor="middle" font-size="8" fill="currentColor" opacity=".6">${lang === 'zh' ? '北東南西'['NESW'.indexOf(n)] : n}</text>`).join('');
   return `<svg class="skyarc" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" aria-hidden="true"><circle cx="${cx}" cy="${cy}" r="${R}" fill="rgba(0,0,0,.25)" stroke="currentColor" stroke-opacity=".35"/><circle cx="${cx}" cy="${cy}" r="${R * 2 / 3}" fill="none" stroke="currentColor" stroke-opacity=".15"/><circle cx="${cx}" cy="${cy}" r="${R / 3}" fill="none" stroke="currentColor" stroke-opacity=".15"/>${lab}<polyline points="${xy.map((q) => q.map((v) => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#ffd54f" stroke-width="2" stroke-linecap="round"/>${dot(pts[0], '#66bb6a', 3)}${dot(peak, '#ffd54f', 3.2)}${dot(pts[pts.length - 1], '#ef5350', 3)}</svg>`;
 }
+const LOOK = { on: false, heading: 0, pitch: 20, fov: null, down: null, pts: new Map(), pinch: 0 };
+function lookStart(lon, lat, headingDeg, pitchDeg, peakMs, sat) {
+  if (typeof windowStop === 'function' && typeof WIN !== 'undefined' && WIN.on) windowStop();
+  if (!LOOK.on) {
+    if (typeof saveView === 'function') saveView();
+    if (typeof setFollow === 'function') setFollow(false);
+    LOOK.fov = viewer.camera.frustum.fov;
+    LOOK.on = true;
+    viewer.scene.screenSpaceCameraController.enableInputs = false;
+    document.body.classList.add('look-view');
+    if (innerWidth <= 760) {
+      if (typeof uxSetLeft === 'function') uxSetLeft(false);
+      const info = $('#info'); if (info) { info.classList.add('mini-card'); if (typeof uxSyncMin === 'function') uxSyncMin(info); }
+    }
+    document.body.insertAdjacentHTML('beforeend', `<div id="lookHud" class="look-hud"><span>🔭 ${esc(tx('仰望預覽 · 單指拖曳環顧天空', 'Sky preview · Drag to look around'))}</span><button class="btn" id="lookExit">${esc(tx('離開仰望', 'Exit'))}</button></div>`);
+    $('#lookExit').onclick = () => lookStop(true);
+  }
+  LOOK.lon = lon; LOOK.lat = lat;
+  LOOK.heading = headingDeg; LOOK.pitch = Math.max(5, Math.min(85, pitchDeg));
+  viewer.clock.currentTime = C.JulianDate.fromDate(new Date(peakMs));
+  const real = sat && satMap.get(sat.id);
+  if (real && real.vis && selected !== real) select(real, { noFollow: true });
+  lookApply();
+  setStatus(t('jumped', { t: fmtT(peakMs) }), 3500);
+  update(true);
+}
+function lookApply() {
+  if (!LOOK.on) return;
+  viewer.camera.setView({
+    destination: C.Cartesian3.fromDegrees(LOOK.lon, LOOK.lat, 15),
+    orientation: { heading: LOOK.heading * D2R, pitch: LOOK.pitch * D2R, roll: 0 },
+  });
+}
+function lookStop(restore) {
+  if (!LOOK.on) return;
+  LOOK.on = false; LOOK.pts.clear(); LOOK.down = null;
+  if (LOOK.fov) viewer.camera.frustum.fov = LOOK.fov;
+  viewer.scene.screenSpaceCameraController.enableInputs = true;
+  document.body.classList.remove('look-view');
+  $('#lookHud')?.remove();
+  if (restore && typeof restoreView === 'function') restoreView();
+}
+(function initLookControls() {
+  const getCv = () => typeof viewer !== 'undefined' && viewer && viewer.canvas;
+  document.addEventListener('pointerdown', (e) => {
+    if (!LOOK.on || e.target !== getCv()) return;
+    LOOK.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    LOOK.down = { x: e.clientX, y: e.clientY };
+  });
+  document.addEventListener('pointermove', (e) => {
+    if (!LOOK.on || !LOOK.pts.has(e.pointerId)) return;
+    const prev = LOOK.pts.get(e.pointerId);
+    LOOK.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (LOOK.pts.size === 2) {
+      const [a, b] = [...LOOK.pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (LOOK.pinch > 0 && d > 0) {
+        viewer.camera.frustum.fov = C.Math.clamp(viewer.camera.frustum.fov * (LOOK.pinch / d), C.Math.toRadians(25), C.Math.toRadians(100));
+      }
+      LOOK.pinch = d; return;
+    }
+    const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+    const degPerPx = C.Math.toDegrees(viewer.camera.frustum.fov) / Math.max(320, innerHeight);
+    LOOK.heading = (LOOK.heading - dx * degPerPx + 360) % 360;
+    LOOK.pitch = Math.max(-8, Math.min(88, LOOK.pitch + dy * degPerPx));
+    lookApply();
+  });
+  const up = (e) => { LOOK.pts.delete(e.pointerId); LOOK.pinch = 0; };
+  document.addEventListener('pointerup', up);
+  document.addEventListener('pointercancel', up);
+  document.addEventListener('wheel', (e) => {
+    if (!LOOK.on || e.target !== getCv()) return;
+    e.preventDefault();
+    viewer.camera.frustum.fov = C.Math.clamp(viewer.camera.frustum.fov * Math.exp(e.deltaY * 0.001), C.Math.toRadians(25), C.Math.toRadians(100));
+  }, { passive: false });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && LOOK.on) { e.stopImmediatePropagation(); lookStop(true); } }, true);
+})();
+
 const _bindPassRows = bindPassRows;
 bindPassRows = function (root, sat, passes) {
   _bindPassRows(root, sat, passes);
@@ -114,13 +217,7 @@ bindPassRows = function (root, sat, passes) {
     row.querySelector('.look').onclick = (e) => {
       e.stopPropagation();
       const peak = pts.reduce((m, q) => (q[1] > m[1] ? q : m), pts[0]);
-      if (typeof saveView === 'function') saveView();
-      if (typeof setFollow === 'function') setFollow(false);
-      viewer.clock.currentTime = C.JulianDate.fromDate(new Date(peak[2]));
-      const real = satMap.get(sat.id); if (real && real.vis && selected !== real) select(real, { noFollow: true });
-      viewer.camera.setView({ destination: C.Cartesian3.fromDegrees(obs.lon, obs.lat, 15), orientation: { heading: peak[0] * D2R, pitch: Math.max(5, peak[1] * 0.8) * D2R, roll: 0 } });
-      setStatus(t('jumped', { t: fmtT(peak[2]) }), 3500);
-      update(true);
+      lookStart(obs.lon, obs.lat, peak[0], Math.max(8, peak[1] * 0.85), peak[2], sat);
     };
   });
 };
