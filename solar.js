@@ -252,6 +252,7 @@ function solBuild(missions, eph, orbits) {
   SOL.scene.add(SOL.belt);
 
   solBuildProbes(missions, eph, orbits || {});
+  if (typeof cometBuild === 'function') cometBuild();
   solControls(cv);
   el.querySelector('#solBack').onclick = solClose;
   el.querySelector('#solPlay').onclick = () => { SOL.playing = !SOL.playing; solUi(); };
@@ -434,7 +435,7 @@ function solPick(x, y) {
   const coarse = innerWidth <= 760 || (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
   let best = null, bd = coarse ? 34 : 16;
   const list = [{ s: { t: 'b', k: 'Sun' }, v: new THREE.Vector3() }, ...SOL.bodies.map((b) => ({ s: { t: 'b', k: b.def[2] }, v: b.pos })), { s: { t: 'b', k: 'Moon' }, v: SOL.moon.pos },
-    ...SOL.probes.filter((p) => p.on).map((p) => ({ s: { t: 'p', k: p.m.launch_tag }, v: p.pos }))];
+    ...SOL.probes.filter((p) => p.on).map((p) => ({ s: { t: 'p', k: p.m.launch_tag }, v: p.pos })), ...(typeof cometPickList === 'function' ? cometPickList() : [])];
   for (const o of list) {
     const p = o.v.clone().project(SOL.cam); if (p.z > 1) continue;
     const d = Math.hypot((p.x * 0.5 + 0.5) * r.width + r.left - x, (-p.y * 0.5 + 0.5) * r.height + r.top - y);
@@ -453,6 +454,7 @@ function solSelect(s) {
   if (s && s.t === 'm') {   // 沒有星曆的任務:飛到它的目標天體(優先非地球)
     const ent = SOL.byTag.get(s.k), bs = (ent.m.targets || []).map((t) => t.body).filter((b) => SOL_BODY_KEYS.has(b)), tb = bs.find((b) => b !== 'Earth') || bs[0];
     SOL.view.follow = tb ? { t: 'b', k: tb } : null;
+    if (!tb && typeof cometIdFor === 'function') { const cid = (ent.m.targets || []).map((t) => cometIdFor(t.body)).find(Boolean); if (cid) { SOL.view.follow = { t: 'c', k: cid }; SOL.view.dist = 3; } }
     if (tb) { const bd = tb === 'Sun' ? SOL_SUN : tb === 'Moon' ? SOL_MOON : SOL_BODIES.find((x) => x[2] === tb); SOL.view.dist = Math.max(solBodyR(bd) * 4, 2e-6); }
   }
   solSelLines();
@@ -466,6 +468,7 @@ function solSelect(s) {
   }
   info.classList.remove('hidden');
   if (s.t === 'b') SOL.view.dist = Math.max(solSelRadius() * 4, solMinDist());
+  else if (s.t === 'c') SOL.view.dist = 3;
   else if (s.t === 'p') {
     const pr = SOL.probes.find((x) => x.m.launch_tag === s.k), W = pr && (pr.orb ? pr.orb.center : pr.land ? pr.land.w : null), cb = W && SOL.bodies.find((x) => x.def[2] === W);
     if (cb && SOL.mode === 'real') SOL.view.dist = Math.max(solBodyR(cb.def) * 3.2, pr.orb ? (pr.orb.k.a * (1 + pr.orb.k.e) * SOL_UNIT / AU_KM) * 2.6 : 0);
@@ -497,8 +500,10 @@ function solInfoRender() {
     const sum = lang === 'zh' ? m.summary_zh || m.summary_en : m.summary_en || m.summary_zh;
     const L2 = m.links || {}, wl = (lang === 'zh' ? L2.wikipedia_zh : L2.wikipedia_en) || L2.wikipedia_en || L2.official;
     extra = (sum ? `<p class="sol-sum">${esc(sum)}</p>` : '') + (wl ? `<a class="sol-link" target="_blank" rel="noopener" href="${esc(wl)}">${L('延伸閱讀 ↗', 'Read more ↗')}</a>` : '')
-      + `<div class="sol-chips">${(m.targets || []).map((t) => t.body).filter((b, i, arr) => arr.indexOf(b) === i).map((b) => `<a ${SOL_BODY_KEYS.has(b) ? `data-body="${b}"` : 'class="dim"'}>${esc(solTgtName(b))}</a>`).join('')}</div>`
+      + `<div class="sol-chips">${(m.targets || []).map((t) => t.body).filter((b, i, arr) => arr.indexOf(b) === i).map((b) => `<a ${SOL_BODY_KEYS.has(b) ? `data-body="${b}"` : (typeof cometIdFor === 'function' && cometIdFor(b)) ? `data-comet="${cometIdFor(b)}"` : 'class="dim"'}>${esc(solTgtName(b))}</a>`).join('')}</div>`
       + `<div class="sol-src">${p ? L('位置:JPL Horizons 星曆', 'Position: JPL Horizons ephemeris') : L('任務資料:GCAT + 維基百科', 'Mission data: GCAT + Wikipedia')}${m.status_verified ? '' : L(' · 狀態未經第二輪查證', ' · status not second-round verified')}</div>`;
+  } else if (s.t === 'c') {
+    const ci = cometInfo(s, date, earth, row, km); title = ci.title; rows = ci.rows; extra = ci.extra;
   } else {
     const k = s.k, b = k === 'Sun' ? SOL_SUN : k === 'Moon' ? SOL_MOON : SOL_BODIES.find((x) => x[2] === k);
     title = solName(b);
@@ -550,6 +555,8 @@ function solInfoRender() {
     const be = ex.querySelector('#solEarth'); if (be) be.onclick = () => solClose();
     ex.querySelectorAll('[data-body]').forEach((a) => (a.onclick = () => solSelect({ t: 'b', k: a.dataset.body })));
     ex.querySelectorAll('[data-tag]').forEach((a) => (a.onclick = () => solSelectMission(a.dataset.tag)));
+    ex.querySelectorAll('[data-comet]').forEach((a) => (a.onclick = () => solSelect({ t: 'c', k: a.dataset.comet })));
+    if (typeof cometBindInfo === 'function') cometBindInfo(ex, s);
   }
 }
 function solLight(km) {
@@ -588,6 +595,7 @@ function solList() {
     return `<div class="sol-it${p ? (on ? '' : ' off') : ' noeph'}" data-k="${esc(m.launch_tag)}" title="${esc(tip)}"><i class="d-${m.status}"></i><span>${esc(L(m.name_zh || m.name, m.name))}</span><small>${p ? ic('pin', 'tiny') : ''}${esc(m.launch.slice(0, 4))}</small></div>`;
   }).join('') || `<div class="sol-it off">${L('沒有符合的任務', 'No matches')}</div>`;
   el.querySelectorAll('.sol-it[data-k]').forEach((d) => (d.onclick = () => solSelectMission(d.dataset.k)));
+  if (typeof cometList === 'function') cometList();
 }
 function solSelectMission(tag) {
   const x = SOL.byTag && SOL.byTag.get(tag); if (!x) return;
@@ -605,6 +613,7 @@ function solRebuildOrbits() {
   for (let i = 0; i < SOL.beltRaw.length; i += 3) { const r = solR(SOL.beltRaw[i]), a = SOL.beltRaw[i + 2]; bp.push(r * Math.cos(a), SOL.beltRaw[i + 1] * solR(3), r * Math.sin(a)); }
   SOL.belt.geometry.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); SOL.belt.geometry.computeBoundingSphere();
   solSelLines();
+  if (typeof cometRebuildLines === 'function') cometRebuildLines();
   SOL.orbitsAt = SOL.t;
 }
 function solSetMode(m) {
@@ -685,6 +694,7 @@ function solSync(force) {
     SOL.trGeo.setDrawRange(0, o / 3);
     SOL.trGeo.attributes.position.needsUpdate = true; SOL.trGeo.attributes.color.needsUpdate = true;
   }
+  if (typeof cometSync === 'function') cometSync(jd);
   SOL.pGeo.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); SOL.pGeo.setAttribute('color', new THREE.Float32BufferAttribute(pc, 3));
   if (SOL.sel && (force || performance.now() - (SOL.infoAt || 0) > 250)) { SOL.infoAt = performance.now(); solInfoRender(); }
 }
@@ -712,6 +722,7 @@ function solUi() {
   el.querySelector('#solNow').textContent = L('現在', 'Now');
   const q = el.querySelector('#solQ'); q.placeholder = L('搜尋任務…', 'Search missions…');
   solFilterOptions();
+  if (typeof cometUi === 'function') cometUi();
   solList();
   solS5Ui();
   const fb = el.querySelector('#solFreeBtn');
@@ -768,7 +779,7 @@ function solFrame(now) {
   solModelsFrame();
   const v = SOL.view; let tgt = new THREE.Vector3();
   const f = v.follow;
-  if (f) tgt = f.t === 'p' ? (SOL.probes.find((x) => x.m.launch_tag === f.k) || {}).pos || tgt : f.k === 'Sun' ? tgt : f.k === 'Moon' ? SOL.moon.pos : SOL.bodies.find((x) => x.def[2] === f.k).pos;
+  if (f) tgt = f.t === 'p' ? (SOL.probes.find((x) => x.m.launch_tag === f.k) || {}).pos || tgt : f.t === 'c' ? (typeof cometPos === 'function' && cometPos(f.k)) || tgt : f.k === 'Sun' ? tgt : f.k === 'Moon' ? SOL.moon.pos : SOL.bodies.find((x) => x.def[2] === f.k).pos;
   if (v.snap) { v.target.copy(tgt); v.snap = false; }
   // 跟隨移動中的天體:先把目標跟著天體這一幀的位移一起移動,再把剩下的偏差慢慢收斂。
   // (只用 lerp 的話,秒速十幾公里的探測器會一直落後鏡頭好幾公里,拉近到模型時就對不準)
@@ -808,6 +819,7 @@ function solFrame(now) {
     p.lab.classList.toggle('sel', isSel);
     put(p.lab, p.pos, isSel);
   }
+  if (typeof cometFrame === 'function') cometFrame(put, sel);
 }
 
 function modeFade() {          // 切換模式時的短暫淡入(先黑、再淡開)
@@ -842,7 +854,8 @@ async function solOpen() {
   const hs = SOL.pending || ''; SOL.pending = '';
   if (SOL.pendingTool) { const pt = SOL.pendingTool; SOL.pendingTool = ''; if (pt === 'hist') solHistStart(); else solTool(pt); }   // 分享連結:soltool=dist|dsn|hist
   if (SOL.pendingBody) { const pb = SOL.pendingBody; SOL.pendingBody = ''; setTimeout(() => bodyOpen(pb), 0); }
-  if (hs && !SOL.sel) { const [tt, kk] = hs.split(':'); if (tt === 'b' ? kk : SOL.byTag.has(kk)) { if (tt === 'b') solSelect({ t: 'b', k: kk }); else solSelectMission(kk); SOL.view.snap = true; } }
+  if (hs && !SOL.sel && hs.startsWith('c:')) { SOL.pendingComet = hs.slice(2); if (typeof COM !== 'undefined' && COM.ready) { const k = SOL.pendingComet; SOL.pendingComet = ''; if (COM.byId.has(k)) { solSelect({ t: 'c', k }); SOL.view.snap = true; } } }
+  else if (hs && !SOL.sel) { const [tt, kk] = hs.split(':'); if (tt === 'b' ? kk : SOL.byTag.has(kk)) { if (tt === 'b') solSelect({ t: 'b', k: kk }); else solSelectMission(kk); SOL.view.snap = true; } }
   cancelAnimationFrame(SOL.raf); SOL.raf = requestAnimationFrame(solFrame);
   scheduleHash();
 }
@@ -963,7 +976,7 @@ const solModelRadius = (tag) => { const r = SOLM.inst[tag]; return r ? r.userDat
 const FREE = { on: false, yaw: 0, pitch: 0, rel: null, keys: new Set(), fly: null };
 function solFollowPos() {
   const f = SOL.view.follow; let p = null;
-  if (f) p = f.t === 'p' ? (SOL.probes.find((x) => x.m.launch_tag === f.k) || {}).pos : f.k === 'Sun' ? null : f.k === 'Moon' ? SOL.moon.pos : (SOL.bodies.find((x) => x.def[2] === f.k) || {}).pos;
+  if (f) p = f.t === 'p' ? (SOL.probes.find((x) => x.m.launch_tag === f.k) || {}).pos : f.t === 'c' ? (typeof cometPos === 'function' ? cometPos(f.k) : null) : f.k === 'Sun' ? null : f.k === 'Moon' ? SOL.moon.pos : (SOL.bodies.find((x) => x.def[2] === f.k) || {}).pos;
   return p ? p.clone() : new THREE.Vector3();
 }
 function solNearest(c) {          // 鏡頭到最近物體「表面」的距離(場景單位)
@@ -1000,6 +1013,7 @@ function solFreeReanchor(s) {
     const est = pose && meta && !MDL_NOT_SCENE.has(fn) ? Math.hypot(...meta.size) / 2 * pose.scale / M_PER_UNIT : 0;
     d = (solModelRadius(s.k) || est) * 3 || 3e-7;
   }
+  else if (s.t === 'c') d = 1.5;
   else { const k = s.t === 'b' ? s.k : null, b = k === 'Sun' ? SOL_SUN : k === 'Moon' ? SOL_MOON : SOL_BODIES.find((x) => x[2] === (k || (SOL.view.follow && SOL.view.follow.k))); d = b ? solBodyR(b) * 4 : FREE.rel.length(); }
   const dir = FREE.rel.clone().negate().normalize();
   if (!isFinite(dir.x)) return;

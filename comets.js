@@ -1,0 +1,203 @@
+/* 彗星系統(太陽系模式):通用圓錐曲線軌道 + 彗髮與雙彗尾
+ * 資料:data/comets.json(JPL SBDB,scripts/solar/fetch_comets.py 產生)。軌道是 JPL 解的二體近似,離元期愈遠誤差愈大。
+ * 彗尾長度與亮度是視覺化示意,方向才依太陽與軌道速度計算。 */
+'use strict';
+
+const COM = { list: [], byId: new Map(), byDes: new Map(), mode: 'active', loading: null, ready: false, root: null, tex: null };
+const COM_K = 0.01720209895, COM_RMAX = 150;
+const COM_COL = { ion: 0x58b8ff, dust: 0xffe6b3, coma: 0x6ef5c8, line: 0x58b8ff };
+const COM_GROUP = { great: ['歷史大彗星', 'Great comets'], probe: ['探測器造訪', 'Visited by probes'], shower: ['流星雨母體', 'Meteor-shower parents'], visitor: ['星際訪客', 'Interstellar visitors'], recent: ['近年亮彗星', 'Recent bright comets'] };
+const comN = (c) => L(c.name_zh || c.name, c.name);
+
+Object.assign(I18N.zh, { com_h: '☄ 彗星', com_mode_active: '彗星:只看靠近太陽的', com_mode_all: '彗星:全部顯示', com_mode_off: '彗星:隱藏' });
+Object.assign(I18N.en, { com_h: '☄ Comets', com_mode_active: 'Comets: near the Sun', com_mode_all: 'Comets: show all', com_mode_off: 'Comets: hidden' });
+
+/* ---------- 軌道數學 ---------- */
+function comSolveE(M, e) {
+  M = ((M + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+  let E = e > 0.8 ? (M >= 0 ? Math.PI : -Math.PI) : M;
+  for (let i = 0; i < 80; i++) { const d = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E)); E -= d; if (Math.abs(d) < 1e-12) break; }
+  return E;
+}
+function comSolveH(M, e) {
+  let H = Math.sign(M) * Math.log(2 * Math.abs(M) / e + 1.8);
+  for (let i = 0; i < 80; i++) { const d = (e * Math.sinh(H) - H - M) / (e * Math.cosh(H) - 1); H -= d; if (Math.abs(d) < 1e-12) break; }
+  return H;
+}
+function comPrep(c) {
+  const o = c.orbit, R = Math.PI / 180, co = Math.cos(o.om * R), so = Math.sin(o.om * R), cw = Math.cos(o.w * R), sw = Math.sin(o.w * R), ci = Math.cos(o.i * R), si = Math.sin(o.i * R);
+  c.P = [co * cw - so * sw * ci, so * cw + co * sw * ci, sw * si];
+  c.Q = [-co * sw - so * cw * ci, -so * sw + co * cw * ci, cw * si];
+  const e = o.e; c.kind = Math.abs(e - 1) < 2e-4 ? 'par' : e < 1 ? 'ell' : 'hyp';
+  if (c.kind === 'ell') { c.a = o.q / (1 - e); c.n = COM_K / Math.pow(c.a, 1.5); c.T = 2 * Math.PI / c.n; }
+  if (c.kind === 'hyp') { c.a = o.q / (e - 1); c.n = COM_K / Math.pow(c.a, 1.5); }
+}
+/* 日心黃道座標(AU),已轉成 Three 座標(y 向上) */
+function comXY(c, jd) {
+  const o = c.orbit, e = o.e, dt = jd - o.tp; let x, y;
+  if (c.kind === 'ell') { const E = comSolveE(c.n * dt, e); x = c.a * (Math.cos(E) - e); y = c.a * Math.sqrt(1 - e * e) * Math.sin(E); }
+  else if (c.kind === 'hyp') { const H = comSolveH(c.n * dt, e); x = c.a * (e - Math.cosh(H)); y = c.a * Math.sqrt(e * e - 1) * Math.sinh(H); }
+  else {
+    const W = Math.SQRT2 * COM_K * dt / Math.pow(o.q, 1.5), g = 1.5 * W, z = Math.cbrt(g + Math.sqrt(1 + g * g)), D = z - 1 / z, r = o.q * (1 + D * D), nu = 2 * Math.atan(D);
+    x = r * Math.cos(nu); y = r * Math.sin(nu);
+  }
+  return comRot(c, x, y);
+}
+const comRot = (c, x, y) => { const P = c.P, Q = c.Q, X = x * P[0] + y * Q[0], Y = x * P[1] + y * Q[1], Z = x * P[2] + y * Q[2]; return { x: X, y: Z, z: -Y }; };
+const comJd2Date = (jd) => new Date((jd - 2440587.5) * 864e5);
+
+/* ---------- 載入與場景物件 ---------- */
+function comTexture() {
+  if (COM.tex) return COM.tex;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+  const g = cv.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  return (COM.tex = new THREE.CanvasTexture(cv));
+}
+const comSprite = (col, n) => {
+  const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: comTexture(), color: col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+  m.visible = false; m.renderOrder = 5; COM.root.add(m); return m;
+};
+function cometBuild() {
+  if (COM.loading) return COM.loading;
+  COM.loading = fetch('data/comets.json').then((r) => r.json()).then((j) => {
+    COM.list = (j.comets || []).filter((c) => c.orbit && c.orbit.q > 0 && c.orbit.e != null);
+    COM.root = new THREE.Group(); SOL.scene.add(COM.root);
+    const labs = SOL.el.querySelector('#solLabels');
+    for (const c of COM.list) {
+      comPrep(c); COM.byId.set(c.id, c);
+      if (/^\d+[PI]$/.test(c.id.split('_')[0]) || /^\d+[PI]/.test(c.id)) COM.byDes.set(c.id.split('_')[0], c);
+      c.pos = new THREE.Vector3(); c.r = 0; c.vis = false; c.act = 0;
+      c.line = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: COM_COL.line, transparent: true, opacity: 0.35 }));
+      c.line.visible = false; COM.root.add(c.line);
+      c.lab = document.createElement('div'); c.lab.className = 'sol-lab com-lab'; labs.appendChild(c.lab);
+      c.lab.onclick = () => solSelect({ t: 'c', k: c.id });
+    }
+    COM.headGeo = new THREE.BufferGeometry();
+    COM.heads = new THREE.Points(COM.headGeo, new THREE.PointsMaterial({ color: 0x8fe9ff, size: 7, sizeAttenuation: false, transparent: true, opacity: 0.95, depthTest: false, map: comTexture(), alphaTest: 0.05 }));
+    COM.heads.renderOrder = 6; COM.heads.frustumCulled = false; COM.root.add(COM.heads);
+    COM.ready = true;
+    cometRebuildLines(); cometInitUi();
+    if (SOL.ready || SOL.el) { solList(); solSync(true); }
+    if (SOL.pendingComet) { const k = SOL.pendingComet; SOL.pendingComet = ''; if (COM.byId.has(k)) { solSelect({ t: 'c', k }); SOL.view.snap = true; } }
+  }).catch((e) => console.warn('彗星資料載入失敗', e));
+  return COM.loading;
+}
+function cometRebuildLines() {
+  if (!COM.ready) return;
+  for (const c of COM.list) {
+    const o = c.orbit, p = o.q * (1 + o.e), v = (p / COM_RMAX - 1) / o.e, nuMax = Math.acos(Math.max(-1, Math.min(1, v))), pts = [], N = 360;
+    for (let k = 0; k <= N; k++) {
+      const u = (k / N) * 2 - 1, nu = nuMax * Math.sign(u) * Math.pow(Math.abs(u), 1.8), r = p / (1 + o.e * Math.cos(nu));
+      const q = comRot(c, r * Math.cos(nu), r * Math.sin(nu)), m = solMap(q); pts.push(m.x, m.y, m.z);
+    }
+    c.line.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); c.line.geometry.computeBoundingSphere();
+    c.closed = o.e < 1 && p / (1 - o.e) < COM_RMAX;
+  }
+}
+
+/* ---------- 每幀更新 ---------- */
+const comAct = (r) => Math.max(0, Math.min(1, Math.pow(2.6 / Math.max(r, 0.01), 2.2)));
+const comBright = (c) => (c.mag && c.mag.M1 != null ? Math.max(0.25, Math.min(1, 1.25 - (c.mag.M1 - 4) / 14)) : 0.4);
+function comTail(arr, curve, len, wid, act, op) {
+  const n = arr.length;
+  for (let i = 0; i < n; i++) {
+    const s = (i + 0.5) / n, sp = arr[i], t = s, a = 1 - t;
+    sp.position.set(a * a * curve[0].x + 2 * a * t * curve[1].x + t * t * curve[2].x, a * a * curve[0].y + 2 * a * t * curve[1].y + t * t * curve[2].y, a * a * curve[0].z + 2 * a * t * curve[1].z + t * t * curve[2].z);
+    const w = Math.max(0.004, len * wid * (0.6 + s * 1.0)); sp.scale.set(w, w, 1);
+    sp.material.opacity = op * Math.pow(1 - s, 1.4) * Math.min(1, act * 1.4); sp.visible = sp.material.opacity > 0.01;
+  }
+}
+function cometSync(jd) {
+  if (!COM.ready) return;
+  const sel = SOL.sel && SOL.sel.t === 'c' ? SOL.sel.k : null, log = SOL.mode === 'log', hp = [];
+  for (const c of COM.list) {
+    const q = comXY(c, jd), r = Math.hypot(q.x, q.y, q.z); c.r = r; c.q = q; c.pos.copy(solMap(q));
+    c.vis = COM.mode === 'off' ? c.id === sel : COM.mode === 'all' || r < 5 || c.id === sel;
+    c.line.visible = c.vis; c.line.material.opacity = c.id === sel ? 0.85 : 0.3;
+    if (c.vis) hp.push(c.pos.x, c.pos.y, c.pos.z);
+    c.act = comAct(r);
+    const showTail = c.vis && c.act > 0.02;
+    if (showTail && !c.coma) { c.coma = comSprite(COM_COL.coma); c.ion = Array.from({ length: 28 }, () => comSprite(COM_COL.ion)); c.dust = Array.from({ length: 28 }, () => comSprite(COM_COL.dust)); }
+    if (!c.coma) continue;
+    c.coma.visible = c.ion.length && showTail;
+    if (!showTail) { c.ion.forEach((s) => (s.visible = false)); c.dust.forEach((s) => (s.visible = false)); c.coma.visible = false; continue; }
+    const b = comBright(c), q2 = comXY(c, jd + 0.5), q1 = comXY(c, jd - 0.5);
+    const sun = c.pos.clone().normalize(), vel = new THREE.Vector3(q2.x - q1.x, q2.y - q1.y, q2.z - q1.z).normalize();
+    const dustDir = sun.clone().sub(vel.clone().multiplyScalar(0.45)).normalize();
+    const Lion = (0.25 + 0.75 * b) * 0.9 * c.act * SOL_UNIT * (log ? 0.35 : 1), Ld = Lion * 0.62;
+    c.coma.position.copy(c.pos); const cs = (0.006 + 0.03 * c.act * (0.4 + b)) * (log ? 0.5 : 1); c.coma.scale.set(cs, cs, 1); c.coma.material.opacity = 0.75 * Math.min(1, c.act * 1.6);
+    const mk = (dir, len, bend) => { const p0 = c.pos.clone(), p1 = c.pos.clone().addScaledVector(sun, len * 0.5), p2 = c.pos.clone().addScaledVector(dir, len); return [p0, p1, p2]; };
+    comTail(c.ion, mk(sun, Lion), Lion, 0.06, c.act, 0.42);
+    comTail(c.dust, mk(dustDir, Ld), Ld, 0.14, c.act, 0.38);
+  }
+  COM.headGeo.setAttribute('position', new THREE.Float32BufferAttribute(hp, 3));
+  if (!hp.length) COM.headGeo.setDrawRange(0, 0); else COM.headGeo.setDrawRange(0, hp.length / 3);
+}
+function cometFrame(put, sel) {
+  if (!COM.ready) return;
+  for (const c of COM.list) {
+    const isSel = !!sel && sel.t === 'c' && sel.k === c.id;
+    if (!c.vis) { c.lab.style.display = 'none'; continue; }
+    c.lab.textContent = '☄ ' + comN(c); c.lab.classList.toggle('sel', isSel);
+    put(c.lab, c.pos, isSel);
+  }
+}
+const cometPickList = () => (COM.ready ? COM.list.filter((c) => c.vis).map((c) => ({ s: { t: 'c', k: c.id }, v: c.pos })) : []);
+const cometPos = (k) => { const c = COM.byId.get(k); return c ? c.pos : null; };
+const cometIdFor = (body) => { const m = /^(\d+[PI])\//.exec(String(body)); const c = m && COM.byDes.get(m[1]); return c ? c.id : null; };
+
+/* ---------- 清單與選單 ---------- */
+function cometInitUi() {
+  const flt = SOL.el.querySelector('.sol-flt');
+  if (flt && !SOL.el.querySelector('#solComet')) {
+    flt.insertAdjacentHTML('beforeend', '<select id="solComet"></select>');
+    SOL.el.querySelector('#solComet').onchange = (e) => { COM.mode = e.target.value; solSync(true); };
+  }
+  cometUi();
+}
+function cometUi() {
+  const s = SOL.el && SOL.el.querySelector('#solComet'); if (!s) return;
+  s.innerHTML = [['active', t('com_mode_active')], ['all', t('com_mode_all')], ['off', t('com_mode_off')]].map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join(''); s.value = COM.mode;
+}
+function cometList() {
+  const el = SOL.el; if (!COM.ready || !el) return;
+  const q = el.querySelector('#solQ').value.trim().toLowerCase(), v = (id) => el.querySelector(id).value;
+  const filtered = v('#solF') !== 'all' || v('#solC') !== 'all' || v('#solT') !== 'all' || v('#solK') !== 'all' || el.querySelector('#solOnlyLive').checked;
+  if (filtered) return;
+  const hit = COM.list.filter((c) => !q || `${c.name} ${c.name_zh} ${c.id}`.toLowerCase().includes(q));
+  if (!hit.length) return;
+  const html = `<div class="sol-sub com-sub">${esc(t('com_h'))} (${hit.length})</div>` + hit.map((c) => `<div class="sol-it com-it" data-c="${esc(c.id)}"><i class="d-c"></i><span>${esc(comN(c))}</span><small>${esc(L(COM_GROUP[c.group][0], COM_GROUP[c.group][1]))}</small></div>`).join('');
+  el.querySelector('#solItems').insertAdjacentHTML('afterbegin', html);
+  el.querySelectorAll('.com-it').forEach((d) => (d.onclick = () => solSelect({ t: 'c', k: d.dataset.c })));
+}
+
+/* ---------- 資訊卡 ---------- */
+function cometInfo(s, date, earth, row, km) {
+  const c = COM.byId.get(s.k), jd = solJD(SOL.t), o = c.orbit, q = c.q || comXY(c, jd);
+  const r = Math.hypot(q.x, q.y, q.z), re = Math.hypot(q.x - earth.x, q.y - earth.y, q.z - earth.z);
+  const act = comAct(r), actTxt = act < 0.03 ? L('冰冷休眠(離太陽太遠,沒有彗尾)', 'Dormant (too far from the Sun for a tail)') : act < 0.35 ? L('微微發光,彗髮剛開始長出', 'Waking up — a faint coma') : act < 0.75 ? L('活躍,雙彗尾成形', 'Active — two tails forming') : L('非常活躍,噴發中', 'Very active — outgassing');
+  let rows = row(L('離太陽', 'From Sun'), km(r)) + row(L('離地球', 'From Earth'), km(re)) + row(L('光時(到地球)', 'Light time (to Earth)'), solLight(re * AU_KM)) + row(L('目前狀態', 'State'), actTxt);
+  if (c.mag && c.mag.M1 != null && c.mag.K1 != null) {
+    const m = c.mag.M1 + 5 * Math.log10(Math.max(re, 1e-4)) + c.mag.K1 * Math.log10(Math.max(r, 1e-3));
+    const hint = m < 5.5 ? L('肉眼可見', 'naked eye') : m < 8.5 ? L('雙筒望遠鏡', 'binoculars') : m < 15 ? L('需要天文望遠鏡', 'telescope needed') : L('極暗', 'extremely faint');
+    rows += row(L('預估視星等', 'Est. magnitude'), `≈ ${m.toFixed(1)} · ${hint}`);
+  }
+  const kindTxt = { ell: L('橢圓(會再回來)', 'Ellipse (returns)'), par: L('近拋物線(幾乎不會回來)', 'Near-parabolic (almost never returns)'), hyp: L('雙曲線(一去不回)', 'Hyperbola (leaves for good)') }[c.kind];
+  rows += row(L('軌道型態', 'Orbit'), kindTxt) + row(L('近日點距離', 'Perihelion'), `${o.q.toFixed(3)} AU`) + row(L('離心率', 'Eccentricity'), o.e.toFixed(4)) + row(L('軌道傾角', 'Inclination'), `${o.i.toFixed(1)}°${o.i > 90 ? L('(逆行)', ' (retrograde)') : ''}`);
+  const fd = (j) => comJd2Date(j).toISOString().slice(0, 10);
+  if (c.kind === 'ell') {
+    const P = c.T, last = o.tp + Math.floor((jd - o.tp) / P) * P;
+    rows += row(L('公轉週期', 'Period'), P / 365.25 < 1000 ? `${(P / 365.25).toFixed(P / 365.25 < 20 ? 2 : 1)} ${L('年', 'yr')}` : `${fmt(Math.round(P / 365.25))} ${L('年', 'yr')}`) + row(L('上次過近日點', 'Last perihelion'), fd(last)) + row(L('下次過近日點', 'Next perihelion'), fd(last + P));
+  } else rows += row(L('過近日點', 'Perihelion date'), fd(o.tp));
+  if (c.nucleus_km) rows += row(L('彗核直徑', 'Nucleus'), `≈ ${c.nucleus_km} km`);
+  const sw = L(c.shower_zh, c.shower_en);
+  let extra = `<p class="sol-sum">${esc(L(c.desc_zh, c.desc_en))}</p>`;
+  if (sw) extra += `<p class="sol-sum">🌠 ${esc(L('關聯流星雨:', 'Meteor showers: '))}${esc(sw)}</p>`;
+  if (c.missions && c.missions.length) {
+    extra += `<div class="sol-sub">${L('造訪它的探測器', 'Visited by')}</div><div class="sol-chips">${c.missions.map((tag) => { const x = SOL.byTag.get(tag); return x ? `<a data-tag="${esc(tag)}">${esc(L(x.m.name_zh || x.m.name, x.m.name))}</a>` : ''; }).join('')}</div>`;
+  }
+  extra += (typeof cometLookBtn === 'function' ? cometLookBtn(c) : '') + `<div class="sol-src">${L('軌道:JPL 小天體資料庫(二體近似,離元期愈遠愈不準);彗尾長度與亮度為視覺化示意,方向才依太陽與軌道速度計算', 'Orbit: JPL Small-Body Database (two-body approximation); tail length and brightness are schematic, directions follow the Sun and orbital velocity')}</div>`;
+  return { title: comN(c), rows, extra };
+}

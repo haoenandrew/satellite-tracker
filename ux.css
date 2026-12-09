@@ -265,3 +265,9 @@ body.look-view .ux-fab,body.look-view .ux-unfollow{display:none!important}
 .today-card .td-k{font-size:11px;color:var(--mute,#8a93a6);letter-spacing:.3px}
 .today-card b{font-size:13.5px;line-height:1.4}.today-card small{font-size:12px;line-height:1.5;color:var(--mute,#8a93a6)}
 @media (max-width:760px){.pp-toast{top:auto;bottom:104px;transform:translate(-50%,160%)}.pp-toast.show{transform:translate(-50%,0)}}
+
+/* 彗星 */
+.sol-it i.d-c{background:#6ef5c8}
+.sol-sub.com-sub{margin:8px 6px 2px}
+#solComet{width:100%}
+.sol-lab.com-lab{color:#8fe9ff}
