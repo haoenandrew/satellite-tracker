@@ -14,8 +14,8 @@ const RK_SKIN = {
   redstone: { scheme: 'redstone', bands: [0.22, 0.25], nose: 'capsule' },
   'atlas-lv3b': { scheme: 'atlas', bands: [0.22, 0.27], nose: 'capsule' },
   'titan-ii-glv': { scheme: 'titan', bands: [0.31, 0.34, 0.73], nose: 'capsule' },
-  'saturn-ib': { scheme: 'apollo', bands: [0.32, 0.36, 0.70, 0.74], nose: 'apollo' },
-  'saturn-v': { scheme: 'apollo', bands: [0.39, 0.42, 0.67, 0.70], nose: 'apollo' },
+  'saturn-ib': { scheme: 'apollo', bands: [0.32, 0.36, 0.70, 0.74], nose: 'les' },
+  'saturn-v': { scheme: 'apollo', bands: [0.39, 0.42, 0.67, 0.70], nose: 'les' },
   'space-shuttle': { scheme: 'shuttle', bands: [], nose: 'shuttle' },
   'delta-ii': { scheme: 'delta', bands: [0.17, 0.20, 0.75], nose: 'fairing' },
   'atlas-v': { scheme: 'atlasv', bands: [0.36, 0.39], nose: 'fairing' },
@@ -25,7 +25,7 @@ const RK_SKIN = {
   'falcon-9': { scheme: 'falcon', bands: [0.58, 0.61], nose: 'fairing' },
   'falcon-heavy': { scheme: 'falcon', bands: [0.58, 0.61], nose: 'fairing' },
   electron: { scheme: 'electron', bands: [0.18, 0.21, 0.66], nose: 'fairing' },
-  sls: { scheme: 'sls', bands: [0.40, 0.43], nose: 'apollo' },
+  sls: { scheme: 'sls', bands: [0.40, 0.43], nose: 'las' },
   vulcan: { scheme: 'vulcan', bands: [0.54, 0.58], nose: 'fairing' },
   'new-glenn': { scheme: 'newglenn', bands: [0.56, 0.60], nose: 'fairing' },
   starship: { scheme: 'starship', bands: [0.46, 0.49], nose: 'starship' },
@@ -197,17 +197,34 @@ function rocketSvg(r, s, opt = {}) {
   // 鼻錐/整流罩/載人返回艙的專屬側面輪廓。
   const top=Y(bodyH), nosePx=noseH*s, tip=Y(totalH), topStage=stages[nb-1]||{d:mainD}, topW=(topStage.d||mainD)*s, nx=cx-topW/2, right=cx+topW/2;
   const fairing=RK_SKIN[r.id]?.nose||r.nose||'fairing';
-  addCylinder(uid+'n',fairing==='apollo'?'#d9dde0':fairing==='starship'?'#aeb5bc':bodyColor);
-  if(fairing==='capsule'||fairing==='apollo'||fairing==='vostok'||fairing==='soyuz'||fairing==='shenzhou'){
+  addCylinder(uid+'n',(fairing==='apollo'||fairing==='les'||fairing==='las')?'#d9dde0':fairing==='starship'?'#aeb5bc':bodyColor);
+  if(fairing==='capsule'||fairing==='apollo'||fairing==='les'||fairing==='las'||fairing==='vostok'||fairing==='soyuz'||fairing==='shenzhou'){
     const shoulder=top+nosePx*.2, capTop=top+nosePx*.06;
     path(`M${nx.toFixed(2)} ${top.toFixed(2)}Q${(nx-topW*.03).toFixed(2)} ${shoulder.toFixed(2)} ${(cx-topW*.31).toFixed(2)} ${(top+nosePx*.67).toFixed(2)}Q${cx.toFixed(2)} ${(tip+nosePx*.08).toFixed(2)} ${(cx+topW*.31).toFixed(2)} ${(top+nosePx*.67).toFixed(2)}Q${right.toFixed(2)} ${shoulder.toFixed(2)} ${right.toFixed(2)} ${top.toFixed(2)}Z`,`url(#${uid}n)`,`stroke="${RKS.shade(ink,.2)}" stroke-width="${Math.max(.25,s*.025).toFixed(2)}"`);
-    if(s*topW>5){rect(cx-topW*.30,top+nosePx*.53,topW*.60,Math.max(1,s*.35),ink); if(fairing==='apollo') rect(cx-topW*.18,top+nosePx*.3,topW*.36,Math.max(1,s*.2),'#22272d');}
-    if(fairing==='vostok'||fairing==='soyuz'||fairing==='shenzhou'){
-      const tower=nosePx*.86;line(cx,top+nosePx*.3,cx,top-tower,ink,Math.max(.65,s*.07));
-      line(cx-topW*.16,top+nosePx*.32,cx,top-tower*.72,ink,Math.max(.55,s*.06));line(cx+topW*.16,top+nosePx*.32,cx,top-tower*.72,ink,Math.max(.55,s*.06));
-      path(`M${(cx-topW*.055).toFixed(2)} ${(top-tower).toFixed(2)}L${cx.toFixed(2)} ${(top-tower-s*1.5).toFixed(2)}L${(cx+topW*.055).toFixed(2)} ${(top-tower).toFixed(2)}Z`,accent);
+    if(s*topW>5){rect(cx-topW*.30,top+nosePx*.53,topW*.60,Math.max(1,s*.35),ink); if(fairing==='apollo'||fairing==='les') rect(cx-topW*.18,top+nosePx*.3,topW*.36,Math.max(1,s*.2),'#22272d');}
+    if(fairing==='vostok'){
+      // Vostok's spherical crew cabin is covered by a rounded nose shroud; no exposed escape-tower mast.
+    } else if(fairing==='soyuz'||fairing==='shenzhou'||fairing==='les'||fairing==='las'){
+      const isApollo=fairing==='les', isOrion=fairing==='las';
+      const towerH=nosePx*(isOrion?.62:isApollo?.66:fairing==='shenzhou'?.66:.56);
+      const baseY=top+nosePx*(isOrion?.12:.24), crownY=top-towerH;
+      const baseW=topW*(isOrion?.48:isApollo?.40:.46), headW=topW*(isOrion?.38:.42);
+      const rail=Math.max(.65,s*(isOrion?.115:.105)), towerFill=fairing==='shenzhou'?'#d6d9dc':'#c4c9ce';
+      // 加寬的四柱桁架與交叉撐，讓逃逸塔在縮圖仍像塔架，不會縮成一根天線。
+      path(`M${(cx-baseW/2).toFixed(2)} ${baseY.toFixed(2)}L${(cx-headW/2).toFixed(2)} ${(crownY+s*1.1).toFixed(2)}L${(cx+headW/2).toFixed(2)} ${(crownY+s*1.1).toFixed(2)}L${(cx+baseW/2).toFixed(2)} ${baseY.toFixed(2)}Z`,towerFill,`stroke="${ink}" stroke-width="${rail.toFixed(2)}"`);
+      for(const f of [.28,.56,.82]){
+        const yy=baseY-(baseY-crownY)*f, half=baseW*(1-f)*.5+headW*f*.5;
+        line(cx-half,yy,cx+half,yy,ink,rail);
+      }
+      const innerY=baseY-(baseY-crownY)*.28, innerHalf=baseW*.36;
+      line(cx-baseW*.43,baseY,cx+innerHalf,innerY,ink,rail*.78);line(cx+baseW*.43,baseY,cx-innerHalf,innerY,ink,rail*.78);
+      const headColor=fairing==='shenzhou'?accent:ink, headTop=crownY-s*(isApollo?1.15:.9), motorW=headW*.72;
+      path(`M${(cx-motorW/2).toFixed(2)} ${(crownY+s*1.1).toFixed(2)}L${(cx-motorW*.42).toFixed(2)} ${headTop.toFixed(2)}L${(cx+motorW*.42).toFixed(2)} ${headTop.toFixed(2)}L${(cx+motorW/2).toFixed(2)} ${(crownY+s*1.1).toFixed(2)}Z`,headColor,`stroke="${ink}" stroke-width="${Math.max(.5,rail*.7).toFixed(2)}"`);
     } else if(fairing==='apollo'){
-      const th=nosePx*.88;line(cx,top+nosePx*.12,cx,top-th,ink,Math.max(.7,s*.08));line(cx-topW*.13,top+nosePx*.2,cx,top-th*.78,ink,Math.max(.6,s*.07));line(cx+topW*.13,top+nosePx*.2,cx,top-th*.78,ink,Math.max(.6,s*.07));
+      const th=nosePx*.7, crownY=top-th, baseY=top+nosePx*.2, baseW=topW*.28, headW=topW*.32, rail=Math.max(.55,s*.085);
+      path(`M${(cx-baseW/2).toFixed(2)} ${baseY.toFixed(2)}L${(cx-headW/2).toFixed(2)} ${(crownY+s*.8).toFixed(2)}L${cx.toFixed(2)} ${crownY.toFixed(2)}L${(cx+headW/2).toFixed(2)} ${(crownY+s*.8).toFixed(2)}L${(cx+baseW/2).toFixed(2)} ${baseY.toFixed(2)}Z`,RKS.shade(bodyColor,-.08),`stroke="${ink}" stroke-width="${rail.toFixed(2)}"`);
+      for(const f of [.32,.58])line(cx-baseW*(1-f)*.5,baseY-(baseY-crownY)*f,cx+baseW*(1-f)*.5,baseY-(baseY-crownY)*f,ink,rail);
+      path(`M${(cx-headW*.62).toFixed(2)} ${(crownY+s*.8).toFixed(2)}L${cx.toFixed(2)} ${(crownY-s*1.2).toFixed(2)}L${(cx+headW*.62).toFixed(2)} ${(crownY+s*.8).toFixed(2)}Z`,ink);
     }
   } else if(fairing==='stack'){
     path(`M${nx.toFixed(2)} ${top.toFixed(2)}L${(cx-topW*.25).toFixed(2)} ${(top+nosePx*.3).toFixed(2)}L${(cx-topW*.2).toFixed(2)} ${(top+nosePx*.3).toFixed(2)}L${(cx-topW*.16).toFixed(2)} ${(top+nosePx*.56).toFixed(2)}L${(cx+topW*.16).toFixed(2)} ${(top+nosePx*.56).toFixed(2)}L${(cx+topW*.2).toFixed(2)} ${(top+nosePx*.3).toFixed(2)}L${(cx+topW*.25).toFixed(2)} ${(top+nosePx*.3).toFixed(2)}L${right.toFixed(2)} ${top.toFixed(2)}Z`,`url(#${uid}n)`,`stroke="${ink}" stroke-width=".5"`);
@@ -227,11 +244,9 @@ function rocketSvg(r, s, opt = {}) {
     }
     // 依參考圖採正面發射構型:軌道器與外燃料箱共中線,先畫分開的左右三角翼。
     const orbCx=cx, bodyHalf=3.4*s, wingTip=wingW*.5;
-    path(`M${(orbCx-bodyHalf*.66).toFixed(2)} ${Y(13.5).toFixed(2)}L${(cx-wingTip).toFixed(2)} ${Y(7.1).toFixed(2)}L${(cx-wingW*.34).toFixed(2)} ${Y(3.2).toFixed(2)}L${(orbCx-bodyHalf*.74).toFixed(2)} ${Y(6.0).toFixed(2)}Z`,'#eef0f2',`stroke="#41474c" stroke-width="${Math.max(.3,s*.025).toFixed(2)}"`);
-    path(`M${(orbCx+bodyHalf*.66).toFixed(2)} ${Y(13.5).toFixed(2)}L${(cx+wingTip).toFixed(2)} ${Y(7.1).toFixed(2)}L${(cx+wingW*.34).toFixed(2)} ${Y(3.2).toFixed(2)}L${(orbCx+bodyHalf*.74).toFixed(2)} ${Y(6.0).toFixed(2)}Z`,'#eef0f2',`stroke="#41474c" stroke-width="${Math.max(.3,s*.025).toFixed(2)}"`);
-    // 翼下黑色隔熱磚只落在翼根附近,不把整對機翼塗成一大片黑三角。
-    path(`M${(orbCx-bodyHalf*.72).toFixed(2)} ${Y(9.0).toFixed(2)}L${(cx-wingW*.22).toFixed(2)} ${Y(6.7).toFixed(2)}L${(cx-wingW*.18).toFixed(2)} ${Y(5.2).toFixed(2)}L${(orbCx-bodyHalf*.72).toFixed(2)} ${Y(6.4).toFixed(2)}Z`,'#252a30');
-    path(`M${(orbCx+bodyHalf*.72).toFixed(2)} ${Y(9.0).toFixed(2)}L${(cx+wingW*.22).toFixed(2)} ${Y(6.7).toFixed(2)}L${(cx+wingW*.18).toFixed(2)} ${Y(5.2).toFixed(2)}L${(orbCx+bodyHalf*.72).toFixed(2)} ${Y(6.4).toFixed(2)}Z`,'#252a30');
+    // 連續、寬厚的後掠三角翼：翼尖拉高，翼根延伸到機身後段，避免看成兩片小折翼。
+    path(`M${(orbCx-bodyHalf*.66).toFixed(2)} ${Y(16.0).toFixed(2)}Q${(cx-wingW*.24).toFixed(2)} ${Y(15.1).toFixed(2)} ${(cx-wingTip).toFixed(2)} ${Y(10.6).toFixed(2)}Q${(cx-wingW*.39).toFixed(2)} ${Y(7.2).toFixed(2)} ${(cx-wingW*.30).toFixed(2)} ${Y(3.3).toFixed(2)}Q${(orbCx-bodyHalf*.70).toFixed(2)} ${Y(4.5).toFixed(2)} ${(orbCx-bodyHalf*.66).toFixed(2)} ${Y(16.0).toFixed(2)}Z`,'#eef0f2',`stroke="#41474c" stroke-width="${Math.max(.3,s*.025).toFixed(2)}"`);
+    path(`M${(orbCx+bodyHalf*.66).toFixed(2)} ${Y(16.0).toFixed(2)}Q${(cx+wingW*.24).toFixed(2)} ${Y(15.1).toFixed(2)} ${(cx+wingTip).toFixed(2)} ${Y(10.6).toFixed(2)}Q${(cx+wingW*.39).toFixed(2)} ${Y(7.2).toFixed(2)} ${(cx+wingW*.30).toFixed(2)} ${Y(3.3).toFixed(2)}Q${(orbCx+bodyHalf*.70).toFixed(2)} ${Y(4.5).toFixed(2)} ${(orbCx+bodyHalf*.66).toFixed(2)} ${Y(16.0).toFixed(2)}Z`,'#eef0f2',`stroke="#41474c" stroke-width="${Math.max(.3,s*.025).toFixed(2)}"`);
     // 細長的白色機身與尖鼻保持完整可辨;機身長約 37 m,翼展約 24 m。
     path(`M${orbCx.toFixed(2)} ${Y(37.1).toFixed(2)}Q${(orbCx-bodyHalf*.18).toFixed(2)} ${Y(36.5).toFixed(2)} ${(orbCx-bodyHalf*.58).toFixed(2)} ${Y(34.8).toFixed(2)}Q${(orbCx-bodyHalf*.75).toFixed(2)} ${Y(33.0).toFixed(2)} ${(orbCx-bodyHalf*.73).toFixed(2)} ${Y(30.5).toFixed(2)}L${(orbCx-bodyHalf*.78).toFixed(2)} ${Y(17.0).toFixed(2)}Q${(orbCx-bodyHalf*.82).toFixed(2)} ${Y(12.0).toFixed(2)} ${orbCx.toFixed(2)} ${Y(7.6).toFixed(2)}Q${(orbCx+bodyHalf*.82).toFixed(2)} ${Y(12.0).toFixed(2)} ${(orbCx+bodyHalf*.78).toFixed(2)} ${Y(17.0).toFixed(2)}L${(orbCx+bodyHalf*.73).toFixed(2)} ${Y(30.5).toFixed(2)}Q${(orbCx+bodyHalf*.75).toFixed(2)} ${Y(33.0).toFixed(2)} ${(orbCx+bodyHalf*.58).toFixed(2)} ${Y(34.8).toFixed(2)}Q${(orbCx+bodyHalf*.18).toFixed(2)} ${Y(36.5).toFixed(2)} ${orbCx.toFixed(2)} ${Y(37.1).toFixed(2)}Z`,'#f5f6f7',`stroke="#43484d" stroke-width="${Math.max(.3,s*.025).toFixed(2)}"`);
     // 駕駛艙、黑色腹面與三具主引擎均留在軌道器輪廓內。
