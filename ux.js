@@ -267,3 +267,15 @@ function uxGroupView() {
     if (performance.now() - pinchAt < 250 && e.target.closest && e.target.closest('.ux-tools,.ux-tltoggle,#timebar,.qbtn,.sol-bar')) { e.preventDefault(); e.stopPropagation(); }
   }, true);
 })();
+
+/* 手機 / 觸控:擋掉文字選取(iOS 長按、雙擊選字);輸入框仍可選取 */
+(function noSelectMobile() {
+  const touch = () => matchMedia('(pointer:coarse)').matches || innerWidth <= 760;
+  document.addEventListener('selectstart', (e) => {
+    if (!touch()) return;
+    const t = e.target && (e.target.nodeType === 1 ? e.target : e.target.parentElement);
+    if (t && t.closest && t.closest('input,textarea,[contenteditable=true]')) return;
+    e.preventDefault();
+  }, true);
+  document.addEventListener('dblclick', (e) => { if (touch() && !(e.target.closest && e.target.closest('input,textarea'))) { const s = getSelection(); if (s && s.removeAllRanges) s.removeAllRanges(); } }, true);
+})();
