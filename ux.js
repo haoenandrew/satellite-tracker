@@ -148,6 +148,13 @@ function uxInit() {
   cc.addEventListener('pointerup', (e) => { if (dn && innerWidth <= 760 && !document.body.classList.contains('left-closed') && Math.hypot(e.clientX - dn.x, e.clientY - dn.y) < 8) uxSetLeft(false); dn = null; }, true);
   // 從面板跳去太陽系 / 儀表板 / 火箭圖鑑時先收起抽屜,回來才看得到地球與左上角按鈕
   document.addEventListener('click', (e) => { if (innerWidth <= 760 && e.target.closest && e.target.closest('#solarBtn,#dashBtn,#rocketsBtn,#rkCard,[data-rkname]')) uxSetLeft(false); }, true);
+  // 手機:在左側抽屜標題列向下滑動即可收起抽屜
+  const lh = document.querySelector('#left .head'); let ldn = null;
+  if (lh) {
+    lh.addEventListener('pointerdown', (e) => { if (innerWidth <= 760 && !e.target.closest('button,a,input,select')) ldn = { x: e.clientX, y: e.clientY }; });
+    lh.addEventListener('pointerup', (e) => { if (ldn) { const dx = e.clientX - ldn.x, dy = e.clientY - ldn.y; ldn = null; if (dy > 44 && Math.abs(dx) < dy * 0.8) uxSetLeft(false); } });
+    lh.addEventListener('pointercancel', () => { ldn = null; });
+  }
   if (typeof presetsInit === 'function') presetsInit();
   if (typeof funInit === 'function') funInit();
   if (typeof toursInit === 'function') toursInit();
@@ -260,7 +267,7 @@ function uxGroupView() {
   document.addEventListener('touchmove', (e) => {
     if (e.touches.length > 1) {
       if (Math.abs(dist(e.touches) - d0) > 10) pinchAt = performance.now();
-      if (!e.target.closest || !e.target.closest('.rk-page,#left,#info,.sol-info,.sol-list,#dash,.pp-card')) e.preventDefault();
+      if (!e.target.closest || !e.target.closest('.rk-page,.rk-lb,#left,#info,.sol-info,.sol-list,#bvInfo,.bv-list,#dash,.pp-card,.onb-box')) e.preventDefault();
     }
   }, { passive: false, capture: true });
   document.addEventListener('click', (e) => {

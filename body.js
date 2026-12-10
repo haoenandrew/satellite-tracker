@@ -201,7 +201,7 @@ function bodyOpen(body) {
   el.querySelector('#bvBack').onclick = () => bodyClose(false);
   el.querySelector('#bvSpeed').onchange = (e) => { v.clock.multiplier = +e.target.value; };
   el.querySelector('#bvNow').onclick = () => { v.clock.currentTime = C.JulianDate.now(); v.clock.multiplier = 1; el.querySelector('#bvSpeed').value = '1'; };
-  v.clock.onTick.addEventListener((c) => { const t = C.JulianDate.toDate(c.currentTime); const ck = el.querySelector('#bvClock'); if (ck) ck.textContent = t.toISOString().slice(0, 19).replace('T', ' ') + ' UTC'; });
+  v.clock.onTick.addEventListener((c) => { const iso = C.JulianDate.toDate(c.currentTime).toISOString(); const ck = el.querySelector('#bvClock'); if (ck) { ck.textContent = (innerWidth <= 420 ? iso.slice(5, 19) : iso.slice(0, 19) + ' UTC').replace('T', ' '); ck.title = iso.slice(0, 19).replace('T', ' ') + ' UTC'; } });
   bodyUi();
   scheduleHash();
 }
@@ -215,6 +215,7 @@ function bodyUi() {
   const bk = el.querySelector('#bvBack');
   bk.innerHTML = ic('planet') + `<span>${esc(bkTxt)}</span>`; bk.title = bkTxt; bk.setAttribute('aria-label', bkTxt);
   el.querySelector('#bvNow').textContent = bL('現在', 'Now');
+  const mlb = el.querySelector('#bvListBtn span'); if (mlb) mlb.textContent = bL('清單', 'List');
   el.querySelector('#bvCredit').textContent = bL(`底圖:${D.credit}(NASA,公有領域)· 3D 模型:NASA 3D Resources`, `Imagery: ${D.credit} (NASA, public domain) · 3D models: NASA 3D Resources`);
   const sites = BV.list.filter((e) => e.bv.kind === 'site'), orbs = BV.list.filter((e) => e.bv.kind === 'orbiter');
   el.querySelector('#bvN').textContent = bL(`${orbs.length} 個軌道器 · ${sites.length} 個著陸點`, `${orbs.length} orbiters · ${sites.length} landing sites`);
@@ -255,9 +256,23 @@ function bodyInfo(e) {
     const mfn = modelFor(m.launch_tag);
     extra = (mfn && !modelVerified(mfn) ? `<div class="sol-src">${bL('場景中的 3D 模型比例未核對(NASA 原始檔沒有可靠單位)', 'The 3D model in the scene is not to verified scale (NASA source file has no reliable units)')}</div>` : '') + (sum ? `<p class="sol-sum">${esc(sum)}</p>` : '') + (wl ? `<a class="sol-link" target="_blank" rel="noopener" href="${esc(wl)}">${bL('延伸閱讀 ↗', 'Read more ↗')}</a>` : '');
   }
-  box.innerHTML = `<div class="sol-ih"><b>${esc(title)}</b><a id="bvX">${ic('close')}</a></div>${rows}${extra}`;
+  const syncMin = () => {
+    const mb = box.querySelector('#bvMin'); if (!mb) return;
+    const mini = box.classList.contains('sol-min');
+    mb.innerHTML = ic(mini ? 'chevup' : 'chevdown');
+    const lbl = mini ? bL('展開資訊卡', 'Expand card') : bL('收合資訊卡', 'Collapse card');
+    mb.title = lbl; mb.setAttribute('aria-label', lbl);
+  };
+  if (innerWidth <= 760 && box.dataset.t !== title) box.classList.add('sol-min');
+  box.dataset.t = title;
+  box.innerHTML = `<div class="sol-ih"><b>${esc(title)}</b><span class="sol-ibtns"><button type="button" class="sol-imin" id="bvMin"></button><a id="bvX" role="button">${ic('close')}</a></span></div><div id="bvIBody">${rows}${extra}</div>`;
   box.classList.remove('hidden');
-  box.querySelector('#bvX').onclick = () => { BV.viewer.selectedEntity = undefined; };
+  const xLbl = bL('關閉', 'Close'), xb = box.querySelector('#bvX'); xb.title = xLbl; xb.setAttribute('aria-label', xLbl);
+  xb.onclick = (ev) => { ev.stopPropagation(); BV.viewer.selectedEntity = undefined; };
+  const tog = (ev) => { if (ev) ev.stopPropagation(); box.classList.toggle('sol-min'); syncMin(); };
+  box.querySelector('#bvMin').onclick = tog;
+  box.querySelector('.sol-ih').onclick = (ev) => { if (innerWidth <= 760 && !ev.target.closest('#bvX,#bvMin')) tog(ev); };
+  syncMin();
   bindModelButtons(box, title);
 }
 

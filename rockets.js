@@ -185,7 +185,7 @@ function rkStageUpdate(keepCenter) {
 function rkHud() {
   const R = RK.root; if (!R) return; const sc = R.querySelector('#rkScroll'), lu = sc && sc.querySelector('.rk-lineup'); if (!lu) return;
   const top0 = sc.offsetTop - sc.scrollTop + lu.offsetHeight;
-  R.querySelectorAll('.rk-hud span').forEach((el) => { const y = top0 - +el.dataset.b; el.style.top = y + 'px'; el.style.visibility = y < sc.offsetTop + 6 || y > sc.offsetTop + sc.clientHeight - 4 ? 'hidden' : 'visible'; });
+  R.querySelectorAll('.rk-hud span').forEach((el) => { const y = top0 - +el.dataset.b; el.style.top = y + 'px'; el.style.visibility = y < sc.offsetTop + 18 || y > sc.offsetTop + sc.clientHeight - 4 ? 'hidden' : 'visible'; });
 }
 function rkPin(id) {
   RK.pins.has(id) ? RK.pins.delete(id) : RK.pins.add(id); if (!RK.pins.size) RK.f.pins = false;
@@ -411,7 +411,18 @@ function rkBindSide() {
   R.querySelectorAll('.rk-side [data-sat]').forEach((b) => (b.onclick = () => rkJump('sat', b.dataset.sat)));
   R.querySelectorAll('.rk-side [data-site]').forEach((b) => (b.onclick = () => rkJump('site', b.dataset.site)));
   const zp = $$('.rk-zoomph'); if (zp) zp.onclick = rkLightbox;
-  const gb = $$('.rk-grab'); if (gb) gb.onclick = () => R.querySelector('.rk-main').classList.toggle('exp');
+  const gb = $$('.rk-grab');
+  if (gb) {
+    let gy = null;
+    gb.onpointerdown = (e) => { gy = e.clientY; gb.setPointerCapture(e.pointerId); };
+    gb.onpointerup = (e) => {
+      if (gy == null) return;
+      const dy = e.clientY - gy, main = R.querySelector('.rk-main'); gy = null;
+      if (Math.abs(dy) < 10) main.classList.toggle('exp');
+      else main.classList.toggle('exp', dy < 0);
+    };
+    gb.onpointercancel = () => { gy = null; };
+  }
   const bk = $$('#rkBack'); if (bk) bk.onclick = () => rkSelect(null);
   const pn = $$('#rkPin'); if (pn) pn.onclick = () => rkPin(RK.sel);
   const ps = $$('#rkPost'); if (ps) ps.onclick = rkPostcard;
