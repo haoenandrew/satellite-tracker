@@ -169,6 +169,7 @@ function lookStop(restore) {
   viewer.scene.screenSpaceCameraController.enableInputs = true;
   document.body.classList.remove('look-view');
   $('#lookHud')?.remove();
+  if (typeof cometLookClear === 'function') cometLookClear();
   if (restore && typeof restoreView === 'function') restoreView();
 }
 (function initLookControls() {

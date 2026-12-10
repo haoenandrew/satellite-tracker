@@ -275,3 +275,6 @@ body.look-view .ux-fab,body.look-view .ux-unfollow{display:none!important}
 
 body.immersive .ux-fab{display:flex!important}
 body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:#ffd54f}
+.com-it span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.com-it small{flex:none;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.6}
+@media (max-width:760px){.sol-bar{gap:2px;padding-left:6px;padding-right:6px}.sol-bar select{max-width:68px;padding-left:4px;padding-right:18px}.sol-bar .mini,#solPlay,#solNow{min-width:34px;flex:none}#solNow{padding:0 8px}}

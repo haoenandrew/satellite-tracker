@@ -513,10 +513,12 @@ async function fillDescription(l, text) {
   let zh = null;
   try { zh = await translateToZh(text); } catch {}
   if (!alive()) return;
-  if (!zh) { box.innerHTML = `<i>${esc(t('ld_tr_fail'))}</i><div>${esc(text)}</div>`; return; }
-  box.innerHTML = `<div id="ldTxt">${esc(zh)}</div><small class="muted">${esc(t('ld_mt'))} · <a href="#" id="ldTog">${esc(t('ld_orig'))}</a></small>`;
+  const bx = $('#ldDesc'); if (!bx) return;
+  if (!zh) { bx.innerHTML = `<i>${esc(t('ld_tr_fail'))}</i><div>${esc(text)}</div>`; return; }
+  bx.innerHTML = `<div id="ldTxt">${esc(zh)}</div><small class="muted">${esc(t('ld_mt'))} · <a href="#" id="ldTog">${esc(t('ld_orig'))}</a></small>`;
   let orig = false;
-  $('#ldTog').onclick = (e) => {
+  const tg = $('#ldTog'); if (!tg) return;
+  tg.onclick = (e) => {
     e.preventDefault(); orig = !orig;
     $('#ldTxt').textContent = orig ? text : zh; e.target.textContent = t(orig ? 'ld_trans' : 'ld_orig');
   };

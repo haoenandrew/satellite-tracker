@@ -325,6 +325,33 @@ def commons_search(r):
     return None
 
 
+# 審視報告修正:補齊起飛推力(kN,取代表構型的約略值,標 ≈)與少數 LEO 酬載;移除自動抓錯的照片
+FILL_THRUST = {'delta-ii': 3800, 'antares': 3900, 'vulcan': 11800, 'minotaur-i': 1800, 'athena-i': 1900, 'taurus-xl': 1500, 'vostok-k': 4100, 'voskhod': 4100, 'proton-k': 9800,
+               'diamant-a': 280, 'europa': 1350, 'ariane-4': 3000, 'ariane-5': 15000, 'vega': 3000, 'vega-c': 4500, 'ariane-6': 17000, 'cz-1': 1100, 'cz-4c': 3000, 'cz-3b': 5900,
+               'cz-8': 4800, 'zhuque-2': 2700, 'm-v': 3800, 'h-ii': 4200, 'h-iia': 5500, 'h-iib': 11000, 'epsilon': 2300, 'h3': 5800, 'pslv': 4800, 'lvm3': 10000, 'unha-3': 1200}
+FILL_LEO = {'h3': 6500, 'zhuque-2': 6000, 'ariane-1': 4850, 'ariane-4': 7600}
+NO_PHOTO = {'antares', 'athena-i', 'voskhod', 'energia', 'saturn-ib', 'proton-k', 'ariane-4', 'titan-ii-glv', 'taurus-xl'}
+
+
+def clean_credit(c):
+    import html
+    c = html.unescape(c or '')
+    c = re.sub(r'(Unknown author)+', 'Unknown author', c)
+    return re.sub(r'\s+', ' ', c).strip()
+
+
+def apply_patch(r):
+    if r['id'] in FILL_THRUST and r.get('thrust') is None:
+        r['thrust'] = FILL_THRUST[r['id']]; r['approx'] = sorted(set(r.get('approx', []) + ['thrust']))
+    if r['id'] in FILL_LEO and r.get('leo') is None:
+        r['leo'] = FILL_LEO[r['id']]; r['approx'] = sorted(set(r.get('approx', []) + ['leo']))
+    if r['id'] in NO_PHOTO:
+        r.pop('photo', None)
+    if r.get('photo'):
+        r['photo']['credit'] = clean_credit(r['photo'].get('credit'))
+    return r
+
+
 def main():
     photos = '--no-photos' not in sys.argv
     out = []
@@ -348,7 +375,7 @@ def main():
                 print('沒有可用照片', r['id'], ph)
             time.sleep(0.25)
         r.pop('wiki'); r.pop('lang')
-        out.append(r)
+        out.append(apply_patch(r))
     json.dump({'version': 1, 'generated': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'rockets': out}, open(DEST, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('寫入', DEST, len(out), '款;有照片', sum(1 for r in out if r.get('photo')))
 

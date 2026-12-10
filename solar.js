@@ -479,7 +479,7 @@ function solSelect(s) {
 function solInfoRender() {
   const s = SOL.sel; if (!s) return;
   const info = SOL.el.querySelector('#solInfo'), date = new Date(SOL.t), row = (a, v) => `<div class="sol-r"><span>${a}</span><b>${v}</b></div>`;
-  const earth = solPos('Earth', date), km = (au) => `${au.toFixed(au < 1 ? 4 : 3)} AU（${fmt(Math.round(au * AU_KM / 1e6 * 10) / 10)} ${L('百萬公里', 'M km')}）`;
+  const earth = solPos('Earth', date), km = (au) => `${au.toFixed(au < 1 ? 4 : 3)} AU (${fmt(Math.round(au * AU_KM / 1e6 * 10) / 10)} ${L('百萬公里', 'M km')})`;
   let title, rows = '', extra = '';
   if (s.t === 'p' || s.t === 'm') {
     const ent = SOL.byTag.get(s.k), p = ent.p, m = ent.m, jd = solJD(SOL.t);
@@ -501,7 +501,7 @@ function solInfoRender() {
     const L2 = m.links || {}, wl = (lang === 'zh' ? L2.wikipedia_zh : L2.wikipedia_en) || L2.wikipedia_en || L2.official;
     extra = (sum ? `<p class="sol-sum">${esc(sum)}</p>` : '') + (wl ? `<a class="sol-link" target="_blank" rel="noopener" href="${esc(wl)}">${L('延伸閱讀 ↗', 'Read more ↗')}</a>` : '')
       + `<div class="sol-chips">${(m.targets || []).map((t) => t.body).filter((b, i, arr) => arr.indexOf(b) === i).map((b) => `<a ${SOL_BODY_KEYS.has(b) ? `data-body="${b}"` : (typeof cometIdFor === 'function' && cometIdFor(b)) ? `data-comet="${cometIdFor(b)}"` : 'class="dim"'}>${esc(solTgtName(b))}</a>`).join('')}</div>`
-      + `<div class="sol-src">${p ? L('位置:JPL Horizons 星曆', 'Position: JPL Horizons ephemeris') : L('任務資料:GCAT + 維基百科', 'Mission data: GCAT + Wikipedia')}${m.status_verified ? '' : L(' · 狀態未經第二輪查證', ' · status not second-round verified')}</div>`;
+      + `<div class="sol-src">${p ? L('位置:JPL Horizons 星曆', 'Position: JPL Horizons ephemeris') : L('任務資料:GCAT + 維基百科', 'Mission data: GCAT + Wikipedia')}${m.status_verified ? '' : L(' · 目前狀態尚無可靠來源確認', ' · current status not confirmed')}</div>`;
   } else if (s.t === 'c') {
     const ci = cometInfo(s, date, earth, row, km); title = ci.title; rows = ci.rows; extra = ci.extra;
   } else {
@@ -593,7 +593,7 @@ function solList() {
     const on = p && jd >= p.j0 && jd <= p.j0 + p.dt * (p.n - 1);
     const tip = `${m.name} · ${m.launch_tag} · ${(m.targets || []).map((x) => solTgtName(x.body)).filter((x, i, a) => a.indexOf(x) === i).join(', ')}`;
     return `<div class="sol-it${p ? (on ? '' : ' off') : ' noeph'}" data-k="${esc(m.launch_tag)}" title="${esc(tip)}"><i class="d-${m.status}"></i><span>${esc(L(m.name_zh || m.name, m.name))}</span><small>${p ? ic('pin', 'tiny') : ''}${esc(m.launch.slice(0, 4))}</small></div>`;
-  }).join('') || `<div class="sol-it off">${L('沒有符合的任務', 'No matches')}</div>`;
+  }).join('') || (typeof COM !== 'undefined' && COM.ready && COM.list.some((c) => q && `${c.name} ${c.name_zh} ${c.id}`.toLowerCase().includes(q)) ? '' : `<div class="sol-it off">${L('沒有符合的任務', 'No matches')}</div>`);
   el.querySelectorAll('.sol-it[data-k]').forEach((d) => (d.onclick = () => solSelectMission(d.dataset.k)));
   if (typeof cometList === 'function') cometList();
 }

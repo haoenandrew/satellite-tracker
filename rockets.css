@@ -73,3 +73,22 @@
   .rk-xs{display:block}.rk-ana{flex-direction:column;align-items:stretch}.rk-fig2{max-width:100%;text-align:center}
   .rk-photo img{height:200px}.rk-stage .rk-foot{display:none}.rk-col{min-height:44px}
 }
+/* 審視報告修正:淺色主題、照片襯底、國碼徽章 */
+.rk-flag{display:inline-block;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.06em;padding:1px 5px;border-radius:4px;background:rgba(88,166,255,.18);color:var(--acc);font-family:var(--mono);vertical-align:1px}
+.rk-photo{position:relative;height:280px;overflow:hidden;background:#0b0e14}
+.rk-photo::before{content:'';position:absolute;inset:-30px;background:var(--u) center/cover;filter:blur(26px) brightness(.55) saturate(1.2)}
+.rk-photo img{position:relative;height:100%!important;width:100%;object-fit:contain!important;background:transparent!important}
+.rk-photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 16px 6px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#cfd6e2}
+.rk-filters select{padding-right:26px!important}
+.rk-chip:disabled{opacity:.4;cursor:default}
+@media (max-width:760px){.rk-photo{height:230px}.rk-filters{-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)}}
+:root[data-theme=light] .rk-page{background:#f1f3f7;color:#141923}
+:root[data-theme=light] .rk-top{background:rgba(255,255,255,.92)}
+:root[data-theme=light] .rk-stage{background:linear-gradient(180deg,#f1f3f7,#e6eaf1)}
+:root[data-theme=light] .rk-side{background:rgba(255,255,255,.94)}
+:root[data-theme=light] .rk-rule{border-top-color:rgba(20,25,35,.14)}
+:root[data-theme=light] .rk-ref span{background:#f1f3f7}
+:root[data-theme=light] .rk-col:hover{background:rgba(20,25,35,.05)}
+:root[data-theme=light] .rk-scroll::-webkit-scrollbar-thumb{background:rgba(20,25,35,.25)}
+:root[data-theme=light] .rk-fig2{background:#e9edf4}
+:root[data-theme=light] .rk-photo figcaption{color:#e8ecf3}
