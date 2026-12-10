@@ -295,3 +295,9 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
   body{-webkit-tap-highlight-color:transparent}
   canvas{-webkit-user-select:none;user-select:none;outline:none}
 }
+
+@media (pointer:coarse),(max-width:760px){
+  html{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  #cesiumContainer,#cesiumContainer *,.cesium-viewer,.cesium-widget,.cesium-widget canvas{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+  a,img,svg,button{-webkit-user-drag:none;-webkit-touch-callout:none}
+}

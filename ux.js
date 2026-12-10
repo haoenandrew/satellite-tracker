@@ -277,5 +277,18 @@ function uxGroupView() {
     if (t && t.closest && t.closest('input,textarea,[contenteditable=true]')) return;
     e.preventDefault();
   }, true);
+  // 保險:iOS 有時仍會長按選字(例如點在 canvas 上)→ 一出現選取就立刻清掉,選單也會跟著消失
+  document.addEventListener('selectionchange', () => {
+    if (!touch()) return; const s = getSelection(); if (!s || s.isCollapsed) return;
+    const n = s.anchorNode, el = n && (n.nodeType === 1 ? n : n.parentElement);
+    if (el && el.closest && el.closest('input,textarea,[contenteditable=true]')) return;
+    s.removeAllRanges();
+  });
+  document.addEventListener('contextmenu', (e) => { if (touch() && !(e.target.closest && e.target.closest('input,textarea,[contenteditable=true]'))) e.preventDefault(); }, true);
+  // 長按畫面(地球 / 面板空白處)時不讓瀏覽器起選字手勢:在非輸入元素上對「長按不動」的觸控取消預設
+  let lp = null;
+  document.addEventListener('touchstart', (e) => { if (!touch() || e.touches.length !== 1) return; const t = e.target; if (t.closest && t.closest('input,textarea,select,[contenteditable=true],.rk-page')) return; lp = { x: e.touches[0].clientX, y: e.touches[0].clientY, tm: setTimeout(() => { const s = getSelection(); if (s && s.removeAllRanges) s.removeAllRanges(); }, 350) }; }, { passive: true, capture: true });
+  const lpEnd = () => { if (lp) { clearTimeout(lp.tm); lp = null; } };
+  document.addEventListener('touchend', lpEnd, true); document.addEventListener('touchcancel', lpEnd, true); document.addEventListener('touchmove', lpEnd, { passive: true, capture: true });
   document.addEventListener('dblclick', (e) => { if (touch() && !(e.target.closest && e.target.closest('input,textarea'))) { const s = getSelection(); if (s && s.removeAllRanges) s.removeAllRanges(); } }, true);
 })();
