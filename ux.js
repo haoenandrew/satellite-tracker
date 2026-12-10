@@ -53,7 +53,7 @@ function uxSetLeft(open) {
   }
   try { localStorage.setItem('leftOpen', open ? '1' : '0'); } catch {}
   const f = document.getElementById('uxOpenLeft');
-  if (f) { const want = open && innerWidth <= 760 ? 'close' : 'menu'; if (f.dataset.ic !== want) { f.dataset.ic = want; f.innerHTML = ''; if (typeof applyIcons === 'function') applyIcons(f); } }
+  if (f) { const want = open && innerWidth <= 760 ? 'close' : 'menu'; if (typeof ic === 'function' && (f.dataset.icDone !== want || !f.firstElementChild)) { f.dataset.ic = want; f.dataset.icDone = want; f.innerHTML = ic(want); } }
 }
 function uxFollowSync() {
   const b = document.getElementById('uxUnfollow'); if (!b) return;
