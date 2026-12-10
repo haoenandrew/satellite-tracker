@@ -35,7 +35,7 @@ function uxOnboard(force) {
   el.onclick = (e) => { if (e.target === el) done(); };
   el.querySelectorAll('.onb-opt').forEach((b) => (b.onclick = () => {
     const k = b.dataset.k; done();
-    uxSetLeft(true);
+    if (!(k === 'solar' && innerWidth <= 760)) uxSetLeft(true);
     if (k === 'search') { showPane('sat'); const s = $('#search'); s.focus(); s.value = 'ISS'; s.dispatchEvent(new Event('input')); }
     else if (k === 'pass') { showPane('obs'); $('#citySel').focus(); }
     else if (k === 'launch') showPane('launch');
@@ -52,6 +52,8 @@ function uxSetLeft(open) {
     if (info && !info.classList.contains('hidden')) info.classList.add('mini-card');
   }
   try { localStorage.setItem('leftOpen', open ? '1' : '0'); } catch {}
+  const f = document.getElementById('uxOpenLeft');
+  if (f) { const want = open && innerWidth <= 760 ? 'close' : 'menu'; if (f.dataset.ic !== want) { f.dataset.ic = want; f.innerHTML = ''; if (typeof applyIcons === 'function') applyIcons(f); } }
 }
 function uxFollowSync() {
   const b = document.getElementById('uxUnfollow'); if (!b) return;
@@ -74,8 +76,8 @@ function uxInit() {
     hb.insertAdjacentHTML('beforeend', `<button id="uxCollapse" class="icon" data-ic="collapse"></button>`);
   }
   // 收合後留在左上角的小按鈕
-  document.body.insertAdjacentHTML('beforeend', `<button id="uxOpenLeft" class="ux-fab" data-ic="menu"></button>
-    <div id="uxTools" class="ux-tools">
+  if (!document.getElementById('uxOpenLeft')) document.body.insertAdjacentHTML('afterbegin', `<button id="uxOpenLeft" class="ux-fab" data-ic="menu"></button>`);
+  document.body.insertAdjacentHTML('beforeend', `<div id="uxTools" class="ux-tools">
       <button id="uxImm" class="ux-tool" data-ic="expand"></button>
       <button id="uxHome" class="ux-tool" data-ic="globe"></button>
       <button id="uxMe" class="ux-tool" data-ic="pin"></button>
@@ -89,7 +91,14 @@ function uxInit() {
   };
   $('#uxHelp').onclick = () => uxOnboard(true);
   $('#uxCollapse').onclick = () => uxSetLeft(false);
-  $('#uxOpenLeft').onclick = () => { if (document.body.classList.contains('immersive')) uxSetImmersive(false); uxSetLeft(true); };
+  $('#uxOpenLeft').onclick = () => {
+    const B = document.body.classList;
+    if (B.contains('immersive')) uxSetImmersive(false);
+    if (B.contains('look-view') && typeof lookStop === 'function') lookStop(true);
+    if (B.contains('win-view') && typeof windowStop === 'function') windowStop();
+    // 手機:左上角是開關,面板開著再點一下就收起
+    if (innerWidth <= 760 && !B.contains('left-closed')) uxSetLeft(false); else uxSetLeft(true);
+  };
   $('#uxImm').onclick = () => uxSetImmersive(!document.body.classList.contains('immersive'));
   $('#uxHome').onclick = () => $('#homeBtn').click();
   $('#uxMe').onclick = () => {
@@ -98,14 +107,14 @@ function uxInit() {
   };
   $('#uxTlToggle').onclick = () => document.body.classList.toggle('tl-closed');
   let open = true; try { open = localStorage.getItem('leftOpen') !== '0'; } catch {}
-  if (innerWidth < 760) open = false;               // 手機預設收起,先看到地球
+  if (innerWidth <= 760) open = false;               // 手機預設收起,先看到地球
   uxSetLeft(open);
   uxLabels();
   uxGroupView();
   // 資訊卡:加一個收合鈕(只留標題列)
   const info = $('#info');
   new MutationObserver(() => {
-    if (innerWidth < 760 && !info.classList.contains('hidden') && info.dataset.mseen !== info.textContent.slice(0, 30)) {   // 手機:選到衛星 → 收起左側面板,資訊卡先縮成標題列
+    if (innerWidth <= 760 && !info.classList.contains('hidden') && info.dataset.mseen !== info.textContent.slice(0, 30)) {   // 手機:選到衛星 → 收起左側面板,資訊卡先縮成標題列
       info.dataset.mseen = info.textContent.slice(0, 30); uxSetLeft(false); info.classList.add('mini-card');
     }
     if (!info.querySelector('.ux-min') && info.querySelector('.close')) {
@@ -130,6 +139,15 @@ function uxInit() {
     uxSyncMin(info);
     uxLabels();
   }).observe(info, { childList: true });
+  new MutationObserver(() => { if (info.classList.contains('hidden')) delete info.dataset.mseen; }).observe(info, { attributes: true, attributeFilter: ['class'] });
+  // 手機:橫放轉回直向時自動收起底部抽屜;點上方地球空白處也收起
+  const mq = matchMedia('(max-width:760px)'); const onMq = (e) => { if (e.matches) uxSetLeft(false); else uxSetLeft(true); };
+  mq.addEventListener ? mq.addEventListener('change', onMq) : mq.addListener(onMq);
+  const cc = document.getElementById('cesiumContainer'); let dn = null;
+  cc.addEventListener('pointerdown', (e) => { dn = { x: e.clientX, y: e.clientY }; }, true);
+  cc.addEventListener('pointerup', (e) => { if (dn && innerWidth <= 760 && !document.body.classList.contains('left-closed') && Math.hypot(e.clientX - dn.x, e.clientY - dn.y) < 8) uxSetLeft(false); dn = null; }, true);
+  // 從面板跳去太陽系 / 儀表板 / 火箭圖鑑時先收起抽屜,回來才看得到地球與左上角按鈕
+  document.addEventListener('click', (e) => { if (innerWidth <= 760 && e.target.closest && e.target.closest('#solarBtn,#dashBtn,#rocketsBtn,#rkCard,[data-rkname]')) uxSetLeft(false); }, true);
   if (typeof presetsInit === 'function') presetsInit();
   if (typeof funInit === 'function') funInit();
   if (typeof toursInit === 'function') toursInit();
@@ -234,13 +252,18 @@ function uxGroupView() {
 
 /* 手機:雙指縮放不要讓瀏覽器自己放大頁面(放開會彈回初始),也不要讓雙指誤觸按鈕 */
 (function pinchGuard() {
-  let multiAt = 0;
+  // 只有「真的發生雙指距離變化」才算縮放;單手握機時另一指碰到邊緣不會再吃掉按鈕點擊
+  let pinchAt = 0, d0 = 0;
+  const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
   ['gesturestart', 'gesturechange', 'gestureend'].forEach((n) => document.addEventListener(n, (e) => e.preventDefault(), { passive: false }));
-  document.addEventListener('touchstart', (e) => { if (e.touches.length > 1) multiAt = performance.now(); }, { passive: true, capture: true });
+  document.addEventListener('touchstart', (e) => { if (e.touches.length === 2) d0 = dist(e.touches); }, { passive: true, capture: true });
   document.addEventListener('touchmove', (e) => {
-    if (e.touches.length > 1) { multiAt = performance.now(); if (!e.target.closest || !e.target.closest('.rk-page,#left,#info,.sol-info,.sol-list,#dash,.pp-card')) e.preventDefault(); }
+    if (e.touches.length > 1) {
+      if (Math.abs(dist(e.touches) - d0) > 10) pinchAt = performance.now();
+      if (!e.target.closest || !e.target.closest('.rk-page,#left,#info,.sol-info,.sol-list,#dash,.pp-card')) e.preventDefault();
+    }
   }, { passive: false, capture: true });
   document.addEventListener('click', (e) => {
-    if (performance.now() - multiAt < 700 && e.target.closest && e.target.closest('.ux-tools,.ux-fab,.ux-tltoggle,#timebar,.qbtn,.sol-bar')) { e.preventDefault(); e.stopPropagation(); }
+    if (performance.now() - pinchAt < 250 && e.target.closest && e.target.closest('.ux-tools,.ux-tltoggle,#timebar,.qbtn,.sol-bar')) { e.preventDefault(); e.stopPropagation(); }
   }, true);
 })();

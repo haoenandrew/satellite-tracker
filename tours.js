@@ -161,7 +161,7 @@ function tourStart(t0) {
   if (typeof saveView === 'function') saveView();
   TOUR.layers = GROUPS.filter((g) => layerState[g.k].on).map((g) => g.k);   // 離開時還原圖層
   document.body.classList.add('touring');
-  if (innerWidth < 760) uxSetLeft(false);
+  if (innerWidth <= 760) uxSetLeft(false);
   document.body.insertAdjacentHTML('beforeend', `<div id="tourCard" class="tour-card"><div class="tc-top"><b id="tcTitle"></b><span class="tc-btns"><button class="btn" id="tcPrev">◀</button><button class="btn" id="tcPause">⏸</button><button class="btn" id="tcNext">▶</button><button class="btn" id="tcExit">✕</button></span></div><div id="tcText" class="tc-text"></div><div id="tcDots" class="tc-dots"></div><i id="tcBar" class="tc-bar"></i></div>`);
   $('#tcTitle').textContent = tx(t0.zh, t0.en);
   $('#tcPrev').onclick = () => tourGo(TOUR.i - 1);

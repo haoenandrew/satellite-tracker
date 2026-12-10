@@ -153,6 +153,10 @@ function mobileListBtn(el, sel) {           // 手機:清單預設收起,用左�
       el.querySelector('#solHist')?.classList.add('hidden');
     }
   };
+  // 依頂列與「自由移動」提示框的實際高度定位,不再寫死 top
+  const place = () => { if (!b.isConnected) return; let y = 8; for (const q of ['.sol-top', '#solFreeHint:not(.hidden)', '.bv-top']) { const n = el.querySelector(q); if (n && n.offsetHeight) y = Math.max(y, n.getBoundingClientRect().bottom - el.getBoundingClientRect().top + 8); } b.style.top = y + 'px'; };
+  if (typeof ResizeObserver === 'function') { const ro = new ResizeObserver(place); ['.sol-top', '#solFreeHint', '.bv-top'].forEach((q) => { const n = el.querySelector(q); if (n) ro.observe(n); }); }
+  addEventListener('resize', place); setTimeout(place, 50);
   l.addEventListener('click', (e) => { if (e.target.closest('.sol-it[data-k],.sol-it[data-i]')) setTimeout(() => l.classList.remove('open'), 50); });
 }
 function solBuild(missions, eph, orbits) {

@@ -16,7 +16,7 @@
 kbd{font-family:var(--mono);font-size:11px;padding:1px 5px;border:1px solid var(--line2);border-radius:4px}
 
 /* 左側面板收合 / 沉浸模式 / 工具列 */
-.ux-fab{position:fixed;left:12px;top:12px;z-index:6;width:40px;height:40px;border-radius:10px;border:1px solid var(--pline);background:var(--pbg);color:var(--fg);display:none;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(14px);box-shadow:var(--pshadow)}
+.ux-fab{position:fixed;left:max(12px,calc(env(safe-area-inset-left,0px) + 10px));top:max(12px,calc(env(safe-area-inset-top,0px) + 10px));z-index:6;width:40px;height:40px;border-radius:10px;border:1px solid var(--pline);background:var(--pbg);color:var(--fg);display:none;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(14px);box-shadow:var(--pshadow)}
 .ux-fab .ic{width:18px;height:18px}
 body.left-closed #left{display:none}
 body.left-closed .ux-fab{display:flex}
@@ -92,7 +92,8 @@ html,body,#cesiumContainer{touch-action:none}
 .ux-unfollow span{overflow:hidden;text-overflow:ellipsis}
 .ux-unfollow:hover{background:rgba(30,48,80,.92)}
 body.immersive .ux-unfollow,body.win-view .ux-unfollow,body.touring .ux-unfollow,body:has(#dash:not(.hidden)) .ux-unfollow,body:has(#solar:not(.hidden)) .ux-unfollow{display:none!important}
-body.win-view #left,body.win-view #info,body.win-view #toSolar,body.win-view .ux-fab{display:none!important}
+body.win-view #left,body.win-view #info,body.win-view #toSolar{display:none!important}
+body.win-view .ux-fab{display:none!important}
 
 .m-listbtn{display:none}
 @media (max-width:760px){
@@ -139,8 +140,6 @@ body.win-view #left,body.win-view #info,body.win-view #toSolar,body.win-view .ux
   .sol-list,#bodyView .bv-list{display:none;left:8px!important;right:8px!important;top:auto!important;bottom:62px!important;width:auto!important;max-height:50vh}
   .sol-list.open,#bodyView .bv-list.open{display:flex}
   .m-listbtn{left:8px;top:96px;z-index:70;height:38px;padding:0 14px;border-radius:19px;border:1px solid rgba(255,255,255,.18);background:rgba(10,12,17,.88);color:#e9edf5;font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:6px;position:absolute}
-  #solar:has(#solLoading) .m-listbtn{display:none!important}
-  #solar:has(#solFreeHint:not(.hidden)) .m-listbtn{top:164px}
 }
 
 .ld-vid{position:relative;width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;margin:6px 0}
@@ -169,7 +168,8 @@ html[lang=en] #ptabs .ptab{font-size:10.3px;letter-spacing:-.01em;padding-left:2
 .look-hud{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:8;display:inline-flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;border-radius:999px;background:rgba(10,14,22,.88);border:1px solid rgba(255,213,79,.45);color:#f3f6fc;font-size:12.5px;backdrop-filter:blur(12px);box-shadow:0 6px 24px rgba(0,0,0,.5);max-width:calc(100vw - 24px);white-space:nowrap}
 .look-hud span{overflow:hidden;text-overflow:ellipsis}
 .look-hud .btn{width:auto;margin:0;height:30px;padding:0 12px;border-radius:999px;font-size:12px;flex:none}
-body.look-view .ux-fab,body.look-view .ux-unfollow{display:none!important}
+body.look-view .ux-unfollow{display:none!important}
+@media (min-width:761px){body.look-view .ux-fab{display:none!important}}
 #info h2{padding-right:78px}
 #info.mini-card h2{cursor:pointer;margin:0}
 .gl-note{display:block;color:var(--mute,#8a93a6);font-size:11px;line-height:1.4;margin-top:1px}
@@ -278,3 +278,12 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 .com-it span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .com-it small{flex:none;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.6}
 @media (max-width:760px){.sol-bar{gap:2px;padding-left:6px;padding-right:6px}.sol-bar select{max-width:68px;padding-left:4px;padding-right:18px}.sol-bar .mini,#solPlay,#solNow{min-width:34px;flex:none}#solNow{padding:0 8px}}
+
+/* 手機:左上角 ☰ 永遠在,是開關;面板開著時變成 ✕ 高亮 */
+@media (max-width:760px){
+  .ux-fab,body.left-closed .ux-fab{display:flex}
+  body:not(.left-closed) .ux-fab{background:rgba(88,166,255,.22);border-color:var(--acc,#58a6ff)}
+  body.win-view .ux-fab{display:flex!important}
+  body.look-view .ux-fab{display:flex}
+  body:has(#solar:not(.hidden)) .ux-fab,body:has(#dash:not(.hidden)) .ux-fab{display:none!important}
+}

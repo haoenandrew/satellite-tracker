@@ -382,7 +382,7 @@ summary{font-weight:600}
 .sol-sum{font-size:12.5px;line-height:1.55;color:#c9d1e0;margin:8px 0 4px}
 .sol-link{font-size:12.5px;color:#7fb6ff}.sol-src{font-size:11px;color:#7f8aa0;margin-top:6px}
 #solClock{font-variant-numeric:tabular-nums;font-size:13px;color:#cfd6e4}
-@media(max-width:800px){.sol-list{display:none}}
+@media(max-width:760px){.sol-list{display:none}}
 .sol-r span{white-space:nowrap}
 .sol-credit{position:absolute;right:14px;bottom:6px;font-size:10.5px;color:#6f7a90;max-width:26vw;text-align:right;pointer-events:none}
 .sol-loading{position:absolute;inset:0;z-index:20;background:#05070d;display:flex;align-items:center;justify-content:center;color:#cfd6e4;font-size:16px}
