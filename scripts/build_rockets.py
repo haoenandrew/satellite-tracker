@@ -330,9 +330,11 @@ FILL_THRUST = {'delta-ii': 3800, 'antares': 3900, 'vulcan': 11800, 'minotaur-i':
                'diamant-a': 280, 'europa': 1350, 'ariane-4': 3000, 'ariane-5': 15000, 'vega': 3000, 'vega-c': 4500, 'ariane-6': 17000, 'cz-1': 1100, 'cz-4c': 3000, 'cz-3b': 5900,
                'cz-8': 4800, 'zhuque-2': 2700, 'm-v': 3800, 'h-ii': 4200, 'h-iia': 5500, 'h-iib': 11000, 'epsilon': 2300, 'h3': 5800, 'pslv': 4800, 'lvm3': 10000, 'unha-3': 1200}
 FILL_LEO = {'h3': 6500, 'zhuque-2': 6000, 'ariane-1': 4850, 'ariane-4': 7600}
-NO_PHOTO = {'energia'}
+NO_PHOTO = set()
 # 第二輪審視:手動精選 Wikimedia Commons 檔案(仍逐張檢查授權);kind = photo 實拍 / model 展示模型 / render 概念圖
-PHOTO_PIN = {'titan-ii-glv': ('Gemini-Titan 11 Launch - GPN-2000-001020.jpg', 'photo'), 'saturn-ib': ('Saturn IB-Apollo 7 lifts off.jpg', 'photo'),
+PHOTO_PIN = {'falcon-9': ('Bangabandhu Satellite-1 Mission (42025499722).jpg', 'photo'), 'electron': ('TROPICS Rocket Launch (KSC-20230526-PH-RKL01 0003).jpg', 'photo'),
+             'saturn-v': ('Apollo 11 Launch - GPN-2000-000630.jpg', 'photo'), 'energia': ('Polyus (spacecraft) on expendable Energia rocket.jpg', 'photo'),
+             'titan-ii-glv': ('Gemini-Titan 11 Launch - GPN-2000-001020.jpg', 'photo'), 'saturn-ib': ('Saturn IB-Apollo 7 lifts off.jpg', 'photo'),
              'antares': ('Antares Orb-D1 launches from Wallops (201309180016HQ).jpg', 'photo'), 'athena-i': ('Athena 1 rocket launching from Kodiak Island.jpg', 'photo'),
              'taurus-xl': ('Taurus XL with OCO on Launch Pad 576-E.jpg', 'photo'), 'sputnik-8k71ps': ('Sputnik rocket.jpg', 'model'), 'voskhod': ('Voshod-rocket.jpg', 'model'),
              'proton-k': ('Proton Zvezda crop.jpg', 'photo'), 'soyuz-fg': ('Soyuz TMA-03M rocket at the launch pad.jpg', 'photo'), 'ariane-4': ('Ariane42P rocket.png', 'photo'),
@@ -351,6 +353,12 @@ def clean_credit(c):
     c = html.unescape(c or '')
     c = re.sub(r'(Unknown author)+', 'Unknown author', c)
     return re.sub(r'\s+', ' ', c).strip()
+
+
+# 第三輪審視:百科深度資料(簡介、發射戰績、GTO/TLI、飛高、回收方式、發射場、代表任務),逐筆查證後存在 rockets_extra.json
+EXTRA = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rockets_extra.json'), encoding='utf-8'))
+FIX3 = {'shavit': lambda r: r.update(thrust=554, approx=sorted(set(r.get('approx', []) + ['thrust']))), 'antares': lambda r: r.update(name_zh='安塔瑞斯'),
+        'falcon-9': lambda r: r.update(name='Falcon 9'), 'tw-sr': lambda r: r.update(approx=sorted(set(r.get('approx', []) + ['apogee'])))}
 
 
 def apply_patch(r):
@@ -383,6 +391,10 @@ def apply_patch(r):
         r['photo']['kind'] = KIND_FORCE[r['id']]
     if r.get('photo'):
         r['photo']['credit'] = clean_credit(r['photo'].get('credit'))
+    for k, v in EXTRA.get(r['id'], {}).items():
+        r[k] = v
+    if r['id'] in FIX3:
+        FIX3[r['id']](r)
     return r
 
 

@@ -458,6 +458,10 @@ function rocketSvg(r, s, opt = {}) {
   const X = (m) => cx + m * s;
   const Y = (m) => base - m * s;
   const opOf = (idx) => (hi < 0 || hi === idx ? 1 : 0.22);
+  // 可點擊熱區(px,畫面座標)與各部位代表色:給圖鑑做「點火箭本體 ⇄ 分節卡」雙向連動
+  const hits = [];
+  const hit = (i, x1, y1, x2, y2) => hits.push({ i, x1: Math.min(x1, x2), y1: Math.min(y1, y2), x2: Math.max(x1, x2), y2: Math.max(y1, y2) });
+  const FAIR = nb + 1;
 
   const uid = 'rk' + String(r.id).replace(/[^a-z0-9]/gi, '') + (opt.uid || '');
   const defs = [];
@@ -612,6 +616,7 @@ function rocketSvg(r, s, opt = {}) {
       boxX1 = xC - half * 1.06; boxX2 = xC + half * 1.06;
     }
     if (hi === nb) rect(boxX1, topY, boxX2 - boxX1, y0 - topY, 'none', `stroke="#ffd54f" stroke-width="1.35" rx="1.2"`);
+    hit(nb, boxX1, topY, boxX2, y0);
   };
 
   for (const p of backBoosters) renderBooster(p);
@@ -683,10 +688,12 @@ function rocketSvg(r, s, opt = {}) {
     line(X(-midD * 0.26), cylTopY, X(-width * 0.26), bodyBotY, RKS.shade(col, 0.38), Math.max(0.28, s * 0.04), '', 0.7);
     line(cx - width * s * 0.49, bodyBotY, cx + width * s * 0.49, bodyBotY, RKS.shade(ink, 0.25), Math.max(0.3, s * 0.03), '', 0.75);
 
-    if (hi === i && skin.scheme !== 'shuttle') {
-      const hiTopY = skin.topIsCraft && i === nb - 1 ? Y(totalH) : topY;
+    {
+      const ownsNose = (skin.topIsCraft || ['starship', 'dome', 'energia'].includes(skin.nose || r.nose)) && i === nb - 1;
+      const hiTopY = ownsNose ? Y(totalH) : topY;
       const boxW = Math.max(width, skin.clusteredStage === i ? (skin.saturnIB ? 6.3 : 7.4) : width, r.id === 'starship' && i === 1 ? 17.8 : 0) * s * 1.07;
-      rect(cx - boxW / 2, hiTopY - 0.8, boxW, botY - hiTopY + 1.6, 'none', `stroke="#ffd54f" stroke-width="1.5" rx="1.4"`);
+      if (hi === i && skin.scheme !== 'shuttle') rect(cx - boxW / 2, hiTopY - 0.8, boxW, botY - hiTopY + 1.6, 'none', `stroke="#ffd54f" stroke-width="1.5" rx="1.4"`);
+      if (skin.scheme !== 'shuttle') hit(i, cx - boxW / 2, hiTopY, cx + boxW / 2, i === 0 ? Y(0) : botY);
     }
     centers.push({ topM, bottomM, width, nextD, st });
     bottomM = topM;
@@ -877,7 +884,8 @@ function rocketSvg(r, s, opt = {}) {
   grad(uid + 'n', fairingColor);
 
   // 分節高亮時：若最上節本身就是「儀器艙與太空船/登月組合」(topIsCraft)，點最上節時整流罩/逃逸塔同步高亮；否則變暗以清楚區分上節頂端邊界
-  curOp = hi < 0 ? 1 : skin.topIsCraft && hi === nb - 1 ? 1 : 0.22;
+  const noseOwned = skin.topIsCraft || ['starship', 'dome', 'energia'].includes(fairing);
+  curOp = hi < 0 ? 1 : (noseOwned ? hi === nb - 1 : hi === FAIR) ? 1 : 0.22;
 
   if (fairing === 'mercury' || fairing === 'gemini') {
     // 水星號 / 雙子星號：黑色鎳基合金瓦錐形返回艙（雙子星下方含白色設備轉接段；水星號頂端含小型紅色逃逸塔）
@@ -1011,6 +1019,11 @@ function rocketSvg(r, s, opt = {}) {
     path(`M${(cx - bodyHalf * 0.16).toFixed(2)} ${Y(6.8).toFixed(2)}L${(cx - bodyHalf * 0.09).toFixed(2)} ${Y(17.8).toFixed(2)}L${(cx + bodyHalf * 0.09).toFixed(2)} ${Y(17.8).toFixed(2)}L${(cx + bodyHalf * 0.16).toFixed(2)} ${Y(6.8).toFixed(2)}Z`, '#eef2f6', `stroke="#20252c" stroke-width="${Math.max(0.28, s * 0.026).toFixed(2)}"`);
     line(cx, Y(17.8), cx, Y(7.2), '#1d2127', Math.max(0.32, s * 0.032));
     if (hi === 2) rect(cx - wingHalf * 1.02, Y(40.2), wingW * 1.02, Y(2.2) - Y(40.2), 'none', `stroke="#ffd54f" stroke-width="1.5" rx="1.5"`);
+    // 熱區由後往前:外儲箱 → 助推器 → 軌道器(軌道器在最前面,最後判定先命中)
+    hit(0, cx - etHalf, etTipY, cx + etHalf, etBotY);
+    for (const sign of [-1, 1]) { const sx = X(sign * srbX), shalf = (srbD * s) / 2; hit(1, sx - shalf * 1.3, Y(45.5), sx + shalf * 1.3, Y(0)); }
+    hit(2, cx - bodyHalf * 1.1, Y(39.8), cx + bodyHalf * 1.1, Y(2.2));
+    for (const side of [-1, 1]) hit(2, side < 0 ? cx - wingHalf : cx + bodyHalf, Y(20), side < 0 ? cx - bodyHalf : cx + wingHalf, Y(6));
   } else {
     // ── 標準尖拱整流罩 & 槌頭型船尾錐整流罩（向上生長：neckY = top - ...，徹底修復倒刺翻折 Bug！） ──
     const isHammer = fairingD > topW * 1.035;
@@ -1022,6 +1035,16 @@ function rocketSvg(r, s, opt = {}) {
     path(d, `url(#${uid}n)`, `stroke="${RKS.shade(ink, 0.18)}" stroke-width="${Math.max(0.24, s * 0.025).toFixed(2)}"`);
     if (isHammer && fairingD > 6) line(fairingX1, neckY, fairingX2, neckY, RKS.shade(ink, 0.35), Math.max(0.24, s * 0.022), '', 0.65);
     if (fairingD > 7 && fairing !== 'starship') line(cx, tip + nosePx * 0.08, cx, neckY, RKS.shade(ink, 0.35), Math.max(0.22, s * 0.018), '', 0.42);
+  }
+
+  // 頂部整流罩 / 太空船 / 逃逸塔:獨立成一個可點選部位(屬於最上節的機型則併入最上節熱區)
+  if (fairing !== 'shuttle') {
+    const nw = Math.max(fairingD, topW * 1.2, 4);
+    if (noseOwned) hit(nb - 1, cx - nw / 2, tip, cx + nw / 2, top);
+    else {
+      hit(FAIR, cx - nw / 2, tip, cx + nw / 2, top);
+      if (hi === FAIR) rect(cx - nw * 0.54, tip - 0.8, nw * 1.08, top - tip + 1.6, 'none', `stroke="#ffd54f" stroke-width="1.5" rx="1.4"`);
+    }
   }
 
   // ── 8. 星艦 (Starship) 前後氣動襟翼、熱分離排氣環、Super Heavy 柵格翼與背風側隔熱瓦（精確綁定第 1 / 2 節！） ──
@@ -1047,6 +1070,16 @@ function rocketSvg(r, s, opt = {}) {
     }
   }
 
+  // 高亮框一律最後畫(太空梭外儲箱的框不再被軌道器壓住),並標上 class 供圖鑑淡入
+  const hiShapes = shapes.filter((x) => x.includes('stroke="#ffd54f"')).map((x) => x.replace('<rect ', '<rect class="rk-hib" '));
+  shapes.splice(0, shapes.length, ...shapes.filter((x) => !x.includes('stroke="#ffd54f"')), ...hiShapes);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W.toFixed(2)} ${H.toFixed(2)}" width="${W.toFixed(2)}" height="${H.toFixed(2)}" role="img" aria-label="${String(r.name || 'Rocket').replace(/[&<>"]/g, '')}, side elevation"><defs>${defs.join('')}</defs><g shape-rendering="geometricPrecision">${shapes.join('')}</g></svg>`;
-  return { svg, w: W, h: H };
+  const isShuttle = fairing === 'shuttle';
+  const cols = {
+    stages: isShuttle ? ['#d8742b'] : stages.map((_, i) => skin.stageColors?.[i] || (i === 0 ? bodyColor : RKS.shade(bodyColor, i * 0.03 - 0.03))),
+    booster: isShuttle ? '#eceff3' : skin.boosterColor || bodyColor,
+    fairing: isShuttle ? '#f4f6f9' : fairingColor,
+  };
+  const nose = isShuttle || noseOwned ? null : { kind: fairing, h: +effNoseH.toFixed(1), d: +(Math.max(fairingMeters, fairing === 'fairing' ? 0 : topStageD)).toFixed(2) };
+  return { svg, w: W, h: H, hits, cols, nose, fair: FAIR };
 }

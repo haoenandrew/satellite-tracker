@@ -147,3 +147,92 @@
 :root[data-theme=light] .rk-ground{border-top-color:rgba(30,64,120,.55);box-shadow:none}
 :root[data-theme=light] .rk-ground::after{background:repeating-linear-gradient(90deg,rgba(30,64,120,.25) 0 1px,transparent 1px 24px)}
 :root[data-theme=light] .rk-toast{background:#fff;color:#141923}
+/* 第三輪審視:地平線對齊、手機抽屜、精簡動作列、置頂標題、分頁比較台、燈箱、戰績條、跨模式膠囊、微動畫 */
+.rk-stage{min-height:0;overflow:hidden}
+.rk-lineup{display:inline-flex;flex-direction:column;justify-content:flex-end;vertical-align:top}
+.rk-bdg{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:4px;align-items:center;z-index:3}
+.rk-bdg .rk-add,.rk-bdg .rk-twb{position:static}
+.rk-col{transition:background .15s,border-color .15s,transform .18s ease,box-shadow .18s ease}
+.rk-col:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(88,166,255,.55)}
+.rk-hud::before{content:'';position:absolute;left:0;top:0;bottom:0;width:50px;background:linear-gradient(90deg,rgba(9,12,18,.82) 55%,transparent)}
+.rk-hud::after{content:'';position:absolute;right:0;top:0;bottom:0;width:96px;background:linear-gradient(270deg,rgba(9,12,18,.55) 30%,transparent)}
+.rk-hud span{z-index:1}.rk-hr{opacity:.85}
+.rk-tg{display:flex;gap:6px}.rk-tg .rk-chip{min-width:38px;padding:0 10px;color:var(--fg)}
+#rkTheme::before{content:'☀'}:root[data-theme=light] #rkTheme::before{content:'☾'}
+/* 右側面板 */
+.rk-side.wide{width:620px;max-width:60vw}
+.rk-tabs{position:sticky;top:0;z-index:7;display:flex;gap:6px;padding:10px 14px;background:rgba(10,12,17,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--pline)}
+.rk-tabs button{flex:1;min-width:0;height:36px;border-radius:8px;border:1px solid var(--pline);background:var(--ov1,rgba(255,255,255,.04));color:var(--mute);font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
+.rk-tabs button.on{color:var(--fg);border-color:var(--acc);background:rgba(88,166,255,.14)}.rk-tabs button:disabled{opacity:.4;cursor:default}
+.rk-tabs b{font-family:var(--mono);color:var(--acc);margin-left:3px}
+.rk-dh{position:sticky;top:0;z-index:6;align-items:center;padding:12px 20px;background:rgba(10,12,17,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent}
+.rk-tabs~.rk-d .rk-dh{top:57px}
+.rk-dht{min-width:0}.rk-dh h2{font-size:19px;line-height:1.25}
+.rk-grab{display:none}
+.rk-act{display:flex;gap:8px;margin:12px 20px;flex-wrap:nowrap}
+.rk-ab{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--pline);background:var(--ov1,rgba(255,255,255,.04));color:var(--fg);font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s}
+.rk-ab:hover{border-color:var(--acc)}.rk-ab .ic{width:15px;height:15px}
+.rk-ab.main{flex:1;border-color:rgba(88,166,255,.6);color:var(--acc);font-weight:600}.rk-ab.main.on{background:rgba(88,166,255,.16)}
+.rk-photo .rk-zoomph{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in;position:relative}
+.rk-photo .rk-zoomph img{height:100%!important}
+.rk-zi{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:7px;background:rgba(0,0,0,.5);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;pointer-events:none;opacity:.75}
+.rk-photo figcaption a{color:#9ccbff}
+.rk-photo.broken img{visibility:hidden}
+.rk-nophoto{height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 20px;background-color:#0d1626;background-image:linear-gradient(rgba(120,170,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(120,170,255,.08) 1px,transparent 1px);background-size:20px 20px}
+.rk-npfig svg{display:block;max-height:170px;width:auto}
+/* 發射戰績 */
+.rk-fl{margin:4px 20px 6px;padding:10px 12px;border:1px solid var(--pline);border-radius:10px;background:var(--ov1,rgba(255,255,255,.04))}
+.rk-flt{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-size:12.5px}.rk-flt b{font-size:14px}.rk-flt em{font-style:normal;font-family:var(--mono);color:#4cc38a;font-weight:600}
+.rk-flt small{margin-left:auto;color:var(--mute);font-size:10.5px}
+.rk-flc{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}.rk-flc i{width:8px;height:8px;border-radius:2px;background:#3fb27f}.rk-flc i.f{background:#e5534b}
+.rk-flb{display:flex;height:6px;border-radius:4px;overflow:hidden;margin-top:8px;background:rgba(255,255,255,.06)}.rk-flb i{background:#3fb27f}.rk-flb i.f{background:#e5534b}
+.rk-flk{font-size:10.5px;color:var(--mute);margin-top:5px}
+/* 分節構造 */
+.rk-ana{align-items:flex-start}
+.rk-sw{width:11px!important;height:11px!important;border-radius:3px!important;border:1px solid rgba(120,135,160,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);flex:none;margin-top:4px}
+.rk-st{transition:border-color .15s,background .15s}.rk-st.pv{border-color:rgba(255,213,79,.6);background:rgba(255,213,79,.07)}
+.rk-isp{text-decoration:underline dotted;cursor:help;color:var(--acc)}
+.rk-fig2 svg g>*{transition:opacity .18s ease}
+.rk-hib{animation:rkhb .25s ease}@keyframes rkhb{from{opacity:0}to{opacity:1}}
+.rk-spec .wide{grid-column:1/-1}
+.rk-pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 20px 8px}
+.rk-pill{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:4px 11px;border-radius:16px;border:1px solid rgba(88,166,255,.45);background:rgba(88,166,255,.08);color:var(--fg);font:inherit;font-size:12px;cursor:pointer;transition:background .15s,border-color .15s}
+.rk-pill:hover{background:rgba(88,166,255,.2);border-color:var(--acc)}.rk-pill.off{cursor:default;border-color:var(--pline);background:transparent;color:var(--mute)}
+.rk-twl{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+/* 比較台 */
+.rk-pk th .rk-pkn{display:block;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-pkx{background:none;border:0;color:var(--mute);cursor:pointer;font-size:11px;padding:2px 0 0}.rk-pkx:hover{color:#e5534b}
+.rk-pk td.win b{color:#ffd54f}.rk-pk td.win b::before{content:'★ ';font-size:10px}.rk-pk td.win i{background:#ffd54f}
+/* 燈箱 */
+.rk-lb{position:absolute;inset:0;z-index:30;background:rgba(3,5,9,.92);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;overflow:hidden}
+.rk-lb.on{opacity:1}
+.rk-lb img{max-width:92vw;max-height:84vh;object-fit:contain;cursor:grab;transition:transform .12s ease;user-select:none;-webkit-user-drag:none;touch-action:none}
+.rk-lbc{position:absolute;left:0;right:0;bottom:0;padding:12px 20px;font-size:12px;color:#cfd6e2;background:linear-gradient(transparent,rgba(0,0,0,.7));text-align:center}.rk-lbc a{color:#9ccbff}.rk-lbc span{display:block;color:#8a96aa;font-size:11px;margin-top:3px}
+.rk-lbx{position:absolute;top:14px;right:16px;width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.4);color:#fff;font-size:17px;cursor:pointer}
+@media (max-width:760px){
+  .rk-main.has-sel .rk-stage{flex:1 1 auto;min-height:0}
+  .rk-main.has-sel .rk-side{flex:0 0 58%}
+  .rk-main.has-sel.exp .rk-side{flex-basis:88%}
+  .rk-side.wide{width:100%;max-width:none}
+  .rk-grab{display:block;position:absolute;left:50%;top:2px;transform:translateX(-50%);width:64px;height:16px;border:0;background:none;padding:0;cursor:pointer}
+  .rk-grab i{display:block;width:40px;height:4px;border-radius:3px;background:rgba(255,255,255,.35);margin:6px auto 0}
+  .rk-dh{padding-top:18px}
+  .rk-ab span{display:none}.rk-ab{min-width:44px;height:44px}
+  .rk-hud::after{width:72px}
+  .rk-tabs~.rk-d .rk-dh{top:57px}
+}
+:root[data-theme=light] .rk-dh,:root[data-theme=light] .rk-tabs{background:rgba(255,255,255,.86)}
+:root[data-theme=light] .rk-photo{background:#dfe5ee}
+:root[data-theme=light] .rk-photo::before{filter:blur(26px) brightness(1.05) saturate(1.1);opacity:.7}
+:root[data-theme=light] .rk-nophoto{background-color:#e7edf6;background-image:linear-gradient(rgba(30,60,110,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(30,60,110,.08) 1px,transparent 1px)}
+:root[data-theme=light] .rk-hud::before{background:linear-gradient(90deg,rgba(220,227,238,.9) 55%,transparent)}
+:root[data-theme=light] .rk-hud::after{background:linear-gradient(270deg,rgba(220,227,238,.6) 30%,transparent)}
+:root[data-theme=light] .rk-grab i{background:rgba(20,25,35,.3)}
+:root[data-theme=light] .rk-pk td.win b{color:#b45309}:root[data-theme=light] .rk-pk td.win i{background:#d97706}
+:root[data-theme=light] .rk-st.pv{border-color:#d97706;background:rgba(217,119,6,.08)}
+@media (max-width:760px){
+  .rk-top h1{letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis}
+  .rk-top h1{display:block}.rk-top h1 .ic{vertical-align:-3px;margin-right:6px}
+  .rk-zoom #rkZv{display:none}.rk-tg .rk-chip{min-width:36px;height:44px;padding:0 8px}
+  .rk-x{font-size:0;width:44px;padding:0}.rk-x::before{content:'✕';font-size:16px}
+}

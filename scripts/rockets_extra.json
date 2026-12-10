@@ -1,0 +1,2048 @@
+{
+ "juno-1": {
+  "zh": "1958 年 1 月，朱諾一號把美國第一顆衛星「探險者一號」送上軌道，回應蘇聯的史普尼克。它以紅石飛彈為第一節，頂端是一圈會高速旋轉的小型固體火箭，靠自旋保持穩定，再分層點火加速。",
+  "en": "In January 1958 Juno I put Explorer 1, the first US satellite, into orbit as America's answer to Sputnik. A Redstone missile served as the first stage, topped by a spinning tub of small solid rockets that stayed stable by spinning and fired in clusters.",
+  "flights": 6,
+  "successes": 3,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   {
+    "zh": "卡納維爾角 LC-26A",
+    "en": "Cape Canaveral LC-26A"
+   }
+  ],
+  "missions": [
+   {
+    "zh": "探險者一號（美國首顆衛星）",
+    "en": "Explorer 1 (first US satellite)"
+   },
+   {
+    "zh": "探險者三號",
+    "en": "Explorer 3"
+   }
+  ]
+ },
+ "redstone": {
+  "zh": "1961 年 5 月，水星-紅石把薛帕德送上約 187 公里高的次軌道飛行，他成為第一位上太空的美國人。這枚火箭由紅石飛彈改裝，加長油箱並加上逃生塔，載人前還先讓黑猩猩漢姆試飛。",
+  "en": "In May 1961 Mercury-Redstone lofted Alan Shepard on a suborbital hop to about 187 km, making him the first American in space. It was a modified Redstone missile with stretched tanks and an escape tower, and Ham the chimpanzee flew it before any human did.",
+  "flights": 6,
+  "successes": 5,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": 187,
+  "recovery": null,
+  "sites": [
+   {
+    "zh": "卡納維爾角 LC-5",
+    "en": "Cape Canaveral LC-5"
+   }
+  ],
+  "missions": [
+   {
+    "zh": "自由 7 號（薛帕德）",
+    "en": "Freedom 7 (Alan Shepard)"
+   },
+   {
+    "zh": "MR-2 黑猩猩漢姆",
+    "en": "MR-2 with Ham the chimp"
+   },
+   {
+    "zh": "自由鐘 7 號（葛利森）",
+    "en": "Liberty Bell 7 (Gus Grissom)"
+   }
+  ]
+ },
+ "atlas-lv3b": {
+  "zh": "1962 年水星-宇宙神載著葛倫繞地球三圈，美國人首次進入軌道。宇宙神的不鏽鋼油箱薄到必須靠內部加壓撐住，像氣球一樣；起飛時三具引擎同時點火，之後拋掉兩側助推引擎，被稱為「一節半」火箭。",
+  "en": "In 1962 Mercury-Atlas carried John Glenn three times around Earth, the first American in orbit. Its stainless-steel tanks were so thin they held their shape only by internal pressure, like a balloon, and it dropped its two outer booster engines in flight, earning the nickname stage-and-a-half.",
+  "flights": 9,
+  "successes": 7,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   {
+    "zh": "卡納維爾角 LC-14",
+    "en": "Cape Canaveral LC-14"
+   }
+  ],
+  "missions": [
+   {
+    "zh": "友誼 7 號（葛倫）",
+    "en": "Friendship 7 (John Glenn)"
+   },
+   {
+    "zh": "信念 7 號（庫珀）",
+    "en": "Faith 7 (Gordon Cooper)"
+   }
+  ]
+ },
+ "titan-ii-glv": {
+  "zh": "泰坦二號由洲際飛彈改裝，1965–66 年把十組雙子星太空人送上軌道，練習太空漫步與交會對接，為登月鋪路。它使用常溫可儲存的自燃推進劑，燃料與氧化劑一接觸就點火，引擎簡單又可靠。",
+  "en": "A converted ICBM, Titan II launched all ten crewed Gemini flights in 1965 and 1966, where astronauts practiced spacewalks and rendezvous on the road to the Moon. It burned storable hypergolic propellants that ignite on contact, keeping the engines simple and reliable.",
+  "flights": 12,
+  "successes": 12,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   {
+    "zh": "卡納維爾角 LC-19",
+    "en": "Cape Canaveral LC-19"
+   }
+  ],
+  "missions": [
+   {
+    "zh": "雙子星 4 號（美國首次太空漫步）",
+    "en": "Gemini 4 (first US spacewalk)"
+   },
+   {
+    "zh": "雙子星 6A／7 號交會",
+    "en": "Gemini 6A / 7 rendezvous"
+   },
+   {
+    "zh": "雙子星 8 號（首次太空對接）",
+    "en": "Gemini 8 (first space docking)"
+   }
+  ]
+ },
+ "saturn-ib": {
+  "zh": "農神一B號負責阿波羅的地球軌道測試，1968 年送出第一艘載人的阿波羅 7 號，之後把三組太空人送上天空實驗室，1975 年再執行阿波羅-聯盟號美蘇握手任務。第一節由八個油箱圍成一圈，像一束巨大的管子。",
+  "en": "Saturn IB tested Apollo in Earth orbit, launching the first crewed Apollo 7 in 1968, then flew three crews to the Skylab station and the 1975 Apollo-Soyuz handshake mission. Its first stage was a cluster of eight tanks around a central one, like a giant bundle of pipes.",
+  "flights": 9,
+  "successes": 9,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   {
+    "zh": "卡納維爾角 LC-34",
+    "en": "Cape Canaveral LC-34"
+   },
+   {
+    "zh": "卡納維爾角 LC-37B",
+    "en": "Cape Canaveral LC-37B"
+   },
+   {
+    "zh": "甘迺迪太空中心 LC-39B",
+    "en": "Kennedy Space Center LC-39B"
+   }
+  ],
+  "missions": [
+   {
+    "zh": "阿波羅 7 號",
+    "en": "Apollo 7"
+   },
+   {
+    "zh": "天空實驗室載人任務",
+    "en": "Skylab crew flights"
+   },
+   {
+    "zh": "阿波羅-聯盟號測試計畫",
+    "en": "Apollo-Soyuz Test Project"
+   }
+  ]
+ },
+ "saturn-v": {
+  "zh": "農神五號 1968–1972 年把 24 位太空人送往月球，其中 12 人踏上月面，至今仍是唯一把人類送出地球軌道的火箭家族。第一節五具 F-1 引擎每秒燒掉約 13 噸推進劑，推力超過 3,400 噸。",
+  "en": "From 1968 to 1972 Saturn V sent 24 astronauts to the Moon, 12 of whom walked on it, and it remains the only rocket type to carry people beyond Earth orbit. The five F-1 engines of its first stage burned about 13 tonnes of propellant every second for over 3,400 tonnes of thrust.",
+  "flights": 13,
+  "successes": 12,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": 43500,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Kennedy Space Center LC-39A",
+   {
+    "zh": "甘迺迪太空中心 LC-39B",
+    "en": "Kennedy Space Center LC-39B"
+   }
+  ],
+  "missions": [
+   {
+    "zh": "阿波羅 8 號（首次載人繞月）",
+    "en": "Apollo 8 (first crewed lunar orbit)",
+    "mission": "1968-118"
+   },
+   {
+    "zh": "阿波羅 11 號（首次登月）",
+    "en": "Apollo 11 (first Moon landing)",
+    "mission": "1969-059"
+   },
+   {
+    "zh": "天空實驗室太空站",
+    "en": "Skylab space station"
+   }
+  ]
+ },
+ "space-shuttle": {
+  "zh": "太空梭 30 年間飛行 135 次，送上哈伯太空望遠鏡、伽利略號與國際太空站大部分組件，也經歷挑戰者號與哥倫比亞號兩次悲劇。軌道器像飛機一樣滑翔降落，兩枚固體助推器則傘降海面後打撈重複使用。",
+  "en": "Over 30 years the Space Shuttle flew 135 missions, launching Hubble, Galileo and most of the International Space Station, but also suffered the Challenger and Columbia tragedies. The orbiter glided home to a runway like a plane, and its two solid boosters parachuted into the sea to be recovered and reused.",
+  "flights": 135,
+  "successes": 133,
+  "flights_asof": null,
+  "gto_kg": 4940,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": {
+   "zh": "軌道器滑翔 + 助推器打撈",
+   "en": "Orbiter glides home + SRBs recovered at sea"
+  },
+  "sites": [
+   "Kennedy Space Center LC-39A",
+   {
+    "zh": "甘迺迪太空中心 LC-39B",
+    "en": "Kennedy Space Center LC-39B"
+   }
+  ],
+  "missions": [
+   {
+    "zh": "哈伯太空望遠鏡",
+    "en": "Hubble Space Telescope",
+    "norad": 20580
+   },
+   {
+    "zh": "國際太空站組裝",
+    "en": "ISS assembly",
+    "norad": 25544
+   },
+   {
+    "zh": "伽利略號",
+    "en": "Galileo",
+    "mission": "1989-084"
+   },
+   {
+    "zh": "麥哲倫號",
+    "en": "Magellan",
+    "mission": "1989-033"
+   }
+  ]
+ },
+ "delta-ii": {
+  "zh": "三角洲二號 30 年間發射 155 次，把 GPS 導航衛星、火星探路者、勇氣號與機會號、克卜勒太空望遠鏡送上太空，以超高可靠度聞名。它可依任務綁上 3、4 或 9 枚固體助推器，像積木一樣調整運力。",
+  "en": "Over three decades Delta II flew 155 times, launching GPS navigation satellites, Mars Pathfinder, the Spirit and Opportunity rovers and the Kepler telescope, and became famous for its reliability. It could strap on 3, 4 or 9 solid boosters, adjusting its lift like building blocks.",
+  "flights": 155,
+  "successes": 153,
+  "flights_asof": null,
+  "gto_kg": 2180,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   {
+    "zh": "卡納維爾角 SLC-17",
+    "en": "Cape Canaveral SLC-17"
+   },
+   "Vandenberg Space Force Base"
+  ],
+  "missions": [
+   {
+    "zh": "火星探路者號",
+    "en": "Mars Pathfinder",
+    "mission": "1996-068"
+   },
+   {
+    "zh": "勇氣號",
+    "en": "Spirit rover",
+    "mission": "2003-027"
+   },
+   {
+    "zh": "克卜勒太空望遠鏡",
+    "en": "Kepler Space Telescope",
+    "mission": "2009-011"
+   },
+   {
+    "zh": "曙光號",
+    "en": "Dawn",
+    "mission": "2007-043"
+   }
+  ]
+ },
+ "atlas-v": {
+  "zh": "宇宙神五號以穩定著稱，發射過新視野號、朱諾號、好奇號和毅力號，也載過波音星際線太空船。第一節使用俄製 RD-180 雙噴嘴引擎，上面的半人馬座上節燒液氫液氧，可依任務加掛 0 到 5 枚固體助推器。",
+  "en": "Atlas V is known for its reliability, launching New Horizons, Juno, Curiosity and Perseverance as well as Boeing Starliner crews. Its first stage uses a Russian two-nozzle RD-180 engine, the Centaur upper stage burns liquid hydrogen, and zero to five solid boosters can be added per mission.",
+  "flights": 110,
+  "successes": 109,
+  "flights_asof": "2026-07",
+  "gto_kg": 8900,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   {
+    "zh": "卡納維爾角 SLC-41",
+    "en": "Cape Canaveral SLC-41"
+   },
+   "Vandenberg Space Force Base"
+  ],
+  "missions": [
+   {
+    "zh": "新視野號",
+    "en": "New Horizons",
+    "mission": "2006-001"
+   },
+   {
+    "zh": "朱諾號",
+    "en": "Juno",
+    "mission": "2011-040"
+   },
+   {
+    "zh": "好奇號",
+    "en": "Curiosity",
+    "mission": "2011-070"
+   },
+   {
+    "zh": "毅力號",
+    "en": "Perseverance",
+    "mission": "2020-052"
+   }
+  ]
+ },
+ "delta-iv-heavy": {
+  "zh": "三角洲四號重型把三根共同核心並排綁在一起，曾是全球最強的火箭之一，專門發射美國國安衛星，也送出帕克太陽探測器與獵戶座首次試飛。點火時液氫會在底部燒成一團火球，把橘色機身燻得焦黑。",
+  "en": "Delta IV Heavy bolted three common cores side by side and was once among the world's most powerful rockets, launching US national security satellites, the Parker Solar Probe and Orion's first test flight. At ignition, venting hydrogen created a famous fireball that scorched its orange body.",
+  "flights": 16,
+  "successes": 15,
+  "flights_asof": null,
+  "gto_kg": 14210,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   {
+    "zh": "卡納維爾角 SLC-37B",
+    "en": "Cape Canaveral SLC-37B"
+   },
+   "Vandenberg Space Force Base"
+  ],
+  "missions": [
+   {
+    "zh": "帕克太陽探測器",
+    "en": "Parker Solar Probe",
+    "mission": "2018-065"
+   },
+   {
+    "zh": "獵戶座 EFT-1 首次試飛",
+    "en": "Orion EFT-1 test flight"
+   }
+  ]
+ },
+ "falcon-1": {
+  "zh": "獵鷹一號是 SpaceX 的第一枚火箭，從太平洋瓜加林環礁的小島發射，前三次全部失敗，公司差點破產。2008 年第四次終於成功入軌，成為首枚私人研製的液體燃料軌道火箭，第一節使用自家的灰背隼引擎。",
+  "en": "Falcon 1 was SpaceX's first rocket, launched from a tiny island in Kwajalein Atoll; its first three flights failed and the company nearly went bankrupt. The fourth flight in 2008 finally reached orbit, the first privately developed liquid-fuel orbital rocket, powered by SpaceX's own Merlin engine.",
+  "flights": 5,
+  "successes": 2,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   {
+    "zh": "瓜加林環礁 歐梅雷克島",
+    "en": "Omelek Island, Kwajalein Atoll"
+   }
+  ],
+  "missions": [
+   {
+    "zh": "第 4 次飛行（首次入軌）",
+    "en": "Flight 4 (first orbit)"
+   },
+   {
+    "zh": "RazakSAT 馬來西亞衛星",
+    "en": "RazakSAT (Malaysia)"
+   }
+  ]
+ },
+ "antares": {
+  "zh": "安塔瑞斯從維吉尼亞州的沃勒普斯島發射，主要任務是把天鵝座貨運船送往國際太空站補給。早期第一節用的是 1960 年代為蘇聯登月火箭打造的 NK-33 引擎；2014 年引擎故障爆炸後，改用俄製 RD-181。",
+  "en": "Antares launched from Wallops Island, Virginia, mainly to send Cygnus cargo ships to the International Space Station. Its early first stages used NK-33 engines built in the 1960s for the Soviet Moon rocket; after an engine failure caused a 2014 explosion, it switched to Russian RD-181 engines.",
+  "flights": 18,
+  "successes": 17,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Wallops Flight Facility"
+  ],
+  "missions": [
+   {
+    "zh": "天鵝座貨運船補給太空站",
+    "en": "Cygnus ISS resupply"
+   },
+   {
+    "zh": "Orb-3 發射失敗（2014）",
+    "en": "Orb-3 launch failure (2014)"
+   }
+  ]
+ },
+ "falcon-9": {
+  "zh": "獵鷹九號是目前發射次數最多的火箭，第一節能垂直降落在陸地或海上無人船，重複飛行數十次，大幅降低發射成本。它送過福衛五號、星鏈衛星，以及載人龍飛船往返國際太空站，第一節有 9 具灰背隼引擎。",
+  "en": "Falcon 9 is the most frequently launched rocket today; its first stage lands upright on land or on a drone ship and has flown dozens of times, slashing launch costs. It has launched FORMOSAT-5, Starlink and Crew Dragon flights to the ISS, using nine Merlin engines on the first stage.",
+  "flights": 710,
+  "successes": 707,
+  "flights_asof": "2026-12",
+  "gto_kg": 8300,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": {
+   "zh": "一節垂直降落 + 整流罩回收",
+   "en": "Booster landing + fairing recovery"
+  },
+  "sites": [
+   "Cape Canaveral SLC-40",
+   "Kennedy Space Center LC-39A",
+   "Vandenberg Space Force Base"
+  ],
+  "missions": [
+   {
+    "zh": "福衛五號",
+    "en": "FORMOSAT-5",
+    "norad": 42920
+   },
+   {
+    "zh": "載人龍 Demo-2（首次商業載人）",
+    "en": "Crew Dragon Demo-2 (first commercial crew)"
+   },
+   {
+    "zh": "雙小行星重定向測試 DART",
+    "en": "DART",
+    "mission": "2021-110"
+   },
+   {
+    "zh": "凌日系外行星巡天衛星 TESS",
+    "en": "TESS",
+    "mission": "2018-038"
+   }
+  ]
+ },
+ "falcon-heavy": {
+  "zh": "獵鷹重型把三支獵鷹九號第一節並排，2018 年首飛就把一輛特斯拉跑車送進繞日軌道，兩側助推器還同步降落。它也發射過福衛七號、賽姬號、歐羅巴快船與羅曼太空望遠鏡，共 27 具引擎同時點火。",
+  "en": "Falcon Heavy joins three Falcon 9 first stages side by side; on its 2018 debut it sent a Tesla Roadster into solar orbit while both side boosters landed in sync. It has also launched FORMOSAT-7, Psyche, Europa Clipper and the Roman Space Telescope, lighting 27 engines at liftoff.",
+  "flights": 14,
+  "successes": 14,
+  "flights_asof": "2026-10",
+  "gto_kg": 26700,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": {
+   "zh": "助推器返場降落 + 整流罩回收",
+   "en": "Side boosters land + fairing recovery"
+  },
+  "sites": [
+   "Kennedy Space Center LC-39A"
+  ],
+  "missions": [
+   {
+    "zh": "特斯拉跑車（星人）",
+    "en": "Tesla Roadster (Starman)",
+    "mission": "2018-017"
+   },
+   {
+    "zh": "賽姬號",
+    "en": "Psyche",
+    "mission": "2023-157"
+   },
+   {
+    "zh": "歐羅巴快船",
+    "en": "Europa Clipper",
+    "mission": "2024-182"
+   },
+   {
+    "zh": "羅曼太空望遠鏡",
+    "en": "Nancy Grace Roman Space Telescope",
+    "mission": "2026-199"
+   }
+  ]
+ },
+ "electron": {
+  "zh": "電子號是專為小衛星打造的火箭，大多從紐西蘭馬希亞半島發射，已成為發射次數最多的小型火箭之一，還送過 CAPSTONE 探測器飛往月球。它的拉塞福引擎用電池驅動的電動泵輸送推進劑，主要零件以 3D 列印製造。",
+  "en": "Electron is built for small satellites and mostly launches from New Zealand's Mahia Peninsula; it is one of the most-flown small rockets and even sent the CAPSTONE probe toward the Moon. Its Rutherford engines use battery-powered electric pumps to feed propellant and are largely 3D-printed.",
+  "flights": 92,
+  "successes": 88,
+  "flights_asof": "2026-11",
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": {
+   "zh": "一節傘降海上回收",
+   "en": "Booster parachute splashdown recovery"
+  },
+  "sites": [
+   "Rocket Lab LC-1 (Mahia)",
+   "Wallops Flight Facility"
+  ],
+  "missions": [
+   {
+    "zh": "CAPSTONE 月球探測器",
+    "en": "CAPSTONE lunar probe",
+    "mission": "2022-070"
+   },
+   {
+    "zh": "首次入軌「Still Testing」（2018）",
+    "en": "First orbit, Still Testing (2018)"
+   },
+   {
+    "zh": "首次回收一節「Return to Sender」（2020）",
+    "en": "First booster recovery, Return to Sender (2020)"
+   }
+  ]
+ },
+ "sls": {
+  "zh": "太空發射系統是阿提米絲登月計畫的主力火箭，2022 年無人繞月成功，2026 年阿提米絲 2 號載四名太空人飛越月球，是半個世紀來首次載人赴月。核心節沿用太空梭主引擎，兩側是五段式固體助推器。",
+  "en": "SLS is the workhorse of the Artemis Moon program: it flew an uncrewed lunar mission in 2022, and in 2026 Artemis II carried four astronauts around the Moon, the first crewed lunar flight in over 50 years. The core stage reuses Space Shuttle main engines, flanked by two five-segment solid boosters.",
+  "flights": 2,
+  "successes": 2,
+  "flights_asof": "2026-11",
+  "gto_kg": null,
+  "tli_kg": 27000,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   {
+    "zh": "甘迺迪太空中心 LC-39B",
+    "en": "Kennedy Space Center LC-39B"
+   }
+  ],
+  "missions": [
+   {
+    "zh": "阿提米絲 1 號",
+    "en": "Artemis I",
+    "mission": "2022-156"
+   },
+   {
+    "zh": "阿提米絲 2 號",
+    "en": "Artemis II",
+    "mission": "2026-069"
+   }
+  ]
+ },
+ "vulcan": {
+  "zh": "火神號是 ULA 取代宇宙神五號與三角洲四號的新一代火箭，2024 年首飛就送出遊隼號月球登陸器。第一節用兩具藍色起源 BE-4 甲烷引擎，取代俄製引擎，上面是加大版的半人馬座 V 液氫上節。",
+  "en": "Vulcan is ULA's successor to Atlas V and Delta IV, and its 2024 debut launched the Peregrine lunar lander. Two methane-burning BE-4 engines from Blue Origin power the first stage in place of Russian engines, topped by the enlarged Centaur V hydrogen upper stage.",
+  "flights": 5,
+  "successes": 4,
+  "flights_asof": "2026-11",
+  "gto_kg": 14400,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   {
+    "zh": "卡納維爾角 SLC-41",
+    "en": "Cape Canaveral SLC-41"
+   }
+  ],
+  "missions": [
+   {
+    "zh": "遊隼號月球登陸器",
+    "en": "Peregrine Mission One",
+    "mission": "2024-006"
+   },
+   {
+    "zh": "Cert-2 認證飛行",
+    "en": "Vulcan Cert-2",
+    "mission": "2024-179"
+   },
+   {
+    "zh": "USSF-106（首次國安任務）",
+    "en": "USSF-106 (first national security mission)"
+   }
+  ]
+ },
+ "new-glenn": {
+  "zh": "新格倫是藍色起源的重型火箭，名稱紀念美國第一位繞地球飛行的太空人葛倫。2025 年第二次飛行把 NASA 的 ESCAPADE 火星探測器送上路，一節也首次成功降落在海上船隻。它的整流罩直徑達 7 公尺，空間特別寬敞。",
+  "en": "New Glenn is Blue Origin's heavy rocket, named after John Glenn, the first American to orbit Earth. Its second flight in 2025 sent NASA's ESCAPADE Mars probes on their way and landed the booster on a ship at sea for the first time. Its 7-meter-wide fairing is unusually roomy.",
+  "flights": 3,
+  "successes": 2,
+  "flights_asof": "2026-11",
+  "gto_kg": 13600,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": {
+   "zh": "一節海上船舶降落",
+   "en": "Booster lands on a ship at sea"
+  },
+  "sites": [
+   {
+    "zh": "卡納維爾角 LC-36",
+    "en": "Cape Canaveral LC-36"
+   }
+  ],
+  "missions": [
+   {
+    "zh": "ESCAPADE 火星探測器",
+    "en": "ESCAPADE",
+    "mission": "2025-260"
+   },
+   {
+    "zh": "NG-1 Blue Ring 驗證機",
+    "en": "NG-1 Blue Ring Pathfinder"
+   }
+  ]
+ },
+ "starship": {
+  "zh": "星艦是史上最大、推力最強的火箭，目標是完全重複使用，未來要載人登月與前往火星。2024 年發射塔用「筷子」機械臂首次夾住返回的超重型助推器，2026 年連星艦上節也被夾回；助推器裝有 33 具猛禽甲烷引擎。",
+  "en": "Starship is the largest and most powerful rocket ever flown, designed to be fully reusable for future Moon landings and Mars trips. In 2024 the launch tower's chopstick arms caught a returning Super Heavy booster for the first time, and in 2026 the ship itself was caught too; the booster carries 33 methane-fueled Raptor engines.",
+  "flights": 15,
+  "successes": 9,
+  "flights_asof": "2026-11",
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": {
+   "zh": "助推器與星艦由塔臂夾回",
+   "en": "Booster and ship caught by tower"
+  },
+  "sites": [
+   "Starbase"
+  ],
+  "missions": [
+   {
+    "zh": "第 5 次試飛（首次夾住助推器）",
+    "en": "Flight 5 (first booster catch)"
+   },
+   {
+    "zh": "第 14 次試飛（首次部署星鏈衛星）",
+    "en": "Flight 14 (first Starlink deployment)"
+   },
+   {
+    "zh": "第 15 次試飛（首次夾回星艦）",
+    "en": "Flight 15 (first ship catch)"
+   }
+  ]
+ },
+ "minotaur-i": {
+  "zh": "米諾陶一號把退役的民兵二號洲際飛彈前兩節，接上飛馬座火箭的上節組成，13 次發射全部成功。2006 年它從范登堡一口氣送出六顆福衛三號衛星，用 GPS 掩星技術收集大氣資料，改善全球天氣預報。",
+  "en": "Minotaur I combines the lower two stages of retired Minuteman II missiles with Pegasus upper stages, and all 13 of its launches succeeded. In 2006 it lifted all six FORMOSAT-3/COSMIC satellites from Vandenberg; they used GPS radio occultation to profile the atmosphere and improve weather forecasts worldwide.",
+  "flights": 13,
+  "successes": 13,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Vandenberg Space Force Base",
+   "Wallops Flight Facility"
+  ],
+  "missions": [
+   {
+    "zh": "福衛三號 / COSMIC（六顆）",
+    "en": "FORMOSAT-3 / COSMIC (six satellites)"
+   },
+   {
+    "zh": "NROL-111（最後一次）",
+    "en": "NROL-111 (final flight)"
+   }
+  ]
+ },
+ "athena-i": {
+  "zh": "雅典娜一號是洛克希德馬丁打造的小型全固體火箭，1999 年從卡納維爾角發射台灣第一顆衛星「福衛一號」。它只有兩節固體火箭加上一個小型姿態控制模組，構造精簡，四次發射中三次成功。",
+  "en": "Athena I was Lockheed Martin's small all-solid rocket, and in 1999 it launched FORMOSAT-1, Taiwan's first satellite program, from Cape Canaveral. It used just two solid stages plus a small orbit-adjust module for pointing, and three of its four launches succeeded.",
+  "flights": 4,
+  "successes": 3,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   {
+    "zh": "卡納維爾角 SLC-46",
+    "en": "Cape Canaveral SLC-46"
+   },
+   "Vandenberg Space Force Base",
+   "Pacific Spaceport Complex (Kodiak)"
+  ],
+  "missions": [
+   {
+    "zh": "福衛一號（ROCSAT-1）",
+    "en": "FORMOSAT-1 (ROCSAT-1)"
+   },
+   {
+    "zh": "Lewis 衛星",
+    "en": "Lewis satellite"
+   },
+   {
+    "zh": "Kodiak Star（科迪亞克首發）",
+    "en": "Kodiak Star (first Kodiak orbital launch)"
+   }
+  ]
+ },
+ "taurus-xl": {
+  "zh": "金牛座是四節全固體小型火箭，2004 年從范登堡送出福衛二號，讓台灣擁有每天能拍攝全球的遙測衛星。但它曾三次整流罩或上節故障，2009 年碳觀測衛星 OCO 與 2011 年 Glory 都因整流罩打不開而墜海。",
+  "en": "Taurus is a four-stage all-solid small rocket that launched FORMOSAT-2 from Vandenberg in 2004, giving Taiwan a remote-sensing satellite that could image anywhere daily. It suffered three failures, including the 2009 Orbiting Carbon Observatory and 2011 Glory, both lost when the fairing failed to separate.",
+  "flights": 9,
+  "successes": 6,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Vandenberg Space Force Base"
+  ],
+  "missions": [
+   {
+    "zh": "福衛二號（ROCSAT-2）",
+    "en": "FORMOSAT-2 (ROCSAT-2)"
+   },
+   {
+    "zh": "軌道碳觀測衛星 OCO（失敗）",
+    "en": "Orbiting Carbon Observatory (failed)"
+   },
+   {
+    "zh": "Glory 衛星（失敗）",
+    "en": "Glory (failed)"
+   }
+  ]
+ },
+ "sputnik-8k71ps": {
+  "zh": "1957 年 10 月 4 日，這枚由 R-7 洲際飛彈簡化而成的火箭發射史普尼克一號，人類第一顆人造衛星，正式開啟太空時代。同年 11 月再送出載著小狗萊卡的史普尼克二號。四枚助推器像花瓣般在空中分離。",
+  "en": "On 4 October 1957 this stripped-down R-7 ICBM launched Sputnik 1, the first artificial satellite, opening the Space Age. A month later it lofted Sputnik 2 carrying the dog Laika. Its four strap-on boosters peeled away in flight like the petals of a flower.",
+  "flights": 2,
+  "successes": 2,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Baikonur Cosmodrome"
+  ],
+  "missions": [
+   {
+    "zh": "史普尼克一號",
+    "en": "Sputnik 1"
+   },
+   {
+    "zh": "史普尼克二號（小狗萊卡）",
+    "en": "Sputnik 2 (Laika)"
+   }
+  ]
+ },
+ "vostok-k": {
+  "zh": "東方號在 R-7 上方加裝第三節，1961 年 4 月 12 日把加加林送上太空，完成人類首次繞地球飛行；1963 年又送出第一位女太空人捷列什科娃。它的核心與四枚助推器同時點火，一起從地面升空。",
+  "en": "Vostok-K added a third stage on top of the R-7 and on 12 April 1961 carried Yuri Gagarin on the first human orbit of Earth; in 1963 it launched Valentina Tereshkova, the first woman in space. Its core and four strap-on boosters all ignite together on the pad.",
+  "flights": 13,
+  "successes": 11,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Baikonur Cosmodrome"
+  ],
+  "missions": [
+   {
+    "zh": "東方 1 號（加加林）",
+    "en": "Vostok 1 (Yuri Gagarin)"
+   },
+   {
+    "zh": "東方 6 號（捷列什科娃）",
+    "en": "Vostok 6 (Valentina Tereshkova)"
+   },
+   {
+    "zh": "東方 2 號（季托夫）",
+    "en": "Vostok 2 (Gherman Titov)"
+   }
+  ]
+ },
+ "voskhod": {
+  "zh": "上升號是在東方號火箭上加裝更強的第三節，讓蘇聯能把三人座的上升號太空船送上軌道；1965 年列昂諾夫就是搭它完成人類第一次太空漫步。它還長期發射天頂號偵察衛星，共飛了 300 次。",
+  "en": "Voskhod added a more powerful third stage to the Vostok design so the USSR could launch the three-seat Voskhod spacecraft; in 1965 Alexei Leonov made the first spacewalk on a flight it launched. It also lofted Zenit reconnaissance satellites, flying 300 times.",
+  "flights": 300,
+  "successes": 287,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Baikonur Cosmodrome",
+   "Plesetsk Cosmodrome"
+  ],
+  "missions": [
+   {
+    "zh": "上升 1 號（首次多人太空船）",
+    "en": "Voskhod 1 (first multi-crew flight)"
+   },
+   {
+    "zh": "上升 2 號（首次太空漫步）",
+    "en": "Voskhod 2 (first spacewalk)"
+   }
+  ]
+ },
+ "n1": {
+  "zh": "N1 是蘇聯為了和阿波羅計畫比賽登月而打造的超級火箭。它的第一節裝了 30 具 NK-15 引擎，靠電腦協調推力，但震動與管線問題讓 1969–1972 年四次試飛全都爆炸或失控，計畫最後被取消。",
+  "en": "The N1 was the Soviet super-rocket built to race Apollo to the Moon. Its first stage carried 30 NK-15 engines coordinated by a computer, but vibration and plumbing problems doomed all four test flights between 1969 and 1972, and the programme was cancelled.",
+  "flights": 4,
+  "successes": 0,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": 33000,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Baikonur Cosmodrome"
+  ],
+  "missions": [
+   {
+    "zh": "1969 年第二次試飛（發射台大爆炸）",
+    "en": "1969 second test flight (pad explosion)"
+   }
+  ]
+ },
+ "proton-k": {
+  "zh": "質子號 K 是蘇聯太空站時代的重型主力，七座禮炮號、和平號大部分艙段，以及國際太空站的曙光號與星辰號都由它送上太空。它使用可常溫儲存、但有毒的聯氨類推進劑，所以能長時間待命發射。",
+  "en": "Proton-K was the heavy lifter of the Soviet space-station era, launching all seven Salyut stations, most Mir modules, and the ISS Zarya and Zvezda modules. It burns toxic but storable hydrazine-based propellants, so it can sit fuelled and ready.",
+  "flights": 310,
+  "successes": 275,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": 5700,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Baikonur Cosmodrome"
+  ],
+  "missions": [
+   {
+    "zh": "曙光號（國際太空站第一個艙）",
+    "en": "Zarya (first ISS module)",
+    "norad": 25544
+   },
+   {
+    "zh": "月球 17 號／月球車 1 號",
+    "en": "Luna 17 / Lunokhod 1",
+    "mission": "1970-095"
+   },
+   {
+    "zh": "維加 1 號（哈雷彗星）",
+    "en": "Vega 1 (Halley's Comet)",
+    "mission": "1984-125"
+   },
+   {
+    "zh": "和平號太空站核心艙",
+    "en": "Mir core module"
+   }
+  ]
+ },
+ "soyuz-u": {
+  "zh": "聯盟號 U 從 1973 年飛到 2017 年，總共發射 786 次，是史上發射次數最多的單一型號火箭。它延續 R-7 飛彈「四個助推器圍著核心節」的經典設計，分離時助推器向外翻開，形成著名的「科羅廖夫十字」。",
+  "en": "Soyuz-U flew from 1973 to 2017 and made 786 launches, more than any other single rocket model. It keeps the classic R-7 layout of four boosters around a core stage; when they separate they peel away in the famous 'Korolev cross'.",
+  "flights": 786,
+  "successes": 765,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Baikonur Cosmodrome",
+   "Plesetsk Cosmodrome"
+  ],
+  "missions": [
+   {
+    "zh": "聯盟 19 號（阿波羅－聯盟測試計畫）",
+    "en": "Soyuz 19 (Apollo-Soyuz Test Project)"
+   },
+   {
+    "zh": "進步號貨運太空船",
+    "en": "Progress cargo ships"
+   }
+  ]
+ },
+ "energia": {
+  "zh": "能源號是蘇聯最強大的火箭，1988 年把無人駕駛的暴風雪號太空梭送上軌道並自動降落。它的核心節燒液氫液氧，四個助推器用 RD-170 煤油引擎；太空梭掛在側面，所以核心節自己就是火箭本體，不像美國太空梭靠軌道器的引擎。",
+  "en": "Energia was the most powerful Soviet rocket; in 1988 it sent the uncrewed Buran shuttle into orbit, and Buran landed automatically. Its core burned liquid hydrogen and four strap-ons used RD-170 kerosene engines, and the payload rode on the side, so unlike the US Shuttle the rocket itself did all the pushing.",
+  "flights": 2,
+  "successes": 1,
+  "flights_asof": null,
+  "gto_kg": 20000,
+  "tli_kg": 32000,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Baikonur Cosmodrome"
+  ],
+  "missions": [
+   {
+    "zh": "暴風雪號太空梭（1988）",
+    "en": "Buran shuttle (1988)"
+   },
+   {
+    "zh": "極地號太空平台（1987，未入軌）",
+    "en": "Polyus (1987, failed to reach orbit)"
+   }
+  ]
+ },
+ "zenit-2": {
+  "zh": "天頂號 2 由烏克蘭南方設計局打造，第一節的 RD-171 引擎有四個燃燒室，是史上推力最大的液體火箭引擎之一。它從加注到發射幾乎全自動，第一節後來也成為能源號助推器與海上發射天頂號 3SL 的基礎。",
+  "en": "Zenit-2 was designed by Ukraine's Yuzhnoye bureau; its first-stage RD-171 engine has four combustion chambers and is among the most powerful liquid engines ever flown. Fuelling and launch were almost fully automated, and its first stage also served as Energia's strap-on booster and the base of Sea Launch's Zenit-3SL.",
+  "flights": 36,
+  "successes": 28,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Baikonur Cosmodrome"
+  ],
+  "missions": [
+   {
+    "zh": "處女座電子偵察衛星",
+    "en": "Tselina-2 ELINT satellites"
+   },
+   {
+    "zh": "福布斯－土壤號（2011，Zenit-2SB）",
+    "en": "Fobos-Grunt (2011, Zenit-2SB)"
+   }
+  ]
+ },
+ "soyuz-fg": {
+  "zh": "聯盟號 FG 在 2002 到 2019 年間負責把太空人送往國際太空站，也發射過火星快車號與金星快車號。2018 年聯盟 MS-10 升空時助推器分離出錯，逃生系統自動啟動，兩名太空人平安降落，是它唯一一次失敗。",
+  "en": "Soyuz-FG carried crews to the ISS from 2002 to 2019 and also launched Mars Express and Venus Express. Its only failure came in 2018, when a booster separation fault on Soyuz MS-10 triggered the abort system and both crew members landed safely.",
+  "flights": 70,
+  "successes": 69,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Baikonur Cosmodrome"
+  ],
+  "missions": [
+   {
+    "zh": "火星快車號",
+    "en": "Mars Express",
+    "mission": "2003-022"
+   },
+   {
+    "zh": "金星快車號",
+    "en": "Venus Express",
+    "mission": "2005-045"
+   },
+   {
+    "zh": "聯盟 MS-10（發射逃生）",
+    "en": "Soyuz MS-10 (launch abort)"
+   }
+  ]
+ },
+ "proton-m": {
+  "zh": "質子號 M 是質子號 K 的數位化升級版，搭配微風-M 上面級可把大型通訊衛星送到地球同步轉移軌道，也發射過歐俄合作的 ExoMars 與光譜-RG 望遠鏡。它仍使用有毒的聯氨推進劑，俄羅斯計畫由安加拉 A5 接班。",
+  "en": "Proton-M is the digitally upgraded Proton-K; with the Briz-M upper stage it puts large communications satellites into transfer orbits, and it also launched ExoMars 2016 and the Spektr-RG telescope. It still burns toxic hydrazine propellants, and Russia plans to replace it with Angara A5.",
+  "flights": 116,
+  "successes": 105,
+  "flights_asof": "2026-12",
+  "gto_kg": 6920,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Baikonur Cosmodrome"
+  ],
+  "missions": [
+   {
+    "zh": "ExoMars 2016 微量氣體軌道器",
+    "en": "ExoMars 2016 Trace Gas Orbiter",
+    "mission": "2016-017"
+   },
+   {
+    "zh": "光譜-RG X 射線望遠鏡",
+    "en": "Spektr-RG X-ray observatory",
+    "mission": "2019-040"
+   },
+   {
+    "zh": "科學號實驗艙（國際太空站）",
+    "en": "Nauka module (ISS)",
+    "norad": 25544
+   }
+  ]
+ },
+ "soyuz-2-1b": {
+  "zh": "聯盟號 2.1b 把老聯盟號換上數位飛控與更強的 RD-0124 第三節引擎，是俄羅斯現役主力。它從普列謝茨克、東方與蓋亞那太空中心發射，送過蓋亞太空望遠鏡、伽利略導航衛星與月球 25 號。",
+  "en": "Soyuz-2.1b gives the classic Soyuz digital flight control and a stronger RD-0124 third-stage engine, making it a workhorse of Russia today. It flies from Plesetsk, Vostochny and Kourou, and has launched the Gaia telescope, Galileo navigation satellites and Luna 25.",
+  "flights": 92,
+  "successes": 90,
+  "flights_asof": "2026-12",
+  "gto_kg": 3250,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Plesetsk Cosmodrome",
+   "Vostochny Cosmodrome",
+   "Guiana Space Centre (Kourou)"
+  ],
+  "missions": [
+   {
+    "zh": "蓋亞太空望遠鏡",
+    "en": "Gaia",
+    "mission": "2013-074"
+   },
+   {
+    "zh": "月球 25 號",
+    "en": "Luna 25",
+    "mission": "2023-118"
+   }
+  ]
+ },
+ "angara-a5": {
+  "zh": "安加拉 A5 由五個相同的「通用火箭模組」拼成，四個綁在核心周圍，每個都用一具 RD-191 煤油液氧引擎，像積木一樣組合。它要取代使用有毒推進劑的質子號，但至今只飛了五次，其中 2021 年因上面級故障而部分失敗。",
+  "en": "Angara A5 is built from five identical Universal Rocket Modules, four strapped around a core, each with one RD-191 kerosene-oxygen engine, like building blocks. It is meant to replace the toxic-fuelled Proton, but has flown only five times, with a partial failure in 2021 when its upper stage did not restart.",
+  "flights": 5,
+  "successes": 4,
+  "flights_asof": "2026-12",
+  "gto_kg": 5400,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Plesetsk Cosmodrome",
+   "Vostochny Cosmodrome"
+  ],
+  "missions": [
+   {
+    "zh": "2014 首飛（質量模擬器）",
+    "en": "2014 maiden flight (mass simulator)"
+   },
+   {
+    "zh": "2024 東方太空發射場首飛",
+    "en": "2024 first launch from Vostochny"
+   }
+  ]
+ },
+ "diamant-a": {
+  "zh": "鑽石號 A 在 1965 年把阿斯特利克斯衛星送上軌道，讓法國成為繼蘇聯、美國之後第三個自力發射衛星的國家。它從阿爾及利亞的哈馬吉爾沙漠發射，三節分別取名翡翠、黃玉、紅寶石；那顆衛星至今仍在軌道上。",
+  "en": "Diamant A put the Asterix satellite into orbit in 1965, making France the third nation after the USSR and USA to launch its own satellite. It flew from Hammaguir in the Algerian desert, its three stages were named Emerald, Topaz and Ruby, and Asterix is still in orbit today.",
+  "flights": 4,
+  "successes": 3,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   {
+    "zh": "哈馬吉爾（阿爾及利亞）",
+    "en": "Hammaguir (Algeria)"
+   }
+  ],
+  "missions": [
+   {
+    "zh": "阿斯特利克斯（A-1）",
+    "en": "Asterix (A-1)",
+    "norad": 1778
+   },
+   {
+    "zh": "迪亞帕松衛星",
+    "en": "Diapason"
+   }
+  ]
+ },
+ "europa": {
+  "zh": "歐羅巴號是英、法、德等國合作的火箭，第一節用英國的藍光飛彈，第二、三節分別由法國與西德製造。各國零件介面難以整合，四次入軌嘗試全部失敗，計畫在 1973 年取消，教訓直接促成歐洲太空總署與阿麗安火箭。",
+  "en": "Europa was a joint rocket of Britain, France, West Germany and others: a British Blue Streak missile first stage, French second stage and German third stage. Poor integration between national parts meant all four orbital attempts failed; the programme ended in 1973, and its lessons led to ESA and Ariane.",
+  "flights": 4,
+  "successes": 0,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   {
+    "zh": "烏美拉（澳洲）",
+    "en": "Woomera (Australia)"
+   },
+   "Guiana Space Centre (Kourou)"
+  ],
+  "missions": [
+   {
+    "zh": "Europa II F11（1971，最後一次發射）",
+    "en": "Europa II F11 (1971, final launch)"
+   }
+  ]
+ },
+ "ariane-1": {
+  "zh": "阿麗安 1 號是歐洲太空總署第一枚火箭，1979 年聖誕夜從法屬圭亞那首飛成功，讓歐洲不必再依賴美國發射衛星。它用三節液體推進，1985 年把喬托號送去近距離拍攝哈雷彗星的彗核。",
+  "en": "Ariane 1 was ESA's first rocket, succeeding on its debut from French Guiana on Christmas Eve 1979 and freeing Europe from relying on US launchers. It used three liquid-fuel stages, and in 1985 it sent the Giotto probe to photograph the nucleus of Halley's Comet up close.",
+  "flights": 11,
+  "successes": 9,
+  "flights_asof": null,
+  "gto_kg": 1850,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Guiana Space Centre (Kourou)"
+  ],
+  "missions": [
+   {
+    "zh": "喬托號（哈雷彗星）",
+    "en": "Giotto (Halley's Comet)",
+    "mission": "1985-056"
+   },
+   {
+    "zh": "SPOT-1 地球觀測衛星",
+    "en": "SPOT-1 Earth observation satellite"
+   }
+  ]
+ },
+ "ariane-4": {
+  "zh": "阿麗安 4 號可以綁 0、2 或 4 個固體或液體助推器，共六種組合，讓客戶依衛星重量挑選，因此曾拿下全球過半的商業衛星發射生意。它 1988 到 2003 年共飛 116 次，113 次成功。",
+  "en": "Ariane 4 could carry zero, two or four solid or liquid strap-on boosters in six combinations, so customers could match the rocket to their satellite, and it won over half of the world's commercial launch market. It flew 116 times from 1988 to 2003, with 113 successes.",
+  "flights": 116,
+  "successes": 113,
+  "flights_asof": null,
+  "gto_kg": 4720,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Guiana Space Centre (Kourou)"
+  ],
+  "missions": [
+   {
+    "zh": "依巴谷天體測量衛星",
+    "en": "Hipparcos astrometry satellite"
+   },
+   {
+    "zh": "TOPEX/Poseidon 海洋衛星",
+    "en": "TOPEX/Poseidon ocean satellite"
+   },
+   {
+    "zh": "ERS-1 地球觀測衛星",
+    "en": "ERS-1 Earth observation satellite"
+   }
+  ]
+ },
+ "ariane-5": {
+  "zh": "阿麗安 5 號的核心節燒液氫液氧，旁邊兩支巨大固體助推器提供九成起飛推力，常一次把兩顆大型通訊衛星送上轉移軌道。它把羅塞塔號、韋伯太空望遠鏡與 JUICE 送往深空；韋伯因入軌極精準省下燃料，壽命大幅延長。",
+  "en": "Ariane 5's hydrogen-oxygen core is flanked by two huge solid boosters that give about 90% of liftoff thrust, and it often carried two large communications satellites at once. It launched Rosetta, the James Webb Space Telescope and JUICE; its precise Webb launch saved so much fuel that the telescope's life was greatly extended.",
+  "flights": 117,
+  "successes": 112,
+  "flights_asof": null,
+  "gto_kg": 10865,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Guiana Space Centre (Kourou)"
+  ],
+  "missions": [
+   {
+    "zh": "詹姆斯·韋伯太空望遠鏡",
+    "en": "James Webb Space Telescope",
+    "mission": "2021-130"
+   },
+   {
+    "zh": "羅塞塔號",
+    "en": "Rosetta",
+    "mission": "2004-006"
+   },
+   {
+    "zh": "JUICE 木星冰月探測器",
+    "en": "JUICE",
+    "mission": "2023-053"
+   },
+   {
+    "zh": "貝比科倫坡號",
+    "en": "BepiColombo",
+    "mission": "2018-080"
+   }
+  ]
+ },
+ "vega": {
+  "zh": "織女星號由義大利主導，前三節都是固體火箭，最後的 AVUM 液體上面級能多次點火，把好幾顆小衛星分別放到不同軌道。它 2012 到 2024 年共飛 22 次，送過 LISA 探路者與哨兵 2 號地球觀測衛星。",
+  "en": "Vega is an Italian-led launcher whose first three stages are solid rockets, topped by the restartable liquid AVUM stage that can drop several small satellites into different orbits. It flew 22 times from 2012 to 2024, launching LISA Pathfinder and Sentinel-2 Earth observation satellites.",
+  "flights": 22,
+  "successes": 20,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Guiana Space Centre (Kourou)"
+  ],
+  "missions": [
+   {
+    "zh": "LISA 探路者",
+    "en": "LISA Pathfinder",
+    "mission": "2015-070"
+   },
+   {
+    "zh": "哨兵 2A 號",
+    "en": "Sentinel-2A",
+    "norad": 40697
+   },
+   {
+    "zh": "IXV 再入實驗機",
+    "en": "IXV re-entry demonstrator"
+   }
+  ]
+ },
+ "vega-c": {
+  "zh": "織女星 C 換上更大的 P120C 固體第一節，這具發動機也同時當作阿麗安 6 號的助推器，可降低成本。2022 年第二次飛行因第二節故障失敗，復飛後已連續成功，送上哨兵 1C 號與研究森林的生物量衛星。",
+  "en": "Vega-C uses the larger P120C solid first stage, the same motor that serves as Ariane 6's booster, which helps cut costs. Its second flight in 2022 failed because of a second-stage fault, but since returning to flight it has succeeded every time, launching Sentinel-1C and the forest-mapping Biomass satellite.",
+  "flights": 8,
+  "successes": 7,
+  "flights_asof": "2026-11",
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Guiana Space Centre (Kourou)"
+  ],
+  "missions": [
+   {
+    "zh": "哨兵 1C 號",
+    "en": "Sentinel-1C",
+    "norad": 62261
+   },
+   {
+    "zh": "生物量衛星",
+    "en": "Biomass",
+    "norad": 63772
+   },
+   {
+    "zh": "LARES 2（首飛）",
+    "en": "LARES 2 (maiden flight)"
+   }
+  ]
+ },
+ "ariane-6": {
+  "zh": "阿麗安 6 號接替阿麗安 5 號，可裝 2 個或 4 個 P120C 固體助推器。它的 Vinci 第二節引擎能多次點火，把衛星分別送到不同軌道後再自行離軌，減少太空垃圾。2024 年首飛時上面級出狀況，之後連續成功。",
+  "en": "Ariane 6 succeeds Ariane 5 and can carry two or four P120C solid boosters. Its Vinci upper-stage engine restarts several times to place satellites in different orbits and then deorbit itself to reduce space debris. The 2024 debut had an upper-stage glitch, but later flights have all succeeded.",
+  "flights": 10,
+  "successes": 9,
+  "flights_asof": "2026-11",
+  "gto_kg": 11500,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Guiana Space Centre (Kourou)"
+  ],
+  "missions": [
+   {
+    "zh": "CSO-3 偵察衛星",
+    "en": "CSO-3"
+   },
+   {
+    "zh": "哨兵 1D 號",
+    "en": "Sentinel-1D"
+   },
+   {
+    "zh": "亞馬遜 Leo 網路衛星",
+    "en": "Amazon Leo internet satellites"
+   }
+  ]
+ },
+ "cz-1": {
+  "zh": "長征一號以東風四號飛彈為基礎，再加上一節固體第三節，1970 年把東方紅一號送上軌道並播放《東方紅》樂曲，讓中國成為第五個自力發射衛星的國家。東方紅一號早已沒電，但至今仍在軌道上繞行。",
+  "en": "Long March 1 was based on the DF-4 missile with an added solid third stage; in 1970 it orbited Dongfanghong-1, which broadcast the song 'The East Is Red' and made China the fifth nation to launch its own satellite. The satellite has long since died but is still in orbit.",
+  "flights": 2,
+  "successes": 2,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Jiuquan Satellite Launch Center"
+  ],
+  "missions": [
+   {
+    "zh": "東方紅一號",
+    "en": "Dongfanghong-1",
+    "norad": 4382
+   },
+   {
+    "zh": "實踐一號",
+    "en": "Shijian-1"
+   }
+  ]
+ },
+ "cz-2c": {
+  "zh": "長征二號丙是中國最老牌的現役火箭之一，1975 年起發射返回式衛星，讓中國較早掌握衛星回收技術。它使用常溫推進劑、結構簡單可靠，1990 年代還發射過美國銥星通訊衛星，到 2026 年已飛近 90 次。",
+  "en": "Long March 2C is one of China's oldest active rockets, launching recoverable satellites from 1975 that gave China early mastery of satellite recovery. Simple and reliable with storable propellants, it also launched US Iridium satellites in the 1990s and has flown nearly 90 times by 2026.",
+  "flights": 89,
+  "successes": 87,
+  "flights_asof": "2026-11",
+  "gto_kg": 1250,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Jiuquan Satellite Launch Center",
+   "Taiyuan Satellite Launch Center",
+   "Xichang Satellite Launch Center"
+  ],
+  "missions": [
+   {
+    "zh": "返回式衛星",
+    "en": "FSW recoverable satellites"
+   },
+   {
+    "zh": "銥星通訊衛星（1997–1998）",
+    "en": "Iridium satellites (1997-1998)"
+   },
+   {
+    "zh": "探測一號（雙星計畫）",
+    "en": "Tan Ce 1 (Double Star)"
+   }
+  ]
+ },
+ "cz-4c": {
+  "zh": "長征四號丙是三節常溫推進劑火箭，第三節可以兩次點火，特別適合把氣象、遙感衛星送進太陽同步軌道。2018 年它從西昌發射鵲橋中繼衛星，讓嫦娥四號能從月球背面傳回資料。",
+  "en": "Long March 4C is a three-stage rocket with storable propellants whose third stage can restart, ideal for putting weather and remote-sensing satellites into sun-synchronous orbit. In 2018 it launched the Queqiao relay satellite from Xichang, letting Chang'e-4 send data home from the far side of the Moon.",
+  "flights": 59,
+  "successes": 57,
+  "flights_asof": "2026-11",
+  "gto_kg": 1500,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Taiyuan Satellite Launch Center",
+   "Jiuquan Satellite Launch Center",
+   "Xichang Satellite Launch Center"
+  ],
+  "missions": [
+   {
+    "zh": "鵲橋中繼衛星",
+    "en": "Queqiao relay satellite",
+    "mission": "2018-045"
+   },
+   {
+    "zh": "風雲三號氣象衛星",
+    "en": "Fengyun-3 weather satellites"
+   }
+  ]
+ },
+ "cz-3b": {
+  "zh": "長征三號乙在三節火箭外加四個助推器，第三節燒液氫液氧並可再點火，專門把衛星送進地球同步轉移軌道。它是北斗導航系統的主力，也送嫦娥三號與嫦娥四號登月，其中嫦娥四號是人類第一次在月球背面軟著陸。",
+  "en": "Long March 3B adds four boosters to a three-stage core whose hydrogen-oxygen third stage can restart, making it a specialist for geostationary transfer orbits. It is the workhorse of the BeiDou navigation system and launched Chang'e-3 and Chang'e-4, the first soft landing on the Moon's far side.",
+  "flights": 117,
+  "successes": 112,
+  "flights_asof": "2026-11",
+  "gto_kg": 5500,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Xichang Satellite Launch Center"
+  ],
+  "missions": [
+   {
+    "zh": "嫦娥三號（玉兔號）",
+    "en": "Chang'e-3 (Yutu rover)",
+    "mission": "2013-070"
+   },
+   {
+    "zh": "嫦娥四號（月球背面）",
+    "en": "Chang'e-4 (lunar far side)",
+    "mission": "2018-103"
+   },
+   {
+    "zh": "北斗導航衛星",
+    "en": "BeiDou navigation satellites"
+   }
+  ]
+ },
+ "cz-2f": {
+  "zh": "長征二號 F 是中國唯一的載人火箭，2003 年把楊利偉送上太空，之後發射所有神舟太空船與天宮一號、二號。為了太空人安全，頂端有逃生塔並大幅加強故障偵測，至今 30 次發射全部成功。",
+  "en": "Long March 2F is China's only crew-rated rocket; it launched Yang Liwei in 2003 and has flown every Shenzhou spacecraft plus Tiangong-1 and Tiangong-2. For crew safety it has an escape tower and extensive fault detection, and all 30 of its launches have succeeded.",
+  "flights": 30,
+  "successes": 30,
+  "flights_asof": "2026-11",
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Jiuquan Satellite Launch Center"
+  ],
+  "missions": [
+   {
+    "zh": "神舟五號（楊利偉）",
+    "en": "Shenzhou 5 (Yang Liwei)"
+   },
+   {
+    "zh": "天宮一號",
+    "en": "Tiangong-1"
+   },
+   {
+    "zh": "神舟載人任務（往返天宮太空站）",
+    "en": "Shenzhou crews to Tiangong station"
+   }
+  ]
+ },
+ "cz-5": {
+  "zh": "長征五號外號「胖五」，箭體直徑 5 公尺，是中國首枚全部使用無毒推進劑（液氫液氧與煤油）的重型火箭。2017 年第二次發射失敗後停飛兩年，復飛後送出天問一號、嫦娥五號與嫦娥六號，衍生型長五 B 則發射天和核心艙。",
+  "en": "Long March 5, nicknamed 'Fat Five', has a 5-metre-wide core and was China's first heavy rocket using only non-toxic propellants (hydrogen-oxygen and kerosene). After its second flight failed in 2017 it was grounded for two years, then launched Tianwen-1, Chang'e-5 and Chang'e-6; the 5B variant launched the Tianhe core module.",
+  "flights": 11,
+  "successes": 10,
+  "flights_asof": "2026-11",
+  "gto_kg": 14000,
+  "tli_kg": 8800,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Wenchang Space Launch Site"
+  ],
+  "missions": [
+   {
+    "zh": "天問一號（火星）",
+    "en": "Tianwen-1 (Mars)",
+    "mission": "2020-049"
+   },
+   {
+    "zh": "嫦娥五號（月球取樣）",
+    "en": "Chang'e-5 (lunar sample return)",
+    "mission": "2020-087"
+   },
+   {
+    "zh": "嫦娥六號（月背取樣）",
+    "en": "Chang'e-6 (far-side sample return)",
+    "mission": "2024-083"
+   },
+   {
+    "zh": "天和核心艙（長五 B）",
+    "en": "Tianhe core module (5B)",
+    "norad": 48274
+   }
+  ]
+ },
+ "cz-7": {
+  "zh": "長征七號是中國新一代液氧煤油火箭，從海南文昌升空，2017 年起專門把天舟貨運太空船送往天宮太空站，至今全部成功。芯一級與四枚助推器都用 YF-100 煤油引擎，取代舊式有毒的偏二甲肼推進劑，更環保也更安全。",
+  "en": "Long March 7 is China's new-generation kerosene-LOX rocket, launched from Wenchang on Hainan; since 2017 it has carried every Tianzhou cargo ship to the Tiangong space station without a failure. Its core and four boosters all use YF-100 kerosene engines, replacing the toxic hydrazine-type propellants of older Long March rockets.",
+  "flights": 11,
+  "successes": 11,
+  "flights_asof": "2026-11",
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Wenchang Space Launch Site"
+  ],
+  "missions": [
+   {
+    "zh": "2016 首飛(新一代載人飛船縮比返回艙)",
+    "en": "2016 maiden flight (scaled next-gen crew capsule)"
+   },
+   {
+    "zh": "天舟一號",
+    "en": "Tianzhou-1"
+   },
+   {
+    "zh": "天舟十號",
+    "en": "Tianzhou-10"
+   }
+  ]
+ },
+ "cz-8": {
+  "zh": "長征八號從海南文昌發射，主攻太陽同步軌道的商業與遙感衛星，2024 年還送出探月中繼衛星鵲橋二號。它把長征七號的芯一級和長征三號甲的液氫液氧上面級組合起來，用現成模組快速拼出新火箭，至今從未失敗。",
+  "en": "Long March 8 flies from Wenchang, mainly to sun-synchronous orbit for commercial and Earth-observation satellites, and in 2024 it launched the Queqiao-2 lunar relay satellite. It combines a Long March 7 core stage with the hydrogen-LOX upper stage of the Long March 3A, building a new rocket quickly from proven modules; it has never failed.",
+  "flights": 7,
+  "successes": 7,
+  "flights_asof": "2026-11",
+  "gto_kg": 2800,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Wenchang Space Launch Site",
+   {
+    "zh": "海南商業航天發射場",
+    "en": "Hainan Commercial Spacecraft Launch Site"
+   }
+  ],
+  "missions": [
+   {
+    "zh": "2020 首飛",
+    "en": "2020 maiden flight"
+   },
+   {
+    "zh": "2022 一箭 22 星",
+    "en": "22 satellites on one rocket (2022)"
+   },
+   {
+    "zh": "鵲橋二號",
+    "en": "Queqiao-2 lunar relay"
+   }
+  ]
+ },
+ "zhuque-2": {
+  "zh": "朱雀二號是民營公司藍箭航天的火箭，2022 年首飛失利，2023 年 7 月第二次飛行就成為全球第一枚成功入軌的液氧甲烷火箭。甲烷燃燒乾淨、引擎積碳少，被視為未來可重複使用火箭的理想燃料。",
+  "en": "Zhuque-2, built by private company LandSpace, failed on its 2022 debut but in July 2023 became the world's first methane-LOX rocket to reach orbit. Methane burns cleanly and leaves little soot in the engine, which makes it a favourite fuel for future reusable rockets.",
+  "flights": 10,
+  "successes": 8,
+  "flights_asof": "2026-11",
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Jiuquan Satellite Launch Center"
+  ],
+  "missions": [
+   {
+    "zh": "2023 首次液氧甲烷入軌",
+    "en": "First methane-LOX rocket to orbit (2023)"
+   },
+   {
+    "zh": "2026 一箭十星",
+    "en": "10 satellites on one flight (2026)"
+   }
+  ]
+ },
+ "lambda-4s": {
+  "zh": "拉姆達 4S 是東京大學團隊打造的小型全固體火箭，前四次發射都失敗，第五次在 1970 年把大隅號送上軌道，日本成為第四個自力發射衛星的國家。它沒有主動導引系統，靠重力迴轉自然轉彎，再讓末節旋轉保持方向入軌。",
+  "en": "Lambda-4S was a small all-solid rocket built by a University of Tokyo team; after four failures, its fifth flight orbited Ohsumi in 1970, making Japan the fourth nation to launch its own satellite. It had no active guidance: it simply followed a gravity turn and spun its final stage to hold direction.",
+  "flights": 5,
+  "successes": 1,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Uchinoura Space Center"
+  ],
+  "missions": [
+   {
+    "zh": "大隅號(日本第一顆衛星)",
+    "en": "Ohsumi (Japan's first satellite)"
+   }
+  ]
+ },
+ "m-v": {
+  "zh": "M-V 是世界上最大的全固體入軌火箭之一，從內之浦發射了希望號火星探測器、隼鳥號小行星探測器與日出號太陽觀測衛星。全固體設計不必臨時加注燃料，結構簡單，但每次發射成本偏高，2006 年後退役。",
+  "en": "M-V was one of the largest all-solid orbital rockets ever built, launching the Nozomi Mars probe, the Hayabusa asteroid probe and the Hinode solar observatory from Uchinoura. Being all-solid it needed no fuelling before launch, but each flight was expensive, so it was retired after 2006.",
+  "flights": 7,
+  "successes": 6,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Uchinoura Space Center"
+  ],
+  "missions": [
+   {
+    "zh": "希望號",
+    "en": "Nozomi",
+    "mission": "1998-041"
+   },
+   {
+    "zh": "隼鳥號",
+    "en": "Hayabusa",
+    "mission": "2003-019"
+   },
+   {
+    "zh": "日出號太陽觀測衛星",
+    "en": "Hinode (SOLAR-B)",
+    "norad": 29479
+   },
+   {
+    "zh": "遙測天文衛星 HALCA",
+    "en": "HALCA radio telescope"
+   }
+  ]
+ },
+ "h-ii": {
+  "zh": "H-II 是日本第一款引擎全部自主研發的大型火箭，核心是高效率的 LE-7 液氫液氧分級燃燒引擎。它送出熱帶降雨觀測衛星 TRMM 與完成首次無人自動對接的 ETS-VII，但 1998、1999 年連續失敗加上成本太高，被 H-IIA 取代。",
+  "en": "H-II was Japan's first large rocket with all-domestic engines, built around the efficient LE-7 staged-combustion hydrogen-LOX engine. It launched the TRMM rain-measuring satellite and ETS-VII, which performed the first uncrewed automatic docking, but failures in 1998 and 1999 plus high cost led to its replacement by H-IIA.",
+  "flights": 7,
+  "successes": 5,
+  "flights_asof": null,
+  "gto_kg": 3930,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Tanegashima Space Center"
+  ],
+  "missions": [
+   {
+    "zh": "軌道再入實驗 OREX",
+    "en": "OREX re-entry experiment"
+   },
+   {
+    "zh": "熱帶降雨觀測衛星 TRMM",
+    "en": "TRMM"
+   },
+   {
+    "zh": "工程試驗衛星七號 ETS-VII",
+    "en": "ETS-VII (Kiku-7)"
+   }
+  ]
+ },
+ "h-iia": {
+  "zh": "H-IIA 是日本 2001～2025 年的主力火箭，50 次發射只失敗 1 次，送出輝夜姬號、隼鳥二號、阿聯酋的希望號火星探測器與月球著陸器 SLIM。液氫液氧核心可依任務綁兩枚或四枚固體助推器，像積木一樣調整運力。",
+  "en": "H-IIA was Japan's workhorse from 2001 to 2025, failing only once in 50 launches and sending Kaguya, Hayabusa2, the UAE's Hope Mars probe and the SLIM lunar lander into space. Its hydrogen-LOX core could carry two or four solid boosters, adjusting its power like building blocks.",
+  "flights": 50,
+  "successes": 49,
+  "flights_asof": null,
+  "gto_kg": 4100,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Tanegashima Space Center"
+  ],
+  "missions": [
+   {
+    "zh": "輝夜姬號",
+    "en": "SELENE (Kaguya)",
+    "mission": "2007-039"
+   },
+   {
+    "zh": "隼鳥2號",
+    "en": "Hayabusa2",
+    "mission": "2014-076"
+   },
+   {
+    "zh": "希望號(阿聯酋火星)",
+    "en": "Hope (Emirates Mars Mission)",
+    "mission": "2020-047"
+   },
+   {
+    "zh": "智慧型月球著陸器 SLIM",
+    "en": "SLIM",
+    "mission": "2023-137"
+   }
+  ]
+ },
+ "h-iib": {
+  "zh": "H-IIB 是 H-IIA 的加粗加強版，第一節直徑 5.2 公尺、並聯兩具 LE-7A 引擎，再綁四枚固體助推器。它 9 次發射全部成功，每次都把鸛號（HTV）貨運太空船送往國際太空站，載運電池、實驗設備與補給。",
+  "en": "H-IIB was a wider, stronger H-IIA: a 5.2 m first stage with two LE-7A engines plus four solid boosters. All nine launches succeeded, each sending a Kounotori (HTV) cargo ship to the International Space Station with batteries, experiments and supplies.",
+  "flights": 9,
+  "successes": 9,
+  "flights_asof": null,
+  "gto_kg": 8000,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Tanegashima Space Center"
+  ],
+  "missions": [
+   {
+    "zh": "鸛號一號 HTV-1",
+    "en": "HTV-1"
+   },
+   {
+    "zh": "鸛號九號 HTV-9(最後一艘)",
+    "en": "HTV-9 (final)"
+   }
+  ]
+ },
+ "epsilon": {
+  "zh": "艾普西龍是日本的小型固體火箭，2013 年首飛送出行星觀測衛星 Hisaki，2016 年送出研究范艾倫輻射帶的 Arase。它讓火箭自己做自動檢查，發射管制只需幾台電腦和少數人員，大幅降低成本；2022 年第六次發射失敗。",
+  "en": "Epsilon is Japan's small solid-fuel rocket; its 2013 debut launched the planet-watching Hisaki telescope and in 2016 it sent Arase to study the Van Allen belts. The rocket checks itself automatically, so launch control needs only a few computers and a small crew, cutting cost; its sixth flight failed in 2022.",
+  "flights": 6,
+  "successes": 5,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Uchinoura Space Center"
+  ],
+  "missions": [
+   {
+    "zh": "惑星分光觀測衛星 Hisaki",
+    "en": "Hisaki (SPRINT-A)"
+   },
+   {
+    "zh": "地球磁層探測衛星 Arase",
+    "en": "Arase (ERG)"
+   },
+   {
+    "zh": "RAISE-3(2022 失敗)",
+    "en": "RAISE-3 (2022 failure)"
+   }
+  ]
+ },
+ "h3": {
+  "zh": "H3 是 H-IIA 的接班人，2023 年首飛失敗後重新站起，2026 年送出火星衛星探測器 MMX。第一節的 LE-9 是全球第一具採用「膨脹排放循環」的第一節主引擎，構造較簡單、零件較少，目標把發射費用砍半。",
+  "en": "H3 is H-IIA's successor; after a failed 2023 debut it recovered and in 2026 launched the MMX Martian moons probe. Its LE-9 is the world's first first-stage engine using the expander-bleed cycle, which is simpler with fewer parts, aiming to halve launch costs.",
+  "flights": 10,
+  "successes": 8,
+  "flights_asof": "2026-11",
+  "gto_kg": 7900,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Tanegashima Space Center"
+  ],
+  "missions": [
+   {
+    "zh": "火星衛星探測計畫 MMX",
+    "en": "MMX (Martian Moons eXploration)",
+    "mission": "2026-236"
+   },
+   {
+    "zh": "新型補給機 HTV-X1",
+    "en": "HTV-X1"
+   },
+   {
+    "zh": "大地四號 ALOS-4",
+    "en": "ALOS-4 (Daichi-4)"
+   }
+  ]
+ },
+ "slv-3": {
+  "zh": "SLV-3 是印度第一枚衛星運載火箭，由後來成為印度總統的卡拉姆主導研發，1980 年把羅希尼號送上軌道，印度從此擁有自己的發射能力。它是四節全固體火箭，結構簡單，為日後的 PSLV 打下基礎。",
+  "en": "SLV-3 was India's first satellite launcher, led by A. P. J. Abdul Kalam, who later became India's president; in 1980 it orbited Rohini and gave India its own launch capability. A simple four-stage all-solid rocket, it laid the groundwork for the later PSLV.",
+  "flights": 4,
+  "successes": 2,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Satish Dhawan Space Centre"
+  ],
+  "missions": [
+   {
+    "zh": "羅希尼號 RS-1(1980)",
+    "en": "Rohini RS-1 (1980)"
+   },
+   {
+    "zh": "羅希尼號 RS-D2(1983)",
+    "en": "Rohini RS-D2 (1983)"
+   }
+  ]
+ },
+ "pslv": {
+  "zh": "極軌衛星運載火箭（PSLV）是印度的「工作馬」，發射過月船一號、曼加里安號火星探測器與阿迪蒂亞-L1 太陽觀測站，2017 年更一次送出 104 顆衛星。它固體節與液體節交錯使用，XL 版還綁六枚加長固體助推器。",
+  "en": "PSLV is India's workhorse rocket, launching Chandrayaan-1, the Mangalyaan Mars orbiter and the Aditya-L1 solar observatory, and in 2017 a record 104 satellites at once. It alternates solid and liquid stages, and the XL version adds six stretched solid boosters.",
+  "flights": 63,
+  "successes": 58,
+  "flights_asof": "2026-11",
+  "gto_kg": 1300,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Satish Dhawan Space Centre"
+  ],
+  "missions": [
+   {
+    "zh": "月船1號",
+    "en": "Chandrayaan-1",
+    "mission": "2008-052"
+   },
+   {
+    "zh": "曼加里安號",
+    "en": "Mars Orbiter Mission (Mangalyaan)",
+    "mission": "2013-060"
+   },
+   {
+    "zh": "阿迪蒂亞-L1號",
+    "en": "Aditya-L1",
+    "mission": "2023-132"
+   },
+   {
+    "zh": "一箭 104 星(2017)",
+    "en": "104 satellites on one launch (2017)"
+   }
+  ]
+ },
+ "lvm3": {
+  "zh": "LVM3 是印度最大的火箭，發射了月船二號與月船三號，2023 年讓印度成為首個在月球南極附近著陸的國家，也將用於印度載人太空計畫 Gaganyaan。起飛時只點燃兩枚巨大的 S200 固體助推器，核心節的 Vikas 引擎要到空中才點火。",
+  "en": "LVM3 is India's most powerful rocket: it launched Chandrayaan-2 and Chandrayaan-3, which in 2023 made India the first country to land near the Moon's south pole, and it will fly India's Gaganyaan crew program. At liftoff only its two huge S200 solid boosters fire; the core stage's Vikas engines ignite in flight.",
+  "flights": 8,
+  "successes": 8,
+  "flights_asof": "2026-11",
+  "gto_kg": 4200,
+  "tli_kg": 3000,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Satish Dhawan Space Centre"
+  ],
+  "missions": [
+   {
+    "zh": "月船2號",
+    "en": "Chandrayaan-2",
+    "mission": "2019-042"
+   },
+   {
+    "zh": "月船3號",
+    "en": "Chandrayaan-3",
+    "mission": "2023-098"
+   },
+   {
+    "zh": "OneWeb 一箭 36 星",
+    "en": "36 OneWeb satellites"
+   },
+   {
+    "zh": "BlueBird Block 2(6.1 噸)",
+    "en": "BlueBird Block 2 (6.1 t)"
+   }
+  ]
+ },
+ "sslv": {
+  "zh": "小衛星運載火箭（SSLV）是印度為小衛星打造的低成本火箭，2022 年首飛失利，2023、2024 年連續成功。前三節都是固體火箭，最上面再加一個液體「速度修正模組」（VTM），把衛星精準推進到目標軌道。",
+  "en": "SSLV is India's low-cost rocket for small satellites; its 2022 debut failed, but flights in 2023 and 2024 succeeded. Three solid stages do the heavy lifting, and a small liquid Velocity Trimming Module (VTM) on top fine-tunes the speed to place satellites precisely in orbit.",
+  "flights": 3,
+  "successes": 2,
+  "flights_asof": "2026-11",
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Satish Dhawan Space Centre"
+  ],
+  "missions": [
+   {
+    "zh": "EOS-02(2022 首飛失利)",
+    "en": "EOS-02 (2022 debut failure)"
+   },
+   {
+    "zh": "EOS-07",
+    "en": "EOS-07"
+   },
+   {
+    "zh": "EOS-08",
+    "en": "EOS-08"
+   }
+  ]
+ },
+ "black-arrow": {
+  "zh": "黑箭是英國唯一自製並成功入軌的火箭，從澳洲伍麥拉發射；1971 年把普羅斯佩羅號送上軌道時，計畫其實已被政府取消。它燒煤油與高濃度過氧化氫，排氣幾乎透明，是很少見的推進劑組合。",
+  "en": "Black Arrow is the only British-built rocket to reach orbit, launched from Woomera in Australia; when it orbited Prospero in 1971 the program had already been cancelled. It burned kerosene with high-test hydrogen peroxide, a rare combination with an almost invisible exhaust.",
+  "flights": 2,
+  "successes": 1,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   {
+    "zh": "澳洲伍麥拉",
+    "en": "Woomera, Australia"
+   }
+  ],
+  "missions": [
+   {
+    "zh": "普羅斯佩羅號",
+    "en": "Prospero (X-3)",
+    "norad": 5580
+   },
+   {
+    "zh": "Orba X-2(1970 失敗)",
+    "en": "Orba X-2 (1970 failure)"
+   }
+  ]
+ },
+ "shavit": {
+  "zh": "沙維特是以色列的三節固體火箭，1988 年發射第一顆 Ofeq 衛星，主要用來發射偵察衛星。為了不讓火箭和掉落的節飛越鄰國，它從帕爾馬希姆向西朝地中海發射，逆著地球自轉飛行，因此損失不少運載能力。",
+  "en": "Shavit is Israel's three-stage solid rocket; it launched the first Ofeq satellite in 1988 and mainly carries reconnaissance satellites. To keep the rocket and its spent stages away from neighbouring countries it launches westward over the Mediterranean from Palmachim, against Earth's rotation, which costs a lot of payload capacity.",
+  "flights": 13,
+  "successes": 11,
+  "flights_asof": "2026-11",
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Palmachim"
+  ],
+  "missions": [
+   {
+    "zh": "Ofeq-1(1988)",
+    "en": "Ofeq-1 (1988)"
+   },
+   {
+    "zh": "Ofeq-19(2025)",
+    "en": "Ofeq-19 (2025)"
+   }
+  ]
+ },
+ "safir": {
+  "zh": "使者號是伊朗第一枚入軌火箭，2009 年發射歐米德衛星，讓伊朗成為第九個自力發射衛星的國家。它是兩節液體火箭，第一節衍生自「流星-3」中程飛彈，說明太空火箭與飛彈技術關係非常密切。",
+  "en": "Safir was Iran's first orbital rocket; in 2009 it launched the Omid satellite, making Iran the ninth nation to launch its own satellite. A two-stage liquid rocket whose first stage was derived from the Shahab-3 missile, it shows how closely space launchers and missiles are related.",
+  "flights": null,
+  "successes": 4,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Semnan"
+  ],
+  "missions": [
+   {
+    "zh": "歐米德號",
+    "en": "Omid (2009)"
+   },
+   {
+    "zh": "拉薩德號",
+    "en": "Rasad (2011)"
+   },
+   {
+    "zh": "法吉爾號",
+    "en": "Fajr (2015)"
+   }
+  ]
+ },
+ "unha-3": {
+  "zh": "銀河三號是北韓的三節火箭，2012 年 4 月發射失敗，同年 12 月把光明星三號二號機送上軌道，2016 年再發射光明星四號。它從西海衛星發射場向南飛，技術與北韓長程飛彈相近，國際社會多視為變相的飛彈試驗。",
+  "en": "Unha-3 is a North Korean three-stage rocket: it failed in April 2012, orbited Kwangmyongsong-3 Unit 2 that December, and launched Kwangmyongsong-4 in 2016. Flying south from the Sohae site, it shares technology with North Korea's long-range missiles, so many countries regarded it as a disguised missile test.",
+  "flights": 3,
+  "successes": 2,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Sohae Satellite Launching Station"
+  ],
+  "missions": [
+   {
+    "zh": "光明星三號二號機",
+    "en": "Kwangmyongsong-3 Unit 2"
+   },
+   {
+    "zh": "光明星四號",
+    "en": "Kwangmyongsong-4"
+   }
+  ]
+ },
+ "naro-1": {
+  "zh": "羅老號是韓國第一枚入軌火箭，第一節由俄羅斯提供（衍生自安加拉火箭的通用火箭模組），第二節是韓國自製的固體節。2009、2010 年兩次失敗，2013 年第三次終於把科學技術衛星 2C 號送上軌道。",
+  "en": "Naro-1 was South Korea's first orbital rocket; its first stage came from Russia (derived from the Angara rocket's Universal Rocket Module) and its second was a Korean-built solid stage. After failures in 2009 and 2010, the third flight in 2013 finally placed STSAT-2C in orbit.",
+  "flights": 3,
+  "successes": 1,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Naro Space Center"
+  ],
+  "missions": [
+   {
+    "zh": "科學技術衛星 2C 號",
+    "en": "STSAT-2C (2013)"
+   }
+  ]
+ },
+ "nuri": {
+  "zh": "世界號是韓國完全自主研發的三節液體火箭，2021 年首飛差一點成功，2022 年起連續入軌，2025 年送出次世代中型衛星 3 號。第一節並聯四具 75 噸級 KRE-075 引擎，必須精準同步推力才能穩定飛行。",
+  "en": "Nuri is South Korea's fully home-built three-stage liquid rocket; its 2021 debut came close, and from 2022 on it has reached orbit every time, including CAS500-3 in 2025. Its first stage clusters four 75-tonne KRE-075 engines that must be precisely synchronised for stable flight.",
+  "flights": 5,
+  "successes": 4,
+  "flights_asof": "2026-11",
+  "gto_kg": 1000,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Naro Space Center"
+  ],
+  "missions": [
+   {
+    "zh": "2022 首次成功入軌",
+    "en": "First successful orbit (2022)"
+   },
+   {
+    "zh": "次世代小型衛星 2 號",
+    "en": "NEXTSat-2 (2023)"
+   },
+   {
+    "zh": "次世代中型衛星 3 號",
+    "en": "CAS500-3 (2025)"
+   }
+  ]
+ },
+ "tw-sr": {
+  "zh": "台灣探空火箭是國家太空中心自 1998 年起在屏東九鵬基地發射的固體火箭，十次飛行九次成功，最高飛到約 280 公里。它不進入軌道，只在太空邊緣做幾分鐘實驗，量測電離層，也測試姿態控制與酬載回收艙等關鍵技術。",
+  "en": "Taiwan's sounding rockets were solid-fuel rockets launched by the national space program from Jiupeng, Pingtung, starting in 1998; nine of ten flights succeeded, reaching up to about 280 km. They do not orbit but spend a few minutes at the edge of space measuring the ionosphere and testing attitude control and payload recovery capsules.",
+  "flights": 10,
+  "successes": 9,
+  "flights_asof": null,
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": 286,
+  "recovery": null,
+  "sites": [
+   "Jiupeng Base"
+  ],
+  "missions": [
+   {
+    "zh": "探空一號(1998 首飛)",
+    "en": "SR-I (1998 first flight)"
+   },
+   {
+    "zh": "探空六號(回收艙試驗)",
+    "en": "SR-VI (recovery capsule test)"
+   },
+   {
+    "zh": "探空九號(電離層量測)",
+    "en": "SR-IX (ionosphere probe)"
+   }
+  ]
+ },
+ "tw-http3a": {
+  "zh": "HTTP-3A 是陽明交大前瞻火箭研究中心研發的混合式火箭，用固體燃料搭配液態氧化劑，可以熄火、調節推力，比固體火箭安全。2022 年 7 月在屏東旭海首飛，是全球首支具導控能力的混合式火箭，但飛行約 30 秒就提前啟動保護機制，只飛到約 3 公里。",
+  "en": "HTTP-3A is a hybrid rocket from NYCU's Advanced Rocket Research Center, burning solid fuel with a liquid oxidizer so the engine can be throttled or shut down, making it safer than a solid rocket. Its July 2022 first flight from Xuhai, Pingtung, made it the world's first guided hybrid rocket, but a safety mechanism triggered about 30 s in and it reached only about 3 km.",
+  "flights": 1,
+  "successes": null,
+  "flights_asof": "2026-11",
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": 3,
+  "recovery": null,
+  "sites": [
+   {
+    "zh": "屏東旭海科研火箭發射場",
+    "en": "Xuhai research rocket launch site, Pingtung"
+   }
+  ],
+  "missions": [
+   {
+    "zh": "2022 第二節首次飛行測試",
+    "en": "2022 second-stage first flight test"
+   }
+  ]
+ }
+}
