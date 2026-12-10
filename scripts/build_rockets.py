@@ -253,7 +253,7 @@ A(R('tw-http3a', 'HTTP-3A', 'HTTP-3A 混合式火箭(陽明交大)', 'TW', '國�
 
 ERAS = [(1957, 1975, 'coldwar'), (1976, 1999, 'shuttle'), (2000, 2014, 'modern'), (2015, 9999, 'newspace')]
 UA = {'User-Agent': 'satellite-tracker-build/1.0 (https://github.com/haoenandrew/satellite-tracker)'}
-OK_LIC = re.compile(r'public domain|cc0|cc[- ]by(-sa)?[- ]\d|pd-|nasa|usgs|^pd', re.I)
+OK_LIC = re.compile(r'public domain|cc0|cc[- ]by(-sa)?[- ]\d|pd-|nasa|usgs|^pd|^attribution$', re.I)
 
 
 def api(lang, **q):
@@ -330,7 +330,20 @@ FILL_THRUST = {'delta-ii': 3800, 'antares': 3900, 'vulcan': 11800, 'minotaur-i':
                'diamant-a': 280, 'europa': 1350, 'ariane-4': 3000, 'ariane-5': 15000, 'vega': 3000, 'vega-c': 4500, 'ariane-6': 17000, 'cz-1': 1100, 'cz-4c': 3000, 'cz-3b': 5900,
                'cz-8': 4800, 'zhuque-2': 2700, 'm-v': 3800, 'h-ii': 4200, 'h-iia': 5500, 'h-iib': 11000, 'epsilon': 2300, 'h3': 5800, 'pslv': 4800, 'lvm3': 10000, 'unha-3': 1200}
 FILL_LEO = {'h3': 6500, 'zhuque-2': 6000, 'ariane-1': 4850, 'ariane-4': 7600}
-NO_PHOTO = {'antares', 'athena-i', 'voskhod', 'energia', 'saturn-ib', 'proton-k', 'ariane-4', 'titan-ii-glv', 'taurus-xl'}
+NO_PHOTO = {'energia'}
+# 第二輪審視:手動精選 Wikimedia Commons 檔案(仍逐張檢查授權);kind = photo 實拍 / model 展示模型 / render 概念圖
+PHOTO_PIN = {'titan-ii-glv': ('Gemini-Titan 11 Launch - GPN-2000-001020.jpg', 'photo'), 'saturn-ib': ('Saturn IB-Apollo 7 lifts off.jpg', 'photo'),
+             'antares': ('Antares Orb-D1 launches from Wallops (201309180016HQ).jpg', 'photo'), 'athena-i': ('Athena 1 rocket launching from Kodiak Island.jpg', 'photo'),
+             'taurus-xl': ('Taurus XL with OCO on Launch Pad 576-E.jpg', 'photo'), 'sputnik-8k71ps': ('Sputnik rocket.jpg', 'model'), 'voskhod': ('Voshod-rocket.jpg', 'model'),
+             'proton-k': ('Proton Zvezda crop.jpg', 'photo'), 'soyuz-fg': ('Soyuz TMA-03M rocket at the launch pad.jpg', 'photo'), 'ariane-4': ('Ariane42P rocket.png', 'photo'),
+             'cz-2c': ('CZ-2C launch vehicle model.JPG', 'model'), 'cz-4c': ('Long March 4C launch 20240511.png', 'photo'), 'cz-8': ('Long March 8 rollout 01.png', 'photo'),
+             'tw-http3a': ('HTTP-3A S2 Rocket.jpg', 'photo'), 'sls': ('Artemis I Launch (NHQ202211160017).jpg', 'photo')}
+KIND_FORCE = {'zhuque-2': 'render'}
+KIND_RE = [(re.compile(r'artist|concept|render', re.I), 'render'), (re.compile(r'model|maquette|mockup|replica', re.I), 'model')]
+FILL_MASS = {'athena-i': 66.3}
+FILL_THRUST2 = {'slv-3': 500, 'sslv': 2500, 'safir': 350}
+FIX = {'h3': lambda r: (r['stages'][0].update(engines='LE-9 × 2'), r.update(thrust=7300)), 'falcon-heavy': lambda r: r.update(d=3.7),
+       'antares': lambda r: r.update(status='retired', last=2023)}
 
 
 def clean_credit(c):
@@ -345,8 +358,29 @@ def apply_patch(r):
         r['thrust'] = FILL_THRUST[r['id']]; r['approx'] = sorted(set(r.get('approx', []) + ['thrust']))
     if r['id'] in FILL_LEO and r.get('leo') is None:
         r['leo'] = FILL_LEO[r['id']]; r['approx'] = sorted(set(r.get('approx', []) + ['leo']))
+    if r['id'] in FILL_MASS and r.get('mass') is None:
+        r['mass'] = FILL_MASS[r['id']]; r['approx'] = sorted(set(r.get('approx', []) + ['mass']))
+    if r['id'] in FILL_THRUST2 and r.get('thrust') is None:
+        r['thrust'] = FILL_THRUST2[r['id']]; r['approx'] = sorted(set(r.get('approx', []) + ['thrust']))
+    if r['id'] in FIX:
+        FIX[r['id']](r)
     if r['id'] in NO_PHOTO:
         r.pop('photo', None)
+    if r['id'] in PHOTO_PIN and not (r.get('photo') or {}).get('pinned'):
+        fn, kind = PHOTO_PIN[r['id']]
+        try:
+            ph = lic_ok(fn)
+            if ph.get('url'):
+                r['photo'] = dict(ph, kind=kind, pinned=True)
+            else:
+                print('授權不符', r['id'], ph)
+        except Exception as e:
+            print('照片失敗', r['id'], e)
+    if r.get('photo') and 'kind' not in r['photo']:
+        name = urllib.parse.unquote(r['photo'].get('page') or r['photo']['url'])
+        r['photo']['kind'] = next((k for rx, k in KIND_RE if rx.search(name)), 'photo')
+    if r.get('photo') and r['id'] in KIND_FORCE:
+        r['photo']['kind'] = KIND_FORCE[r['id']]
     if r.get('photo'):
         r['photo']['credit'] = clean_credit(r['photo'].get('credit'))
     return r

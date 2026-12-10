@@ -203,7 +203,7 @@ function rocketSvg(r, s, opt = {}) {
         const nx=xBot+q*half*.48, w=half*.27, y=Y(stageBase), yBot=Y(0);
         path(`M${(nx-w*.55).toFixed(2)} ${y.toFixed(2)}L${(nx-w).toFixed(2)} ${(yBot+s*.2).toFixed(2)}Q${nx.toFixed(2)} ${(yBot+s*.34).toFixed(2)} ${(nx+w).toFixed(2)} ${(yBot+s*.2).toFixed(2)}L${(nx+w*.55).toFixed(2)} ${y.toFixed(2)}Z`,ink,`opacity="${o}"`);
       }
-      if(hi===nb) rect(x-half*1.08,top,half*2.16,fullH*s,'none',`stroke="#ffd54f" stroke-width="1.2" rx="1"`);
+      if(hi===nb) rect(Math.min(xBot,xTop)-half*1.08,top,Math.abs(xTop-xBot)+half*2.16,fullH*s,'none',`stroke="#ffd54f" stroke-width="1.2" rx="1"`);
     }
   }
 
