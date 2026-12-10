@@ -396,9 +396,9 @@ function solSelLines() {
 
 /* ---------- 操作 ---------- */
 function solControls(cv) {
-  const v = SOL.view; let down = null, pinch = 0; const pts = new Map();
+  const v = SOL.view; let down = null, pinch = 0, multi = false; const pts = new Map();
   const zoom = (f) => { v.dist = Math.min(500, Math.max(solMinDist(), v.dist * f)); };
-  cv.onpointerdown = (e) => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, e); down = { x: e.clientX, y: e.clientY, moved: 0 }; };
+  cv.onpointerdown = (e) => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, e); if (pts.size > 1) multi = true; down = { x: e.clientX, y: e.clientY, moved: 0 }; };
   cv.onpointermove = (e) => {
     const p = pts.get(e.pointerId); if (!p) return;
     if (pts.size === 2) {
@@ -422,8 +422,9 @@ function solControls(cv) {
   };
   cv.onpointerup = cv.onpointercancel = (e) => {
     pts.delete(e.pointerId); pinch = 0;
-    if (down && down.moved < 5 && e.type === 'pointerup') solPick(e.clientX, e.clientY);
-    down = null;
+    // 雙指縮放放手時不要當成「點空白處」:否則會取消選取並彈回全景
+    if (down && !multi && down.moved < 5 && e.type === 'pointerup') solPick(e.clientX, e.clientY);
+    down = null; if (!pts.size) multi = false;
   };
   let wt = 0, boost = 1;
   cv.onwheel = (e) => { e.preventDefault(); const n = performance.now(); boost = n - wt < 180 ? Math.min(5, boost * 1.25) : 1; wt = n; if (FREE.on) solFreeWheel(e.deltaY, boost); else zoom(Math.exp(e.deltaY * 0.0012 * boost)); };   // 連續滾動會加速
