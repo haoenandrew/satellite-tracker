@@ -3,19 +3,28 @@
  *     只在鏡頭靠近母行星時出現(全景下隱藏以免擠成一團)。軌道取圓形近似,忽略傾角與離心率;表面顏色是示意,不是實景貼圖。
  *  2. 大氣邊緣光暈(Fresnel):地球、金星、火星與四顆巨行星;向陽面較亮、背光面變暗。
  *  3. 土星環與土星本體的互相投影(只在 fragment shader 以幾何求交計算,沒有額外貼圖)。
- * 低效能時(SOL.fxLow)自動關閉 2、3。 */
+ *  4. 地球夜側城市燈光、水星/火星/月球的地形凹凸(用既有貼圖當高度)、太陽表面米粒流動(shader)。
+ * 衛星可點選(t:'b', k:英文名),有資訊卡與「以它為目標的任務」;軌道含傾角與離心率,貼圖多為 NASA/USGS 公有領域全球鑲嵌圖(來源見資訊卡)。
+ * 低效能時(SOL.fxLow)自動關閉光暈、環投影、夜燈與太陽 shader。 */
 'use strict';
 
-const FX = { ready: false, moons: [], shells: [], ringU: null };
-// [中文, English, 母行星, 半徑 km, 半長軸 km, 週期 天(負=逆行), 顏色]
+const FX = { ready: false, moons: [], shells: [], ringU: null, byKey: new Map(), uT: { value: 0 }, nightU: null };
+// [中文, English, 母行星, 半徑 km, 半長軸 km, 週期 天, 顏色, 傾角°(對母行星赤道), 離心率, 貼圖檔, 貼圖來源(空=示意), 中文簡介, English blurb]
 const FX_MOONS = [
-  ['木衛一', 'Io', 'Jupiter', 1821.6, 421800, 1.769138, 0xe3cf6a], ['木衛二', 'Europa', 'Jupiter', 1560.8, 671100, 3.551181, 0xd9d0c2],
-  ['木衛三', 'Ganymede', 'Jupiter', 2634.1, 1070400, 7.154553, 0x9d9384], ['木衛四', 'Callisto', 'Jupiter', 2410.3, 1882700, 16.689017, 0x625a52],
-  ['土衛六', 'Titan', 'Saturn', 2574.7, 1221870, 15.945421, 0xdba84e], ['土衛二', 'Enceladus', 'Saturn', 252.1, 238020, 1.370218, 0xf1f4f7],
-  ['土衛五', 'Rhea', 'Saturn', 763.8, 527108, 4.5175, 0xbcb7af], ['天衛三', 'Titania', 'Uranus', 788.4, 435910, 8.705872, 0xa59c93],
-  ['海衛一', 'Triton', 'Neptune', 1353.4, 354759, -5.876854, 0xcfc2b4], ['冥衛一', 'Charon', 'Pluto', 606, 19596, 6.38723, 0x8d8379],
-  ['火衛一', 'Phobos', 'Mars', 11.1, 9376, 0.31891, 0x7f7469], ['火衛二', 'Deimos', 'Mars', 6.2, 23463, 1.26244, 0x8e8377],
+  ['木衛一', 'Io', 'Jupiter', 1821.6, 421800, 1.769138, 0xe3cf6a, 0.04, 0.0041, 'io.jpg', 'NASA/JPL/USGS(Galileo + Voyager)', '太陽系火山活動最劇烈的天體,有上百座活火山;木星的潮汐力把它內部揉得發熱。', 'The most volcanically active body in the solar system, with hundreds of active volcanoes heated by Jupiter tides.'],
+  ['木衛二', 'Europa', 'Jupiter', 1560.8, 671100, 3.551181, 0xd9d0c2, 0.47, 0.0094, 'europa.jpg', 'USGS(Voyager + Galileo)', '冰殼下可能藏著液態海洋,是尋找外星生命的熱門目標;歐羅巴快艇預計 2030 年抵達木星系。', 'A subsurface ocean may lie under its ice shell — a prime target in the search for life. Europa Clipper is due at Jupiter in 2030.'],
+  ['木衛三', 'Ganymede', 'Jupiter', 2634.1, 1070400, 7.154553, 0x9d9384, 0.2, 0.0011, '', '', '太陽系最大的衛星,比水星還大,也是唯一有自己磁場的衛星。', 'The largest moon in the solar system — bigger than Mercury — and the only moon with its own magnetic field.'],
+  ['木衛四', 'Callisto', 'Jupiter', 2410.3, 1882700, 16.689017, 0x625a52, 0.19, 0.0074, 'callisto.jpg', 'USGS(Voyager + Galileo,緯度 ±70° 以外以平均色填補)', '表面是太陽系中隕石坑最密集、最古老的地方之一。', 'One of the most heavily cratered and oldest surfaces in the solar system.'],
+  ['土衛六', 'Titan', 'Saturn', 2574.7, 1221870, 15.945421, 0xdba84e, 0.33, 0.0288, 'titan.jpg', 'NASA/JPL(Cassini ISS 全球鑲嵌圖;實際從太空看被橙色霧霾遮住)', '唯一有濃厚大氣與液態甲烷湖的衛星;2005 年惠更斯號著陸,蜻蜓號預計 2034 年抵達。', 'The only moon with a thick atmosphere and methane lakes; Huygens landed in 2005 and Dragonfly is due in 2034.'],
+  ['土衛二', 'Enceladus', 'Saturn', 252.1, 238020, 1.370218, 0xf1f4f7, 0.02, 0.0047, 'enceladus.jpg', 'NASA/JPL-Caltech/SSI(Cassini)', '南極的裂縫噴出冰粒水柱,地底有海洋;卡西尼號曾穿過它的噴流。', 'Geysers at its south pole vent ice from a subsurface ocean; Cassini flew through the plumes.'],
+  ['土衛五', 'Rhea', 'Saturn', 763.8, 527108, 4.5175, 0xbcb7af, 0.35, 0.001, 'rhea.jpg', 'NASA/JPL-Caltech/SSI(Cassini)', '土星第二大衛星,表面佈滿隕石坑。', 'Saturn second-largest moon, heavily cratered.'],
+  ['天衛三', 'Titania', 'Uranus', 788.4, 435910, 8.705872, 0xa59c93, 0.08, 0.0011, 'titania.jpg', 'NASA/JPL/USGS(Voyager 2,只拍到約一半表面,其餘以平均色填補)', '天王星最大的衛星;1986 年航海家 2 號飛掠時只有朝陽的半邊被拍到。', 'Uranus largest moon; Voyager 2 imaged only the sunlit half in 1986.'],
+  ['海衛一', 'Triton', 'Neptune', 1353.4, 354759, 5.876854, 0xcfc2b4, 157.3, 0.00002, 'triton.jpg', 'NASA/JPL/LPI(Voyager 2,Paul Schenk 製圖;無影像區以平均色填補)', '海王星最大的衛星,逆著海王星自轉方向繞行(可能是被捕獲的柯伊伯帶天體),有氮冰噴泉。', 'Neptune largest moon orbits backwards — likely a captured Kuiper-belt object — and has nitrogen geysers.'],
+  ['冥衛一', 'Charon', 'Pluto', 606, 19596, 6.38723, 0x8d8379, 0, 0.0002, '', '', '冥王星最大的衛星,直徑約冥王星的一半;兩者互相潮汐鎖定,永遠以同一面相對。', 'Pluto largest moon, about half its diameter; the two are mutually tidally locked.'],
+  ['火衛一', 'Phobos', 'Mars', 11.1, 9376, 0.31891, 0x7f7469, 1.08, 0.0151, '', '', '火星較大的衛星,離火星只有約 6000 公里,正慢慢靠近,幾千萬年後會被潮汐力撕碎。', 'The larger Martian moon, orbiting just ~6,000 km above the surface and slowly spiralling in; tides will tear it apart in tens of millions of years.'],
+  ['火衛二', 'Deimos', 'Mars', 6.2, 23463, 1.26244, 0x8e8377, 1.79, 0.0002, '', '', '火星較小的衛星,形狀不規則。', 'The smaller, irregular Martian moon.'],
 ];
+const FX_RETRO = new Set(['Triton']);   // 傾角 > 90° 已表示逆行,週期維持正值
 // 大氣光暈參數:[顏色, 厚度(相對半徑), 強度]
 const FX_ATM = {
   Earth: [0x5aa8ff, 0.032, 1.0], Venus: [0xffd48a, 0.04, 0.9], Mars: [0xe8a37a, 0.016, 0.45], Jupiter: [0xe9d3ae, 0.012, 0.25],
@@ -71,18 +80,50 @@ function solFxInit() {
   const labs = SOL.el.querySelector('#solLabels');
   FX.root = new THREE.Group(); SOL.scene.add(FX.root);
   const circ = []; for (let i = 0; i < 128; i++) { const a = (i / 128) * 6.2832; circ.push(Math.cos(a), 0, Math.sin(a)); }
+  const rotY = (v, a) => { const c = Math.cos(a), sn = Math.sin(a); return [c * v[0] + sn * v[2], v[1], -sn * v[0] + c * v[2]]; };
+  const rotX = (v, a) => { const c = Math.cos(a), sn = Math.sin(a); return [v[0], c * v[1] - sn * v[2], sn * v[1] + c * v[2]]; };
   FX_MOONS.forEach((d, i) => {
     const parent = SOL.bodies.find((b) => b.def[2] === d[2]); if (!parent) return;
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.MeshStandardMaterial({ map: solTexture('rock', d[6]), roughness: 0.95, metalness: 0 }));
+    const mat = new THREE.MeshStandardMaterial({ map: solTexture('rock', d[6]), roughness: 0.95, metalness: 0 });
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20), mat);
+    const inc = (d[7] * Math.PI) / 180, node = (i * 1.7 + 0.4) % 6.2832, e = d[8], pts = [];
+    const orient = (v) => rotY(rotX(v, inc), node);
+    for (let k = 0; k < 128; k++) { const E = (k / 128) * 6.2832; pts.push(...orient([Math.cos(E) - e, 0, Math.sqrt(1 - e * e) * Math.sin(E)])); }
     const line = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x8fa0c4, transparent: true, opacity: 0.28 }));
-    line.geometry.setAttribute('position', new THREE.Float32BufferAttribute(circ, 3));
-    const lab = document.createElement('div'); lab.className = 'sol-lab fx-moon-lab'; lab.title = L('衛星顏色為示意', 'Moon colours are schematic'); labs.appendChild(lab);
-    lab.onclick = () => solSelect({ t: 'b', k: d[2] });
+    line.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    const lab = document.createElement('div'); lab.className = 'sol-lab fx-moon-lab'; labs.appendChild(lab);
+    lab.onclick = () => solSelect({ t: 'b', k: d[1] });
     mesh.visible = line.visible = false; FX.root.add(mesh); FX.root.add(line);
-    FX.moons.push({ d, parent, mesh, line, lab, pos: new THREE.Vector3(), on: false, ph: (i * 2.399) % 6.2832, aU: fxKm(d[4]) });
+    const def = [d[0], d[1], d[1], d[6], d[3], d[5], d[5] * 24, 0, 'rock'];
+    const mo = { d, def, parent, mesh, line, lab, pos: new THREE.Vector3(), on: false, ph: (i * 2.399) % 6.2832, aU: fxKm(d[4]), inc, node, e, orient, tex: false };
+    if (d[1] === 'Titan') { mat.color.set(0xe3b562); mo.haze = fxShell(0xe9a64a, 0.035, 0.95); mo.mesh.add(mo.haze); mo.haze.scale.setScalar(1); }
+    FX.moons.push(mo); FX.byKey.set(d[1], mo); SOL_BODY_KEYS.add(d[1]);
   });
+  fxInitEarthNight(); fxInitBump(); fxInitSun();
 }
-
+const fxMoonDef = (k) => (FX.byKey.get(k) || {}).def || null;
+const fxMoonPos = (k) => { const m = FX.byKey.get(k); return m ? (SOL.mode === 'log' ? m.parent.pos : m.pos) : null; };
+const fxPickList = () => FX.moons.filter((m) => m.on).map((m) => ({ s: { t: 'b', k: m.d[1] }, v: m.pos }));
+const fxNearest = (c) => { let d = Infinity; for (const m of FX.moons) if (m.on) d = Math.min(d, Math.max(1e-14, c.distanceTo(m.pos) - fxKm(m.d[3]))); return d; };
+function fxLoadMoonTex(m) {
+  if (m.tex || !m.d[9]) return; m.tex = true;
+  new THREE.TextureLoader().load('assets/planets/moons/' + m.d[9], (tx) => {
+    tx.anisotropy = 8; tx.wrapS = THREE.RepeatWrapping; if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace;
+    const mt = m.mesh.material; mt.map = tx; if (m.d[1] !== 'Titan') mt.color.set(0xffffff); mt.needsUpdate = true;
+    if (!/^(Titan|Io)$/.test(m.d[1])) { mt.bumpMap = tx; mt.bumpScale = 0.6; }
+  }, undefined, () => console.warn('衛星貼圖載入失敗', m.d[9]));
+}
+function fxMoonInfo(k, row, km, date) {
+  const m = FX.byKey.get(k), d = m.d, par = SOL.bodies.find((b) => b.def[2] === d[2]), earth = SOL.bodies[2].pos;
+  const re = m.pos.distanceTo(earth) / SOL_UNIT;   // AU(場景單位 → AU)
+  const retro = d[7] > 90, ecc = d[8];
+  const rows = row(L('母行星', 'Parent'), solName(par.def)) + row(L('離地球', 'From Earth'), km(re)) + row(L('光時(到地球)', 'Light time (to Earth)'), solLight(re * AU_KM))
+    + row(L('繞母行星半長軸', 'Orbit radius'), `${fmt(d[4])} km`) + row(L('公轉週期', 'Orbital period'), `${d[5] < 100 ? d[5].toFixed(2) : d[5].toFixed(1)} ${L('天', 'd')}${retro ? L('(逆行)', ' (retrograde)') : ''}`)
+    + row(L('軌道傾角 / 離心率', 'Inclination / eccentricity'), `${d[7]}° / ${ecc}`);
+  let extra = `<p class="sol-sum">${esc(L(d[11], d[12]))}</p>`;
+  extra += `<div class="sol-src">${d[10] ? L('表面貼圖:' + d[10] + '(公有領域,經 Wikimedia Commons)', 'Surface map: ' + d[10] + ' (public domain, via Wikimedia Commons)') : L('目前沒有可用的全球影像貼圖,表面顏色為示意', 'No usable global map here — surface colour is schematic')}${L('。軌道取克卜勒橢圓,位置為示意(相位不是真實位置)。', '. Orbit is a Kepler ellipse; the moon phase is schematic, not its real position.')}</div>`;
+  return { rows, extra };
+}
 const _fxq = (typeof THREE !== 'undefined') ? new THREE.Quaternion() : null;
 let _fxv, _fxs;
 function solFxSync(date, jd) {
@@ -106,22 +147,71 @@ function solFxSync(date, jd) {
     SOL.ring.updateWorldMatrix(true, false); SOL.ring.getWorldDirection(U.uN.value);
   }
   // 衛星
+  const selK = SOL.sel && SOL.sel.t === 'b' ? SOL.sel.k : null, folK = SOL.view.follow && SOL.view.follow.t === 'b' ? SOL.view.follow.k : null;
   for (const m of FX.moons) {
     const p = m.parent, dcam = SOL.cam.position.distanceTo(p.pos), maxA = m.aU;
-    const near = !log && dcam < Math.max(maxA * 30, 1e-5);
+    const want = m.d[1] === selK || m.d[1] === folK;
+    const near = !log && (want || dcam < Math.max(maxA * 30, 1e-5));
     m.on = near; m.mesh.visible = m.line.visible = near; if (!near) continue;
+    fxLoadMoonTex(m);
     let q; try { q = solOrient(p.def[2], date, false); } catch (e) { q = _fxq.identity(); }
-    const th = (jd / m.d[5]) * 6.2832 + m.ph;
-    _fxv.set(Math.cos(th) * m.aU, 0, Math.sin(th) * m.aU).applyQuaternion(q);
+    const M = (jd / m.d[5]) * 6.2832 + m.ph, E = comSolveE(M, m.e), a = m.aU;
+    _fxv.set(...m.orient([a * (Math.cos(E) - m.e), 0, a * Math.sqrt(1 - m.e * m.e) * Math.sin(E)])).applyQuaternion(q);
     m.pos.copy(p.pos).add(_fxv); m.mesh.position.copy(m.pos);
-    m.mesh.scale.setScalar(fxKm(m.d[3])); m.mesh.rotation.set(0, -th, 0);
-    m.line.position.copy(p.pos); m.line.quaternion.copy(q); m.line.scale.setScalar(m.aU);
+    m.mesh.scale.setScalar(fxKm(m.d[3])); m.mesh.rotation.set(0, -M, 0);
+    if (m.haze) { m.haze.visible = !low; m.haze.scale.setScalar(m.haze.material.uniforms.uRs.value); _fxs.copy(m.pos).negate().normalize().transformDirection(SOL.cam.matrixWorldInverse); m.haze.material.uniforms.uSun.value.copy(_fxs); }
+    m.line.position.copy(p.pos); m.line.quaternion.copy(q); m.line.scale.setScalar(a);
   }
+  FX.uT.value = performance.now() / 1000;
+  if (FX.nightU) {
+    const e = SOL.bodies[2]; FX.nightU.uOn.value = low ? 0 : 1;
+    FX.nightU.uSunV.value.copy(e.pos).negate().normalize().transformDirection(SOL.cam.matrixWorldInverse);
+  }
+  if (FX.sunU) FX.sunU.uOn.value = low ? 0 : 1;
 }
 function solFxFrame(put) {
   if (!FX.ready) return;
   for (const m of FX.moons) {
     if (!m.on) { m.lab.style.display = 'none'; continue; }
-    m.lab.textContent = L(m.d[0], m.d[1]); put(m.lab, m.pos, false);
+    const isSel = !!SOL.sel && SOL.sel.t === 'b' && SOL.sel.k === m.d[1];
+    m.lab.textContent = L(m.d[0], m.d[1]); m.lab.classList.toggle('sel', isSel); put(m.lab, m.pos, isSel);
   }
+}
+
+/* ---------- 地球夜側城市燈光 ---------- */
+function fxInitEarthNight() {
+  const e = SOL.bodies[2], mat = e.mesh.material;
+  FX.nightU = { uNight: { value: null }, uSunV: { value: new THREE.Vector3(1, 0, 0) }, uOn: { value: 1 } };
+  new THREE.TextureLoader().load('assets/planets/earth_night.jpg', (tx) => {
+    tx.anisotropy = 4; tx.wrapS = THREE.RepeatWrapping; if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace;
+    FX.nightU.uNight.value = tx; mat.needsUpdate = true;
+  }, undefined, () => console.warn('夜景貼圖載入失敗'));
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, FX.nightU);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uNight; uniform vec3 uSunV; uniform float uOn;')
+      .replace('#include <opaque_fragment>', '#ifdef USE_MAP\n float ns = smoothstep(0.08, -0.18, dot(normal, uSunV)); vec3 nl = texture2D(uNight, vMapUv).rgb; outgoingLight += uOn * ns * nl * vec3(1.15, 0.95, 0.7);\n#endif\n#include <opaque_fragment>');
+  };
+  mat.customProgramCacheKey = () => 'fxearth';
+  mat.needsUpdate = true;
+}
+
+/* ---------- 地形凹凸:用既有彩色貼圖的明暗當高度,晨昏線附近隕石坑看起來有立體感 ---------- */
+function fxInitBump() {
+  const go = () => { for (const b of [SOL.moon, ...SOL.bodies.filter((x) => /^(Mercury|Mars)$/.test(x.def[2]))]) { const m = b.mesh.material; if (m.map && !m.bumpMap) { m.bumpMap = m.map; m.bumpScale = 0.7; m.needsUpdate = true; } } };
+  if (SOL.texPromise) SOL.texPromise.then(go); else go();
+}
+
+/* ---------- 太陽表面米粒流動 ---------- */
+function fxInitSun() {
+  const mat = SOL.sun.material, prev = mat.onBeforeCompile;
+  FX.sunU = { uOn: { value: 1 } };
+  mat.onBeforeCompile = (sh) => {
+    prev(sh); sh.uniforms.uT = FX.uT; sh.uniforms.uOn = FX.sunU.uOn;
+    sh.vertexShader = sh.vertexShader.replace('varying vec3 vN;', 'varying vec3 vN; varying vec3 vP;').replace('vN = normalize(normalMatrix * normal);', 'vN = normalize(normalMatrix * normal); vP = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('varying vec3 vN;', 'varying vec3 vN; varying vec3 vP; uniform float uT; uniform float uOn;'
+      + 'float h3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }'
+      + 'float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }')
+      .replace('float mu = clamp(vN.z, 0.0, 1.0);', 'float mu = clamp(vN.z, 0.0, 1.0); float g = n3(vP * 14.0 + vec3(0.0, uT * 0.12, 0.0)) * 0.6 + n3(vP * 34.0 - vec3(uT * 0.08, 0.0, 0.0)) * 0.4; outgoingLight *= 1.0 + uOn * (g - 0.5) * 0.34;');
+  };
+  mat.customProgramCacheKey = () => 'fxsun'; mat.needsUpdate = true;
 }

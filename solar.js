@@ -27,6 +27,7 @@ const SOL_BODIES = [
 ];
 const SOL_SUN = ['太陽', 'Sun', 'Sun', 0xffd36a, 695700, 0, 609.1, 7.25];
 const SOL_MOON = ['月球', 'Moon', 'Moon', 0xb8b5af, 1737.4, 27.32, 655.7, 6.7, 'rock'];
+const solDef = (k) => (k === 'Sun' ? SOL_SUN : k === 'Moon' ? SOL_MOON : SOL_BODIES.find((x) => x[2] === k) || (typeof fxMoonDef === 'function' ? fxMoonDef(k) : null));
 const solLoadScript = (src) => new Promise((ok, no) => {
   const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.head.appendChild(s);
 });
@@ -432,15 +433,15 @@ function solControls(cv) {
 }
 function solSelRadius() {
   const s = SOL.sel; if (!s || s.t !== 'b') return 0;
-  const b = s.k === 'Sun' ? SOL_SUN : s.k === 'Moon' ? SOL_MOON : SOL_BODIES.find((x) => x[2] === s.k);
-  return solBodyR(b);
+  const b = solDef(s.k);
+  return b ? solBodyR(b) : 0;
 }
 const solMinDist = () => { const s = SOL.sel, mr = s && s.t === 'p' ? solModelRadius(s.k) : 0; return mr ? mr * 1.3 : Math.max(2e-6, solSelRadius() * 1.15); };   // 選到有模型的探測器:可以拉近到模型旁邊
 function solPick(x, y) {
   const r = SOL.el.querySelector('#solCv').getBoundingClientRect();
   const coarse = innerWidth <= 760 || (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
   let best = null, bd = coarse ? 34 : 16;
-  const list = [{ s: { t: 'b', k: 'Sun' }, v: new THREE.Vector3() }, ...SOL.bodies.map((b) => ({ s: { t: 'b', k: b.def[2] }, v: b.pos })), { s: { t: 'b', k: 'Moon' }, v: SOL.moon.pos },
+  const list = [{ s: { t: 'b', k: 'Sun' }, v: new THREE.Vector3() }, ...SOL.bodies.map((b) => ({ s: { t: 'b', k: b.def[2] }, v: b.pos })), { s: { t: 'b', k: 'Moon' }, v: SOL.moon.pos }, ...(typeof fxPickList === 'function' ? fxPickList() : []),
     ...SOL.probes.filter((p) => p.on).map((p) => ({ s: { t: 'p', k: p.m.launch_tag }, v: p.pos })), ...(typeof cometPickList === 'function' ? cometPickList() : [])];
   for (const o of list) {
     const p = o.v.clone().project(SOL.cam); if (p.z > 1) continue;
@@ -461,7 +462,7 @@ function solSelect(s) {
     const ent = SOL.byTag.get(s.k), bs = (ent.m.targets || []).map((t) => t.body).filter((b) => SOL_BODY_KEYS.has(b)), tb = bs.find((b) => b !== 'Earth') || bs[0];
     SOL.view.follow = tb ? { t: 'b', k: tb } : null;
     if (!tb && typeof cometIdFor === 'function') { const cid = (ent.m.targets || []).map((t) => cometIdFor(t.body)).find(Boolean); if (cid) { SOL.view.follow = { t: 'c', k: cid }; SOL.view.dist = 3; } }
-    if (tb) { const bd = tb === 'Sun' ? SOL_SUN : tb === 'Moon' ? SOL_MOON : SOL_BODIES.find((x) => x[2] === tb); SOL.view.dist = Math.max(solBodyR(bd) * 4, 2e-6); }
+    if (tb) { const bd = solDef(tb); SOL.view.dist = Math.max(solBodyR(bd) * 4, 2e-6); }
   }
   solSelLines();
   if (FREE.on) solFreeReanchor(s);
@@ -511,12 +512,14 @@ function solInfoRender() {
   } else if (s.t === 'c') {
     const ci = cometInfo(s, date, earth, row, km); title = ci.title; rows = ci.rows; extra = ci.extra;
   } else {
-    const k = s.k, b = k === 'Sun' ? SOL_SUN : k === 'Moon' ? SOL_MOON : SOL_BODIES.find((x) => x[2] === k);
+    const k = s.k, b = solDef(k);
     title = solName(b);
     if (k === 'Sun') { const d = Math.hypot(earth.x, earth.y, earth.z); rows = row(L('離地球', 'From Earth'), km(d)) + row(L('光時', 'Light time'), solLight(d * AU_KM)); }
     else if (k === 'Moon') {
       const mv = Astronomy.GeoMoon(date), d = Math.hypot(mv.x, mv.y, mv.z);
       rows = row(L('離地球', 'From Earth'), `${fmt(Math.round(d * AU_KM))} km`) + row(L('光時', 'Light time'), solLight(d * AU_KM)) + row(L('公轉週期', 'Orbital period'), `${b[5]} ${L('天', 'd')}`);
+    } else if (typeof fxMoonDef === 'function' && fxMoonDef(k)) {
+      const fi = fxMoonInfo(k, row, km, date); rows = fi.rows; extra = fi.extra;
     } else {
       const p = solPos(k, date), p2 = solPos(k, new Date(SOL.t + 3600e3));
       const rs = Math.hypot(p.x, p.y, p.z), re = Math.hypot(p.x - earth.x, p.y - earth.y, p.z - earth.z);
@@ -716,7 +719,7 @@ function solUi() {
   el.querySelector('#solScaleNote').textContent = SOL.mode === 'log'
     ? L('⚠ 示意比例:距離經過壓縮、天體也被放大,不是真實比例', '⚠ Schematic: distances compressed and bodies enlarged — not to scale')
     : L('真實距離與真實大小(行星在這個尺度下小到看不見,以小點標示;選取後可放大看)', 'True distances and sizes (planets are tiny at this scale; marked by dots — select one to zoom in)');
-  el.querySelector('#solCredit').textContent = L('貼圖:地球 NASA GIBS Blue Marble · 月球/火星/水星 NASA Trek · 太陽與其餘行星 threex.planets(J. Hastings-Trew)· 雲層 matteason(即時衛星合成)· 軌道 astronomy-engine · 探測器 JPL Horizons · 3D 模型 NASA 3D Resources', 'Textures: Earth NASA GIBS Blue Marble · Moon/Mars/Mercury NASA Trek · Sun and other planets threex.planets (J. Hastings-Trew) · clouds matteason (live satellite composite) · orbits astronomy-engine · spacecraft JPL Horizons · 3D models NASA 3D Resources');
+  el.querySelector('#solCredit').textContent = L('貼圖:地球 NASA GIBS Blue Marble · 月球/火星/水星 NASA Trek · 太陽與其餘行星 threex.planets(J. Hastings-Trew)· 雲層 matteason(即時衛星合成)· 夜景 DMSP 城市燈光(NASA,公有領域)· 衛星 NASA/JPL/USGS(經 Wikimedia Commons)· 軌道 astronomy-engine · 探測器 JPL Horizons · 3D 模型 NASA 3D Resources', 'Textures: Earth NASA GIBS Blue Marble · Moon/Mars/Mercury NASA Trek · Sun and other planets threex.planets (J. Hastings-Trew) · clouds matteason (live satellite composite) · night lights DMSP (NASA, public domain) · moons NASA/JPL/USGS via Wikimedia Commons · orbits astronomy-engine · spacecraft JPL Horizons · 3D models NASA 3D Resources');
   el.querySelector('#solPlay').innerHTML = ic(SOL.playing ? 'pause' : 'play');
   const plLbl = L(SOL.playing ? '暫停' : '播放', SOL.playing ? 'Pause' : 'Play');
   el.querySelector('#solPlay').title = plLbl; el.querySelector('#solPlay').setAttribute('aria-label', plLbl);
@@ -787,7 +790,7 @@ function solFrame(now) {
   solModelsFrame();
   const v = SOL.view; let tgt = new THREE.Vector3();
   const f = v.follow;
-  if (f) tgt = f.t === 'p' ? (SOL.probes.find((x) => x.m.launch_tag === f.k) || {}).pos || tgt : f.t === 'c' ? (typeof cometPos === 'function' && cometPos(f.k)) || tgt : f.k === 'Sun' ? tgt : f.k === 'Moon' ? SOL.moon.pos : SOL.bodies.find((x) => x.def[2] === f.k).pos;
+  if (f) tgt = f.t === 'p' ? (SOL.probes.find((x) => x.m.launch_tag === f.k) || {}).pos || tgt : f.t === 'c' ? (typeof cometPos === 'function' && cometPos(f.k)) || tgt : f.k === 'Sun' ? tgt : f.k === 'Moon' ? SOL.moon.pos : (SOL.bodies.find((x) => x.def[2] === f.k) || { pos: (typeof fxMoonPos === 'function' && fxMoonPos(f.k)) || tgt }).pos;
   if (v.snap) { v.target.copy(tgt); v.snap = false; }
   // 跟隨移動中的天體:先把目標跟著天體這一幀的位移一起移動,再把剩下的偏差慢慢收斂。
   // (只用 lerp 的話,秒速十幾公里的探測器會一直落後鏡頭好幾公里,拉近到模型時就對不準)
@@ -985,7 +988,7 @@ const solModelRadius = (tag) => { const r = SOLM.inst[tag]; return r ? r.userDat
 const FREE = { on: false, yaw: 0, pitch: 0, rel: null, keys: new Set(), fly: null };
 function solFollowPos() {
   const f = SOL.view.follow; let p = null;
-  if (f) p = f.t === 'p' ? (SOL.probes.find((x) => x.m.launch_tag === f.k) || {}).pos : f.t === 'c' ? (typeof cometPos === 'function' ? cometPos(f.k) : null) : f.k === 'Sun' ? null : f.k === 'Moon' ? SOL.moon.pos : (SOL.bodies.find((x) => x.def[2] === f.k) || {}).pos;
+  if (f) p = f.t === 'p' ? (SOL.probes.find((x) => x.m.launch_tag === f.k) || {}).pos : f.t === 'c' ? (typeof cometPos === 'function' ? cometPos(f.k) : null) : f.k === 'Sun' ? null : f.k === 'Moon' ? SOL.moon.pos : (SOL.bodies.find((x) => x.def[2] === f.k) || {}).pos || (typeof fxMoonPos === 'function' ? fxMoonPos(f.k) : null);
   return p ? p.clone() : new THREE.Vector3();
 }
 function solNearest(c) {          // 鏡頭到最近物體「表面」的距離(場景單位)
@@ -993,6 +996,7 @@ function solNearest(c) {          // 鏡頭到最近物體「表面」的距離(
   for (const b of SOL.bodies) d = Math.min(d, Math.max(1e-14, c.distanceTo(b.pos) - solBodyR(b.def)));
   if (SOL.mode === 'real') d = Math.min(d, Math.max(1e-14, c.distanceTo(SOL.moon.pos) - solBodyR(SOL_MOON)));
   for (const p of SOL.probes) if (p.on) d = Math.min(d, Math.max(1e-14, c.distanceTo(p.pos) - solModelRadius(p.m.launch_tag)));
+  if (typeof fxNearest === 'function') d = Math.min(d, fxNearest(c));
   return d;
 }
 const solFwd = () => new THREE.Vector3(Math.cos(FREE.pitch) * Math.cos(FREE.yaw), Math.sin(FREE.pitch), Math.cos(FREE.pitch) * Math.sin(FREE.yaw));
@@ -1023,7 +1027,7 @@ function solFreeReanchor(s) {
     d = (solModelRadius(s.k) || est) * 3 || 3e-7;
   }
   else if (s.t === 'c') d = 1.5;
-  else { const k = s.t === 'b' ? s.k : null, b = k === 'Sun' ? SOL_SUN : k === 'Moon' ? SOL_MOON : SOL_BODIES.find((x) => x[2] === (k || (SOL.view.follow && SOL.view.follow.k))); d = b ? solBodyR(b) * 4 : FREE.rel.length(); }
+  else { const k = s.t === 'b' ? s.k : null, b = solDef(k || (SOL.view.follow && SOL.view.follow.k)); d = b ? solBodyR(b) * 4 : FREE.rel.length(); }
   const dir = FREE.rel.clone().negate().normalize();
   if (!isFinite(dir.x)) return;
   const y1 = Math.atan2(dir.z, dir.x), p1 = Math.asin(Math.max(-1, Math.min(1, dir.y)));
