@@ -348,3 +348,4 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 .ev-prog u{position:absolute;top:-4px;width:8px;height:14px;margin-left:-4px;border-radius:3px;background:#ffd27a;cursor:pointer;text-decoration:none}
 .ev-prog u.ev-end{background:#ff8a8a}.ev-prog u.ev-launch{background:#7dffa8}
 @media (max-width:760px){.ev-bar{bottom:78px;font-size:12px}.ev-on #solInfo{display:none}}
+.ev-bd{text-decoration:none;font-size:11px;opacity:.85;margin-left:2px}.ev-bd[href]:hover{opacity:1}

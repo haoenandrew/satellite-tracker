@@ -2,7 +2,7 @@
 """自動偵測探測器對行星的飛掠 / 抵達 → data/mission_events_auto.json。
 做法:對 data/ephem.json 裡的每個任務,向 JPL Horizons 取「探測器相對目標行星中心」的向量,
 先在整段任務上粗取樣找距離局部極小,再用 3 輪縮小視窗(每輪 400 點)精修最近點的時間與距離。
-captured:最近點之後 120 天仍在 2.5e7 km 內視為被捕獲(進入軌道 / 著陸),否則是飛掠。
+bound:最近點相對速度低於該距離的脫離速度(重力束縛)才算進入軌道,否則是飛掠;超過 150 倍行星半徑的最近點不列。
 來源:https://ssd.jpl.nasa.gov/api/horizons.api(免費、免金鑰)。用法:python scripts/solar/build_events.py(約 20 分鐘,可中斷續跑,快取在 scripts/solar/.events_cache.json)"""
 import json, os, re, math, time, urllib.parse, urllib.request
 
@@ -11,6 +11,10 @@ CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.events_cache.
 DEST = os.path.join(ROOT, 'data', 'mission_events_auto.json')
 API = 'https://ssd.jpl.nasa.gov/api/horizons.api'
 PLANETS = {'Mercury': '199', 'Venus': '299', 'Earth': '399', 'Mars': '499', 'Jupiter': '599', 'Saturn': '699', 'Uranus': '799', 'Neptune': '899', 'Pluto': '999'}
+# 行星平均半徑(km)與重力參數 GM(km^3/s^2,JPL 行星常數)
+RADIUS = {'Mercury': 2440, 'Venus': 6052, 'Earth': 6371, 'Mars': 3390, 'Jupiter': 69911, 'Saturn': 58232, 'Uranus': 25362, 'Neptune': 24622, 'Pluto': 1188}
+GM = {'Mercury': 22032, 'Venus': 324859, 'Earth': 398600, 'Mars': 42828, 'Jupiter': 126686534, 'Saturn': 37931187, 'Uranus': 5793939, 'Neptune': 6836529, 'Pluto': 975}
+MAXR = 150   # 超過 150 倍行星半徑的最近點不列
 NOW_JD = time.time() / 86400 + 2440587.5
 
 
@@ -68,24 +72,21 @@ def main():
                 step = (j2 - j1) / 499
                 for i in range(1, len(coarse) - 1):
                     a, b, c = coarse[i - 1]['d'], coarse[i]['d'], coarse[i + 1]['d']
-                    if b <= a and b <= c and b < 1.5e8:
+                    # 只精修「夠近」的局部極小:150 倍行星半徑內(再加粗取樣一步的位移誤差);更遠的只是軌道幾何上的最近點,不是任務意義的飛掠
+                    if b <= a and b <= c and b < MAXR * RADIUS[body] + coarse[i]['v'] * step * 86400:
                         if body == 'Earth' and coarse[i]['jd'] - j1 < 5 + step:
                             continue
                         best = refine(cmd, center, coarse[i]['jd'], step * 1.2)
                         if not best:
                             continue
-                        after = hz(cmd, center, best['jd'] + 120, best['jd'] + 120.5, 2) if best['jd'] + 120 < j2 else []
-                        captured = bool(after) and after[0]['d'] < 2.5e7
-                        evs.append({'jd': round(best['jd'], 5), 'body': body, 'dist_km': round(best['d']), 'v_kms': round(best['v'], 2), 'captured': captured})
-                        if captured:
-                            break   # 已被捕獲:之後每圈近心點都不算新事件,不再往下精修(省下數百次查詢)
-            # 被捕獲的天體只保留最早一次最近點(之後每圈近心點不列)
-            cap = [x for x in evs if x['captured']]
-            if cap:
-                first = min(cap, key=lambda x: x['jd']); evs = [x for x in evs if not x['captured']] + [first]
+                        vesc = math.sqrt(2 * GM[body] / best['d'])
+                        bound = best['v'] < vesc        # 最近點相對速度低於脫離速度 = 已被重力束縛(進入軌道)
+                        evs.append({'jd': round(best['jd'], 5), 'body': body, 'dist_km': round(best['d']), 'v_kms': round(best['v'], 2), 'vesc_kms': round(vesc, 2), 'bound': bound, 'r_ratio': round(best['d'] / RADIUS[body], 2)})
+                        if bound and best['d'] < 30 * RADIUS[body]:
+                            break   # 已進入軌道:之後每圈近心點都不算新事件,不再往下精修
             cache[key] = sorted(evs, key=lambda x: x['jd'])
             json.dump(cache, open(CACHE, 'w'))
-            print(key, [(x['jd'], x['dist_km'], x['captured']) for x in cache[key]], flush=True)
+            print(key, [(x['jd'], x['dist_km'], x['bound']) for x in cache[key]], flush=True)
     out = {}
     for key, evs in cache.items():
         tag = key.split('|')[0]

@@ -5,6 +5,7 @@
 const AST_MOON_KM = 384400;
 const astKm = (au) => au * AU_KM;
 const astDistTxt = (km) => (km < 1e6 ? `${fmt(Math.round(km))} km` : `${(km / 1e6).toFixed(2)}M km`);
+const astAltTxt = (km) => (km > 6371 ? L(`距地心 ${astDistTxt(km)}(離地表約 ${astDistTxt(km - 6371)})`, `${astDistTxt(km)} from Earth's center (~${astDistTxt(km - 6371)} above the surface)`) : L(`距地心 ${astDistTxt(km)}`, `${astDistTxt(km)} from Earth's center`));
 const astMoonTxt = (km) => (km >= AST_MOON_KM * 0.1 ? `${(km / AST_MOON_KM).toFixed(km / AST_MOON_KM < 10 ? 1 : 0)} ${L('倍月距', '× Moon dist.')}` : L('比月球近得多', 'far inside the Moon orbit'));
 const astDate = (a) => String(a.cd || '').slice(0, 11).replace(/-/g, ' ');
 const astISO = (jd) => new Date((jd - 2440587.5) * 864e5).toISOString().slice(0, 10);
@@ -25,7 +26,7 @@ function astInfo(c, q, earth, row, km) {
   rows += row(L('近日點 / 遠日點', 'Perihelion / aphelion'), `${o.q.toFixed(2)} / ${(c.a * (1 + o.e)).toFixed(2)} AU`) + row(L('軌道傾角', 'Inclination'), `${o.i.toFixed(1)}°`);
   if (c.moid_au != null) rows += row(L('與地球最小軌道交會距離', 'Earth MOID'), `${c.moid_au.toFixed(4)} AU (${astDistTxt(astKm(c.moid_au))})`);
   const ap = (COM.approaches || []).filter((a) => a.des === c.des && a.jd > jd - 1).sort((a, b) => a.jd - b.jd)[0];
-  if (ap) rows += row(L('下次近距離接近地球', 'Next close approach'), `${astISO(ap.jd)} · ${astDistTxt(astKm(ap.dist_au))}(${astMoonTxt(astKm(ap.dist_au))})`);
+  if (ap) rows += row(L('下次近距離接近地球', 'Next close approach'), `${astISO(ap.jd)} · ${astAltTxt(astKm(ap.dist_au))}(${astMoonTxt(astKm(ap.dist_au))})`);
   let extra = (c.desc_zh || c.desc_en) ? `<p class="sol-sum">${esc(L(c.desc_zh, c.desc_en))}</p>` : '';
   if (c.missions && c.missions.length) {
     extra += `<div class="sol-sub">${L('造訪它的探測器', 'Visited by')}</div><div class="sol-chips">${c.missions.map((tag) => { const x = SOL.byTag.get(tag); return x ? `<a data-tag="${esc(tag)}">${esc(L(x.m.name_zh || x.m.name, x.m.name))}</a>` : ''; }).join('')}</div>`;
@@ -52,8 +53,8 @@ function astApproachHtml() {
   if (!list.length) return '';
   return `<div class="sol-sub com-sub">${L('📅 未來十年近距離接近榜', '📅 Closest approaches, next 10 years')}</div>` + list.map((a) => {
     const k = astKm(a.dist_au), zh = (COM.list.find((c) => c.ast && c.des === a.des) || {}).name_zh;
-    return `<div class="sol-it ast-ap" data-jd="${a.jd}" data-des="${esc(a.des)}"><i class="d-a"></i><span>${esc(zh || a.name.replace(/^\s*\d+\s+/, ''))}</span><small>${esc(astISO(a.jd))} · ${esc(astDistTxt(k))}</small></div>`;
-  }).join('');
+    return `<div class="sol-it ast-ap" data-jd="${a.jd}" data-des="${esc(a.des)}"><i class="d-a"></i><span>${esc(zh || a.name.replace(/^\s*\d+\s+/, ''))}</span><small>${esc(astISO(a.jd))} · ${esc(astAltTxt(k))}</small></div>`;
+  }).join('') + `<div class="sol-src">${L('榜單範圍:JPL 近距離接近資料庫(CAD)中,未來十年內距地心小於 0.02 AU(約 300 萬公里)、依距離排序的前 25 筆;不是完整的小行星風險名單。距離為「離地心」,離地表要再減約 6,371 公里。', 'Scope: the 25 closest approaches in the next 10 years within 0.02 AU of Earth center, from JPL CAD — not a complete risk list. Distances are measured to Earth center; subtract ~6,371 km for altitude.')}</div>`;
 }
 function astBindList(el) {
   el.querySelectorAll('.ast-ap').forEach((d) => (d.onclick = () => {

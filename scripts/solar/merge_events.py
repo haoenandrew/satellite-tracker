@@ -7,6 +7,7 @@
 用法:python scripts/solar/merge_events.py"""
 import json, os, datetime, time
 
+RADIUS = {'Mercury': 2440, 'Venus': 6052, 'Earth': 6371, 'Mars': 3390, 'Jupiter': 69911, 'Saturn': 58232, 'Uranus': 25362, 'Neptune': 24622, 'Pluto': 1188}
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 D = lambda *p: os.path.join(ROOT, *p)
 
@@ -34,17 +35,23 @@ def main():
         # 手動已有「進入軌道 / 著陸」的天體:自動偵測的最近點只用來補距離(著陸器的星曆會在地表附近產生假飛掠)
         owned = {x['body'] for x in man if x['type'] in ('orbit', 'landing')}
         for a in auto.get(tag, []):
-            if a['body'] in owned and not any(x['body'] == a['body'] and x['type'] == 'orbit' and abs((to_dt(x['t']) - to_dt(jd_iso(a['jd']))).days) < 3 for x in man):
+            ta = to_dt(jd_iso(a['jd'])); R = RADIUS[a['body']]
+            if a['dist_km'] > 150 * R:        # 太遠:只是軌道幾何上的最近點,不是任務意義的飛掠
                 continue
-            ta = to_dt(jd_iso(a['jd']))
-            typ = 'arrival' if a['captured'] else 'flyby'
+            if a['dist_km'] < 1.03 * R:        # 貼著地表:是著陸器的星曆,不是飛掠
+                continue
+            typ = 'arrival' if a.get('bound') else 'flyby'
+            if typ == 'arrival' and a['dist_km'] > 30 * R:
+                typ = 'flyby'
             merged = False
             for x in man:
-                if x['body'] == a['body'] and abs((to_dt(x['t']) - ta).days) < 3 and x['type'] != 'landing':
-                    x.setdefault('dist_km', a['dist_km']); x.setdefault('v_kms', a['v_kms']); merged = True
+                if x['body'] == a['body'] and x['type'] != 'landing' and abs((to_dt(x['t']) - ta).days) < 3:
+                    x.setdefault('dist_km', a['dist_km']); x.setdefault('v_kms', a['v_kms']); x['alt_km'] = round(x['dist_km'] - R); x['calc'] = 1; merged = True
+                    if x['d'] == 1 and x['type'] == 'flyby':     # 手動只有日期的飛掠:改用 Horizons 算出的最近點時刻,重播才會停在真正最近點
+                        x['t'] = jd_iso(a['jd']); x['d'] = 0
                     report.append((tag, a['body'], x['t'], jd_iso(a['jd']), round((to_dt(x['t']) - ta).total_seconds() / 86400, 1)))
-            if not merged:
-                ev.append({'t': jd_iso(a['jd']), 'type': typ, 'body': a['body'], 'dist_km': a['dist_km'], 'v_kms': a['v_kms'], 'd': 0, 'auto': 1})
+            if not merged and not (typ == 'arrival' and a['body'] in owned):
+                ev.append({'t': jd_iso(a['jd']), 'type': typ, 'body': a['body'], 'dist_km': a['dist_km'], 'alt_km': round(a['dist_km'] - R), 'v_kms': a['v_kms'], 'd': 0, 'auto': 1})
         ev += man
         if m.get('end_date'):
             ev.append({'t': m['end_date'], 'type': 'end', 'body': None, 'd': 1 if len(m['end_date']) == 10 else 0, 'reason': m.get('end_reason') or ''})

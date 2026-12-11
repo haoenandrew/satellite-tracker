@@ -13,14 +13,27 @@ const EV_NAME = { launch: ['發射', 'Launch'], flyby: ['飛掠', 'Flyby'], arri
 const evMs = (e) => (e.t.length === 10 ? Date.parse(e.t + 'T12:00:00Z') : Date.parse(e.t.replace('Z', ':00Z')));
 const evDate = (e) => (e.d ? e.t.slice(0, 10) : e.t.slice(0, 10) + ' ' + e.t.slice(11, 16) + ' UTC');
 const evBody = (b) => (b ? solTgtName(b) : '');
+/* 距離一律標明基準:dist_km 是「離天體中心」,alt_km 是「離表面」 */
+function evDistTxt(e) {
+  if (!e.dist_km) return '';
+  return L(`距中心約 ${fmt(e.dist_km)} 公里` + (e.alt_km != null ? `(離表面約 ${fmt(e.alt_km)} 公里)` : ''), `${fmt(e.dist_km)} km from center` + (e.alt_km != null ? ` (~${fmt(e.alt_km)} km above the surface)` : ''));
+}
 function evText(e) {
-  if (e.zh || e.en) return L(e.zh || e.en, e.en || e.zh) + (e.dist_km ? L(`(最近距離約 ${fmt(e.dist_km)} 公里)`, ` (closest approach ~${fmt(e.dist_km)} km)`) : '');
+  const dist = evDistTxt(e), vtxt = e.v_kms ? L(`,相對速度 ${e.v_kms} km/s`, `, ${e.v_kms} km/s relative`) : '';
+  if (e.zh || e.en) return L(e.zh || e.en, e.en || e.zh) + (dist ? L(`(計算值:${dist}${vtxt})`, ` (computed: ${dist}${vtxt})`) : '');
   const n = L(EV_NAME[e.type][0], EV_NAME[e.type][1]), b = evBody(e.body);
   if (e.type === 'launch') return L('從地球發射', 'Launched from Earth');
   if (e.type === 'end') return L('任務結束', 'Mission ended') + (e.reason && lang !== 'zh' ? ` — ${e.reason}` : '');
-  if (e.type === 'flyby') return L(`飛掠${b}(最近距離約 ${fmt(e.dist_km)} 公里,相對速度 ${e.v_kms} km/s)`, `Flyby of ${b} (closest approach ~${fmt(e.dist_km)} km at ${e.v_kms} km/s)`);
-  if (e.type === 'arrival') return L(`抵達${b}並被捕獲進入軌道(自動偵測,最近距離約 ${fmt(e.dist_km)} 公里)`, `Arrives at ${b} and is captured (auto-detected, closest ~${fmt(e.dist_km)} km)`);
+  if (e.type === 'flyby') return L(`飛掠${b}:最近點${dist}${vtxt}`, `Closest approach to ${b}: ${dist}${vtxt}`);
+  if (e.type === 'arrival') return L(`${b}:最近點${dist}${vtxt};速度低於該處脫離速度,判定為被重力束縛(進入軌道)`, `${b}: ${dist}${vtxt}; below escape speed there, so gravitationally bound (orbit)`);
   return n;
+}
+/* 可信度標籤:🧮 = JPL Horizons 計算;📖 = 人工整理自公開資料(只有日期的以當天中午代表) */
+function evBadge(e, m) {
+  if (e.type === 'launch' || e.type === 'end') return { ic: '🗂', tip: L('任務資料庫', 'Mission database'), url: null };
+  const mm = m.links || {}, mu = mm.official || mm.nssdca || mm.wikipedia_en;
+  if (e.auto) return { ic: '🧮', tip: L('JPL Horizons 計算的最近點(非官方公布值;自動偵測)', 'Closest approach computed from JPL Horizons (not an official figure; auto-detected)'), url: 'https://ssd.jpl.nasa.gov/horizons/' };
+  return { ic: '📖', tip: (e.d ? L('日期精度:只到日(以當天中午代表)', 'Date-level precision (placed at noon)') : L('時刻精度:分鐘', 'Minute precision')) + (e.calc ? L(';距離為 Horizons 計算', '; distance computed from Horizons') : ''), url: e.src || mu || null };
 }
 function evLoad() {
   return (EV.loading = EV.loading || fetch('data/mission_events.json').then((r) => r.json()).then((j) => { EV.data = j.missions || {}; if (SOL.sel) solInfoRender(); }).catch((e) => console.warn('任務事件載入失敗', e)));
@@ -31,6 +44,13 @@ function evDense(ent) {
   fetch(`data/event_ephem/${encodeURIComponent(ent.m.launch_tag)}.json`).then((r) => (r.ok ? r.json() : null)).then((j) => {
     if (!j || !j.segs) return; p.denseDt = j.dt;
     p.dense = j.segs.map((sg) => { const n = sg.P.length / 3, P = new Float64Array(n * 3); for (let i = 0; i < n; i++) { P[i * 3] = sg.P[i * 3]; P[i * 3 + 1] = sg.P[i * 3 + 2]; P[i * 3 + 2] = -sg.P[i * 3 + 1]; } return { j0: sg.j0, n, P }; });
+    const keep = p.dense; p.dense = null;            // 算端點與「純主星曆」的差,供 solDenseBlend 淡出用
+    for (const sg of keep) {
+      sg.F = Math.max(p.dt, 1); const t0 = [0, 0, 0], t1 = [0, 0, 0], n = sg.n;
+      solProbeAt(p, sg.j0, t0); solProbeAt(p, sg.j0 + (n - 1) * p.denseDt, t1);
+      sg.c0 = [0, 1, 2].map((k) => (t0[k] === 0 && sg.P[k] === 0 ? 0 : sg.P[k] - t0[k])); sg.c1 = [0, 1, 2].map((k) => sg.P[(n - 1) * 3 + k] - t1[k]);
+    }
+    p.dense = keep;
     if (typeof solRebuildOrbits === 'function') solRebuildOrbits(); solSync(true);
   }).catch(() => {});
 }
@@ -43,11 +63,11 @@ function evInfoHtml(m, p) {
   const evs = evList(m.launch_tag); if (evs.length < 2) return '';
   if (p) evDense(SOL.byTag.get(m.launch_tag));
   const now = SOL.t;
-  const rows = evs.map((e, i) => `<div class="ev-row${evMs(e) > Date.now() ? ' fut' : ''}" data-i="${i}" title="${esc(L('跳到這一刻', 'Jump to this moment'))}"><i class="ev-${e.type}">${EV_ICON[e.type]}</i><b>${esc(evDate(e))}</b><span>${esc(evText(e))}</span></div>`).join('');
+  const rows = evs.map((e, i) => { const bd = evBadge(e, m), fut = evMs(e) > Date.now(); return `<div class="ev-row${fut ? ' fut' : ''}" data-i="${i}" title="${esc(L('跳到這一刻', 'Jump to this moment'))}"><i class="ev-${e.type}">${EV_ICON[e.type]}</i><b>${esc(evDate(e))}${fut ? ' ' + esc(L('(預定)', '(planned)')) : ''}</b><span>${esc(evText(e))} <a class="ev-bd" title="${esc(bd.tip)}" ${bd.url ? `href="${esc(bd.url)}" target="_blank" rel="noopener"` : ''}>${bd.ic}${bd.url ? '↗' : ''}</a></span></div>`; }).join('');
   const canPlay = p && evs.filter((e) => evCover(p, e)).length >= 2;
   return `<div class="sol-sub">${L('任務事件', 'Mission events')} (${evs.length})</div><div class="ev-list">${rows}</div>`
     + (canPlay ? `<button class="sol-cta" id="evPlay">${ic('play')}${L('任務重播:跟著探測器飛', 'Mission replay — fly along')}</button>` : `<div class="sol-src">${L('這個任務沒有即時星曆,只能列出事件、跳到那一天,不提供重播。', 'No live ephemeris for this mission — events are listed but there is no replay.')}</div>`)
-    + `<div class="sol-src">${L('發射、結束:任務資料庫;飛掠、抵達:JPL Horizons 計算的最近點;其餘事件整理自 NASA / ESA / JAXA 等公開資料(日期為 UTC;只有日期的事件時刻以中午代表)。', 'Launch/end: mission database; flybys/arrivals: closest approach computed from JPL Horizons; other events compiled from public NASA/ESA/JAXA data (UTC; date-only events are placed at noon).')}</div>`;
+    + `<div class="sol-src">${L('標籤:🗂 任務資料庫 · 🧮 JPL Horizons 計算的最近點(距離為離天體中心,括號為離表面)· 📖 人工整理自公開資料,點 ↗ 看來源(任務官方頁或該事件的 NASA 頁)。只有日期的事件以當天中午(UTC)代表;被標「預定」的是尚未發生的預測。', 'Badges: 🗂 mission database · 🧮 closest approach computed from JPL Horizons (distance to body center; surface altitude in brackets) · 📖 compiled from public sources — click ↗ for the source. Date-only events are placed at noon UTC; "planned" marks future predictions.')}</div>`;
 }
 function evBind(ex, s) {
   if (s.t !== 'p' && s.t !== 'm') return;
@@ -128,6 +148,23 @@ function evShow(x, last) {
   if (last) bar.querySelector('#evTitle').textContent += L('(重播結束)', ' (replay finished)');
 }
 let _evV;
+/* HUD:離目標表面高度、相對速度、光時(只在真實距離模式有意義;對數模式下座標被壓縮,不顯示) */
+function evHud(r, next, pr) {
+  const now = performance.now(), tg = evBodyPos(next.e.body);
+  if (tg && pr.on && SOL.mode === 'real') {
+    const rel = pr.pos.clone().sub(tg);
+    if (r.prev && SOL.t !== r.prev.t && Math.abs(SOL.t - r.prev.t) < 6 * 3600e3) { const inst = rel.distanceTo(r.prev.rel) * AU_KM / SOL_UNIT / (Math.abs(SOL.t - r.prev.t) / 1000); r.v = r.v == null ? inst : r.v * 0.8 + inst * 0.2; }
+    r.prev = { t: SOL.t, rel };
+  } else { r.prev = null; r.v = null; }
+  if (now - r.hudAt < 300) return;
+  r.hudAt = now; const hud = EV.bar.querySelector('#evHud'), def = solDef(next.e.body);
+  let txt = L('下一個事件:', 'Next: ') + L(EV_NAME[next.e.type][0], EV_NAME[next.e.type][1]);
+  if (tg && pr.on && SOL.mode === 'real') {
+    const d = pr.pos.distanceTo(tg) * AU_KM / SOL_UNIT, alt = def ? d - def[4] : null;
+    txt += ' · ' + L('距中心 ', 'center ') + fmt(Math.round(d)) + ' km' + (alt != null && def[4] > 100 ? ' · ' + L('離表面 ', 'altitude ') + fmt(Math.round(alt)) + ' km' : '') + (r.v != null && !r.paused && SOL.speed > 0 ? ' · ' + L('相對速度 ', 'speed ') + r.v.toFixed(r.v < 100 ? 2 : 0) + ' km/s' : '');
+  }
+  hud.textContent = txt + ' · ' + new Date(SOL.t).toISOString().slice(0, 10);
+}
 function evFrame(dt) {
   const r = EV.rp; if (!r) return;
   if (!SOL.sel || SOL.sel.k !== r.tag) { evStop(true); return; }
@@ -147,10 +184,5 @@ function evFrame(dt) {
   SOL.speed = Math.min(Math.max(900, delta / 1.5), delta / Math.max(dt, 1 / 120) * 0.8);   // 至少 15 分鐘/秒,避免尾端指數趨近永遠到不了
   // 進度條與距離 HUD
   const f = Math.max(0, Math.min(1, (SOL.t - r.t0) / (r.t1 - r.t0))); EV.bar.querySelector('#evFill').style.width = f * 100 + '%';
-  const now = performance.now();
-  if (now - r.hudAt > 300) {
-    r.hudAt = now; const hud = EV.bar.querySelector('#evHud');
-    const tg = evBodyPos(next.e.body);
-    hud.textContent = L('下一個事件:', 'Next: ') + L(EV_NAME[next.e.type][0], EV_NAME[next.e.type][1]) + (tg && pr.on ? ' · ' + L('距目標 ', 'to target ') + fmt(Math.round(pr.pos.distanceTo(tg) * AU_KM / SOL_UNIT)) + ' km' : '') + ' · ' + new Date(SOL.t).toISOString().slice(0, 10);
-  }
+  evHud(r, next, pr);
 }

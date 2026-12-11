@@ -144,6 +144,12 @@ function fxLoadMoonTex(m) {
     if (!/^(Titan|Io)$/.test(m.d[1])) { mt.bumpMap = tx; mt.bumpScale = 0.6; }
   }, undefined, () => console.warn('衛星貼圖載入失敗', m.d[9]));
 }
+/* 資訊卡快取鍵用:選取的衛星目前的位置精度種類(改日期跨出資料範圍時,卡片文字要跟著換) */
+function fxAccKey(s) {
+  if (!s || s.t !== 'b' || !FX.byKey) return '';
+  const m = FX.byKey.get(s.k); if (!m) return '';
+  const a = fxAccurate(m, solJD(SOL.t), new Date(SOL.t)); return a ? a.kind : 'x';
+}
 function fxMoonInfo(k, row, km, date) {
   const m = FX.byKey.get(k), d = m.d, par = SOL.bodies.find((b) => b.def[2] === d[2]), earth = SOL.bodies[2].pos;
   const re = m.pos.distanceTo(earth) / SOL_UNIT;   // AU(場景單位 → AU)

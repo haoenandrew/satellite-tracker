@@ -368,18 +368,26 @@ function solProbeAt(p, jd, out) {
   if (p.dense) solDenseBlend(p, jd, out);
   return out;
 }
-/* 高密度片段(events.js 載入的 data/event_ephem):近距離遭遇前後 ±1.5 天、每 10 分鐘一點;邊緣 20% 與主星曆平滑過渡 */
+/* 高密度片段(events.js 載入的 data/event_ephem):近距離遭遇前後 ±1.5 天、每 10 分鐘一點;片段外以端點差值平滑淡出 */
 function solDenseBlend(p, jd, out) {
+  const dt = p.denseDt;
   for (const sg of p.dense) {
-    const f = (jd - sg.j0) / p.denseDt, n = sg.n; if (f < 0 || f > n - 1) continue;
-    const i = Math.min(n - 2, Math.floor(f)), u = f - i, u2 = u * u, u3 = u2 * u, P = sg.P, i0 = Math.max(0, i - 1), i3 = Math.min(n - 1, i + 2);
-    const e = Math.min(f, n - 1 - f) / ((n - 1) * 0.2), w = e >= 1 ? 1 : e * e * (3 - 2 * e);
-    for (let k = 0; k < 3; k++) {
-      const a = P[i0 * 3 + k], b = P[i * 3 + k], c = P[(i + 1) * 3 + k], d = P[i3 * 3 + k];
-      const v = 0.5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3);
-      out[k] = out[k] * (1 - w) + v * w;
+    const f = (jd - sg.j0) / dt, n = sg.n;
+    if (f >= 0 && f <= n - 1) {                       // 片段內:完全採用高密度位置
+      const i = Math.min(n - 2, Math.floor(f)), u = f - i, u2 = u * u, u3 = u2 * u, P = sg.P, i0 = Math.max(0, i - 1), i3 = Math.min(n - 1, i + 2);
+      for (let k = 0; k < 3; k++) {
+        const a = P[i0 * 3 + k], b = P[i * 3 + k], c = P[(i + 1) * 3 + k], d = P[i3 * 3 + k];
+        out[k] = 0.5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3);
+      }
+      return;
     }
-    return;
+    // 片段外:把「片段端點與主星曆的差」沿主星曆一個步長(至少 1 天)平滑淡出,位置才不會在片段邊界跳動
+    const away = f < 0 ? -f * dt : (f - (n - 1)) * dt;
+    if (away < sg.F) {
+      const e = 1 - away / sg.F, w = e * e * (3 - 2 * e), c = f < 0 ? sg.c0 : sg.c1;
+      out[0] += c[0] * w; out[1] += c[1] * w; out[2] += c[2] * w;
+      return;
+    }
   }
 }
 const probeColor = (p) => (p.m.status === 'active' ? [0.45, 1, 0.6] : p.m.status === 'ended' ? [0.7, 0.72, 0.78] : [1, 0.8, 0.4]);
@@ -570,7 +578,7 @@ function solInfoRender() {
   const xb = info.querySelector('#solX'); xb.title = xLbl; xb.setAttribute('aria-label', xLbl);
   syncSolMin();
   info.querySelector('#solIRows').innerHTML = rows;
-  const eKey = `${s.t}:${s.k}:${lang}:${title}:${typeof EV !== 'undefined' && EV.data ? 1 : 0}`;   // 事件資料載入後要重畫 extra
+  const eKey = `${s.t}:${s.k}:${lang}:${title}:${typeof EV !== 'undefined' && EV.data ? 1 : 0}:${typeof fxAccKey === 'function' ? fxAccKey(s) : ''}`;   // 事件資料載入後要重畫 extra
   if (info.dataset.ek !== eKey) {
     info.dataset.ek = eKey;
     const ex = info.querySelector('#solIExtra');

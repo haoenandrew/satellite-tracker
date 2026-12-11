@@ -1,135 +1,524 @@
 {
  "1997-061": [
-  {"t": "2004-07-01T02:00Z", "type": "orbit", "body": "Saturn", "zh": "進入土星軌道(軌道插入點火)", "en": "Saturn orbit insertion burn"},
-  {"t": "2005-01-14", "type": "landing", "body": "Titan", "zh": "惠更斯號降落土衛六,第一次在外太陽系天體表面著陸", "en": "Huygens lands on Titan — first landing in the outer solar system"},
-  {"t": "2017-09-15", "type": "special", "body": "Saturn", "zh": "「大結局」:刻意投入土星大氣層結束任務", "en": "Grand Finale: deliberate plunge into Saturn"}
+  {
+   "t": "1998-04-26",
+   "type": "flyby",
+   "body": "Venus",
+   "zh": "第一次金星重力助飛(最近高度約 284 公里)",
+   "en": "First Venus gravity assist (about 284 km altitude)",
+   "src": "https://science.nasa.gov/mission/cassini/the-journey/timeline/"
+  },
+  {
+   "t": "1999-06-24",
+   "type": "flyby",
+   "body": "Venus",
+   "zh": "第二次金星重力助飛(最近高度約 600 公里)",
+   "en": "Second Venus gravity assist (about 600 km altitude)",
+   "src": "https://science.nasa.gov/mission/cassini/the-journey/timeline/"
+  },
+  {
+   "t": "1999-08-18",
+   "type": "flyby",
+   "body": "Earth",
+   "zh": "飛掠地球重力助飛(最近高度約 1,171 公里)",
+   "en": "Earth gravity assist (about 1,171 km altitude)",
+   "src": "https://science.nasa.gov/mission/cassini/the-journey/timeline/"
+  },
+  {
+   "t": "2000-12-30",
+   "type": "flyby",
+   "body": "Jupiter",
+   "zh": "飛掠木星重力助飛(最近距離約 970 萬公里)",
+   "en": "Jupiter flyby (closest approach about 9.7 million km)",
+   "src": "https://science.nasa.gov/mission/cassini/the-journey/timeline/"
+  },
+  {
+   "t": "2004-07-01T02:00Z",
+   "type": "orbit",
+   "body": "Saturn",
+   "zh": "進入土星軌道(軌道插入點火)",
+   "en": "Saturn orbit insertion burn",
+   "src": "https://science.nasa.gov/mission/cassini/quick-facts/"
+  },
+  {
+   "t": "2005-01-14",
+   "type": "landing",
+   "body": "Titan",
+   "zh": "惠更斯號降落土衛六,第一次在外太陽系天體表面著陸",
+   "en": "Huygens lands on Titan — first landing in the outer solar system",
+   "src": "https://science.nasa.gov/mission/cassini/quick-facts/"
+  },
+  {
+   "t": "2017-09-15",
+   "type": "special",
+   "body": "Saturn",
+   "zh": "「大結局」:刻意投入土星大氣層結束任務",
+   "en": "Grand Finale: deliberate plunge into Saturn",
+   "src": "https://science.nasa.gov/mission/cassini/quick-facts/"
+  }
  ],
  "1989-084": [
-  {"t": "1995-12-07", "type": "orbit", "body": "Jupiter", "zh": "進入木星軌道,同日大氣探測器進入木星大氣", "en": "Jupiter orbit insertion; the atmospheric probe enters Jupiter on the same day"},
-  {"t": "2003-09-21", "type": "special", "body": "Jupiter", "zh": "刻意墜入木星大氣,避免污染木衛二", "en": "Deliberate plunge into Jupiter to protect Europa"}
+  {
+   "t": "1995-12-07",
+   "type": "orbit",
+   "body": "Jupiter",
+   "zh": "進入木星軌道,同日大氣探測器進入木星大氣",
+   "en": "Jupiter orbit insertion; the atmospheric probe enters Jupiter on the same day"
+  },
+  {
+   "t": "2003-09-21",
+   "type": "special",
+   "body": "Jupiter",
+   "zh": "刻意墜入木星大氣,避免污染木衛二",
+   "en": "Deliberate plunge into Jupiter to protect Europa"
+  }
  ],
  "1977-084": [
-  {"t": "1990-02-14", "type": "special", "body": "Earth", "zh": "回望太陽系拍下「暗淡藍點」", "en": "Looks back and takes the Pale Blue Dot image"},
-  {"t": "2012-08-25", "type": "special", "body": "interstellar", "zh": "穿越日鞘層頂,成為第一個進入星際空間的人造物", "en": "Crosses the heliopause — first human-made object in interstellar space"}
+  {
+   "t": "1990-02-14",
+   "type": "special",
+   "body": "Earth",
+   "zh": "回望太陽系拍下「暗淡藍點」",
+   "en": "Looks back and takes the Pale Blue Dot image"
+  },
+  {
+   "t": "2012-08-25",
+   "type": "special",
+   "body": "interstellar",
+   "zh": "穿越日鞘層頂,成為第一個進入星際空間的人造物",
+   "en": "Crosses the heliopause — first human-made object in interstellar space"
+  }
  ],
  "1977-076": [
-  {"t": "2018-11-05", "type": "special", "body": "interstellar", "zh": "穿越日鞘層頂,進入星際空間", "en": "Crosses the heliopause into interstellar space"}
+  {
+   "t": "2018-11-05",
+   "type": "special",
+   "body": "interstellar",
+   "zh": "穿越日鞘層頂,進入星際空間",
+   "en": "Crosses the heliopause into interstellar space"
+  }
  ],
  "2006-001": [
-  {"t": "2019-01-01", "type": "flyby", "body": "Arrokoth", "zh": "飛掠柯伊伯帶天體阿羅科斯(Arrokoth),有史以來造訪最遠的天體", "en": "Flies past Kuiper-belt object Arrokoth, the most distant object ever visited"}
+  {
+   "t": "2019-01-01",
+   "type": "flyby",
+   "body": "Arrokoth",
+   "zh": "飛掠柯伊伯帶天體阿羅科斯(Arrokoth),有史以來造訪最遠的天體",
+   "en": "Flies past Kuiper-belt object Arrokoth, the most distant object ever visited"
+  }
  ],
  "2011-070": [
-  {"t": "2012-08-06T05:17Z", "type": "landing", "body": "Mars", "zh": "在蓋爾撞擊坑著陸(「天空起重機」放下探測車)", "en": "Lands in Gale crater by sky crane"}
+  {
+   "t": "2012-08-06T05:17Z",
+   "type": "landing",
+   "body": "Mars",
+   "zh": "在蓋爾撞擊坑著陸(「天空起重機」放下探測車)",
+   "en": "Lands in Gale crater by sky crane"
+  }
  ],
  "2020-052": [
-  {"t": "2021-02-18T20:55Z", "type": "landing", "body": "Mars", "zh": "在傑澤羅撞擊坑著陸", "en": "Lands in Jezero crater"},
-  {"t": "2021-04-19", "type": "special", "body": "Mars", "zh": "機智號直升機完成第一次動力飛行", "en": "Ingenuity makes the first powered flight on another planet"}
+  {
+   "t": "2021-02-18T20:55Z",
+   "type": "landing",
+   "body": "Mars",
+   "zh": "在傑澤羅撞擊坑著陸",
+   "en": "Lands in Jezero crater"
+  },
+  {
+   "t": "2021-04-19",
+   "type": "special",
+   "body": "Mars",
+   "zh": "機智號直升機完成第一次動力飛行",
+   "en": "Ingenuity makes the first powered flight on another planet"
+  }
  ],
  "2018-042": [
-  {"t": "2018-11-26T19:53Z", "type": "landing", "body": "Mars", "zh": "在伊利西姆平原著陸", "en": "Lands on Elysium Planitia"}
+  {
+   "t": "2018-11-26T19:53Z",
+   "type": "landing",
+   "body": "Mars",
+   "zh": "在伊利西姆平原著陸",
+   "en": "Lands on Elysium Planitia"
+  }
  ],
  "2007-034": [
-  {"t": "2008-05-25", "type": "landing", "body": "Mars", "zh": "在火星北極附近著陸,挖到水冰", "en": "Lands near the Martian north pole and digs up water ice"}
+  {
+   "t": "2008-05-25",
+   "type": "landing",
+   "body": "Mars",
+   "zh": "在火星北極附近著陸,挖到水冰",
+   "en": "Lands near the Martian north pole and digs up water ice"
+  }
  ],
  "2003-027": [
-  {"t": "2004-01-04", "type": "landing", "body": "Mars", "zh": "勇氣號在古謝夫撞擊坑著陸", "en": "Spirit lands in Gusev crater"}
+  {
+   "t": "2004-01-04",
+   "type": "landing",
+   "body": "Mars",
+   "zh": "勇氣號在古謝夫撞擊坑著陸",
+   "en": "Spirit lands in Gusev crater"
+  }
  ],
  "2003-032": [
-  {"t": "2004-01-25", "type": "landing", "body": "Mars", "zh": "機會號在子午線高原著陸", "en": "Opportunity lands on Meridiani Planum"}
+  {
+   "t": "2004-01-25",
+   "type": "landing",
+   "body": "Mars",
+   "zh": "機會號在子午線高原著陸",
+   "en": "Opportunity lands on Meridiani Planum"
+  }
  ],
  "1996-068": [
-  {"t": "1997-07-04", "type": "landing", "body": "Mars", "zh": "以氣囊彈跳著陸,釋放第一輛火星車旅居者號", "en": "Bounces down on airbags and deploys the Sojourner rover"}
+  {
+   "t": "1997-07-04",
+   "type": "landing",
+   "body": "Mars",
+   "zh": "以氣囊彈跳著陸,釋放第一輛火星車旅居者號",
+   "en": "Bounces down on airbags and deploys the Sojourner rover"
+  }
  ],
  "2021-130": [
-  {"t": "2022-01-24", "type": "orbit", "body": "Sun–Earth L2", "zh": "抵達日地 L2 點的軌道", "en": "Arrives in its orbit around Sun-Earth L2"},
-  {"t": "2022-07-12", "type": "special", "body": "Sun–Earth L2", "zh": "公布第一批全彩科學影像", "en": "First full-colour science images released"}
+  {
+   "t": "2022-01-24",
+   "type": "orbit",
+   "body": "Sun–Earth L2",
+   "zh": "抵達日地 L2 點的軌道",
+   "en": "Arrives in its orbit around Sun-Earth L2"
+  },
+  {
+   "t": "2022-07-12",
+   "type": "special",
+   "body": "Sun–Earth L2",
+   "zh": "公布第一批全彩科學影像",
+   "en": "First full-colour science images released"
+  }
  ],
  "2011-040": [
-  {"t": "2016-07-05T03:53Z", "type": "orbit", "body": "Jupiter", "zh": "進入木星極軌道", "en": "Jupiter orbit insertion into a polar orbit"}
+  {
+   "t": "2016-07-05T03:53Z",
+   "type": "orbit",
+   "body": "Jupiter",
+   "zh": "進入木星極軌道",
+   "en": "Jupiter orbit insertion into a polar orbit"
+  }
  ],
  "2004-006": [
-  {"t": "2014-08-06", "type": "orbit", "body": "67P/Churyumov–Gerasimenko", "zh": "抵達 67P 彗星並開始繞行", "en": "Arrives at comet 67P and begins orbiting"},
-  {"t": "2014-11-12", "type": "landing", "body": "67P/Churyumov–Gerasimenko", "zh": "菲萊著陸器降落在彗核上", "en": "The Philae lander touches down on the nucleus"},
-  {"t": "2016-09-30", "type": "special", "body": "67P/Churyumov–Gerasimenko", "zh": "刻意降落在彗星表面結束任務", "en": "Ends its mission with a controlled landing on the comet"}
+  {
+   "t": "2014-08-06",
+   "type": "orbit",
+   "body": "67P/Churyumov–Gerasimenko",
+   "zh": "抵達 67P 彗星並開始繞行",
+   "en": "Arrives at comet 67P and begins orbiting"
+  },
+  {
+   "t": "2014-11-12",
+   "type": "landing",
+   "body": "67P/Churyumov–Gerasimenko",
+   "zh": "菲萊著陸器降落在彗核上",
+   "en": "The Philae lander touches down on the nucleus"
+  },
+  {
+   "t": "2016-09-30",
+   "type": "special",
+   "body": "67P/Churyumov–Gerasimenko",
+   "zh": "刻意降落在彗星表面結束任務",
+   "en": "Ends its mission with a controlled landing on the comet"
+  }
  ],
  "2014-076": [
-  {"t": "2018-06-27", "type": "orbit", "body": "Ryugu", "zh": "抵達龍宮小行星", "en": "Arrives at asteroid Ryugu"},
-  {"t": "2019-02-22", "type": "sample", "body": "Ryugu", "zh": "第一次接觸採樣", "en": "First touchdown sampling"},
-  {"t": "2020-12-06", "type": "special", "body": "Earth", "zh": "樣本艙返回地球(澳洲)", "en": "Sample capsule returns to Earth in Australia"}
+  {
+   "t": "2018-06-27",
+   "type": "orbit",
+   "body": "Ryugu",
+   "zh": "抵達龍宮小行星",
+   "en": "Arrives at asteroid Ryugu"
+  },
+  {
+   "t": "2019-02-22",
+   "type": "sample",
+   "body": "Ryugu",
+   "zh": "第一次接觸採樣",
+   "en": "First touchdown sampling"
+  },
+  {
+   "t": "2020-12-06",
+   "type": "special",
+   "body": "Earth",
+   "zh": "樣本艙返回地球(澳洲)",
+   "en": "Sample capsule returns to Earth in Australia"
+  }
  ],
  "2016-055": [
-  {"t": "2018-12-03", "type": "orbit", "body": "Bennu", "zh": "抵達貝努小行星", "en": "Arrives at asteroid Bennu"},
-  {"t": "2020-10-20", "type": "sample", "body": "Bennu", "zh": "接觸採樣", "en": "Touch-and-go sample collection"},
-  {"t": "2023-09-24", "type": "special", "body": "Earth", "zh": "樣本艙返回地球(猶他州)", "en": "Sample capsule returns to Earth in Utah"}
+  {
+   "t": "2018-12-03",
+   "type": "orbit",
+   "body": "Bennu",
+   "zh": "抵達貝努小行星",
+   "en": "Arrives at asteroid Bennu"
+  },
+  {
+   "t": "2020-10-20",
+   "type": "sample",
+   "body": "Bennu",
+   "zh": "接觸採樣",
+   "en": "Touch-and-go sample collection"
+  },
+  {
+   "t": "2023-09-24",
+   "type": "special",
+   "body": "Earth",
+   "zh": "樣本艙返回地球(猶他州)",
+   "en": "Sample capsule returns to Earth in Utah"
+  }
  ],
  "2003-019": [
-  {"t": "2005-09-12", "type": "orbit", "body": "A25143", "zh": "抵達糸川小行星", "en": "Arrives at asteroid Itokawa"},
-  {"t": "2005-11-20", "type": "sample", "body": "A25143", "zh": "著陸並嘗試取樣", "en": "Touches down and attempts sampling"},
-  {"t": "2010-06-13", "type": "special", "body": "Earth", "zh": "樣本艙返回地球,第一次取回小行星樣本", "en": "Capsule returns — the first asteroid sample ever brought back"}
+  {
+   "t": "2005-09-12",
+   "type": "orbit",
+   "body": "A25143",
+   "zh": "抵達糸川小行星",
+   "en": "Arrives at asteroid Itokawa"
+  },
+  {
+   "t": "2005-11-20",
+   "type": "sample",
+   "body": "A25143",
+   "zh": "著陸並嘗試取樣",
+   "en": "Touches down and attempts sampling"
+  },
+  {
+   "t": "2010-06-13",
+   "type": "special",
+   "body": "Earth",
+   "zh": "樣本艙返回地球,第一次取回小行星樣本",
+   "en": "Capsule returns — the first asteroid sample ever brought back"
+  }
  ],
  "2021-110": [
-  {"t": "2022-09-26T23:14Z", "type": "impact", "body": "A65803", "zh": "撞擊迪迪莫斯的衛星迪莫弗斯,改變其軌道", "en": "Hits Dimorphos and changes its orbit"}
+  {
+   "t": "2022-09-26T23:14Z",
+   "type": "impact",
+   "body": "A65803",
+   "zh": "撞擊迪迪莫斯的衛星迪莫弗斯,改變其軌道",
+   "en": "Hits Dimorphos and changes its orbit"
+  }
  ],
  "2005-001": [
-  {"t": "2005-07-04", "type": "impact", "body": "9P/Tempel 1", "zh": "撞擊器撞上坦普爾 1 號彗星", "en": "The impactor hits comet Tempel 1"}
+  {
+   "t": "2005-07-04",
+   "type": "impact",
+   "body": "9P/Tempel 1",
+   "zh": "撞擊器撞上坦普爾 1 號彗星",
+   "en": "The impactor hits comet Tempel 1"
+  }
  ],
  "1999-003": [
-  {"t": "2004-01-02", "type": "flyby", "body": "81P/Wild 2", "zh": "飛掠維爾特 2 號彗星並採集塵埃", "en": "Flies past comet Wild 2 and collects dust"},
-  {"t": "2006-01-15", "type": "special", "body": "Earth", "zh": "樣本艙返回地球", "en": "Sample capsule returns to Earth"}
+  {
+   "t": "2004-01-02",
+   "type": "flyby",
+   "body": "81P/Wild 2",
+   "zh": "飛掠維爾特 2 號彗星並採集塵埃",
+   "en": "Flies past comet Wild 2 and collects dust"
+  },
+  {
+   "t": "2006-01-15",
+   "type": "special",
+   "body": "Earth",
+   "zh": "樣本艙返回地球",
+   "en": "Sample capsule returns to Earth"
+  }
  ],
  "2001-034": [
-  {"t": "2004-09-08", "type": "special", "body": "Earth", "zh": "樣本艙返回,降落傘未打開而撞地;部分太陽風樣本仍可使用", "en": "Capsule returns; the parachute fails but some solar-wind samples survive"}
+  {
+   "t": "2004-09-08",
+   "type": "special",
+   "body": "Earth",
+   "zh": "樣本艙返回,降落傘未打開而撞地;部分太陽風樣本仍可使用",
+   "en": "Capsule returns; the parachute fails but some solar-wind samples survive"
+  }
  ],
  "2004-030": [
-  {"t": "2011-03-18", "type": "orbit", "body": "Mercury", "zh": "進入水星軌道,第一個環繞水星的探測器", "en": "Enters Mercury orbit — the first spacecraft to do so"},
-  {"t": "2015-04-30", "type": "special", "body": "Mercury", "zh": "燃料耗盡,撞上水星表面", "en": "Out of fuel, crashes into Mercury"}
+  {
+   "t": "2011-03-18",
+   "type": "orbit",
+   "body": "Mercury",
+   "zh": "進入水星軌道,第一個環繞水星的探測器",
+   "en": "Enters Mercury orbit — the first spacecraft to do so"
+  },
+  {
+   "t": "2015-04-30",
+   "type": "special",
+   "body": "Mercury",
+   "zh": "燃料耗盡,撞上水星表面",
+   "en": "Out of fuel, crashes into Mercury"
+  }
  ],
  "2007-043": [
-  {"t": "2011-07-16", "type": "orbit", "body": "Vesta", "zh": "進入灶神星軌道", "en": "Enters orbit around Vesta"},
-  {"t": "2015-03-06", "type": "orbit", "body": "Ceres", "zh": "進入穀神星軌道,第一個環繞兩個天體的探測器", "en": "Enters orbit around Ceres — the first spacecraft to orbit two bodies"}
+  {
+   "t": "2011-07-16",
+   "type": "orbit",
+   "body": "Vesta",
+   "zh": "進入灶神星軌道",
+   "en": "Enters orbit around Vesta"
+  },
+  {
+   "t": "2015-03-06",
+   "type": "orbit",
+   "body": "Ceres",
+   "zh": "進入穀神星軌道,第一個環繞兩個天體的探測器",
+   "en": "Enters orbit around Ceres — the first spacecraft to orbit two bodies"
+  }
  ],
  "1996-008": [
-  {"t": "2000-02-14", "type": "orbit", "body": "A433", "zh": "進入愛神星軌道,第一個環繞小行星的探測器", "en": "Enters orbit around Eros — the first spacecraft to orbit an asteroid"},
-  {"t": "2001-02-12", "type": "landing", "body": "A433", "zh": "降落在愛神星表面(非原定任務)", "en": "Lands on Eros (not part of the original plan)"}
+  {
+   "t": "2000-02-14",
+   "type": "orbit",
+   "body": "A433",
+   "zh": "進入愛神星軌道,第一個環繞小行星的探測器",
+   "en": "Enters orbit around Eros — the first spacecraft to orbit an asteroid"
+  },
+  {
+   "t": "2001-02-12",
+   "type": "landing",
+   "body": "A433",
+   "zh": "降落在愛神星表面(非原定任務)",
+   "en": "Lands on Eros (not part of the original plan)"
+  }
  ],
  "2018-065": [
-  {"t": "2018-11-06", "type": "special", "body": "Sun", "zh": "第一次近日點", "en": "First perihelion"},
-  {"t": "2021-04-28", "type": "special", "body": "Sun", "zh": "第一次進入太陽日冕", "en": "First pass through the solar corona"},
-  {"t": "2024-12-24", "type": "special", "body": "Sun", "zh": "最近距離掠過太陽(約 610 萬公里)", "en": "Record close pass of the Sun (~6.1 million km)"}
+  {
+   "t": "2018-11-06",
+   "type": "special",
+   "body": "Sun",
+   "zh": "第一次近日點",
+   "en": "First perihelion"
+  },
+  {
+   "t": "2021-04-28",
+   "type": "special",
+   "body": "Sun",
+   "zh": "第一次進入太陽日冕",
+   "en": "First pass through the solar corona"
+  },
+  {
+   "t": "2024-12-24",
+   "type": "special",
+   "body": "Sun",
+   "zh": "最近距離掠過太陽(約 610 萬公里)",
+   "en": "Record close pass of the Sun (~6.1 million km)"
+  }
  ],
  "2003-022": [
-  {"t": "2003-12-25", "type": "orbit", "body": "Mars", "zh": "進入火星軌道(小獵犬 2 號著陸器失聯)", "en": "Enters Mars orbit (the Beagle 2 lander is lost)"}
+  {
+   "t": "2003-12-25",
+   "type": "orbit",
+   "body": "Mars",
+   "zh": "進入火星軌道(小獵犬 2 號著陸器失聯)",
+   "en": "Enters Mars orbit (the Beagle 2 lander is lost)"
+  }
  ],
  "2005-029": [
-  {"t": "2006-03-10", "type": "orbit", "body": "Mars", "zh": "進入火星軌道", "en": "Mars orbit insertion"}
+  {
+   "t": "2006-03-10",
+   "type": "orbit",
+   "body": "Mars",
+   "zh": "進入火星軌道",
+   "en": "Mars orbit insertion"
+  }
  ],
  "2013-063": [
-  {"t": "2014-09-22", "type": "orbit", "body": "Mars", "zh": "進入火星軌道", "en": "Mars orbit insertion"}
+  {
+   "t": "2014-09-22",
+   "type": "orbit",
+   "body": "Mars",
+   "zh": "進入火星軌道",
+   "en": "Mars orbit insertion"
+  }
  ],
  "2013-060": [
-  {"t": "2014-09-24", "type": "orbit", "body": "Mars", "zh": "進入火星軌道,印度第一次探索火星", "en": "Mars orbit insertion — India's first Mars mission"}
+  {
+   "t": "2014-09-24",
+   "type": "orbit",
+   "body": "Mars",
+   "zh": "進入火星軌道,印度第一次探索火星",
+   "en": "Mars orbit insertion — India's first Mars mission"
+  }
  ],
  "2020-047": [
-  {"t": "2021-02-09", "type": "orbit", "body": "Mars", "zh": "進入火星軌道,阿聯第一個行星任務", "en": "Mars orbit insertion — the UAE's first interplanetary mission"}
+  {
+   "t": "2021-02-09",
+   "type": "orbit",
+   "body": "Mars",
+   "zh": "進入火星軌道,阿聯第一個行星任務",
+   "en": "Mars orbit insertion — the UAE's first interplanetary mission"
+  }
  ],
  "2020-049": [
-  {"t": "2021-02-10", "type": "orbit", "body": "Mars", "zh": "進入火星軌道", "en": "Mars orbit insertion"},
-  {"t": "2021-05-14", "type": "landing", "body": "Mars", "zh": "祝融號在烏托邦平原著陸", "en": "Zhurong lands on Utopia Planitia"}
+  {
+   "t": "2021-02-10",
+   "type": "orbit",
+   "body": "Mars",
+   "zh": "進入火星軌道",
+   "en": "Mars orbit insertion"
+  },
+  {
+   "t": "2021-05-14",
+   "type": "landing",
+   "body": "Mars",
+   "zh": "祝融號在烏托邦平原著陸",
+   "en": "Zhurong lands on Utopia Planitia"
+  }
  ],
  "2005-045": [
-  {"t": "2006-04-11", "type": "orbit", "body": "Venus", "zh": "進入金星軌道", "en": "Venus orbit insertion"}
+  {
+   "t": "2006-04-11",
+   "type": "orbit",
+   "body": "Venus",
+   "zh": "進入金星軌道",
+   "en": "Venus orbit insertion"
+  }
  ],
  "2010-020": [
-  {"t": "2015-12-07", "type": "orbit", "body": "Venus", "zh": "第二次嘗試後成功進入金星軌道", "en": "Enters Venus orbit on a second attempt"}
+  {
+   "t": "2015-12-07",
+   "type": "orbit",
+   "body": "Venus",
+   "zh": "第二次嘗試後成功進入金星軌道",
+   "en": "Enters Venus orbit on a second attempt"
+  }
  ],
  "2021-093": [
-  {"t": "2023-11-01", "type": "flyby", "body": "A152830", "zh": "飛掠丁金內什,發現它是一對接觸雙小行星", "en": "Flies past Dinkinesh and finds a contact-binary moon"},
-  {"t": "2025-04-20", "type": "flyby", "body": "A52246", "zh": "飛掠唐納德約翰森", "en": "Flies past Donaldjohanson"}
+  {
+   "t": "2023-11-01",
+   "type": "flyby",
+   "body": "A152830",
+   "zh": "飛掠丁金內什,發現它是一對接觸雙小行星",
+   "en": "Flies past Dinkinesh and finds a contact-binary moon"
+  },
+  {
+   "t": "2025-04-20",
+   "type": "flyby",
+   "body": "A52246",
+   "zh": "飛掠唐納德約翰森",
+   "en": "Flies past Donaldjohanson"
+  }
  ],
  "2024-182": [
-  {"t": "2025-03-01", "type": "flyby", "body": "Mars", "zh": "飛掠火星,借重力加速", "en": "Mars gravity-assist flyby"}
+  {
+   "t": "2025-03-01",
+   "type": "flyby",
+   "body": "Mars",
+   "zh": "飛掠火星,借重力加速",
+   "en": "Mars gravity-assist flyby"
+  }
  ],
  "2001-013": [
-  {"t": "2001-10-24", "type": "orbit", "body": "Mars", "zh": "進入火星軌道,任務至今仍在進行", "en": "Mars orbit insertion — still operating today"}
+  {
+   "t": "2001-10-24",
+   "type": "orbit",
+   "body": "Mars",
+   "zh": "進入火星軌道,任務至今仍在進行",
+   "en": "Mars orbit insertion — still operating today"
+  }
  ]
 }
