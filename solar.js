@@ -257,6 +257,7 @@ function solBuild(missions, eph, orbits) {
 
   solBuildProbes(missions, eph, orbits || {});
   if (typeof cometBuild === 'function') cometBuild();
+  if (typeof solFxInit === 'function') solFxInit();
   solControls(cv);
   el.querySelector('#solBack').onclick = solClose;
   el.querySelector('#solPlay').onclick = () => { SOL.playing = !SOL.playing; solUi(); };
@@ -700,6 +701,7 @@ function solSync(force) {
     SOL.trGeo.attributes.position.needsUpdate = true; SOL.trGeo.attributes.color.needsUpdate = true;
   }
   if (typeof cometSync === 'function') cometSync(jd);
+  if (typeof solFxSync === 'function') solFxSync(date, jd);
   SOL.pGeo.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); SOL.pGeo.setAttribute('color', new THREE.Float32BufferAttribute(pc, 3));
   if (SOL.sel && (force || performance.now() - (SOL.infoAt || 0) > 250)) { SOL.infoAt = performance.now(); solInfoRender(); }
 }
@@ -771,7 +773,8 @@ function solFrame(now) {
   // 效能:2 秒平均低於 30 fps 就把解析度降到 1 倍(高 DPI 螢幕最吃力),之後不再升回,避免來回跳
   if (dt > 0 && !solIdle) { SOL.fpsN = (SOL.fpsN || 0) + 1; SOL.fpsT = (SOL.fpsT || 0) + dt;
     if (SOL.fpsT > 2) { const fps = SOL.fpsN / SOL.fpsT; SOL.fpsN = 0; SOL.fpsT = 0;
-      if (fps < 30 && SOL.r.getPixelRatio() > 1) { SOL.r.setPixelRatio(1); solResize(); } } }
+      if (fps < 30 && SOL.r.getPixelRatio() > 1) { SOL.r.setPixelRatio(1); solResize(); }
+      else if (fps < 24) SOL.fxLow = true; } }
   if (SOL.playing) SOL.t += dt * SOL.speed * 1000;
   if (SOL.playing && SOL.speed === 1 && Math.abs(SOL.t - Date.now()) < 300e3) SOL.t = Date.now();   // 即時播放時對齊真實時鐘(分頁在背景時動畫變慢也不會落後)
   const di = SOL.el.querySelector('#solDate'); if (document.activeElement !== di) di.value = new Date(SOL.t).toISOString().slice(0, 10);
@@ -825,6 +828,7 @@ function solFrame(now) {
     put(p.lab, p.pos, isSel);
   }
   if (typeof cometFrame === 'function') cometFrame(put, sel);
+  if (typeof solFxFrame === 'function') solFxFrame(put);
 }
 
 function modeFade() {          // 切換模式時的短暫淡入(先黑、再淡開)
