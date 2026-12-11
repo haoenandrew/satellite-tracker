@@ -99,7 +99,38 @@ function solFxInit() {
     if (d[1] === 'Titan') { mat.color.set(0xe3b562); mo.haze = fxShell(0xe9a64a, 0.035, 0.95); mo.mesh.add(mo.haze); mo.haze.scale.setScalar(1); }
     FX.moons.push(mo); FX.byKey.set(d[1], mo); SOL_BODY_KEYS.add(d[1]);
   });
+  fetch('data/moon_elems.json').then((r) => r.json()).then((j) => { FX.el = j.moons; }).catch(() => console.warn('衛星軌道要素載入失敗,改用示意位置'));
   fxInitEarthNight(); fxInitBump(); fxInitSun();
+}
+const FX_JM = { Io: 'io', Europa: 'europa', Ganymede: 'ganymede', Callisto: 'callisto' };
+const FX_K = SOL_UNIT / AU_KM;
+function fxEclPos(row, M) {   // 黃道 J2000 的衛星相對位置(km)→ Three 座標(場景單位)
+  const [a, e, i, om, w] = row, R = Math.PI / 180, E = comSolveE(M * R, e), X = a * (Math.cos(E) - e), Y = a * Math.sqrt(1 - e * e) * Math.sin(E);
+  const co = Math.cos(om * R), so = Math.sin(om * R), cw = Math.cos(w * R), sw = Math.sin(w * R), ci = Math.cos(i * R), si = Math.sin(i * R);
+  const x = (co * cw - so * sw * ci) * X + (-co * sw - so * cw * ci) * Y, y = (so * cw + co * sw * ci) * X + (-so * sw + co * cw * ci) * Y, z = sw * si * X + cw * si * Y;
+  return [x * FX_K, z * FX_K, -y * FX_K];
+}
+function fxAccurate(m, jd, date) {
+  const k = m.d[1];
+  if (FX_JM[k]) {   // 木衛一~四:astronomy-engine(L1.2 理論),相對木星的精確位置
+    if (FX.jmT !== date.getTime()) { FX.jm = Astronomy.JupiterMoons(date); FX.jmT = date.getTime(); }
+    const s = FX.jm[FX_JM[k]], v = solEcl(s); return { kind: 'ephem', v: new THREE.Vector3(v.x * SOL_UNIT, v.y * SOL_UNIT, v.z * SOL_UNIT), M: Math.atan2(s.y, s.x) };
+  }
+  const t = FX.el && FX.el[k]; if (!t) return null;
+  const f0 = (jd - t.j0) / t.dt, i0 = Math.floor(f0), i1 = i0 + 1; if (i0 < 0 || i1 >= t.rows.length) return null;
+  const w1 = f0 - i0, r0 = t.rows[i0], r1 = t.rows[i1];
+  // 前後兩組要素各自推進到現在,再依距離加權:消除單組要素的平均運動誤差
+  const M0 = r0[5] + r0[6] * (jd - (t.j0 + i0 * t.dt)), M1 = r1[5] + r1[6] * (jd - (t.j0 + i1 * t.dt)), p0 = fxEclPos(r0, M0), p1 = fxEclPos(r1, M1);
+  const v = new THREE.Vector3(p0[0] * (1 - w1) + p1[0] * w1, p0[1] * (1 - w1) + p1[1] * w1, p0[2] * (1 - w1) + p1[2] * w1);
+  const row = w1 < 0.5 ? r0 : r1;
+  return { kind: 'elem', v, M: (w1 < 0.5 ? M0 : M1) * Math.PI / 180, row };
+}
+function fxEllipse(m, row) {
+  if (m.lineIdx === row) return; m.lineIdx = row;
+  if (!m.lineSchem) m.lineSchem = m.line.geometry.getAttribute('position');
+  const pts = [], [a, e, i, om, w] = row;
+  for (let k = 0; k < 128; k++) { const M = (k / 128) * 360, E = comSolveE(M * Math.PI / 180, e); const r = fxEclPos([a, e, i, om, w], M); pts.push(...r); }
+  m.line.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); m.lineElem = true; m.line.geometry.computeBoundingSphere();
 }
 const fxMoonDef = (k) => (FX.byKey.get(k) || {}).def || null;
 const fxMoonPos = (k) => { const m = FX.byKey.get(k); return m ? (SOL.mode === 'log' ? m.parent.pos : m.pos) : null; };
@@ -121,7 +152,9 @@ function fxMoonInfo(k, row, km, date) {
     + row(L('繞母行星半長軸', 'Orbit radius'), `${fmt(d[4])} km`) + row(L('公轉週期', 'Orbital period'), `${d[5] < 100 ? d[5].toFixed(2) : d[5].toFixed(1)} ${L('天', 'd')}${retro ? L('(逆行)', ' (retrograde)') : ''}`)
     + row(L('軌道傾角 / 離心率', 'Inclination / eccentricity'), `${d[7]}° / ${ecc}`);
   let extra = `<p class="sol-sum">${esc(L(d[11], d[12]))}</p>`;
-  extra += `<div class="sol-src">${d[10] ? L('表面貼圖:' + d[10] + '(公有領域,經 Wikimedia Commons)', 'Surface map: ' + d[10] + ' (public domain, via Wikimedia Commons)') : L('目前沒有可用的全球影像貼圖,表面顏色為示意', 'No usable global map here — surface colour is schematic')}${L('。軌道取克卜勒橢圓,位置為示意(相位不是真實位置)。', '. Orbit is a Kepler ellipse; the moon phase is schematic, not its real position.')}</div>`;
+  const ac = fxAccurate(m, solJD(SOL.t), date), acK = ac ? ac.kind : null;
+  const accTxt = acK === 'ephem' ? L('位置:astronomy-engine 木星衛星星曆(相對木星的精確位置)。', 'Position: astronomy-engine Jovian-moon ephemeris (accurate position relative to Jupiter).') : acK === 'elem' ? L('位置:JPL Horizons 軌道要素(每 10 天一組,再用克卜勒推進,誤差通常在 1 度內,視覺用)。', 'Position: JPL Horizons osculating elements (one set per 10 days, Kepler-propagated; typically under 1° of error — for visualisation).') : L('位置:這個日期超出資料範圍,相位為示意(不是真實位置)。', 'Position: outside the data window — the phase is schematic, not its real position.');
+  extra += `<div class="sol-src">${d[10] ? L('表面貼圖:' + d[10] + '(公有領域,經 Wikimedia Commons)', 'Surface map: ' + d[10] + ' (public domain, via Wikimedia Commons)') : L('目前沒有可用的全球影像貼圖,表面顏色為示意', 'No usable global map here — surface colour is schematic')}${L('。', '. ')}${accTxt}</div>`;
   return { rows, extra };
 }
 const _fxq = (typeof THREE !== 'undefined') ? new THREE.Quaternion() : null;
@@ -155,12 +188,19 @@ function solFxSync(date, jd) {
     m.on = near; m.mesh.visible = m.line.visible = near; if (!near) continue;
     fxLoadMoonTex(m);
     let q; try { q = solOrient(p.def[2], date, false); } catch (e) { q = _fxq.identity(); }
-    const M = (jd / m.d[5]) * 6.2832 + m.ph, E = comSolveE(M, m.e), a = m.aU;
-    _fxv.set(...m.orient([a * (Math.cos(E) - m.e), 0, a * Math.sqrt(1 - m.e * m.e) * Math.sin(E)])).applyQuaternion(q);
+    const acc = fxAccurate(m, jd, date);
+    let M, a = m.aU;
+    if (acc) { _fxv.copy(acc.v); M = acc.M; m.acc = acc.kind; }
+    else {
+      m.acc = null; M = (jd / m.d[5]) * 6.2832 + m.ph; const E = comSolveE(M, m.e);
+      _fxv.set(...m.orient([a * (Math.cos(E) - m.e), 0, a * Math.sqrt(1 - m.e * m.e) * Math.sin(E)])).applyQuaternion(q);
+    }
     m.pos.copy(p.pos).add(_fxv); m.mesh.position.copy(m.pos);
     m.mesh.scale.setScalar(fxKm(m.d[3])); m.mesh.rotation.set(0, -M, 0);
     if (m.haze) { m.haze.visible = !low; m.haze.scale.setScalar(m.haze.material.uniforms.uRs.value); _fxs.copy(m.pos).negate().normalize().transformDirection(SOL.cam.matrixWorldInverse); m.haze.material.uniforms.uSun.value.copy(_fxs); }
-    m.line.position.copy(p.pos); m.line.quaternion.copy(q); m.line.scale.setScalar(a);
+    m.line.position.copy(p.pos);
+    if (acc && acc.kind === 'elem') { fxEllipse(m, acc.row); m.line.quaternion.identity(); m.line.scale.setScalar(1); }
+    else { if (m.lineElem) { m.line.geometry.setAttribute('position', m.lineSchem); m.lineElem = null; } m.line.quaternion.copy(q); m.line.scale.setScalar(a); }
   }
   FX.uT.value = performance.now() / 1000;
   if (FX.nightU) {
