@@ -6,11 +6,11 @@
 const COM = { list: [], byId: new Map(), byDes: new Map(), mode: 'active', loading: null, ready: false, root: null, tex: null };
 const COM_K = 0.01720209895, COM_RMAX = 150;
 const COM_COL = { ion: 0x58b8ff, dust: 0xffe6b3, coma: 0x6ef5c8, line: 0x58b8ff };
-const COM_GROUP = { great: ['歷史大彗星', 'Great comets'], probe: ['探測器造訪', 'Visited by probes'], shower: ['流星雨母體', 'Meteor-shower parents'], visitor: ['星際訪客', 'Interstellar visitors'], recent: ['近年亮彗星', 'Recent bright comets'] };
+const COM_GROUP = { mission: ['探測器造訪的小行星', 'Asteroids visited by probes'], neo: ['近地小行星', 'Near-Earth asteroids'], main: ['主帶大型小行星', 'Large main-belt asteroids'], trojan: ['木星特洛伊', 'Jupiter Trojans'], famous: ['其他著名天體', 'Other famous objects'], great: ['歷史大彗星', 'Great comets'], probe: ['探測器造訪', 'Visited by probes'], shower: ['流星雨母體', 'Meteor-shower parents'], visitor: ['星際訪客', 'Interstellar visitors'], recent: ['近年亮彗星', 'Recent bright comets'] };
 const comN = (c) => L(c.name_zh || c.name, c.name);
 
-Object.assign(I18N.zh, { com_h: '☄ 彗星', com_mode_active: '彗星:只看靠近太陽的', com_mode_all: '彗星:全部顯示', com_mode_off: '彗星:隱藏' });
-Object.assign(I18N.en, { com_h: '☄ Comets', com_mode_active: 'Comets: near the Sun', com_mode_all: 'Comets: show all', com_mode_off: 'Comets: hidden' });
+Object.assign(I18N.zh, { com_h: '☄ 彗星', ast_h: '🪨 小行星', com_mode_ast: '彗星+小行星:顯示精選小行星', com_mode_active: '彗星:只看靠近太陽的', com_mode_all: '彗星:全部顯示', com_mode_off: '彗星:隱藏' });
+Object.assign(I18N.en, { com_h: '☄ Comets', ast_h: '🪨 Asteroids', com_mode_ast: 'Comets + featured asteroids', com_mode_active: 'Comets: near the Sun', com_mode_all: 'Comets: show all', com_mode_off: 'Comets: hidden' });
 
 /* ---------- 軌道數學 ---------- */
 function comSolveE(M, e) {
@@ -61,8 +61,10 @@ const comSprite = (col, n) => {
 };
 function cometBuild() {
   if (COM.loading) return COM.loading;
-  COM.loading = fetch('data/comets.json').then((r) => r.json()).then((j) => {
+  COM.loading = Promise.all([fetch('data/comets.json').then((r) => r.json()), fetch('data/asteroids.json').then((r) => r.json()).catch(() => ({}))]).then(([j, ja]) => {
     COM.list = (j.comets || []).filter((c) => c.orbit && c.orbit.q > 0 && c.orbit.e != null);
+    COM.approaches = ja.approaches || []; COM.byAlias = new Map();
+    for (const a of ja.asteroids || []) { if (!(a.orbit && a.orbit.q > 0 && a.orbit.e < 1)) continue; a.ast = true; COM.list.push(a); for (const al of a.alias || []) COM.byAlias.set(al, a.id); }
     COM.root = new THREE.Group(); SOL.scene.add(COM.root);
     const labs = SOL.el.querySelector('#solLabels');
     for (const c of COM.list) {
@@ -73,6 +75,7 @@ function cometBuild() {
       c.line.visible = false; COM.root.add(c.line);
       c.lab = document.createElement('div'); c.lab.className = 'sol-lab com-lab'; labs.appendChild(c.lab);
       c.lab.onclick = () => solSelect({ t: 'c', k: c.id });
+      if (c.ast) c.lab.classList.add('ast-lab');
     }
     COM.headGeo = new THREE.BufferGeometry();
     COM.heads = new THREE.Points(COM.headGeo, new THREE.PointsMaterial({ color: 0x8fe9ff, size: 7, sizeAttenuation: false, transparent: true, opacity: 0.95, depthTest: false, map: comTexture(), alphaTest: 0.05 }));
@@ -104,6 +107,7 @@ const COM_INERT = new Set(['2017_U1']);   // 'Oumuamua:近日點附近也沒有�
 function comMag(c, r, d) {
   const f = COM_MAG[c.id];
   if (f) return f[0] + 5 * Math.log10(Math.max(d, 1e-4)) + 2.5 * f[1] * Math.log10(Math.max(r, 1e-3));
+  if (c.ast) return c.mag && c.mag.H != null ? c.mag.H + 5 * Math.log10(Math.max(d * r, 1e-4)) : null;   // 小行星:H 星等,忽略相位角
   if (c.mag && c.mag.M1 != null && c.mag.K1 != null) return c.mag.M1 + 5 * Math.log10(Math.max(d, 1e-4)) + c.mag.K1 * Math.log10(Math.max(r, 1e-3));
   return null;
 }
@@ -142,10 +146,10 @@ function cometSync(jd) {
   const sel = SOL.sel && SOL.sel.t === 'c' ? SOL.sel.k : null, log = SOL.mode === 'log', hp = [];
   for (const c of COM.list) {
     const q = comXY(c, jd), r = Math.hypot(q.x, q.y, q.z); c.r = r; c.q = q; c.pos.copy(solMap(q));
-    c.vis = COM.mode === 'off' ? c.id === sel : COM.mode === 'all' || r < 5 || c.id === sel;
+    c.vis = COM.mode === 'off' ? c.id === sel : c.ast ? (COM.mode === 'all' || (COM.mode === 'ast' && c.group !== 'main') || c.id === sel) : (COM.mode === 'all' || r < 5 || c.id === sel);
     c.line.visible = c.vis; c.line.material.opacity = c.id === sel ? 0.85 : 0.3;
     if (c.vis) hp.push(c.pos.x, c.pos.y, c.pos.z);
-    c.act = COM_INERT.has(c.id) ? 0 : comAct(r);
+    c.act = c.ast || COM_INERT.has(c.id) ? 0 : comAct(r);
     const showTail = c.vis && c.act > 0.02;
     if (showTail && !c.coma) { c.coma = comSprite(COM_COL.coma); c.ion = comRibbon(COM_COL.ion); c.dust = comRibbon(COM_COL.dust); }
     if (!c.coma) continue;
@@ -168,13 +172,13 @@ function cometFrame(put, sel) {
   for (const c of COM.list) {
     const isSel = !!sel && sel.t === 'c' && sel.k === c.id;
     if (!c.vis) { c.lab.style.display = 'none'; continue; }
-    c.lab.textContent = '☄ ' + comN(c); c.lab.classList.toggle('sel', isSel);
+    c.lab.textContent = (c.ast ? '🪨 ' : '☄ ') + comN(c); c.lab.classList.toggle('sel', isSel);
     put(c.lab, c.pos, isSel);
   }
 }
 const cometPickList = () => (COM.ready ? COM.list.filter((c) => c.vis).map((c) => ({ s: { t: 'c', k: c.id }, v: c.pos })) : []);
 const cometPos = (k) => { const c = COM.byId.get(k); return c ? c.pos : null; };
-const cometIdFor = (body) => { const m = /^(\d+[PI])\//.exec(String(body)); const c = m && COM.byDes.get(m[1]); return c ? c.id : null; };
+const cometIdFor = (body) => { if (COM.byAlias && COM.byAlias.has(body)) return COM.byAlias.get(body); const m = /^(\d+[PI])\//.exec(String(body)); const c = m && COM.byDes.get(m[1]); return c ? c.id : null; };
 
 /* ---------- 清單與選單 ---------- */
 function cometInitUi() {
@@ -187,7 +191,7 @@ function cometInitUi() {
 }
 function cometUi() {
   const s = SOL.el && SOL.el.querySelector('#solComet'); if (!s) return;
-  s.innerHTML = [['active', t('com_mode_active')], ['all', t('com_mode_all')], ['off', t('com_mode_off')]].map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join(''); s.value = COM.mode;
+  s.innerHTML = [['active', t('com_mode_active')], ['ast', t('com_mode_ast')], ['all', t('com_mode_all')], ['off', t('com_mode_off')]].map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join(''); s.value = COM.mode;
 }
 function cometList() {
   const el = SOL.el; if (!COM.ready || !el) return;
@@ -196,15 +200,21 @@ function cometList() {
   if (filtered) return;
   const hit = COM.list.filter((c) => !q || `${c.name} ${c.name_zh} ${c.id}`.toLowerCase().includes(q));
   if (!hit.length) return;
-  const html = `<div class="sol-sub com-sub">${esc(t('com_h'))} (${hit.length})</div>` + hit.map((c) => `<div class="sol-it com-it" data-c="${esc(c.id)}" title="${esc(comN(c) + ' · ' + L(COM_GROUP[c.group][0], COM_GROUP[c.group][1]))}"><i class="d-c"></i><span>${esc(comN(c))}</span><small>${esc(L(COM_GROUP[c.group][0], COM_GROUP[c.group][1]))}</small></div>`).join('');
+  const mk = (c) => `<div class="sol-it com-it" data-c="${esc(c.id)}" title="${esc(comN(c) + ' · ' + L(COM_GROUP[c.group][0], COM_GROUP[c.group][1]))}"><i class="${c.ast ? 'd-a' : 'd-c'}"></i><span>${esc(comN(c))}</span><small>${esc(L(COM_GROUP[c.group][0], COM_GROUP[c.group][1]))}</small></div>`;
+  const cs = hit.filter((c) => !c.ast), as = hit.filter((c) => c.ast);
+  const html = (cs.length ? `<div class="sol-sub com-sub">${esc(t('com_h'))} (${cs.length})</div>` + cs.map(mk).join('') : '')
+    + (as.length ? `<div class="sol-sub com-sub">${esc(t('ast_h'))} (${as.length})</div>` + as.map(mk).join('') : '')
+    + (!q && typeof astApproachHtml === 'function' ? astApproachHtml() : '');
   el.querySelector('#solItems').insertAdjacentHTML('afterbegin', html);
-  const nn = el.querySelector('#solN'); if (nn && /^0 \//.test(nn.textContent)) nn.textContent = L(`${hit.length} 顆彗星`, `${hit.length} comets`);
+  const nn = el.querySelector('#solN'); if (nn && /^0 \//.test(nn.textContent)) nn.textContent = L(`${cs.length} 顆彗星、${as.length} 顆小行星`, `${cs.length} comets, ${as.length} asteroids`);
+  if (typeof astBindList === 'function') astBindList(el);
   el.querySelectorAll('.com-it').forEach((d) => (d.onclick = () => solSelect({ t: 'c', k: d.dataset.c })));
 }
 
 /* ---------- 資訊卡 ---------- */
 function cometInfo(s, date, earth, row, km) {
   const c = COM.byId.get(s.k), jd = solJD(SOL.t), o = c.orbit, q = c.q || comXY(c, jd);
+  if (c.ast && typeof astInfo === 'function') return astInfo(c, q, earth, row, km);
   const r = Math.hypot(q.x, q.y, q.z), re = Math.hypot(q.x - earth.x, q.y - earth.y, q.z - earth.z);
   const inert = COM_INERT.has(c.id), act = inert ? 0 : comAct(r), actTxt = inert ? L('沒有彗髮與彗尾的星際天體(連近日點也觀測不到噴發)', 'Interstellar object with no coma or tail (no outgassing seen even at perihelion)') : act < 0.03 ? L('冰冷休眠(離太陽太遠,沒有彗尾)', 'Dormant (too far from the Sun for a tail)') : act < 0.35 ? L('微微發光,彗髮剛開始長出', 'Waking up — a faint coma') : act < 0.75 ? L('活躍,雙彗尾成形', 'Active — two tails forming') : L('非常活躍,噴發中', 'Very active — outgassing');
   let rows = row(L('離太陽', 'From Sun'), km(r)) + row(L('離地球', 'From Earth'), km(re)) + row(L('光時(到地球)', 'Light time (to Earth)'), solLight(re * AU_KM)) + row(L('目前狀態', 'State'), actTxt);
@@ -232,9 +242,10 @@ function cometInfo(s, date, earth, row, km) {
 }
 
 /* ---------- 跨模式:從地球夜空仰望、全站搜尋 ---------- */
-const cometLookBtn = (c) => `<button class="sol-cta" id="comLook">${ic('telescope')}${L('從地球夜空仰望此彗星', 'Look up at it from Earth')}</button>` + (c.orbit ? `<button class="sol-cta" id="comPeri">${ic('clock')}${L('跳到近日點(最壯觀的時刻)', 'Jump to perihelion (the show)')}</button>` : '');
+const cometLookBtn = (c) => `<button class="sol-cta" id="comLook">${ic('telescope')}${L('從地球夜空仰望此彗星', 'Look up at it from Earth')}</button>` + (c.orbit && !c.ast ? `<button class="sol-cta" id="comPeri">${ic('clock')}${L('跳到近日點(最壯觀的時刻)', 'Jump to perihelion (the show)')}</button>` : '');
 function cometBindInfo(ex, s) {
   if (s.t !== 'c') return;
+  if (typeof astBindInfo === 'function') astBindInfo(ex, s);
   const b = ex.querySelector('#comLook'); if (b) b.onclick = () => cometLookUp(s.k);
   const pb = ex.querySelector('#comPeri'); if (pb) pb.onclick = () => {
     const c = COM.byId.get(s.k), o = c.orbit, jd = solJD(SOL.t); let tp = o.tp;

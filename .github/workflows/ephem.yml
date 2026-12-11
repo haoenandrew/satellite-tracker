@@ -18,6 +18,11 @@ jobs:
         env:
           PYTHONUTF8: '1'
         run: python scripts/solar/fetch_orbits.py
+      - name: 抓小行星與近距離接近榜(每天)
+        continue-on-error: true
+        env:
+          PYTHONUTF8: '1'
+        run: python scripts/solar/fetch_asteroids.py
       - name: 抓完整星曆(每週一或手動)
         if: github.event_name == 'workflow_dispatch' || github.event.schedule != '' && contains(github.event.schedule, '*') && true
         env:
@@ -28,5 +33,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/ephem.json data/orbits.json data/comets.json
+          git add data/ephem.json data/orbits.json data/comets.json data/asteroids.json
           git diff --cached --quiet || (git commit -m "chore: refresh ephemeris" && git pull --rebase && git push)

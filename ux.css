@@ -325,3 +325,7 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
   .sol-hist .s5-rec>div:nth-child(n+4){display:none}
   .sol-hist .s5-rec small{font-size:10.5px}
 }
+
+.sol-it i.d-a{background:#d9a35b}
+.ast-lab{color:#ffd9a0!important}
+.ast-ap small{opacity:.75}
