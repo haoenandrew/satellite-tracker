@@ -570,7 +570,7 @@ function solInfoRender() {
   const xb = info.querySelector('#solX'); xb.title = xLbl; xb.setAttribute('aria-label', xLbl);
   syncSolMin();
   info.querySelector('#solIRows').innerHTML = rows;
-  const eKey = `${s.t}:${s.k}:${lang}:${title}`;
+  const eKey = `${s.t}:${s.k}:${lang}:${title}:${typeof EV !== 'undefined' && EV.data ? 1 : 0}`;   // 事件資料載入後要重畫 extra
   if (info.dataset.ek !== eKey) {
     info.dataset.ek = eKey;
     const ex = info.querySelector('#solIExtra');

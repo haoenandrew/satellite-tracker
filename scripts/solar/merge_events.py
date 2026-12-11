@@ -31,12 +31,16 @@ def main():
         if m.get('launch'):
             ev.append({'t': m['launch'], 'type': 'launch', 'body': 'Earth', 'd': 1})
         man = [dict(x, d=1 if len(x['t']) == 10 else 0) for x in manual.get(tag, [])]
+        # 手動已有「進入軌道 / 著陸」的天體:自動偵測的最近點只用來補距離(著陸器的星曆會在地表附近產生假飛掠)
+        owned = {x['body'] for x in man if x['type'] in ('orbit', 'landing')}
         for a in auto.get(tag, []):
+            if a['body'] in owned and not any(x['body'] == a['body'] and x['type'] == 'orbit' and abs((to_dt(x['t']) - to_dt(jd_iso(a['jd']))).days) < 3 for x in man):
+                continue
             ta = to_dt(jd_iso(a['jd']))
             typ = 'arrival' if a['captured'] else 'flyby'
             merged = False
             for x in man:
-                if x['body'] == a['body'] and abs((to_dt(x['t']) - ta).days) < (30 if typ == 'arrival' else 3):
+                if x['body'] == a['body'] and abs((to_dt(x['t']) - ta).days) < 3 and x['type'] != 'landing':
                     x.setdefault('dist_km', a['dist_km']); x.setdefault('v_kms', a['v_kms']); merged = True
                     report.append((tag, a['body'], x['t'], jd_iso(a['jd']), round((to_dt(x['t']) - ta).total_seconds() / 86400, 1)))
             if not merged:
