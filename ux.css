@@ -329,3 +329,22 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 .sol-it i.d-a{background:#d9a35b}
 .ast-lab{color:#ffd9a0!important}
 .ast-ap small{opacity:.75}
+
+/* 任務事件與重播 */
+.ev-list{max-height:200px;overflow:auto;margin:4px 0;font-size:12px}
+.ev-row{display:grid;grid-template-columns:20px 84px 1fr;gap:4px;padding:4px 2px;border-bottom:1px solid #ffffff14;cursor:pointer;align-items:start}
+.ev-row:hover{background:#7fb6ff22}.ev-row.fut{opacity:.6}
+.ev-row i,.ev-now i{font-style:normal;text-align:center}.ev-row b{font-weight:600;color:#cfe0ff}
+.ev-row span{color:#aab4c8}
+.ev-bar{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:#0b1222ee;border:1px solid #7fb6ff66;border-radius:12px;padding:8px 12px;z-index:30;color:#dbe6ff;font-size:13px;box-shadow:0 6px 24px #0008}
+.ev-bar.hidden{display:none}
+.ev-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ev-ctl button{background:#ffffff14;border:1px solid #ffffff22;color:#dbe6ff;border-radius:8px;padding:2px 9px;margin-left:4px;cursor:pointer}
+.ev-now{margin-top:6px;min-height:34px;line-height:1.4}.ev-now b{margin:0 6px}.ev-now span{display:block;color:#aab4c8;font-size:12px}
+.ev-now.flash{animation:evf 1.2s}@keyframes evf{0%{background:#7fb6ff55}100%{background:transparent}}
+.ev-hud{font-size:11px;color:#8ea0c0;margin-top:2px}
+.ev-prog{position:relative;height:6px;background:#ffffff1c;border-radius:3px;margin-top:8px}
+.ev-prog i{display:block;height:100%;width:0;background:#7fb6ff;border-radius:3px}
+.ev-prog u{position:absolute;top:-4px;width:8px;height:14px;margin-left:-4px;border-radius:3px;background:#ffd27a;cursor:pointer;text-decoration:none}
+.ev-prog u.ev-end{background:#ff8a8a}.ev-prog u.ev-launch{background:#7dffa8}
+@media (max-width:760px){.ev-bar{bottom:78px;font-size:12px}.ev-on #solInfo{display:none}}

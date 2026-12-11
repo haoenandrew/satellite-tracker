@@ -38,9 +38,10 @@
 | `asteroids.js` / `data/asteroids.json` | 小行星(精選 55 顆 + 未來十年近距離接近榜):併入 `comets.js` 的 `COM.list`(`ast:true`,沿用軌道線/清單/仰望),此檔只負責小行星資訊卡與接近榜;`scripts/solar/fetch_asteroids.py` 每日更新(JPL SBDB + CAD) |
 | `planets_fx.js` | 太陽系星球質感:12 顆主要天然衛星(只在鏡頭靠近母行星時出現,圓軌道近似)、Fresnel 大氣光暈、土星環與本體互相投影(shader);低效能 `SOL.fxLow` 自動關光暈與投影 |
 | `rockets.js` / `rockets-svg.js` / `rockets.css` / `data/rockets.json` | 各國火箭圖鑑 `#rockets=1`(70 款同比例 SVG 並排、篩選、分節構造、授權照片、明信片);資料由 `scripts/build_rockets.py` 產生(手動維護規格,照片抓 Wikimedia 並檢查授權) |
+| `events.js` / `data/mission_events.json` | 任務事件列表與重播(跟著探測器、事件前減速停格);資料由 `scripts/solar/build_events.py`(Horizons 自動偵測飛掠)+ `events_manual.json`(手動精選)經 `merge_events.py` 合併 |
 | `icons.js` | 內嵌 SVG 圖示 `ic('name')` |
 
-腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 194)。
+腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 195)。
 
 ## 資料管線(GitHub Actions,`.github/workflows/`)
 - `prefetch.yml`:每小時抓即將發射(Launch Library 2)與太空人;每日抓發射場與統計 → 寫入 `data/*.json`。
