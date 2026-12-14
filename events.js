@@ -137,13 +137,13 @@ function evSkip(dir, abs) {
 }
 function evStop(keep) {
   if (!EV.rp) return;
-  EV.rp = null; if (EV.bar) EV.bar.classList.add('hidden'); SOL.el.classList.remove('ev-on');
+  EV.rp = null; if (EV.plume) EV.plume.visible = false; if (EV.bar) EV.bar.classList.add('hidden'); SOL.el.classList.remove('ev-on');
   SOL.speed = 1; SOL.playing = !!keep ? SOL.playing : false; solUi();
   if (!keep && SOL.sel) solInfoRender();
 }
 function evShow(x, last) {
   const bar = EV.bar, now = bar.querySelector('#evNow');
-  now.innerHTML = `<i class="ev-${x.e.type}">${EV_ICON[x.e.type]}</i><b>${esc(evDate(x.e))}</b> ${esc(L(EV_NAME[x.e.type][0], EV_NAME[x.e.type][1]))}<span>${esc(evText(x.e))}</span>`;
+  now.innerHTML = `<i class="ev-${x.e.type}">${EV_ICON[x.e.type]}</i><b>${esc(evDate(x.e))}</b> ${esc(L(EV_NAME[x.e.type][0], EV_NAME[x.e.type][1]))}<span>${esc(evText(x.e))}${x.e.type === 'orbit' && SOLM.inst[EV.rp && EV.rp.tag] ? esc(L(' · 畫面的減速噴焰是示意(長度與點火時間不是實際值)', ' · the braking plume is schematic (length and burn time are not real)')) : ''}</span>`;
   now.classList.remove('flash'); void now.offsetWidth; now.classList.add('flash');
   if (last) bar.querySelector('#evTitle').textContent += L('(重播結束)', ' (replay finished)');
 }
@@ -164,6 +164,29 @@ function evHud(r, next, pr) {
     txt += ' · ' + L('距中心 ', 'center ') + fmt(Math.round(d)) + ' km' + (alt != null && def[4] > 100 ? ' · ' + L('離表面 ', 'altitude ') + fmt(Math.round(alt)) + ' km' : '') + (r.v != null && !r.paused && SOL.speed > 0 ? ' · ' + L('相對速度 ', 'speed ') + r.v.toFixed(r.v < 100 ? 2 : 0) + ' km/s' : '');
   }
   hud.textContent = txt + ' · ' + new Date(SOL.t).toISOString().slice(0, 10);
+}
+/* 進入軌道的減速點火:事件停格時在探測器前方(逆向點火,噴焰朝前進方向)畫一束示意噴焰。
+   只對已有 3D 模型的探測器畫;長度與亮度是示意,不是實際推力或點火時長。 */
+let _evA, _evB;
+function evPlume(r, on) {
+  const inst = SOLM.inst[r.tag];
+  if (!on || !inst || !inst.visible) { if (EV.plume) EV.plume.visible = false; return; }
+  if (!EV.plume) {
+    const g = new THREE.Group();
+    for (const [rad, op, col] of [[0.34, 0.22, 0xffa347], [0.2, 0.45, 0xffd89a], [0.09, 0.85, 0xffffff]]) {
+      const m = new THREE.Mesh(new THREE.ConeGeometry(rad, 1, 20, 1, true), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+      m.geometry.translate(0, 0.5, 0); g.add(m);   // 尖端朝 +Y(噴焰尾端),底在原點
+    }
+    g.children.forEach((m) => m.geometry.rotateX(Math.PI));   // 尖端朝 −Y
+    g.frustumCulled = false; EV.plume = g; SOL.scene.add(g);
+  }
+  if (!_evA) { _evA = new THREE.Vector3(); _evB = new THREE.Vector3(); }
+  const jd = solJD(SOL.t), a = solProbeAt(r.p, jd - 0.01, _evA), b = solProbeAt(r.p, jd + 0.01, _evB);
+  if (!a || !b) { EV.plume.visible = false; return; }
+  const v = _evB.clone().sub(_evA).normalize(), R = inst.userData.radius || 1e-9, k = Math.min(1, (r.hold > 4 ? (5 - r.hold) : r.hold) * 1.5), flick = 0.9 + 0.1 * Math.sin(performance.now() * 0.05);
+  EV.plume.visible = true; EV.plume.position.copy(r.p.pos).addScaledVector(v, R * 0.6);
+  EV.plume.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), v);   // −Y 對齊前進方向
+  EV.plume.scale.set(R * 1.4 * flick, R * 3.2 * k * flick, R * 1.4 * flick);
 }
 /* 三段式鏡頭:遠景(緩慢環繞)→ 接近(追擊視角:目標在探測器前方)→ 近距離(側面看探測器掠過目標)。
    使用者自己拖曳視角後 6 秒內不介入。 */
@@ -200,6 +223,7 @@ function evFrame(dt) {
     SOL.view.dist = Math.exp(Math.log(SOL.view.dist) + (Math.log(want) - Math.log(SOL.view.dist)) * Math.min(1, dt * 2.2));
     evDirector(r, dt, pr.pos, target, (next.ms - SOL.t) / 1000);
   }
+  { const shown = r.evs[r.i - 1]; evPlume(r, !!(shown && shown.e.type === 'orbit' && r.hold > 0 && SOL.mode === 'real')); }
   if (r.paused) { SOL.speed = 0; return; }
   if (r.hold > 0) { r.hold -= dt; SOL.speed = 1; if (r.hold <= 0 && r.i >= r.evs.length) { evShow(r.evs[r.evs.length - 1], true); r.paused = true; SOL.speed = 0; EV.bar.querySelector('#evPause').textContent = '▶'; } return; }
   if (r.i >= r.evs.length) return;
