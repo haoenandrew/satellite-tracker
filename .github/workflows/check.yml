@@ -1,0 +1,38 @@
+# 每次推送做不連網的快速檢查:JS 語法(撇號 / 引號寫錯會讓整個網站掛掉)、資料 JSON 能解析、任務事件資料稽核。
+name: check
+on:
+  push:
+    branches: [main]
+    paths: ['*.js', 'data/**', 'scripts/solar/**', 'index.html']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: JS 語法
+        run: |
+          fail=0
+          for f in *.js; do node --check "$f" || fail=1; done
+          exit $fail
+      - name: 資料 JSON 可解析
+        run: |
+          python - <<'PY'
+          import glob, json, sys
+          bad = 0
+          for f in glob.glob('data/**/*.json', recursive=True):
+              try:
+                  json.load(open(f, encoding='utf-8'))
+              except Exception as e:
+                  print('BAD', f, e); bad += 1
+          sys.exit(1 if bad else 0)
+          PY
+      - name: 任務事件稽核
+        env:
+          PYTHONUTF8: '1'
+        run: python scripts/solar/verify_events.py

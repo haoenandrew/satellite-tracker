@@ -47,7 +47,8 @@
 ## 資料管線(GitHub Actions,`.github/workflows/`)
 - `prefetch.yml`:每小時抓即將發射(Launch Library 2)與太空人;每日抓發射場與統計 → 寫入 `data/*.json`。
 - `prefetch-gp.yml`:每 3 小時抓 CelesTrak GP,發佈到 **`gpdata` 分支**(前端從那裡讀,避免被 CelesTrak 限流)。
-- `ephem.yml`:每日軌道狀態、每週完整星曆。
+- `ephem.yml`:每日軌道狀態、每週完整星曆(含系外行星 `exo.json`)。
+- `check.yml`:每次推送的不連網檢查(JS 語法、資料 JSON、任務事件稽核)。
 - `scripts/prefetch.py`、`scripts/solar/*`、`scripts/missions/*` 為資料產生腳本(任務資料由 `build_missions.py` 等產生 `data/missions.json`,277 筆)。
 - 排程提交的 commit 訊息是 `chore: ...`,拉取時常有衝突 → 用 `git pull --rebase --autostash`。
 
