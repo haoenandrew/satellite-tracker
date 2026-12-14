@@ -165,6 +165,29 @@ function evHud(r, next, pr) {
   }
   hud.textContent = txt + ' · ' + new Date(SOL.t).toISOString().slice(0, 10);
 }
+/* 三段式鏡頭:遠景(緩慢環繞)→ 接近(追擊視角:目標在探測器前方)→ 近距離(側面看探測器掠過目標)。
+   使用者自己拖曳視角後 6 秒內不介入。 */
+const _evUp = { x: 0, y: 1, z: 0 };
+function evDirector(r, dt, pp, tp, delta) {
+  const v = SOL.view, now = performance.now();
+  if (r.lastAz != null && (Math.abs(v.az - r.lastAz) > 1e-3 || Math.abs(v.el - r.lastEl) > 1e-3)) r.userUntil = now + 6000;
+  let want = null, rate = 1.6;
+  const rx = pp.x - tp.x, ry = pp.y - tp.y, rz = pp.z - tp.z, rl = Math.hypot(rx, ry, rz) || 1;
+  if (!(r.userUntil > now)) {
+    if (r.hold > 0 || delta < 3600) {          // 近距離:垂直於連線的側面
+      let sx = -rz, sz = rx, sl = Math.hypot(sx, sz) || 1; sx /= sl; sz /= sl;
+      want = [sx * 0.9, 0.32, sz * 0.9]; r.stage = 3; rate = 1.4;
+    } else if (delta < 24 * 3600) {            // 接近:從探測器後方看過去
+      want = [rx / rl, 0.28, rz / rl]; r.stage = 2; rate = 1.2;
+    } else { r.stage = 1; v.az += dt * 0.04; }  // 遠景:緩慢環繞
+  }
+  if (want) {
+    const l = Math.hypot(...want), ux = want[0] / l, uy = want[1] / l, uz = want[2] / l, ta = Math.atan2(uz, ux), te = Math.asin(Math.max(-1, Math.min(1, uy)));
+    let da = ta - v.az; da = Math.atan2(Math.sin(da), Math.cos(da)); const k = Math.min(1, dt * rate);
+    v.az += da * k; v.el += (te - v.el) * k;
+  }
+  r.lastAz = v.az; r.lastEl = v.el;
+}
 function evFrame(dt) {
   const r = EV.rp; if (!r) return;
   if (!SOL.sel || SOL.sel.k !== r.tag) { evStop(true); return; }
@@ -175,6 +198,7 @@ function evFrame(dt) {
     const d = pr.pos.distanceTo(target), def = solDef(next.e.body), rb = def ? solBodyR(def) : 2e-5;
     const want = Math.min(3, Math.max(d * 3, rb * 3.5, 2e-6));
     SOL.view.dist = Math.exp(Math.log(SOL.view.dist) + (Math.log(want) - Math.log(SOL.view.dist)) * Math.min(1, dt * 2.2));
+    evDirector(r, dt, pr.pos, target, (next.ms - SOL.t) / 1000);
   }
   if (r.paused) { SOL.speed = 0; return; }
   if (r.hold > 0) { r.hold -= dt; SOL.speed = 1; if (r.hold <= 0 && r.i >= r.evs.length) { evShow(r.evs[r.evs.length - 1], true); r.paused = true; SOL.speed = 0; EV.bar.querySelector('#evPause').textContent = '▶'; } return; }
