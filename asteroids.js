@@ -72,9 +72,9 @@ function astBindList(el) {
 
 
 /* ---------- 3D 外形(真實形狀模型壓成經緯度半徑格;data/shapes/,由 scripts/solar/build_shapes.py 產生) ---------- */
-const AST_SH = { idx: null, mesh: null, des: null, loading: null, k: SOL_UNIT / AU_KM };
+const AST_SH = { real: false, idx: null, mesh: null, des: null, loading: null, k: SOL_UNIT / AU_KM };
 fetch('data/shapes/index.json').then((r) => (r.ok ? r.json() : null)).then((j) => { AST_SH.idx = j; }).catch(() => {});
-const astShapeOf = (c) => (c && c.ast && ((AST_SH.idx && AST_SH.idx.shapes[c.des]) || (c.diam_km > 0 ? astProc(c) : null))) || null;
+const astShapeOf = (c) => (c && c.ast && ((AST_SH.real && AST_SH.idx && AST_SH.idx.shapes[c.des]) || (c.diam_km > 0 ? astProc(c) : null))) || null;
 function astRng(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); } return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
 function astProc(c) {   // 依直徑與編號產生固定的示意參數(同一顆每次都長一樣)
   if (c._proc) return c._proc;
