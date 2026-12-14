@@ -459,7 +459,7 @@ function solSelRadius() {
   const b = solDef(s.k);
   return b ? solBodyR(b) : 0;
 }
-const solMinDist = () => { const s = SOL.sel, mr = s && s.t === 'p' ? solModelRadius(s.k) : 0; return mr ? mr * 1.3 : Math.max(2e-6, solSelRadius() * 1.15); };   // 選到有模型的探測器:可以拉近到模型旁邊
+const solMinDist = () => { const s = SOL.sel, mr = s && s.t === 'p' ? solModelRadius(s.k) : 0, ar = s && s.t === 'c' && typeof astShapeR === 'function' ? astShapeR(s.k) : 0; if (ar) return ar * 1.4; return mr ? mr * 1.3 : Math.max(2e-6, solSelRadius() * 1.15); };   // 選到有模型的探測器:可以拉近到模型旁邊
 function solPick(x, y) {
   const r = SOL.el.querySelector('#solCv').getBoundingClientRect();
   const coarse = innerWidth <= 760 || (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
@@ -813,6 +813,7 @@ function solFrame(now) {
   solSync(false);
   solS5Frame();
   solModelsFrame();
+  if (typeof astShapeFrame === 'function') astShapeFrame();
   const v = SOL.view; let tgt = new THREE.Vector3();
   const f = v.follow;
   if (f) tgt = f.t === 'p' ? (SOL.probes.find((x) => x.m.launch_tag === f.k) || {}).pos || tgt : f.t === 'c' ? (typeof cometPos === 'function' && cometPos(f.k)) || tgt : f.k === 'Sun' ? tgt : f.k === 'Moon' ? SOL.moon.pos : (SOL.bodies.find((x) => x.def[2] === f.k) || { pos: (typeof fxMoonPos === 'function' && fxMoonPos(f.k)) || tgt }).pos;

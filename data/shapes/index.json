@@ -1,0 +1,19 @@
+{
+ "nlat": 72,
+ "nlon": 144,
+ "shapes": {
+  "101955": {
+   "file": "101955.bin",
+   "credit": "NASA SVS 5069 — OSIRIS-REx OLA v20 PTM global shape model (NASA/Goddard/University of Arizona; NASA media, public domain)",
+   "src_vertices": 1683079,
+   "rmin_m": 206,
+   "rmax_m": 290,
+   "mean_r_m": 241,
+   "extent_m": [
+    567,
+    545,
+    499
+   ]
+  }
+ }
+}

@@ -31,9 +31,11 @@ function astInfo(c, q, earth, row, km) {
   if (c.missions && c.missions.length) {
     extra += `<div class="sol-sub">${L('造訪它的探測器', 'Visited by')}</div><div class="sol-chips">${c.missions.map((tag) => { const x = SOL.byTag.get(tag); return x ? `<a data-tag="${esc(tag)}">${esc(L(x.m.name_zh || x.m.name, x.m.name))}</a>` : ''; }).join('')}</div>`;
   }
+  const sh = astShapeOf(c);
+  if (sh) extra += `<button class="sol-cta" id="astShape">${ic('telescope')}${L('飛近看它的真實外形(3D)', 'Fly in to see its real shape (3D)')}</button><div class="sol-src">${L('外形:', 'Shape: ')}${esc(sh.credit)}${L('。已壓成經緯度半徑格近似(抹掉懸垂與凹洞,保留整體輪廓與大型地形);自轉軸方向為示意,轉速取自小行星資料。', '. Reduced to a latitude-longitude radius grid (overhangs and pits are smoothed out; overall outline and large relief are kept); spin axis direction is illustrative, spin rate is from the asteroid data.')}</div>`;
   if (ap) extra += `<button class="sol-cta" id="astAppr" data-jd="${ap.jd}">${ic('clock')}${L('跳到最接近地球的那一刻', 'Jump to the closest approach')}</button>`;
   extra += cometLookBtn(c).replace(L('從地球夜空仰望此彗星', 'Look up at it from Earth'), L('從地球夜空仰望此小行星', 'Look up at it from Earth'))
-    + `<div class="sol-src">${L('軌道:JPL 小天體資料庫(二體近似,離元期愈遠愈不準,屬示意軌道);視星等只用絕對星等 H 粗估;標示的是小行星中心位置,不是它的外形與大小', 'Orbit: JPL Small-Body Database (two-body approximation, schematic); magnitude is a rough estimate from H; the dot marks its centre, not its size or shape')}</div>`;
+    + `<div class="sol-src">${L('軌道:JPL 小天體資料庫(二體近似,離元期愈遠愈不準,屬示意軌道);視星等只用絕對星等 H 粗估;' + (sh ? '拉近時畫的是依真實形狀模型簡化的外形' : '標示的是小行星中心位置,不是它的外形與大小') + '', 'Orbit: JPL Small-Body Database (two-body approximation, schematic); magnitude is a rough estimate from H; ' + (sh ? 'zoomed in, the drawn body is simplified from a real shape model' : 'the dot marks its centre, not its size or shape') + '')}</div>`;
   return { title: comN(c), rows, extra };
 }
 
@@ -43,6 +45,8 @@ function astJump(jd, msg) {
   if (msg) setStatus(msg, 7000);
 }
 function astBindInfo(ex, s) {
+  const sb = ex.querySelector('#astShape');
+  if (sb) sb.onclick = () => { const c = COM.byId.get(s.k), R = astShapeR(s.k); if (!c || !R) return; SOL.view.follow = { t: 'c', k: s.k }; SOL.view.snap = true; SOL.view.dist = R * 4; SOL.view.el = 0.35; setStatus(L('已飛近 ' + comN(c) + '(實際大小;拖曳旋轉、滾輪縮放)', 'Flew in to ' + comN(c) + ' (true size; drag to rotate, scroll to zoom)'), 6000); };
   const b = ex.querySelector('#astAppr'); if (!b) return;
   b.onclick = () => { const jd = +b.dataset.jd; astJump(jd, L('已跳到最接近地球的時刻:' + astISO(jd) + '(時間已暫停,按播放繼續)', 'Jumped to closest approach: ' + astISO(jd) + ' (paused — press play)')); SOL.view.dist = Math.max(0.05, Math.min(0.5, SOL.view.dist)); };
 }
@@ -63,4 +67,44 @@ function astBindList(el) {
     if (c) solSelect({ t: 'c', k: c.id }); else solSelect({ t: 'b', k: 'Earth' });
     SOL.view.dist = 0.3;
   }));
+}
+
+
+/* ---------- 3D 外形(真實形狀模型壓成經緯度半徑格;data/shapes/,由 scripts/solar/build_shapes.py 產生) ---------- */
+const AST_SH = { idx: null, mesh: null, des: null, loading: null, k: SOL_UNIT / AU_KM };
+fetch('data/shapes/index.json').then((r) => (r.ok ? r.json() : null)).then((j) => { AST_SH.idx = j; }).catch(() => {});
+const astShapeOf = (c) => (c && c.ast && AST_SH.idx && AST_SH.idx.shapes[c.des]) || null;
+function astShapeR(k) { const c = COM.byId && COM.byId.get(k), sh = astShapeOf(c); return sh ? sh.rmax_m / 1000 * AST_SH.k * 1.0 : 0; }   // 最大半徑(場景單位)
+async function astShapeBuild(c, sh) {
+  AST_SH.loading = c.des;
+  try {
+    const buf = await (await fetch('data/shapes/' + sh.file)).arrayBuffer(), r = new Uint16Array(buf), nla = AST_SH.idx.nlat, nlo = AST_SH.idx.nlon;
+    const pos = new Float32Array(nla * nlo * 3), idx = [];
+    for (let i = 0; i < nla; i++) {
+      const la = -Math.PI / 2 + Math.PI * i / (nla - 1);
+      for (let j = 0; j < nlo; j++) {
+        const lo = 2 * Math.PI * j / (nlo - 1), rr = r[i * nlo + j] / 1000, o = (i * nlo + j) * 3;   // km
+        const x = Math.cos(la) * Math.cos(lo) * rr, y = Math.cos(la) * Math.sin(lo) * rr, z = Math.sin(la) * rr;
+        pos[o] = x; pos[o + 1] = z; pos[o + 2] = -y;   // 形狀座標 → Three(北極朝上)
+      }
+    }
+    for (let i = 0; i < nla - 1; i++) for (let j = 0; j < nlo - 1; j++) { const a = i * nlo + j, b = a + 1, d = a + nlo, e = d + 1; idx.push(a, d, b, b, d, e); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x77706a, roughness: 1, metalness: 0 }));
+    m.scale.setScalar(AST_SH.k); m.frustumCulled = false; m.visible = false; SOL.scene.add(m);
+    if (AST_SH.mesh) { SOL.scene.remove(AST_SH.mesh); AST_SH.mesh.geometry.dispose(); AST_SH.mesh.material.dispose(); }
+    AST_SH.mesh = m; AST_SH.des = c.des;
+  } catch (e) { console.warn('shape load failed', e); AST_SH.des = c.des; }
+  AST_SH.loading = null;
+}
+function astShapeFrame() {
+  const m = AST_SH.mesh, s = SOL.sel, c = s && s.t === 'c' && COM.byId ? COM.byId.get(s.k) : null, sh = astShapeOf(c);
+  if (!sh || SOL.mode !== 'real') { if (m) m.visible = false; return; }
+  if (AST_SH.des !== c.des) { if (!AST_SH.loading) astShapeBuild(c, sh); if (m) m.visible = false; return; }
+  if (!m) return;
+  const d = SOL.cam.position.distanceTo(c.pos);
+  m.visible = d < 2e-4;   // 約 3 萬公里內才畫(再遠只是不到 1 像素)
+  if (!m.visible) return;
+  m.position.copy(c.pos);
+  m.rotation.y = c.rot_h ? ((solJD(SOL.t) * 24 / c.rot_h) % 1) * 2 * Math.PI : 0;
 }
