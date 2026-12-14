@@ -32,10 +32,11 @@ function astInfo(c, q, earth, row, km) {
     extra += `<div class="sol-sub">${L('造訪它的探測器', 'Visited by')}</div><div class="sol-chips">${c.missions.map((tag) => { const x = SOL.byTag.get(tag); return x ? `<a data-tag="${esc(tag)}">${esc(L(x.m.name_zh || x.m.name, x.m.name))}</a>` : ''; }).join('')}</div>`;
   }
   const sh = astShapeOf(c);
-  if (sh) extra += `<button class="sol-cta" id="astShape">${ic('telescope')}${L('飛近看它的真實外形(3D)', 'Fly in to see its real shape (3D)')}</button><div class="sol-src">${L('外形:', 'Shape: ')}${esc(sh.credit)}${L('。已壓成經緯度半徑格近似(抹掉懸垂與凹洞,保留整體輪廓與大型地形);自轉軸方向為示意,轉速取自小行星資料。', '. Reduced to a latitude-longitude radius grid (overhangs and pits are smoothed out; overall outline and large relief are kept); spin axis direction is illustrative, spin rate is from the asteroid data.')}</div>`;
+  if (sh && sh.proc) extra += `<button class="sol-cta" id="astShape">${ic('telescope')}${L('飛近看示意外形(3D,非真實形狀)', 'Fly in to a schematic shape (3D, not real)')}</button><div class="sol-src">${L('這顆小行星沒有公開的形狀模型,畫面是依直徑與編號隨機產生的「示意形狀」:大小對,但凹凸、長短軸比例都是假的,不是它真實的樣子。自轉速度取自小行星資料。', 'No public shape model exists for this asteroid. The body shown is a procedurally generated schematic: the size is right, but lumps and axis ratios are made up. Spin rate is from the asteroid data.')}</div>`;
+  else if (sh) extra += `<button class="sol-cta" id="astShape">${ic('telescope')}${L('飛近看它的真實外形(3D)', 'Fly in to see its real shape (3D)')}</button><div class="sol-src">${L('外形:', 'Shape: ')}${esc(sh.credit)}${L('。已壓成經緯度半徑格近似(抹掉懸垂與凹洞,保留整體輪廓與大型地形);自轉軸方向為示意,轉速取自小行星資料。', '. Reduced to a latitude-longitude radius grid (overhangs and pits are smoothed out; overall outline and large relief are kept); spin axis direction is illustrative, spin rate is from the asteroid data.')}</div>`;
   if (ap) extra += `<button class="sol-cta" id="astAppr" data-jd="${ap.jd}">${ic('clock')}${L('跳到最接近地球的那一刻', 'Jump to the closest approach')}</button>`;
   extra += cometLookBtn(c).replace(L('從地球夜空仰望此彗星', 'Look up at it from Earth'), L('從地球夜空仰望此小行星', 'Look up at it from Earth'))
-    + `<div class="sol-src">${L('軌道:JPL 小天體資料庫(二體近似,離元期愈遠愈不準,屬示意軌道);視星等只用絕對星等 H 粗估;' + (sh ? '拉近時畫的是依真實形狀模型簡化的外形' : '標示的是小行星中心位置,不是它的外形與大小') + '', 'Orbit: JPL Small-Body Database (two-body approximation, schematic); magnitude is a rough estimate from H; ' + (sh ? 'zoomed in, the drawn body is simplified from a real shape model' : 'the dot marks its centre, not its size or shape') + '')}</div>`;
+    + `<div class="sol-src">${L('軌道:JPL 小天體資料庫(二體近似,離元期愈遠愈不準,屬示意軌道);視星等只用絕對星等 H 粗估;' + (sh && sh.proc ? '拉近時畫的是依直徑隨機產生的示意形狀,不是真實外形' : sh ? '拉近時畫的是依真實形狀模型簡化的外形' : '標示的是小行星中心位置,不是它的外形與大小') + '', 'Orbit: JPL Small-Body Database (two-body approximation, schematic); magnitude is a rough estimate from H; ' + (sh && sh.proc ? 'zoomed in, the body is a procedurally generated schematic, not its real shape' : sh ? 'zoomed in, the drawn body is simplified from a real shape model' : 'the dot marks its centre, not its size or shape') + '')}</div>`;
   return { title: comN(c), rows, extra };
 }
 
@@ -73,18 +74,36 @@ function astBindList(el) {
 /* ---------- 3D 外形(真實形狀模型壓成經緯度半徑格;data/shapes/,由 scripts/solar/build_shapes.py 產生) ---------- */
 const AST_SH = { idx: null, mesh: null, des: null, loading: null, k: SOL_UNIT / AU_KM };
 fetch('data/shapes/index.json').then((r) => (r.ok ? r.json() : null)).then((j) => { AST_SH.idx = j; }).catch(() => {});
-const astShapeOf = (c) => (c && c.ast && AST_SH.idx && AST_SH.idx.shapes[c.des]) || null;
+const astShapeOf = (c) => (c && c.ast && ((AST_SH.idx && AST_SH.idx.shapes[c.des]) || (c.diam_km > 0 ? astProc(c) : null))) || null;
+function astRng(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); } return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
+function astProc(c) {   // 依直徑與編號產生固定的示意參數(同一顆每次都長一樣)
+  if (c._proc) return c._proc;
+  const rnd = astRng('ast' + c.des), D = c.diam_km, big = D > 400, mid = D > 100;
+  const el = big ? 1 + rnd() * 0.05 : mid ? 1.05 + rnd() * 0.2 : 1.1 + rnd() * 0.6, fl = big ? 1 + rnd() * 0.04 : 1 + rnd() * 0.3;
+  const a = D / 2 * Math.cbrt(el * fl) , b = a / el, cc = b / fl;   // 體積約等於同直徑球
+  const amp = big ? 0.015 : mid ? 0.05 : 0.09, waves = [], craters = [];
+  for (let i = 0; i < 7; i++) { const v = [rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1], n = Math.hypot(...v) || 1, f = 1.5 + rnd() * 5; waves.push([v[0] / n * f, v[1] / n * f, v[2] / n * f, rnd() * 6.283, (0.4 + rnd()) / (1 + f * 0.25)]); }
+  for (let i = 0; i < (big ? 6 : 10); i++) { const v = [rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1], n = Math.hypot(...v) || 1; craters.push([v[0] / n, v[1] / n, v[2] / n, 0.12 + rnd() * 0.3, 0.04 + rnd() * 0.08]); }
+  return (c._proc = { proc: true, a, b, cc, amp, waves, craters, rmax_m: a * 1000 * (1 + amp * 1.6) });
+}
+function astProcR(P, x, y, z) {   // 單位方向 → 半徑(km)
+  const re = 1 / Math.sqrt((x / P.a) ** 2 + (y / P.b) ** 2 + (z / P.cc) ** 2); let n = 0, w = 0;
+  for (const q of P.waves) { n += Math.sin(q[0] * x * 3 + q[1] * y * 3 + q[2] * z * 3 + q[3]) * q[4]; w += q[4]; }
+  let k = 1 + P.amp * (n / w);
+  for (const q of P.craters) { const d = Math.acos(Math.max(-1, Math.min(1, x * q[0] + y * q[1] + z * q[2]))) / q[3]; if (d < 1.15) k -= q[4] * P.amp * 6 * (d < 1 ? 1 - d * d : 0) - (d >= 1 ? q[4] * P.amp * 2 * (1.15 - d) : 0); }
+  return re * k;
+}
 function astShapeR(k) { const c = COM.byId && COM.byId.get(k), sh = astShapeOf(c); return sh ? sh.rmax_m / 1000 * AST_SH.k * 1.0 : 0; }   // 最大半徑(場景單位)
 async function astShapeBuild(c, sh) {
   AST_SH.loading = c.des;
   try {
-    const buf = await (await fetch('data/shapes/' + sh.file)).arrayBuffer(), r = new Uint16Array(buf), nla = AST_SH.idx.nlat, nlo = AST_SH.idx.nlon;
+    const nla = sh.proc ? 60 : AST_SH.idx.nlat, nlo = sh.proc ? 120 : AST_SH.idx.nlon, r = sh.proc ? null : new Uint16Array(await (await fetch('data/shapes/' + sh.file)).arrayBuffer());
     const pos = new Float32Array(nla * nlo * 3), idx = [];
     for (let i = 0; i < nla; i++) {
       const la = -Math.PI / 2 + Math.PI * i / (nla - 1);
       for (let j = 0; j < nlo; j++) {
-        const lo = 2 * Math.PI * j / (nlo - 1), rr = r[i * nlo + j] / 1000, o = (i * nlo + j) * 3;   // km
-        const x = Math.cos(la) * Math.cos(lo) * rr, y = Math.cos(la) * Math.sin(lo) * rr, z = Math.sin(la) * rr;
+        const lo = 2 * Math.PI * j / (nlo - 1), o = (i * nlo + j) * 3, ux = Math.cos(la) * Math.cos(lo), uy = Math.cos(la) * Math.sin(lo), uz = Math.sin(la);
+        const rr = sh.proc ? astProcR(sh, ux, uy, uz) : r[i * nlo + j] / 1000, x = ux * rr, y = uy * rr, z = uz * rr;   // km
         pos[o] = x; pos[o + 1] = z; pos[o + 2] = -y;   // 形狀座標 → Three(北極朝上)
       }
     }
