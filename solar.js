@@ -532,6 +532,7 @@ function solInfoRender() {
     extra = (sum ? `<p class="sol-sum">${esc(sum)}</p>` : '') + (wl ? `<a class="sol-link" target="_blank" rel="noopener" href="${esc(wl)}">${L('延伸閱讀 ↗', 'Read more ↗')}</a>` : '')
       + `<div class="sol-chips">${(m.targets || []).map((t) => t.body).filter((b, i, arr) => arr.indexOf(b) === i).map((b) => `<a ${SOL_BODY_KEYS.has(b) ? `data-body="${b}"` : (typeof cometIdFor === 'function' && cometIdFor(b)) ? `data-comet="${cometIdFor(b)}"` : 'class="dim"'}>${esc(solTgtName(b))}</a>`).join('')}</div>`
       + (typeof evInfoHtml === 'function' ? evInfoHtml(m, p) : '')
+      + (typeof exMissionBtn === 'function' ? exMissionBtn(m) : '')
       + `<div class="sol-src">${p ? L('位置:JPL Horizons 星曆', 'Position: JPL Horizons ephemeris') : L('任務資料:GCAT + 維基百科', 'Mission data: GCAT + Wikipedia')}${m.status_verified ? '' : L(' · 目前狀態尚無可靠來源確認', ' · current status not confirmed')}</div>`;
   } else if (s.t === 'c') {
     const ci = cometInfo(s, date, earth, row, km); title = ci.title; rows = ci.rows; extra = ci.extra;

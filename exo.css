@@ -46,3 +46,7 @@
   .ex-top{gap:6px 10px;padding:8px 10px}.ex-top h1 small{display:none}.ex-orbbox{height:34vh}.ex-leg{max-width:calc(100% - 80px);left:8px}
 }
 body.ex-open{overflow:hidden}
+
+.ex-facchip{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px;padding:6px 10px;border:1px solid var(--acc);border-radius:8px;background:rgba(88,166,255,.12);font-size:12px}
+.ex-facchip button{background:transparent;border:0;color:var(--fg);cursor:pointer;font-size:14px}
+.ex-mis{color:var(--acc);cursor:pointer;text-decoration:underline;text-underline-offset:2px}

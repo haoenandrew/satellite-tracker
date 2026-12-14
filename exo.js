@@ -3,12 +3,15 @@
    行星外觀是依半徑與平衡溫度推測的「物理示意渲染」,不是實拍;宜居帶是依主星光度估算。 */
 const EXL = (zh, en) => (lang === 'zh' ? zh : en);
 const exEsc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const EX = { open: false, root: null, data: null, loading: null, hosts: [], byHost: new Map(), tab: 'sky', sel: null, pl: null, q: '', flt: 'all', sort: 'dist', lim: 150, log: true, year: 0, play: false, three: null, raf: 0, orbT: 0 };
+const EX = { open: false, root: null, data: null, loading: null, hosts: [], byHost: new Map(), tab: 'sky', sel: null, pl: null, q: '', flt: 'all', sort: 'dist', lim: 150, log: true, year: 0, fac: null, play: false, three: null, raf: 0, orbT: 0 };
 const EX_ZH = { 'Proxima Cen': '比鄰星', 'TRAPPIST-1': 'TRAPPIST-1', '51 Peg': '飛馬座 51', '55 Cnc': '巨蟹座 55', 'eps Eri': '天苑四', 'tau Cet': '天倉五', 'Kepler-452': '克卜勒-452', 'Kepler-22': '克卜勒-22', 'Kepler-186': '克卜勒-186', 'Kepler-62': '克卜勒-62', 'Kepler-442': '克卜勒-442', 'Kepler-16': '克卜勒-16(雙太陽行星)', 'Kepler-1649': '克卜勒-1649', 'LHS 1140': 'LHS 1140', "Teegarden's Star": '提加登星', "Barnard's Star": '巴納德星', 'GJ 667 C': '格利澤 667 C', 'GJ 581': '格利澤 581', 'GJ 876': '格利澤 876', 'GJ 1214': '格利澤 1214', 'K2-18': 'K2-18', 'TOI-700': 'TOI-700', 'HD 209458': 'HD 209458(第一顆凌日行星)', 'HD 189733': 'HD 189733', 'HR 8799': 'HR 8799(直接成像四行星)', 'bet Pic': '繪架座 β', 'Fomalhaut': '北落師門', 'PSR B1257+12': '脈衝星 PSR B1257+12', '51 Eri': '波江座 51', '47 UMa': '大熊座 47', '70 Vir': '室女座 70', '14 Her': '武仙座 14', 'WASP-12': 'WASP-12', 'WASP-121': 'WASP-121', 'LTT 1445 A': 'LTT 1445 A', 'Ross 128': '羅斯 128', 'YZ Ceti': '鯨魚座 YZ', 'Wolf 1069': '沃爾夫 1069', 'GJ 3323': '格利澤 3323', 'HD 40307': 'HD 40307', 'CoRoT-7': 'CoRoT-7', 'Kepler-10': '克卜勒-10', 'Kepler-11': '克卜勒-11', 'Kepler-90': '克卜勒-90', 'Kepler-37': '克卜勒-37', 'Kepler-69': '克卜勒-69', 'upsilon And': '仙女座 υ', 'HD 10180': 'HD 10180', 'HD 219134': 'HD 219134', 'L 98-59': 'L 98-59' };
 const EX_METHOD = { Transit: ['凌日', 'Transit', '#58a6ff'], 'Radial Velocity': ['徑向速度', 'Radial velocity', '#f0883e'], Microlensing: ['微重力透鏡', 'Microlensing', '#3fb950'], Imaging: ['直接成像', 'Imaging', '#f778ba'], 'Transit Timing Variations': ['凌日時間變化', 'Transit timing', '#a371f7'], 'Eclipse Timing Variations': ['食時間變化', 'Eclipse timing', '#d29922'], 'Orbital Brightness Modulation': ['軌道亮度調變', 'Brightness modulation', '#79c0ff'], 'Pulsar Timing': ['脈衝星計時', 'Pulsar timing', '#ff7b72'], Astrometry: ['天體測量', 'Astrometry', '#56d364'] };
 const exMeth = (m) => EX_METHOD[m] || [m || '?', m || '?', '#8b949e'];
 const EX_KINDS = { rock: ['岩質行星', 'Rocky planet', 0], lava: ['熔岩行星', 'Lava world', 1], gas: ['氣態巨行星', 'Gas giant', 2], hotjup: ['熱木星', 'Hot Jupiter', 2], ice: ['冰巨星 / 迷你海王星', 'Ice giant / mini-Neptune', 3], ocean: ['溫帶(宜居帶)類地行星', 'Temperate terrestrial', 4], eyeball: ['潮汐鎖定眼球行星(推測)', 'Tidally locked eyeball (inferred)', 5], frozen: ['冰封岩質行星', 'Frozen rocky world', 6], none: ['半徑未知', 'Radius unknown', -1] };
 const EX0 = /exo=([^&]*)/.exec(location.hash);   // 頁面載入時就記下(app 之後會改寫 hash)
+/* 發現設施 ↔ 太陽系模式裡的任務(launch_tag) */
+const EX_MIS = { '2009-011': { fac: ['Kepler', 'K2'], zh: '克卜勒 / K2', en: 'Kepler / K2' }, '2018-038': { fac: ['Transiting Exoplanet Survey Satellite (TESS)'], zh: 'TESS', en: 'TESS' }, '2003-038': { fac: ['Spitzer Space Telescope'], zh: '史匹哲', en: 'Spitzer' }, '2021-130': { fac: ['James Webb Space Telescope (JWST)'], zh: '韋伯', en: 'JWST' }, '2013-074': { fac: ['European Space Agency (ESA) Gaia Satellite'], zh: '蓋亞', en: 'Gaia' } };
+const exMisOf = (fac) => { for (const t in EX_MIS) if (EX_MIS[t].fac.includes(fac)) return t; return null; };
 const EX_I = ['pl', 'h', 'yr', 'm', 'np', 'ra', 'dec', 'd', 'v', 'per', 'a', 'e', 'r', 'mass', 'teq', 'ins', 'teff', 'srad', 'smass', 'lum', 'sp', 'fac'];
 
 /* ---------- 資料 ---------- */
@@ -90,6 +93,7 @@ function exFiltered() {
   const q = EX.q.trim().toLowerCase();
   let a = EX.hosts.filter((h) => {
     if (EX.flt === 'hab' && !h.hab) return false; if (EX.flt === 'earth' && !h.earthSz) return false; if (EX.flt === 'multi' && h.nm < 4) return false; if (EX.flt === 'near' && !(h.d != null && exLy(h.d) <= 30)) return false;
+    if (EX.fac && !h.pl.some((p) => EX_MIS[EX.fac].fac.includes(p.fac))) return false;
     if (!q) return true;
     return h.name.toLowerCase().includes(q) || (EX_ZH[h.name] || '').toLowerCase().includes(q) || h.pl.some((p) => p.pl.toLowerCase().includes(q));
   });
@@ -99,9 +103,11 @@ function exFiltered() {
 function exList() {
   const el = EX.root && EX.root.querySelector('#exList'); if (!el) return;
   const a = exFiltered(), shown = a.slice(0, EX.lim);
-  el.innerHTML = (a.length ? shown.map((h) => `<button class="ex-it ${EX.sel === h.name ? 'sel' : ''}" data-h="${exEsc(h.name)}"><b>${exEsc(exName(h))}</b><small>${h.nm} ${exEsc(EXL('顆行星', h.nm > 1 ? 'planets' : 'planet'))} · ${h.d != null ? exFmt(exLy(h.d), 1) + ' ' + exEsc(EXL('光年', 'ly')) : '—'}${h.hab ? ' · <i class="ex-hz">' + exEsc(EXL('宜居帶', 'HZ')) + '</i>' : ''}</small></button>`).join('') : `<p class="ex-none">${exEsc(EXL('沒有符合的系統', 'No matching systems'))}</p>`)
+  const chip = EX.fac ? `<div class="ex-facchip"><span>${exEsc(EXL('只看 ' + EX_MIS[EX.fac].zh + ' 發現的', 'Found by ' + EX_MIS[EX.fac].en + ' only'))} · ${a.length.toLocaleString()}</span><button id="exFacX" aria-label="clear">✕</button></div>` : '';
+  el.innerHTML = chip + (a.length ? shown.map((h) => `<button class="ex-it ${EX.sel === h.name ? 'sel' : ''}" data-h="${exEsc(h.name)}"><b>${exEsc(exName(h))}</b><small>${h.nm} ${exEsc(EXL('顆行星', h.nm > 1 ? 'planets' : 'planet'))} · ${h.d != null ? exFmt(exLy(h.d), 1) + ' ' + exEsc(EXL('光年', 'ly')) : '—'}${h.hab ? ' · <i class="ex-hz">' + exEsc(EXL('宜居帶', 'HZ')) + '</i>' : ''}</small></button>`).join('') : `<p class="ex-none">${exEsc(EXL('沒有符合的系統', 'No matching systems'))}</p>`)
     + (a.length > shown.length ? `<button class="ex-more" id="exMore">${exEsc(EXL(`再顯示 150 個(共 ${a.length.toLocaleString()})`, `Show 150 more (${a.length.toLocaleString()} total)`))}</button>` : '');
   el.querySelectorAll('.ex-it').forEach((b) => (b.onclick = () => exSelect(b.dataset.h)));
+  const fx = el.querySelector('#exFacX'); if (fx) fx.onclick = () => { EX.fac = null; EX.lim = 150; exList(); exStar(); };
   const m = el.querySelector('#exMore'); if (m) m.onclick = () => { EX.lim += 150; exList(); };
 }
 
@@ -194,7 +200,7 @@ function exSystem(st) {
     <div class="ex-orbbox"><canvas id="exOrb"></canvas><div class="ex-cap" id="exOrbCap"></div></div>
     <div class="ex-cmpbox" id="exCmp"><div class="ex-cmplab" id="exCmpLab"></div></div>
     <div class="ex-pl">${h.pl.map((p, i) => `<button class="ex-row ${p === EX.pl ? 'sel' : ''}" data-i="${i}"><b>${exEsc(p.pl)}</b><span>${exEsc(EXL(EX_KINDS[p.kind][0], EX_KINDS[p.kind][1]))}${p.inHz ? ' · <i class="ex-hz">' + exEsc(EXL('宜居帶內', 'in HZ')) + '</i>' : ''}</span>
-      <small>${exEsc(EXL('半徑', 'Radius'))} ${p.r != null ? exFmt(p.r) + ' R⊕' : '—'} · ${exEsc(EXL('質量', 'Mass'))} ${p.mass != null ? exFmt(p.mass) + ' M⊕' : '—'} · ${exEsc(EXL('週期', 'Period'))} ${p.per != null ? exFmt(p.per) + ' ' + EXL('天', 'd') : '—'} · ${exEsc(EXL('軌道', 'Orbit'))} ${p.a != null ? exFmt(p.a, 3) + ' AU' : '—'} · ${exEsc(EXL('平衡溫度', 'Teq'))} ${p.teq != null ? p.teq + ' K' : '—'} · ${exEsc(EXL('發現', 'Found'))} ${p.yr || '—'} ${exEsc(EXL(exMeth(p.m)[0], exMeth(p.m)[1]))}</small></button>`).join('')}</div></div>`;
+      <small>${exEsc(EXL('半徑', 'Radius'))} ${p.r != null ? exFmt(p.r) + ' R⊕' : '—'} · ${exEsc(EXL('質量', 'Mass'))} ${p.mass != null ? exFmt(p.mass) + ' M⊕' : '—'} · ${exEsc(EXL('週期', 'Period'))} ${p.per != null ? exFmt(p.per) + ' ' + EXL('天', 'd') : '—'} · ${exEsc(EXL('軌道', 'Orbit'))} ${p.a != null ? exFmt(p.a, 3) + ' AU' : '—'} · ${exEsc(EXL('平衡溫度', 'Teq'))} ${p.teq != null ? p.teq + ' K' : '—'} · ${exEsc(EXL('發現', 'Found'))} ${p.yr || '—'} ${exEsc(EXL(exMeth(p.m)[0], exMeth(p.m)[1]))}${p.fac ? ' · ' + exEsc(p.fac) : ''}${exMisOf(p.fac) ? ` · <span class="ex-mis" role="link" tabindex="0" data-mis="${exMisOf(p.fac)}">${exEsc(EXL('看 ' + EX_MIS[exMisOf(p.fac)].zh + ' 任務 ↗', 'View ' + EX_MIS[exMisOf(p.fac)].en + ' mission ↗'))}</span>` : ''}</small></button>`).join('')}</div></div>`;
   st.querySelectorAll('.ex-row').forEach((b) => (b.onclick = () => { EX.pl = h.pl[+b.dataset.i]; st.querySelectorAll('.ex-row').forEach((x) => x.classList.toggle('sel', x === b)); exCmpBuild(h); }));
   const cv = st.querySelector('#exOrb'), box = st.querySelector('.ex-orbbox'), draw = () => exOrbit(cv, box, h);
   exThree().then((T) => { if (EX.tab !== 'sys') return; const c = st.querySelector('#exCmp'); c.appendChild(T.r.domElement); exCmpBuild(h); const resize = () => { const w = c.clientWidth, hh = c.clientHeight; if (!w || !hh) return; T.r.setSize(w, hh, false); T.r.domElement.style.width = w + 'px'; T.r.domElement.style.height = hh + 'px'; T.cmp.w = w; T.cmp.h = hh; exCmpLayout(); }; resize(); if (EX.ro) EX.ro.disconnect(); EX.ro = new ResizeObserver(() => { resize(); }); EX.ro.observe(c); });
@@ -310,6 +316,20 @@ function exTimeline(st) {
   cv.onclick = (e) => { const p = pick(e); if (p && EX.byHost.has(p.h)) { const h = EX.byHost.get(p.h); exSelect(p.h, h.pl.find((x) => x.pl === p.n)); } };
   let last = 0; exLoop((t) => { if (EX.play && t - last > 0.45) { last = t; if (EX.year < EX.maxYear) EX.year++; else EX.play = false; yr.value = EX.year; st.querySelector('#exYrT').textContent = EX.year; if (!EX.play) pb.textContent = EXL('播放', 'Play'); } draw(); });
 }
+
+/* ---------- 與太陽系模式任務互相跳轉 ---------- */
+function exMissionBtn(m) {   // 供 solar.js 的任務資訊卡呼叫
+  const t = m && m.launch_tag, e = EX_MIS[t]; if (!e) return '';
+  let n = ''; if (EX.data) { const i = EX.data.cols.indexOf('disc_facility'); n = ' (' + EX.data.rows.filter((r) => e.fac.includes(r[i])).length.toLocaleString() + ')'; }
+  return `<button class="sol-cta" data-exofac="${t}">${ic('telescope')}${exEsc(EXL('看它發現的系外行星', 'See exoplanets it found'))}${n}</button>`;
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest && e.target.closest('[data-exofac]');
+  if (b) { e.preventDefault(); EX.fac = b.dataset.exofac; EX.lim = 150; EX.tab = 'sky'; EX.sel = null; if (EX.open) { exRender(); } else await exoOpen(); if (EX.open && EX.root) { exList(); exStar(); } return; }
+  const l = e.target.closest && e.target.closest('[data-mis]');
+  if (l) { e.preventDefault(); e.stopPropagation(); const t = l.dataset.mis; exoClose(); if (typeof solOpenMission === 'function') solOpenMission(t); }
+}, true);
+document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.mis) { e.preventDefault(); e.target.click(); } });
 
 /* ---------- 入口 ---------- */
 function exEntry() {
