@@ -39,9 +39,10 @@
 | `planets_fx.js` | 太陽系星球質感:12 顆主要天然衛星(只在鏡頭靠近母行星時出現,圓軌道近似)、Fresnel 大氣光暈、土星環與本體互相投影(shader);低效能 `SOL.fxLow` 自動關光暈與投影 |
 | `rockets.js` / `rockets-svg.js` / `rockets.css` / `data/rockets.json` | 各國火箭圖鑑 `#rockets=1`(70 款同比例 SVG 並排、篩選、分節構造、授權照片、明信片);資料由 `scripts/build_rockets.py` 產生(手動維護規格,照片抓 Wikimedia 並檢查授權) |
 | `events.js` / `data/mission_events.json` | 任務事件列表與重播(跟著探測器、事件前減速停格);資料由 `scripts/solar/build_events.py`(Horizons 偵測行星最近點;「進入軌道」以最近點速度<脫離速度判定,>150 倍半徑不列)+ `events_manual.json`(手動精選,可帶 `src` 來源)經 `merge_events.py` 合併;`build_event_ephem.py` 抓事件前後各 1.5 天高密度星曆(`data/event_ephem/`);`verify_events.py` 稽核資料(不連網)。距離一律標「距中心」與「離表面」 |
+| `exo.js` / `exo.css` / `data/exo.json` | 系外行星 `#exo=1`(星空 3D、恆星系統 = 俯視軌道+估算宜居帶+GLSL 物理示意行星外觀與地球/木星同比例、發現年表);資料由 `scripts/exo/fetch_exo.py` 從 NASA Exoplanet Archive 預抓(每週,併入 ephem.yml);頁面須標示致謝與「示意渲染」聲明 |
 | `icons.js` | 內嵌 SVG 圖示 `ic('name')` |
 
-腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 201)。
+腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 205)。
 
 ## 資料管線(GitHub Actions,`.github/workflows/`)
 - `prefetch.yml`:每小時抓即將發射(Launch Library 2)與太空人;每日抓發射場與統計 → 寫入 `data/*.json`。
