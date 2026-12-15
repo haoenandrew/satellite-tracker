@@ -862,6 +862,12 @@ function matchSite(l) {
   let best = null, bd = 1e9;
   for (const s of sites) { const d = distKm(lat, lon, s.lat, s.lon); if (d < bd) { bd = d; best = s; } }
   if (bd <= 60) return best;
+  const sea = /\b(sea|ocean|platform|launch location)\b/i.test(pad.name || '');   // 海上發射:位置是資料庫的示意座標,不能和附近的港口基地混在一起
+  if (sea) {
+    const base = pad.location?.name || '';
+    return addSite({ name: pad.name + ' · 海上發射', nameEn: pad.name + ' · sea launch', country: pad.location?.country_code || '', countryEn: pad.location?.country_code || '', lat, lon,
+      desc: `隸屬${base}。海上發射的實際位置依每次任務而定,此為資料庫提供的示意座標`, descEn: `Operated from ${base}. Sea-launch positions vary by mission; this is the nominal position from the database` });
+  }
   const nm = pad.location?.name || pad.name || t('unknown_site');
   return addSite({ name: nm, nameEn: nm, country: pad.location?.country_code || '', countryEn: pad.location?.country_code || '', lat, lon, desc: pad.name || '', descEn: pad.name || '' });
 }

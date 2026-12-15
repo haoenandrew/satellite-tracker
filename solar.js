@@ -414,9 +414,10 @@ function solProbeLines_unused() {
 const SOL_MODEL_NEAR = 800;
 function solZoomSmooth(dt) {   // 滾輪縮放:距離以 log 空間指數趨近目標(約 0.1 秒收斂 90%),畫面不再一格一跳
   const v = SOL.view; if (v.zGoal == null) return;
-  if (v.zLast !== v.dist) { v.zGoal = null; return; }   // 別處(飛行、選取、重設視角)改了距離 → 放棄滾輪目標
-  const k = 1 - Math.exp(-dt * 16), lg = Math.log(v.zGoal / v.dist);
-  if (Math.abs(lg) < 0.0015) { v.dist = v.zGoal; v.zGoal = null; } else v.dist *= Math.exp(lg * k);
+  if (v.zLast !== v.dist) { v.zGoal = null; v.zFly = 0; return; }   // 別處(飛行、選取、重設視角)改了距離 → 放棄滾輪目標
+  if (v.zFly) v.zGoal = Math.max(v.zFly, solMinDist());   // 模型載入後最小距離會變(依模型大小),滑行終點隨之更新
+  const k = 1 - Math.exp(-dt * (v.zRate || 16)), lg = Math.log(v.zGoal / v.dist);
+  if (Math.abs(lg) < 0.0015) { v.dist = v.zGoal; v.zGoal = null; v.zRate = 0; v.zFly = 0; } else v.dist *= Math.exp(lg * k);
   v.zLast = v.dist;
 }
 function solZoomInd(nearKey) {   // 左下角:目前放大倍率與畫面寬度,讓人知道自己有沒有在放大
@@ -431,6 +432,12 @@ function solZoomInd(nearKey) {   // 左下角:目前放大倍率與畫面寬度,
 function solModelFade(p) {
   const mi = SOLM.inst[p.m.launch_tag]; if (!mi || !mi.visible) return 1;
   const r = SOL.cam.position.distanceTo(p.pos) / (mi.userData.radius * SOL_MODEL_NEAR);
+  return r <= 1 ? 0 : r >= 40 ? 1 : Math.log(r) / Math.log(40);
+}
+/* 名稱標籤比模型/軌跡更晚淡出:8000 倍模型半徑以外全顯示,200 倍以內才完全消失 */
+function solLabelFade(p) {
+  const mi = SOLM.inst[p.m.launch_tag]; if (!mi || !mi.visible) return 1;
+  const r = SOL.cam.position.distanceTo(p.pos) / (mi.userData.radius * 200);
   return r <= 1 ? 0 : r >= 40 ? 1 : Math.log(r) / Math.log(40);
 }
 function solModelNear(p) { return solModelFade(p) < 0.03; }
@@ -494,7 +501,7 @@ function solSelLines() {
 /* ---------- 操作 ---------- */
 function solControls(cv) {
   const v = SOL.view; let down = null, pinch = 0, multi = false; const pts = new Map();
-  const zoom = (f) => { if (v.zGoal == null || v.zLast !== v.dist) v.zGoal = v.dist; v.zGoal = Math.min(500, Math.max(solMinDist(), v.zGoal * f)); v.zLast = v.dist; };   // 只設目標距離,每幀在 log 空間平順追上(solZoomSmooth)
+  const zoom = (f) => { if (v.zGoal == null || v.zLast !== v.dist) v.zGoal = v.dist; v.zGoal = Math.min(500, Math.max(solMinDist(), v.zGoal * f)); v.zLast = v.dist; v.zRate = 0; v.zFly = 0; };   // 只設目標距離,每幀在 log 空間平順追上(solZoomSmooth)
   cv.onpointerdown = (e) => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, e); if (pts.size > 1) multi = true; down = { x: e.clientX, y: e.clientY, moved: 0 }; };
   cv.onpointermove = (e) => {
     const p = pts.get(e.pointerId); if (!p) return;
@@ -578,7 +585,10 @@ function solSelect(s) {
   else if (s.t === 'c') SOL.view.dist = 3;
   else if (s.t === 'p') {
     const pr = SOL.probes.find((x) => x.m.launch_tag === s.k), W = pr && (pr.orb ? pr.orb.center : pr.land ? pr.land.w : null), cb = W && SOL.bodies.find((x) => x.def[2] === W);
-    if (cb && SOL.mode === 'real') SOL.view.dist = Math.max(solBodyR(cb.def) * 3.2, pr.orb ? (pr.orb.k.a * (1 + pr.orb.k.e) * SOL_UNIT / AU_KM) * 2.6 : 0);
+    if (SOL.mode === 'real' && !FREE.on) {   // 點選探測器:鏡頭從目前視角慢慢滑行到畫面寬約 50 公尺
+      const asp = SOL.cam.aspect || 1.6, goal = 50 / (2 * Math.tan(SOL.cam.fov * Math.PI / 360) * asp * M_PER_UNIT);
+      v0.zFly = goal; v0.zGoal = Math.max(goal, solMinDist()); v0.zLast = v0.dist; v0.zRate = 1.8;
+    } else if (cb && SOL.mode === 'real') SOL.view.dist = Math.max(solBodyR(cb.def) * 3.2, pr.orb ? (pr.orb.k.a * (1 + pr.orb.k.e) * SOL_UNIT / AU_KM) * 2.6 : 0);
     else SOL.view.dist = Math.max(SOL.view.dist > 40 ? 0.05 : SOL.view.dist, 0.002);
   }
   solInfoRender();
@@ -956,7 +966,7 @@ function solFrame(now) {
     p.lab.textContent = L(p.m.name_zh || p.m.name, p.m.name);
     p.lab.classList.toggle('sel', isSel);
     put(p.lab, p.pos, isSel);
-    const fa = solModelFade(p); p.lab.style.opacity = fa < 1 ? String(fa) : ''; if (fa < 0.03) p.lab.style.display = 'none';   // 名稱標籤和軌跡一樣,靠近模型時漸漸淡出
+    const fa = solLabelFade(p); p.lab.style.opacity = fa < 1 ? String(fa) : ''; if (fa < 0.03) p.lab.style.display = 'none';   // 名稱標籤和軌跡一樣,靠近模型時漸漸淡出
   }
   if (typeof evFrame === 'function') evFrame(dt);
   if (typeof cometFrame === 'function') cometFrame(put, sel);
