@@ -453,11 +453,11 @@ function solLineMix() { const sp = SOL.selSpacing; return sp ? Math.min(1, Math.
 function solFadeLines() {   // 每個畫面更新選取探測器的軌跡線透明度(暫停時也會動)
   const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k), a = p ? solModelFade(p) : 1;
   const tc = solLineMix();   // 遠景整條軌跡 ↔ 近距離軌跡:依縮放平順交叉淡化,不再一格滾輪就整條消失
-  for (const l of [SOL.selPast, SOL.selFuture, SOL.nearPast, SOL.nearFut]) { const m = l.material, base = l === SOL.selFuture ? 0.8 : l === SOL.nearFut ? 0.85 : 1; m.transparent = true; m.opacity = base * a * ((l === SOL.nearPast || l === SOL.nearFut) ? 1 - tc : 0.3 + 0.7 * tc); }   // 遠景整條軌跡放大時保留,只是漸漸變淡(最低 30%),靠近模型才完全淡出
+  for (const l of [SOL.selPast, SOL.selFuture, SOL.nearPast, SOL.nearFut]) { const m = l.material, base = l === SOL.selFuture ? 0.8 : l === SOL.nearFut ? 0.85 : 1; m.transparent = true; m.opacity = base * a * ((l === SOL.nearPast || l === SOL.nearFut) ? 0 : 1); }   // 整條軌跡只依「靠近 3D 模型」淡出(800~32000 倍模型半徑)
   solSelRebase();
 }
 function solSelNear(jd) {
-  const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k), hide = !!(p && solModelNear(p)), near = !!(p && p.on && !hide && SOL.selSpacing && solLineMix() < 0.98), tc = solLineMix();
+  const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k), hide = !!(p && solModelNear(p)), near = false, tc = 1;   // 不再單獨畫「探測器附近一小段」軌跡:一律顯示整條軌跡(座標已以鏡頭目標為原點,放大不抖)
   SOL.nearPast.visible = SOL.nearFut.visible = near;
   if (!p) return;
   if (SOL.selPast.geometry.attributes.position) { const has = (SOL.selPast.geometry.attributes.position.count > 1); SOL.selPast.visible = has && !hide; SOL.selFuture.visible = !!(SOL.selFuture.geometry.attributes.position && SOL.selFuture.geometry.attributes.position.count > 1) && !hide; }
@@ -908,7 +908,7 @@ function solFrame(now) {
   { // 「小點 / 軌跡線 ↔ 3D 模型」的切換狀態一變(含時間暫停時鏡頭拉近拉遠),就立刻重算一次
     let key = ''; for (const p of SOL.probes) { const a = solModelFade(p); if (p.on && a < 1) key += p.m.launch_tag + ':' + Math.round(a * 12) + ','; }
     solFadeLines();
-    const sp = SOL.selSpacing && solLineMix() < 0.98 ? 'n' + Math.round(Math.log(SOL.view.dist) * 6) : (SOL.selSpacing && solLineMix() < 1 ? 'e' : '');
+    const sp = '';
     if (key + sp !== SOL._nearKey) { SOL._nearKey = key + sp; solSync(true); }
     solZoomInd(key);
   }
