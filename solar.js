@@ -421,8 +421,13 @@ function solFlyStep(dt, tgt) {
   const s = Math.min(1, F.t / F.dur), ez = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
   const from = F.from ? solPosOf(F.from) : F.T0;   // 起點:原本跟隨的天體「現在」的位置(會動);沒有就用起飛時的鏡頭中心
   if (F.arch) {   // 拉遠 → 平移 → 拉近
-    v.target.copy(from).lerp(tgt, ez((s - 0.2) / 0.6));
-    v.dist = Math.exp(Math.log(F.d0) + (F.arch - Math.log(F.d0)) * ez(s / 0.35) + (Math.log(F.d1) - F.arch) * ez((s - 0.55) / 0.45));
+    // 平移與縮放同時進行,但平移量受「目前視野大小」限制:拉遠前期只能移動視野的一半、拉近後期離目標也只能差視野的一半,
+    // 這樣舊/新探測器在縮放過程中都不會被瞬間甩出畫面
+    let pf = ez((s - 0.05) / 0.9);
+    const cap = 0.5 * v.dist / Math.max(F.sep, 1e-12);
+    pf = s < 0.5 ? Math.min(pf, cap) : Math.max(pf, 1 - cap * (1 - ez((s - 0.6) / 0.4)));   // 後段上限逐漸收斂到 0,最後一刻剛好正對新探測器,不會跳一下
+    v.target.copy(from).lerp(tgt, Math.min(1, Math.max(0, pf)));
+    v.dist = Math.exp(Math.log(F.d0) + (F.arch - Math.log(F.d0)) * ez(s / 0.5) + (Math.log(F.d1) - F.arch) * ez((s - 0.5) / 0.5));   // 縮放與平移重疊進行:一邊拉遠一邊移動,一邊移動一邊拉近
   } else {
     v.target.copy(from).lerp(tgt, ez(s / 0.45));
     v.dist = Math.exp(Math.log(F.d0) * (1 - ez((s - 0.15) / 0.85)) + Math.log(F.d1) * ez((s - 0.15) / 0.85));
@@ -614,9 +619,9 @@ function solSelect(s) {
       const d1 = Math.max(goal, solMinDist());
       v0.zGoal = null; v0.zFly = 0; v0.spin = false;
       // 從「已貼近另一個探測器」的視角換到下一個:先拉遠、再平移、再拉近(以前距離不變直接平移,畫面等於以 50 公尺寬的視野高速掃過整個太陽系)
-      const sep = pr ? pr.pos.distanceTo(v0.target) : 0, dm = Math.min(400, Math.max(sep * 0.7, 1e-3));
+      const sep = pr ? pr.pos.distanceTo(v0.target) : 0, dm = Math.min(600, Math.max(sep * 2.2, 1e-3));
       const arch = !!pr && v0.dist < sep * 0.3 && dm > Math.max(v0.dist, d1) * 4;
-      v0.fly = { t: 0, d0: v0.dist, d1, goal, T0: v0.target.clone(), from: oldFollow || null, lastD: v0.dist, arch: arch ? Math.log(dm) : 0,
+      v0.fly = { t: 0, d0: v0.dist, d1, goal, T0: v0.target.clone(), from: oldFollow || null, sep, lastD: v0.dist, arch: arch ? Math.log(dm) : 0,
         dur: Math.min(9, 2.2 + 0.32 * Math.log10(Math.max(10, v0.dist / d1)) + (arch ? 0.32 * Math.log10(dm / d1) : 0)) };
     } else if (cb && SOL.mode === 'real') SOL.view.dist = Math.max(solBodyR(cb.def) * 3.2, pr.orb ? (pr.orb.k.a * (1 + pr.orb.k.e) * SOL_UNIT / AU_KM) * 2.6 : 0);
     else SOL.view.dist = Math.max(SOL.view.dist > 40 ? 0.05 : SOL.view.dist, 0.002);
