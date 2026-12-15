@@ -994,9 +994,10 @@ function solModelsFrame() {
   if (SOL.mode !== 'real') { for (const r of Object.values(SOLM.inst)) r.visible = false; return; }
   const cam = SOL.cam.position;
   for (const p of SOL.probes) {
-    const fn = modelFor(p.m.launch_tag);
-    if (!fn || !MDL_POSE[fn] || MDL_NOT_SCENE.has(fn)) continue;
+    const fn = modelFor(p.m.launch_tag), gen = !fn && !p.land;   // 沒有真實模型的探測器(非著陸器)改用示意的通用模型
+    if (!gen && (!fn || !MDL_POSE[fn] || MDL_NOT_SCENE.has(fn))) continue;
     const tag = p.m.launch_tag, root = SOLM.inst[tag];
+    if (!root && gen) { if (p.on && SOL.sel && SOL.sel.k === tag) solGenericModel(tag); continue; }
     if (!root) {   // 鏡頭靠近(< 約 75 萬公里)或被選取時才下載模型
       if (p.on && (cam.distanceTo(p.pos) < 0.01 || (SOL.sel && SOL.sel.k === tag))) solModelLoad(p, fn);
       continue;
@@ -1011,6 +1012,18 @@ function solModelsFrame() {
     else { const cb = p.land && SOL.bodies.find((b) => b.def[2] === p.land.w); _v.copy(p.pos).sub(cb ? cb.pos : p.pos); }
     if (_v.lengthSq() > 0) root.quaternion.setFromUnitVectors(ud.axis, _v.normalize());
   }
+}
+/* 通用示意探測器:方形本體 + 兩片太陽能板 + 天線盤(約 100 個三角面)。沒有該任務的真實外形資料,尺寸與外形都不是實際值,畫面與卡片都會標示。 */
+function solGenericModel(tag) {
+  if (SOLM.inst[tag]) return;
+  const root = new THREE.Group(), body = new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.6, roughness: 0.45 }), pan = new THREE.MeshStandardMaterial({ color: 0x1d3a6b, metalness: 0.3, roughness: 0.5 }), dish = new THREE.MeshStandardMaterial({ color: 0xe8e8e8, metalness: 0.2, roughness: 0.6, side: THREE.DoubleSide });
+  const inner = new THREE.Group();
+  inner.add(new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2.4), body));
+  for (const sx of [-1, 1]) { const m = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.06, 1.8), pan); m.position.set(sx * 3.2, 0, 0); inner.add(m); }
+  const d = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.7, 14, 1, true), dish); d.position.set(0, 1.35, 0); inner.add(d);   // 天線盤朝 +Y
+  root.add(inner); root.scale.setScalar(1 / M_PER_UNIT);
+  root.userData = { radius: 4.6 / M_PER_UNIT, axis: new THREE.Vector3(0, 1, 0), pose: { target: 'earth', axis: [0, 1, 0], scale: 1 }, generic: true };
+  root.visible = false; SOL.scene.add(root); SOLM.inst[tag] = root;
 }
 const solModelRadius = (tag) => { const r = SOLM.inst[tag]; return r ? r.userData.radius : 0; };
 
