@@ -412,6 +412,21 @@ function solProbeLines_unused() {
 }
 /* 鏡頭近到看得見 3D 模型(約 800 倍模型半徑內)時,小點與軌跡線都隱藏;拉遠又出現。所有探測器共用。 */
 const SOL_MODEL_NEAR = 800;
+/* 點選探測器的運鏡:先把鏡頭中心移到探測器(前 45%),再把距離以對數方式拉近到約 50 公尺寬(後 85%),兩者各自緩入緩出,
+ * 不會像以前那樣「目標還沒到、距離已經縮很小」而讓探測器從畫面外猛然衝進來。到達後開始慢速繞轉(v.spin)。 */
+function solFlyStep(dt, tgt) {
+  const v = SOL.view, F = v.fly;
+  if (v.dist !== F.lastD || FREE.on || (typeof EV !== 'undefined' && EV.rp)) { v.fly = null; return; }   // 被別處改了距離(使用者操作、重播運鏡)→ 放棄
+  F.t += dt;
+  const s = Math.min(1, F.t / F.dur), ez = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
+  v.target.copy(F.T0).lerp(tgt, ez(s / 0.45));
+  v.dist = Math.exp(Math.log(F.d0) * (1 - ez((s - 0.15) / 0.85)) + Math.log(F.d1) * ez((s - 0.15) / 0.85)); F.lastD = v.dist;
+  if (s >= 1) {
+    const g = Math.max(F.goal, solMinDist());
+    if (g < v.dist * 0.98) v.fly = { t: 0, d0: v.dist, d1: g, goal: F.goal, T0: v.target.clone(), dur: 2.2, lastD: v.dist };   // 滑行途中模型才載入、最小距離變小:再補一小段
+    else { v.fly = null; v.spin = SOL.mode === 'real' && !!SOL.sel && SOL.sel.t === 'p'; }
+  }
+}
 function solZoomSmooth(dt) {   // 滾輪縮放:距離以 log 空間指數趨近目標(約 0.1 秒收斂 90%),畫面不再一格一跳
   const v = SOL.view; if (v.zGoal == null) return;
   if (v.zLast !== v.dist) { v.zGoal = null; v.zFly = 0; return; }   // 別處(飛行、選取、重設視角)改了距離 → 放棄滾輪目標
@@ -502,7 +517,7 @@ function solSelLines() {
 function solControls(cv) {
   const v = SOL.view; let down = null, pinch = 0, multi = false; const pts = new Map();
   const zoom = (f) => { if (v.zGoal == null || v.zLast !== v.dist) v.zGoal = v.dist; v.zGoal = Math.min(500, Math.max(solMinDist(), v.zGoal * f)); v.zLast = v.dist; v.zRate = 0; v.zFly = 0; };   // 只設目標距離,每幀在 log 空間平順追上(solZoomSmooth)
-  cv.onpointerdown = (e) => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, e); if (pts.size > 1) multi = true; down = { x: e.clientX, y: e.clientY, moved: 0 }; };
+  cv.onpointerdown = (e) => { SOL.view.spin = false; SOL.view.fly = null; cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, e); if (pts.size > 1) multi = true; down = { x: e.clientX, y: e.clientY, moved: 0 }; };
   cv.onpointermove = (e) => {
     const p = pts.get(e.pointerId); if (!p) return;
     if (pts.size === 2) {
@@ -533,6 +548,7 @@ function solControls(cv) {
   let wt = 0, boost = 1;
   const onWheel = (e) => {
     if (e.target !== cv && e.target.closest && e.target.closest('.sol-list,.sol-info,.sol-tool,.sol-hist,.ev-bar,.sol-top,.sol-bar')) return;
+    SOL.view.spin = false; SOL.view.fly = null;
     e.preventDefault(); const n = performance.now(); boost = n - wt < 180 ? Math.min(3, boost * 1.12) : 1; wt = n;
     if (FREE.on) solFreeWheel(e.deltaY, boost); else zoom(Math.exp(e.deltaY * 0.0012 * boost));
   };
@@ -564,7 +580,7 @@ function solSelect(s) {
     const pv = SOL.preview || { az: 0.6, el: 0.55, dist: 110 };
     v0.az = pv.az; v0.el = pv.el; v0.dist = pv.dist; SOL.preview = null;
   }
-  SOL.sel = s; SOL.view.follow = s; scheduleHash();
+  SOL.sel = s; SOL.view.follow = s; SOL.view.fly = null; SOL.view.spin = false; scheduleHash();
   if (s && s.t === 'm') {   // 沒有星曆的任務:飛到它的目標天體(優先非地球)
     const ent = SOL.byTag.get(s.k), bs = (ent.m.targets || []).map((t) => t.body).filter((b) => SOL_BODY_KEYS.has(b)), tb = bs.find((b) => b !== 'Earth') || bs[0];
     SOL.view.follow = tb ? { t: 'b', k: tb } : null;
@@ -587,7 +603,9 @@ function solSelect(s) {
     const pr = SOL.probes.find((x) => x.m.launch_tag === s.k), W = pr && (pr.orb ? pr.orb.center : pr.land ? pr.land.w : null), cb = W && SOL.bodies.find((x) => x.def[2] === W);
     if (SOL.mode === 'real' && !FREE.on) {   // 點選探測器:鏡頭從目前視角慢慢滑行到畫面寬約 50 公尺
       const asp = SOL.cam.aspect || 1.6, goal = 50 / (2 * Math.tan(SOL.cam.fov * Math.PI / 360) * asp * M_PER_UNIT);
-      v0.zFly = goal; v0.zGoal = Math.max(goal, solMinDist()); v0.zLast = v0.dist; v0.zRate = 1.8;
+      const d1 = Math.max(goal, solMinDist());
+      v0.zGoal = null; v0.zFly = 0; v0.spin = false;
+      v0.fly = { t: 0, d0: v0.dist, d1, goal, T0: v0.target.clone(), dur: Math.min(6.5, 2.2 + 0.32 * Math.log10(Math.max(10, v0.dist / d1))), lastD: v0.dist };
     } else if (cb && SOL.mode === 'real') SOL.view.dist = Math.max(solBodyR(cb.def) * 3.2, pr.orb ? (pr.orb.k.a * (1 + pr.orb.k.e) * SOL_UNIT / AU_KM) * 2.6 : 0);
     else SOL.view.dist = Math.max(SOL.view.dist > 40 ? 0.05 : SOL.view.dist, 0.002);
   }
@@ -896,7 +914,7 @@ function solFrame(now) {
   if (!SOL.open) return;
   SOL.raf = requestAnimationFrame(solFrame);
   // 效能:畫面靜止時(沒有操作、時間沒有快轉、沒有飛行或探索史動畫)每秒只畫 30 張;一有操作立刻恢復全速
-  const solIdle = typeof perfIdle === 'function' && perfIdle() && Math.abs(SOL.speed) <= 3600 && !FREE.fly && !FREE.keys.size && SOL.view.zGoal == null
+  const solIdle = typeof perfIdle === 'function' && perfIdle() && Math.abs(SOL.speed) <= 3600 && !FREE.fly && !FREE.keys.size && SOL.view.zGoal == null && !SOL.view.fly && !SOL.view.spin
     && !(typeof S5 !== 'undefined' && S5.hist) && SOL.view.target.distanceTo(SOL.view.prevTgt || SOL.view.target) < SOL.view.dist * 0.01;
   if (solIdle && now - (SOL.lastDraw || 0) < 1000 / 30 - 2) return;
   SOL.lastDraw = now; SOL.renders = (SOL.renders || 0) + 1;
@@ -935,10 +953,12 @@ function solFrame(now) {
   v.prevKey = fkey; v.prevTgt = (v.prevTgt || new THREE.Vector3()).copy(tgt);
   v.target.lerp(tgt, f ? 0.2 : 0.12);
   if (f && v.target.distanceTo(tgt) < v.dist * 0.001) v.target.copy(tgt);
+  if (v.fly) solFlyStep(dt, tgt);
   if (FREE.on) solFreeFrame(dt, tgt);
   else {
     solZoomSmooth(dt);
     v.dist = Math.max(v.dist, solMinDist());
+    if (v.spin && !v.fly && !(typeof EV !== 'undefined' && EV.rp)) v.az += dt * 0.1;   // 到達後畫面慢慢繞著探測器轉(約 60 秒一圈),一操作就停
     const ce = Math.cos(v.el);
     SOL.cam.position.set(v.target.x + v.dist * ce * Math.cos(v.az), v.target.y + v.dist * Math.sin(v.el), v.target.z + v.dist * ce * Math.sin(v.az));
     SOL.cam.near = Math.max(1e-16, v.dist * 0.002); SOL.cam.far = 1e5; SOL.cam.updateProjectionMatrix();
