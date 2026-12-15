@@ -434,17 +434,33 @@ function solModelFade(p) {
   return r <= 1 ? 0 : r >= 40 ? 1 : Math.log(r) / Math.log(40);
 }
 function solModelNear(p) { return solModelFade(p) < 0.03; }
+/* 整條遠景軌跡以「鏡頭目標」為原點存相對座標(double → float32),線放大到任何倍率都不抖;目標移動超過視野 2% 才重建 */
+function solSelRebase() {
+  if (!SOL.selV) return;
+  const O = SOL.view.target, last = SOL.selO;
+  if (last && last.distanceTo(O) < SOL.view.dist * 0.02) return;
+  SOL.selO = O.clone();
+  [SOL.selPast, SOL.selFuture].forEach((line, k) => {
+    const arr = SOL.selV[k], g = line.geometry; let at = g.attributes.position;
+    if (!at || at.array.length !== arr.length * 3) { at = new THREE.BufferAttribute(new Float32Array(arr.length * 3), 3).setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', at); }
+    const a = at.array; for (let i = 0; i < arr.length; i++) { a[i * 3] = arr[i].x - O.x; a[i * 3 + 1] = arr[i].y - O.y; a[i * 3 + 2] = arr[i].z - O.z; }
+    at.needsUpdate = true; g.setDrawRange(0, arr.length); g.boundingSphere = null; line.frustumCulled = false; line.position.copy(O);
+    if (line.material.isLineDashedMaterial) line.computeLineDistances();
+    line.visible = arr.length > 1;
+  });
+}
 function solLineMix() { const sp = SOL.selSpacing; return sp ? Math.min(1, Math.max(0, Math.log(SOL.view.dist / (sp * 0.3)) / Math.log(8))) : 1; }   // 1 = 只畫整條遠景軌跡,0 = 只畫近距離軌跡
 function solFadeLines() {   // 每個畫面更新選取探測器的軌跡線透明度(暫停時也會動)
   const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k), a = p ? solModelFade(p) : 1;
   const tc = solLineMix();   // 遠景整條軌跡 ↔ 近距離軌跡:依縮放平順交叉淡化,不再一格滾輪就整條消失
-  for (const l of [SOL.selPast, SOL.selFuture, SOL.nearPast, SOL.nearFut]) { const m = l.material, base = l === SOL.selFuture ? 0.8 : l === SOL.nearFut ? 0.85 : 1; m.transparent = true; m.opacity = base * a * ((l === SOL.nearPast || l === SOL.nearFut) ? 1 - tc : tc); }
+  for (const l of [SOL.selPast, SOL.selFuture, SOL.nearPast, SOL.nearFut]) { const m = l.material, base = l === SOL.selFuture ? 0.8 : l === SOL.nearFut ? 0.85 : 1; m.transparent = true; m.opacity = base * a * ((l === SOL.nearPast || l === SOL.nearFut) ? 1 - tc : 0.3 + 0.7 * tc); }   // 遠景整條軌跡放大時保留,只是漸漸變淡(最低 30%),靠近模型才完全淡出
+  solSelRebase();
 }
 function solSelNear(jd) {
   const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k), hide = !!(p && solModelNear(p)), near = !!(p && p.on && !hide && SOL.selSpacing && solLineMix() < 0.98), tc = solLineMix();
   SOL.nearPast.visible = SOL.nearFut.visible = near;
   if (!p) return;
-  if (SOL.selPast.geometry.attributes.position) { const has = (SOL.selPast.geometry.attributes.position.count > 1); SOL.selPast.visible = has && tc > 0.02 && !hide; SOL.selFuture.visible = !!(SOL.selFuture.geometry.attributes.position && SOL.selFuture.geometry.attributes.position.count > 1) && tc > 0.02 && !hide; }
+  if (SOL.selPast.geometry.attributes.position) { const has = (SOL.selPast.geometry.attributes.position.count > 1); SOL.selPast.visible = has && !hide; SOL.selFuture.visible = !!(SOL.selFuture.geometry.attributes.position && SOL.selFuture.geometry.attributes.position.count > 1) && !hide; }
   if (!near) return;
   const t = [0, 0, 0], u = [0, 0, 0], a = solProbeAt(p, jd - 0.01, t), b = a && solProbeAt(p, jd + 0.01, u), c0 = solProbeAt(p, jd, [0, 0, 0]); if (!b || !c0) { SOL.nearPast.visible = SOL.nearFut.visible = false; return; }
   const m0 = solMap({ x: c0[0], y: c0[1], z: c0[2] }), va = solMap({ x: a[0], y: a[1], z: a[2] }), vb = solMap({ x: b[0], y: b[1], z: b[2] }), perDay = va.distanceTo(vb) / 0.02 || 1e-9;
@@ -457,7 +473,7 @@ function solSelNear(jd) {
 }
 function solSelLines() {
   const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k);
-  if (!p) { SOL.selPast.visible = SOL.selFuture.visible = false; return; }
+  if (!p) { SOL.selV = null; SOL.selPast.visible = SOL.selFuture.visible = false; return; }
   const jd = solJD(SOL.t), past = [], fut = [];
   const tmp = [0, 0, 0]; let chord = 0, nc = 0, last = null;
   for (let i = 0; i < p.n; i++) {
@@ -471,8 +487,7 @@ function solSelLines() {
   const cu = solProbeAt(p, jd, [0, 0, 0]);          // 把「現在」的內插位置接進兩段,放大時線才會穿過探測器
   if (cu) { const cv = solMap({ x: cu[0], y: cu[1], z: cu[2] }); past.push(cv); fut.unshift(cv.clone()); }
   else if (past.length && fut.length) fut.unshift(past[past.length - 1]);
-  const set = (line, arr) => { line.geometry.setFromPoints(arr); if (line.material.isLineDashedMaterial) line.computeLineDistances(); line.visible = arr.length > 1; };
-  set(SOL.selPast, past); set(SOL.selFuture, fut);
+  SOL.selV = [past, fut]; SOL.selO = null; solSelRebase();
 }
 
 /* ---------- 操作 ---------- */
