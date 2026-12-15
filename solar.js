@@ -620,7 +620,7 @@ function solSelect(s) {
       const d1 = Math.max(goal, solMinDist());
       v0.zGoal = null; v0.zFly = 0; v0.spin = false;
       // 從「已貼近另一個探測器」的視角換到下一個:先拉遠、再平移、再拉近(以前距離不變直接平移,畫面等於以 50 公尺寬的視野高速掃過整個太陽系)
-      const sep = pr ? pr.pos.distanceTo(v0.target) : 0, dm = Math.min(600, Math.max(sep * 2.2, 1e-3));
+      const sep = pr ? pr.pos.distanceTo(v0.target) : 0, dm = Math.min(400, Math.max(sep * 1.15, 1e-3));
       const arch = !!pr && v0.dist < sep * 0.3 && dm > Math.max(v0.dist, d1) * 4;
       v0.fly = { t: 0, d0: v0.dist, d1, goal, T0: v0.target.clone(), from: oldFollow || null, sep, lastD: v0.dist, arch: arch ? Math.log(dm) : 0,
         dur: Math.min(9, 2.2 + 0.32 * Math.log10(Math.max(10, v0.dist / d1)) + (arch ? 0.32 * Math.log10(dm / d1) : 0)) };
