@@ -420,15 +420,14 @@ function solFlyStep(dt, tgt) {
   F.t += dt;
   const s = Math.min(1, F.t / F.dur), ez = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
   const from = F.from ? solPosOf(F.from) : F.T0;   // 起點:原本跟隨的天體「現在」的位置(會動);沒有就用起飛時的鏡頭中心
-  if (F.arch) {   // 拉遠 → 平移 → 拉近
-    // 平移與縮放同時進行,但平移量受「目前視野大小」限制:拉遠前期只能移動視野的一半、拉近後期離目標也只能差視野的一半,
-    // 這樣舊/新探測器在縮放過程中都不會被瞬間甩出畫面
-    let pf = ez((s - 0.05) / 0.9);
-    const cap = 1.0 * v.dist / Math.max(F.sep, 1e-12);   // 視野一個寬度內
-    pf = s < 0.5 ? Math.min(pf, cap * ez(s / 0.3)) :   // 起步用緩入,避免第一幀就跳到上限(舊探測器瞬間被甩開 → 縮小時的頓挫)
-      Math.max(pf, 1 - cap * (1 - ez((s - 0.6) / 0.4)));   // 後段上限逐漸收斂到 0,最後一刻剛好正對新探測器,不會跳一下
-    v.target.copy(from).lerp(tgt, Math.min(1, Math.max(0, pf)));
-    v.dist = Math.exp(Math.log(F.d0) + (F.arch - Math.log(F.d0)) * ez(s / 0.5) + (Math.log(F.d1) - F.arch) * ez((s - 0.5) / 0.5));   // 縮放與平移重疊進行:一邊拉遠一邊移動,一邊移動一邊拉近
+  if (F.arch) {   // 縮小時「轉向」目標:鏡頭先沿視線倒退,同時視線(看的點)從舊探測器滑向新探測器,再從原地筆直推進
+    let e = ez((s - 0.2) / 0.6); const r = s < 0.5 ? Math.exp(Math.log(F.d0) + (F.arch - Math.log(F.d0)) * ez(s / 0.5)) : Math.exp(Math.log(F.r2s) + (Math.log(F.d1) - Math.log(F.r2s)) * ez((s - 0.5) / 0.5));
+    // 轉向需要鏡頭離得夠遠(看的點移動 e×間距,鏡頭至少要有它的兩倍距離),所以 e 受目前鏡頭距離限制:越拉遠才轉得越多
+    const Dm = Math.exp(F.arch); e = s < 0.5 ? Math.min(e, 0.5 * r / Dm * ez((s - 0.08) / 0.42)) : Math.max(e, 1 - 0.5 * r / F.r2s * ez((0.92 - s) / 0.42));   // 乘上緩入/緩出係數:視線方向從 0 開始慢慢偏、最後慢慢收回,不會在某一幀突然轉一個角度
+    const BA = tgt.clone().sub(from);   // 舊→新(只在兩者間距尺度上用,不與 1e-9 的小量直接相減,避免浮點誤差)
+    const off = s < 0.5 ? F.dir0.clone().multiplyScalar(r).addScaledVector(BA, -e) : BA.multiplyScalar(1 - e).addScaledVector(F.u, r);
+    v.target.copy(from).lerp(tgt, e);
+    const L2 = off.length() || 1e-12; v.dist = L2; v.el = Math.asin(Math.max(-1, Math.min(1, off.y / L2))); v.az = Math.atan2(off.z, off.x);
   } else {
     v.target.copy(from).lerp(tgt, ez(s / 0.45));
     v.dist = Math.exp(Math.log(F.d0) * (1 - ez((s - 0.15) / 0.85)) + Math.log(F.d1) * ez((s - 0.15) / 0.85));
@@ -622,7 +621,14 @@ function solSelect(s) {
       // 從「已貼近另一個探測器」的視角換到下一個:先拉遠、再平移、再拉近(以前距離不變直接平移,畫面等於以 50 公尺寬的視野高速掃過整個太陽系)
       const sep = pr ? pr.pos.distanceTo(v0.target) : 0, dm = Math.min(400, Math.max(sep * 1.15, 1e-3));
       const arch = !!pr && v0.dist < sep * 0.3 && dm > Math.max(v0.dist, d1) * 4;
-      v0.fly = { t: 0, d0: v0.dist, d1, goal, T0: v0.target.clone(), from: oldFollow || null, sep, lastD: v0.dist, arch: arch ? Math.log(dm) : 0,
+      // 運鏡幾何:鏡頭沿原本視線「倒退」到 P(距舊探測器 dm),過程中視線轉向新探測器(鏡頭位置不動、只轉動),再從 P 筆直推進到新探測器
+      let dir0 = null, uu = null, r2s = 0;
+      if (arch) {
+        const ce0 = Math.cos(v0.el); dir0 = new THREE.Vector3(ce0 * Math.cos(v0.az), Math.sin(v0.el), ce0 * Math.sin(v0.az));
+        const A0 = oldFollow ? solPosOf(oldFollow) : v0.target.clone();
+        uu = A0.clone().addScaledVector(dir0, dm).sub(pr.pos); r2s = uu.length(); uu.divideScalar(r2s || 1);
+      }
+      v0.fly = { t: 0, d0: v0.dist, d1, goal, T0: v0.target.clone(), from: oldFollow || null, sep, lastD: v0.dist, arch: arch ? Math.log(dm) : 0, dir0, u: uu, r2s,
         dur: Math.min(9, 2.2 + 0.32 * Math.log10(Math.max(10, v0.dist / d1)) + (arch ? 0.32 * Math.log10(dm / d1) : 0)) };
     } else if (cb && SOL.mode === 'real') SOL.view.dist = Math.max(solBodyR(cb.def) * 3.2, pr.orb ? (pr.orb.k.a * (1 + pr.orb.k.e) * SOL_UNIT / AU_KM) * 2.6 : 0);
     else SOL.view.dist = Math.max(SOL.view.dist > 40 ? 0.05 : SOL.view.dist, 0.002);
