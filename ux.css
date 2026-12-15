@@ -136,7 +136,8 @@ body.win-view .ux-fab{display:none!important}
   .sol-top .dnav{width:100%;margin-left:0;overflow-x:auto;flex-wrap:nowrap;gap:2px;justify-content:space-between}
   #solar .dbtn,#bodyView .dbtn{font-size:10px!important;flex-direction:column;gap:2px;height:44px;min-width:44px;padding:3px 5px;margin-left:0;white-space:nowrap;line-height:1.1}
   #solar .dbtn .ic,#bodyView .dbtn .ic{width:17px;height:17px}
-  .sol-info,.sol-tool,.sol-hist{left:8px!important;right:8px!important;top:auto!important;bottom:max(62px,calc(env(safe-area-inset-bottom,0px) + 54px))!important;width:auto!important;max-height:38vh!important;overflow:auto;padding-bottom:18px!important}
+  .sol-info,.sol-tool,.sol-hist{left:8px!important;right:8px!important;top:auto!important;bottom:max(72px,calc(env(safe-area-inset-bottom,0px) + 64px))!important;width:auto!important;max-height:46vh!important;overflow:auto;padding-bottom:32px!important}
+  .sol-info:not(.sol-min) .sol-ih{position:sticky;top:-14px;z-index:2;margin:-14px -16px 6px;padding:10px 16px 6px;background:#0e1320f5;border-bottom:1px solid #ffffff14;border-radius:16px 16px 0 0}
   .sol-hist{max-height:40vh!important}
   .sol-info.sol-min,#bvInfo.sol-min{max-height:52px!important;overflow:hidden;padding-top:8px!important;padding-bottom:8px!important}
   .sol-info.sol-min #solIBody,#bvInfo.sol-min #bvIBody{display:none!important}
@@ -146,7 +147,7 @@ body.win-view .ux-fab{display:none!important}
   #solDate{display:none}
   .sol-credit,.sol-note{display:none}
   .sol-freehint{white-space:normal;top:96px;font-size:11.5px;pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;padding:8px 12px;z-index:9}
-  .sol-list,#bodyView .bv-list{display:none;left:8px!important;right:8px!important;top:auto!important;bottom:max(62px,calc(env(safe-area-inset-bottom,0px) + 54px))!important;width:auto!important;max-height:50vh}
+  .sol-list,#bodyView .bv-list{display:none;left:8px!important;right:8px!important;top:auto!important;bottom:max(72px,calc(env(safe-area-inset-bottom,0px) + 64px))!important;width:auto!important;max-height:50vh}
   .sol-list.open,#bodyView .bv-list.open{display:flex}
   .m-listbtn{left:8px;top:96px;z-index:70;height:38px;padding:0 14px;border-radius:19px;border:1px solid rgba(255,255,255,.18);background:rgba(10,12,17,.88);color:#e9edf5;font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:6px;position:absolute}
 }
@@ -232,7 +233,7 @@ body.look-view .ux-unfollow{display:none!important}
 @keyframes tcbar{from{width:0}to{width:100%}}
 .sol-flt #solS,.sol-flt .sol-livechk{grid-column:1/-1}
 .sol-ibtns{display:inline-flex;align-items:center;gap:8px;flex:none}
-.sol-imin{display:none;background:none;border:0;color:#9aa4b8;cursor:pointer;padding:0;border-radius:8px;align-items:center;justify-content:center}
+.sol-imin{display:none;background:none;border:0;color:#9aa4b8;cursor:pointer;padding:0;border-radius:8px;align-items:center;justify-content:center;touch-action:manipulation}
 .sol-fbtns{display:inline-flex;gap:6px}
 .sol-fbtns button{height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(88,166,255,.45);background:rgba(88,166,255,.18);color:#e9f2ff;font:inherit;font-size:12px;cursor:pointer;touch-action:none}
 .sol-fbtns button:active{background:rgba(88,166,255,.38)}
@@ -250,7 +251,7 @@ body.look-view .ux-unfollow{display:none!important}
   #info .close{right:6px;font-size:22px}
   #info .ux-min{right:56px}
   #info .ux-min .ic{width:18px;height:18px}
-  .sol-ih{min-height:36px;cursor:pointer;margin-bottom:4px}
+  .sol-ih{min-height:36px;cursor:pointer;margin-bottom:4px;touch-action:manipulation}
   .sol-imin{display:inline-flex;width:36px;height:36px}
   .sol-imin .ic{width:18px;height:18px}
   .sol-ih #solX,.sol-ih #bvX{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px}
@@ -278,7 +279,7 @@ body.look-view .ux-unfollow{display:none!important}
 /* 彗星 */
 .sol-it i.d-c{background:#6ef5c8}
 .sol-sub.com-sub{margin:8px 6px 2px}
-#solComet{width:100%}
+#solComet{grid-column:1/-1;width:100%}
 .sol-lab.com-lab{color:#8fe9ff}
 .ic-c{display:inline-block;width:16px;text-align:center;color:#6ef5c8}
 
@@ -316,7 +317,7 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 
 /* 手機:探索史改成底部精簡條(年份 + 數量 + 最近 3 筆),不再擋住大半個畫面 */
 @media (max-width:760px){
-  .sol-hist{max-height:none!important;overflow:hidden!important;padding:8px 12px 8px!important;border-radius:12px!important;left:8px!important;right:8px!important;bottom:max(62px,calc(env(safe-area-inset-bottom,0px) + 54px))!important}
+  .sol-hist{max-height:none!important;overflow:hidden!important;padding:8px 12px 8px!important;border-radius:12px!important;left:8px!important;right:8px!important;bottom:max(72px,calc(env(safe-area-inset-bottom,0px) + 64px))!important}
   .sol-hist .s5-hh{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;padding-bottom:4px;margin-bottom:3px}
   .sol-hist .s5-year{font-size:26px!important;line-height:1.1}
   .sol-hist .s5-cnt{font-size:12.5px;margin:0}
@@ -328,7 +329,8 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 
 .sol-it i.d-a{background:#d9a35b}
 .ast-lab{color:#ffd9a0!important}
-.ast-ap small{opacity:.75}
+.ast-ap{flex-wrap:wrap;row-gap:2px;align-items:baseline}
+.ast-ap small{flex:0 0 100%;padding-left:16px;font-size:11px;white-space:normal;opacity:.75}
 
 /* 任務事件與重播 */
 .ev-list{max-height:200px;overflow:auto;margin:4px 0;font-size:12px}
@@ -347,5 +349,6 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 .ev-prog i{display:block;height:100%;width:0;background:#7fb6ff;border-radius:3px}
 .ev-prog u{position:absolute;top:-4px;width:8px;height:14px;margin-left:-4px;border-radius:3px;background:#ffd27a;cursor:pointer;text-decoration:none}
 .ev-prog u.ev-end{background:#ff8a8a}.ev-prog u.ev-launch{background:#7dffa8}
-@media (max-width:760px){.ev-bar{bottom:78px;font-size:12px}.ev-on #solInfo{display:none}}
+@media (min-width:980px){.ev-bar{width:min(520px,calc(100vw - 600px))}}
+@media (max-width:760px){.ev-bar{bottom:max(72px,calc(env(safe-area-inset-bottom,0px) + 64px));font-size:12px}.ev-ctl button{min-width:40px;height:38px;padding:0 8px;font-size:14px;touch-action:manipulation}.ev-on #solInfo{display:none}}
 .ev-bd{text-decoration:none;font-size:11px;opacity:.85;margin-left:2px}.ev-bd[href]:hover{opacity:1}

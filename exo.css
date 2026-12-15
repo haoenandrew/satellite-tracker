@@ -28,8 +28,8 @@
 .ex-hd{padding:12px 18px 4px}.ex-hd h2{margin:0;font-size:18px}.ex-hd span{color:var(--mute);font-size:12.5px}
 .ex-orbbox{position:relative;flex:none;height:min(44vh,420px);margin:0 10px}.ex-orbbox canvas{display:block}
 .ex-cap{position:absolute;left:8px;bottom:2px;right:8px;font-size:11px;color:var(--mute)}
-.ex-cmpbox{position:relative;flex:none;height:250px;margin:6px 10px 0;border-top:1px solid var(--pline);border-bottom:1px solid var(--pline)}.ex-cmpbox canvas{display:block}
-.ex-cmplab{position:absolute;left:0;right:0;bottom:6px;height:40px;pointer-events:none}
+.ex-cmpbox{position:relative;flex:none;height:270px;margin:6px 10px 0;border-top:1px solid var(--pline);border-bottom:1px solid var(--pline)}.ex-cmpbox canvas{display:block}
+.ex-cmplab{position:absolute;left:0;right:0;bottom:6px;height:56px;pointer-events:none}
 .ex-cmplab span{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap}.ex-cmplab b{display:block;font-size:12px}.ex-cmplab small{font-size:11px;color:var(--mute)}
 .ex-cmplab em{position:absolute;left:0;right:0;top:-150px;text-align:center;color:var(--mute);font-size:12px;font-style:normal}
 .ex-pl{padding:10px 14px 18px}
@@ -41,9 +41,10 @@
 .ex-leg{position:absolute;left:62px;top:8px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--mute);max-width:calc(100% - 200px);pointer-events:none}.ex-leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}.ex-leg .ex-cnt{flex-basis:100%;color:#9fb3d4}
 .ex-foot{padding:6px 18px;font-size:11px;color:var(--mute);border-top:1px solid var(--pline);background:rgba(10,12,17,.9)}
 @media (max-width:760px){
-  .ex-main{flex-direction:column}.ex-side{width:auto;height:34vh;border-right:0;border-bottom:1px solid var(--pline)}
+  .ex-main{flex-direction:column}.ex-side{width:auto;height:auto;max-height:34vh;border-right:0;border-bottom:1px solid var(--pline)}
   .ex-fl{flex-direction:row;flex-wrap:wrap;padding:6px 8px}.ex-fl input{flex:1 1 100%}.ex-fl select{flex:1 1 45%;width:auto}
-  .ex-top{gap:6px 10px;padding:8px 10px}.ex-top h1 small{display:none}.ex-orbbox{height:34vh}.ex-leg{max-width:calc(100% - 80px);left:8px}
+  .ex-top{gap:6px 10px;padding:8px 10px}.ex-top h1 small{display:none}.ex-tab{white-space:nowrap;height:40px;padding:0 10px;font-size:12px}.ex-x{height:40px}.ex-orbbox{height:34vh}
+  .ex-leg{position:static;max-width:none;padding:6px 10px 4px;order:-1;border-bottom:1px solid var(--pline)}
 }
 body.ex-open{overflow:hidden}
 

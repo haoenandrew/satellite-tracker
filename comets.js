@@ -6,7 +6,7 @@
 const COM = { list: [], byId: new Map(), byDes: new Map(), mode: 'active', loading: null, ready: false, root: null, tex: null };
 const COM_K = 0.01720209895, COM_RMAX = 150;
 const COM_COL = { ion: 0x58b8ff, dust: 0xffe6b3, coma: 0x6ef5c8, line: 0x58b8ff };
-const COM_GROUP = { mission: ['探測器造訪的小行星', 'Asteroids visited by probes'], neo: ['近地小行星', 'Near-Earth asteroids'], main: ['主帶大型小行星', 'Large main-belt asteroids'], trojan: ['木星特洛伊', 'Jupiter Trojans'], famous: ['其他著名天體', 'Other famous objects'], great: ['歷史大彗星', 'Great comets'], probe: ['探測器造訪', 'Visited by probes'], shower: ['流星雨母體', 'Meteor-shower parents'], visitor: ['星際訪客', 'Interstellar visitors'], recent: ['近年亮彗星', 'Recent bright comets'] };
+const COM_GROUP = { mission: ['探測器造訪', 'Asteroids visited by probes'], neo: ['近地小行星', 'Near-Earth asteroids'], main: ['主帶大型小行星', 'Large main-belt asteroids'], trojan: ['木星特洛伊', 'Jupiter Trojans'], famous: ['其他著名天體', 'Other famous objects'], great: ['歷史大彗星', 'Great comets'], probe: ['探測器造訪', 'Visited by probes'], shower: ['流星雨母體', 'Meteor-shower parents'], visitor: ['星際訪客', 'Interstellar visitors'], recent: ['近年亮彗星', 'Recent bright comets'] };
 const comN = (c) => L(c.name_zh || c.name, c.name);
 
 Object.assign(I18N.zh, { com_h: '☄ 彗星', ast_h: '🪨 小行星', com_mode_ast: '彗星+小行星:顯示精選小行星', com_mode_active: '彗星:只看靠近太陽的', com_mode_all: '彗星:全部顯示', com_mode_off: '彗星:隱藏' });

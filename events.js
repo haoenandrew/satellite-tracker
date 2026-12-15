@@ -7,7 +7,7 @@
  * 沒有星曆的任務只列事件、可跳到那一天,不做假動畫。 */
 'use strict';
 
-const EV = { data: null, loading: null, rp: null, bar: null };
+const EV = { data: null, dense: null, loading: null, rp: null, bar: null };
 const EV_ICON = { launch: '🚀', flyby: '↷', arrival: '◎', orbit: '◎', landing: '⤓', sample: '✦', impact: '💥', special: '★', end: '■' };
 const EV_NAME = { launch: ['發射', 'Launch'], flyby: ['飛掠', 'Flyby'], arrival: ['抵達', 'Arrival'], orbit: ['進入軌道', 'Orbit'], landing: ['著陸', 'Landing'], sample: ['採樣', 'Sampling'], impact: ['撞擊', 'Impact'], special: ['里程碑', 'Milestone'], end: ['任務結束', 'End of mission'] };
 const evMs = (e) => (e.t.length === 10 ? Date.parse(e.t + 'T12:00:00Z') : Date.parse(e.t.replace('Z', ':00Z')));
@@ -36,11 +36,12 @@ function evBadge(e, m) {
   return { ic: '📖', tip: (e.d ? L('日期精度:只到日(以當天中午代表)', 'Date-level precision (placed at noon)') : L('時刻精度:分鐘', 'Minute precision')) + (e.calc ? L(';距離為 Horizons 計算', '; distance computed from Horizons') : ''), url: e.src || mu || null };
 }
 function evLoad() {
-  return (EV.loading = EV.loading || fetch('data/mission_events.json').then((r) => r.json()).then((j) => { EV.data = j.missions || {}; if (SOL.sel) solInfoRender(); }).catch((e) => console.warn('任務事件載入失敗', e)));
+  return (EV.loading = EV.loading || fetch('data/mission_events.json').then((r) => r.json()).then((j) => { EV.data = j.missions || {}; EV.dense = j.dense ? new Set(j.dense) : null; if (SOL.sel) solInfoRender(); }).catch((e) => console.warn('任務事件載入失敗', e)));
 }
 /* 高密度星曆片段:選到有星曆的任務時才載入(data/event_ephem/<tag>.json),載入後重畫軌道 */
 function evDense(ent) {
   const p = ent && ent.p; if (!p || p.denseTried) return; p.denseTried = true;
+  if (EV.dense && !EV.dense.has(ent.m.launch_tag)) return;
   fetch(`data/event_ephem/${encodeURIComponent(ent.m.launch_tag)}.json`).then((r) => (r.ok ? r.json() : null)).then((j) => {
     if (!j || !j.segs) return; p.denseDt = j.dt;
     p.dense = j.segs.map((sg) => { const n = sg.P.length / 3, P = new Float64Array(n * 3); for (let i = 0; i < n; i++) { P[i * 3] = sg.P[i * 3]; P[i * 3 + 1] = sg.P[i * 3 + 2]; P[i * 3 + 2] = -sg.P[i * 3 + 1]; } return { j0: sg.j0, n, P }; });
@@ -51,6 +52,7 @@ function evDense(ent) {
       sg.c0 = [0, 1, 2].map((k) => (t0[k] === 0 && sg.P[k] === 0 ? 0 : sg.P[k] - t0[k])); sg.c1 = [0, 1, 2].map((k) => sg.P[(n - 1) * 3 + k] - t1[k]);
     }
     p.dense = keep;
+    if (EV.rp && EV.rp.tag === ent.m.launch_tag) { EV.rp.prev = null; EV.rp.v = null; }
     if (typeof solRebuildOrbits === 'function') solRebuildOrbits(); solSync(true);
   }).catch(() => {});
 }
@@ -66,7 +68,7 @@ function evInfoHtml(m, p) {
   const rows = evs.map((e, i) => { const bd = evBadge(e, m), fut = evMs(e) > Date.now(); return `<div class="ev-row${fut ? ' fut' : ''}" data-i="${i}" title="${esc(L('跳到這一刻', 'Jump to this moment'))}"><i class="ev-${e.type}">${EV_ICON[e.type]}</i><b>${esc(evDate(e))}${fut ? ' ' + esc(L('(預定)', '(planned)')) : ''}</b><span>${esc(evText(e))} <a class="ev-bd" title="${esc(bd.tip)}" ${bd.url ? `href="${esc(bd.url)}" target="_blank" rel="noopener"` : ''}>${bd.ic}${bd.url ? '↗' : ''}</a></span></div>`; }).join('');
   const canPlay = p && evs.filter((e) => evCover(p, e)).length >= 2;
   return `<div class="sol-sub">${L('任務事件', 'Mission events')} (${evs.length})</div><div class="ev-list">${rows}</div>`
-    + (canPlay ? `<button class="sol-cta" id="evPlay">${ic('play')}${L('任務重播:跟著探測器飛', 'Mission replay — fly along')}</button>` : `<div class="sol-src">${L('這個任務沒有即時星曆,只能列出事件、跳到那一天,不提供重播。', 'No live ephemeris for this mission — events are listed but there is no replay.')}</div>`)
+    + (canPlay ? `<button class="sol-cta" id="evPlay">${ic('play')}${L('任務重播:跟著探測器飛', 'Mission replay — fly along')}</button>` : `<div class="sol-src">${p ? L('此任務星曆涵蓋的事件不足 2 個,可點事件跳到該日,不提供連續重播。', 'Ephemeris covers fewer than 2 events — click any event to jump there; replay is unavailable.') : L('這個任務沒有即時星曆,只能列出事件、跳到那一天,不提供重播。', 'No live ephemeris for this mission — events are listed but there is no replay.')}</div>`)
     + `<div class="sol-src">${L('標籤:🗂 任務資料庫 · 🧮 JPL Horizons 計算的最近點(距離為離天體中心,括號為離表面)· 📖 人工整理自公開資料,點 ↗ 看來源(任務官方頁或該事件的 NASA 頁)。只有日期的事件以當天中午(UTC)代表;被標「預定」的是尚未發生的預測。', 'Badges: 🗂 mission database · 🧮 closest approach computed from JPL Horizons (distance to body center; surface altitude in brackets) · 📖 compiled from public sources — click ↗ for the source. Date-only events are placed at noon UTC; "planned" marks future predictions.')}</div>`;
 }
 function evBind(ex, s) {
@@ -120,6 +122,7 @@ function evStart(tag) {
   evDense(ent);
   const bar = evBarEl(); bar.classList.remove('hidden'); SOL.el.classList.add('ev-on');
   bar.querySelector('#evTitle').textContent = L(ent.m.name_zh || ent.m.name, ent.m.name);
+  bar.querySelector('#evNow').innerHTML = ''; bar.querySelector('#evHud').textContent = ''; bar.querySelector('#evFill').style.width = '0%';
   bar.querySelector('#evPause').textContent = '⏸';
   bar.querySelector('#evProg').querySelectorAll('u').forEach((u) => u.remove());
   const a = evs[0].ms, b = evs[evs.length - 1].ms;
@@ -133,7 +136,7 @@ function evSkip(dir, abs) {
   const r = EV.rp; if (!r) return;
   let i = abs !== undefined ? abs : dir > 0 ? r.i : Math.max(0, r.i - 2);
   if (i >= r.evs.length) return;
-  r.i = i; r.hold = 0; const x = r.evs[i]; SOL.t = x.ms - 2 * 3600e3; r.paused = false; EV.bar.querySelector('#evPause').textContent = '⏸'; SOL.view.snap = true;
+  r.i = i; r.hold = 0; r.prev = null; r.v = null; const x = r.evs[i]; SOL.t = x.ms - 2 * 3600e3; r.paused = false; EV.bar.querySelector('#evPause').textContent = '⏸'; SOL.view.snap = true;
 }
 function evStop(keep) {
   if (!EV.rp) return;
@@ -153,7 +156,7 @@ function evHud(r, next, pr) {
   const now = performance.now(), tg = evBodyPos(next.e.body);
   if (tg && pr.on && SOL.mode === 'real') {
     const rel = pr.pos.clone().sub(tg);
-    if (r.prev && SOL.t !== r.prev.t && Math.abs(SOL.t - r.prev.t) < 6 * 3600e3) { const inst = rel.distanceTo(r.prev.rel) * AU_KM / SOL_UNIT / (Math.abs(SOL.t - r.prev.t) / 1000); r.v = r.v == null ? inst : r.v * 0.8 + inst * 0.2; }
+    if (r.prev && SOL.t !== r.prev.t && Math.abs(SOL.t - r.prev.t) < 6 * 3600e3) { const inst = rel.distanceTo(r.prev.rel) * AU_KM / SOL_UNIT / (Math.abs(SOL.t - r.prev.t) / 1000); if (inst < 250) r.v = r.v == null ? inst : r.v * 0.8 + inst * 0.2; }
     r.prev = { t: SOL.t, rel };
   } else { r.prev = null; r.v = null; }
   if (now - r.hudAt < 300) return;
@@ -186,7 +189,7 @@ function evPlume(r, on) {
   const v = _evB.clone().sub(_evA).normalize(), R = inst.userData.radius || 1e-9, k = Math.min(1, (r.hold > 4 ? (5 - r.hold) : r.hold) * 1.5), flick = 0.9 + 0.1 * Math.sin(performance.now() * 0.05);
   EV.plume.visible = true; EV.plume.position.copy(r.p.pos).addScaledVector(v, R * 0.6);
   EV.plume.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), v);   // −Y 對齊前進方向
-  EV.plume.scale.set(R * 1.4 * flick, R * 3.2 * k * flick, R * 1.4 * flick);
+  EV.plume.scale.set(R * 1.6 * flick, R * 4.5 * k * flick, R * 1.6 * flick);
 }
 /* 三段式鏡頭:遠景(緩慢環繞)→ 接近(追擊視角:目標在探測器前方)→ 近距離(側面看探測器掠過目標)。
    使用者自己拖曳視角後 6 秒內不介入。 */
@@ -194,6 +197,7 @@ const _evUp = { x: 0, y: 1, z: 0 };
 function evDirector(r, dt, pp, tp, delta) {
   const v = SOL.view, now = performance.now();
   if (r.lastAz != null && (Math.abs(v.az - r.lastAz) > 1e-3 || Math.abs(v.el - r.lastEl) > 1e-3)) r.userUntil = now + 6000;
+  if (r.lastDist != null && Math.abs(v.dist - r.lastDist) / Math.max(r.lastDist, 1e-12) > 0.015) r.userUntil = now + 6000;
   let want = null, rate = 1.6;
   const rx = pp.x - tp.x, ry = pp.y - tp.y, rz = pp.z - tp.z, rl = Math.hypot(rx, ry, rz) || 1;
   if (!(r.userUntil > now)) {
@@ -215,15 +219,19 @@ function evFrame(dt) {
   const r = EV.rp; if (!r) return;
   if (!SOL.sel || SOL.sel.k !== r.tag) { evStop(true); return; }
   const next = r.evs[Math.min(r.i, r.evs.length - 1)];
-  // 鏡頭:依「探測器到目標天體」的距離自動拉近 / 拉遠
-  const target = evBodyPos(next.e.body), pr = r.p;
+  // 鏡頭:依「探測器到目標天體」的距離自動拉近 / 拉遠(使用者拖曳或滾輪後 6 秒內不介入)
+  const target = evBodyPos(next.e.body), pr = r.p, shown = r.evs[r.i - 1], plumeOn = !!(shown && shown.e.type === 'orbit' && r.hold > 0 && SOL.mode === 'real');
   if (target && pr.on) {
-    const d = pr.pos.distanceTo(target), def = solDef(next.e.body), rb = def ? solBodyR(def) : 2e-5;
-    const want = Math.min(3, Math.max(d * 3, rb * 3.5, 2e-6));
-    SOL.view.dist = Math.exp(Math.log(SOL.view.dist) + (Math.log(want) - Math.log(SOL.view.dist)) * Math.min(1, dt * 2.2));
     evDirector(r, dt, pr.pos, target, (next.ms - SOL.t) / 1000);
+    if (!(r.userUntil > performance.now())) {
+      const d = pr.pos.distanceTo(target), def = solDef(next.e.body), rb = def ? solBodyR(def) : 2e-5;
+      const inst = typeof SOLM !== 'undefined' && SOLM.inst ? SOLM.inst[r.tag] : null;
+      const want = plumeOn && inst ? Math.max(inst.userData.radius * 14, solMinDist()) : Math.min(3, Math.max(d * 3, rb * 3.5, 2e-6));
+      SOL.view.dist = Math.exp(Math.log(SOL.view.dist) + (Math.log(want) - Math.log(SOL.view.dist)) * Math.min(1, dt * 2.2));
+    }
+    r.lastDist = SOL.view.dist;
   }
-  { const shown = r.evs[r.i - 1]; evPlume(r, !!(shown && shown.e.type === 'orbit' && r.hold > 0 && SOL.mode === 'real')); }
+  evPlume(r, plumeOn);
   if (r.paused) { SOL.speed = 0; return; }
   if (r.hold > 0) { r.hold -= dt; SOL.speed = 1; if (r.hold <= 0 && r.i >= r.evs.length) { evShow(r.evs[r.evs.length - 1], true); r.paused = true; SOL.speed = 0; EV.bar.querySelector('#evPause').textContent = '▶'; } return; }
   if (r.i >= r.evs.length) return;

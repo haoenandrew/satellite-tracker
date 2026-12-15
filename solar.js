@@ -452,7 +452,12 @@ function solControls(cv) {
     down = null; if (!pts.size) multi = false;
   };
   let wt = 0, boost = 1;
-  cv.onwheel = (e) => { e.preventDefault(); const n = performance.now(); boost = n - wt < 180 ? Math.min(5, boost * 1.25) : 1; wt = n; if (FREE.on) solFreeWheel(e.deltaY, boost); else zoom(Math.exp(e.deltaY * 0.0012 * boost)); };   // 連續滾動會加速
+  const onWheel = (e) => {
+    if (e.target !== cv && e.target.closest && e.target.closest('.sol-list,.sol-info,.sol-tool,.sol-hist,.ev-bar,.sol-top,.sol-bar')) return;
+    e.preventDefault(); const n = performance.now(); boost = n - wt < 180 ? Math.min(5, boost * 1.25) : 1; wt = n;
+    if (FREE.on) solFreeWheel(e.deltaY, boost); else zoom(Math.exp(e.deltaY * 0.0012 * boost));
+  };
+  SOL.el.addEventListener('wheel', onWheel, { passive: false });   // 連續滾動會加速;滑鼠停在標籤上時一樣可縮放
 }
 function solSelRadius() {
   const s = SOL.sel; if (!s || s.t !== 'b') return 0;
@@ -903,6 +908,7 @@ function solClose() {
   if (!SOL.open) return;
   modeFade();
   if (typeof BV !== 'undefined' && BV.open) bodyClose(true);
+  if (typeof evStop === 'function') evStop(false);
   FREE.on = false; FREE.keys.clear();
   SOL.open = false; cancelAnimationFrame(SOL.raf);
   SOL.el.classList.add('hidden');

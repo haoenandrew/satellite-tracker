@@ -59,7 +59,8 @@ def main():
         # 發射日不是日期格式(例如只有年月)時略過
         ev = [x for x in ev if len(x['t']) >= 10]
         out[tag] = ev
-    json.dump({'version': 1, 'generated': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'missions': out}, open(D('data', 'mission_events.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    dense = sorted(f[:-5] for f in os.listdir(D('data', 'event_ephem')) if f.endswith('.json')) if os.path.isdir(D('data', 'event_ephem')) else []
+    json.dump({'version': 1, 'generated': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'dense': dense, 'missions': out}, open(D('data', 'mission_events.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('寫入 data/mission_events.json', sum(len(v) for v in out.values()), '個事件')
     print('手動 vs 自動最近點的日期差(天):')
     for r in report:

@@ -212,7 +212,7 @@ function exOrbit(cv, box, h) {
   if (cv.width !== w * dpr || cv.height !== hh * dpr) { cv.width = w * dpr; cv.height = hh * dpr; cv.style.width = w + 'px'; cv.style.height = hh + 'px'; }
   const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, hh);
   const pls = h.pl.filter((p) => p.a != null || (p.per != null && h.smass)), A = (p) => p.a != null ? p.a : Math.cbrt((h.smass || 1) * (p.per / 365.25) ** 2);
-  const amax = Math.max(0.01, ...pls.map((p) => A(p) * (1 + (p.e || 0)))), sc = Math.min(w, hh * 1.7) / 2 * 0.86 / (amax * 1.1), cx = w / 2, cy = hh / 2;
+  const amax = Math.max(0.01, ...pls.map((p) => A(p) * (1 + (p.e || 0)))), sc = Math.min(w, hh) / 2 * 0.80 / (amax * 1.1), cx = w / 2, cy = hh / 2;
   if (h.hz && h.hz[0] * sc < Math.max(w, hh)) { x.beginPath(); x.arc(cx, cy, h.hz[1] * sc, 0, 7); x.moveTo(cx + h.hz[0] * sc, cy); x.arc(cx, cy, h.hz[0] * sc, 0, 7, true); x.fillStyle = 'rgba(63,185,80,.16)'; x.fill('evenodd'); }
   x.setLineDash([3, 4]); x.strokeStyle = 'rgba(160,175,200,.28)'; x.fillStyle = 'rgba(160,175,200,.55)'; x.font = '10.5px system-ui'; x.lineWidth = 1;
   for (const [n, a] of EX_REF) if (a * sc > 8 && a <= amax * 1.15) { x.beginPath(); x.arc(cx, cy, a * sc, 0, 7); x.stroke(); x.fillText(EXL({ Mercury: '水星軌道', Venus: '金星軌道', Earth: '地球軌道', Mars: '火星軌道', Jupiter: '木星軌道', Saturn: '土星軌道' }[n], n), cx + a * sc * 0.72 + 3, cy - a * sc * 0.7); }
@@ -278,12 +278,12 @@ function exCmpBuild(h) {
   T.cmp = { scene, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, -100, 100), mats, items, w: T.cmp ? T.cmp.w : 600, h: T.cmp ? T.cmp.h : 200 }; exCmpLayout();
 }
 function exCmpLayout() {
-  const C = EX.three && EX.three.cmp; if (!C) return; const gap = 28, tot = C.items.reduce((s, i) => s + i.r * 2, 0), pad = 24, labH = 44, availW = Math.max(100, C.w - pad * 2 - gap * (C.items.length - 1)), availH = Math.max(40, C.h - labH - 12);
+  const C = EX.three && EX.three.cmp; if (!C) return; const gap = 28, tot = C.items.reduce((s, i) => s + i.r * 2, 0), pad = 24, labH = 58, availW = Math.max(100, C.w - pad * 2 - gap * (C.items.length - 1)), availH = Math.max(40, C.h - labH - 12);
   const k = Math.min(availW / tot, availH / (Math.max(...C.items.map((i) => i.r)) * 2));   // 同一比例尺
   C.cam.left = 0; C.cam.right = C.w; C.cam.top = C.h; C.cam.bottom = 0; C.cam.updateProjectionMatrix();
   const used = tot * k + gap * (C.items.length - 1); let x = (C.w - used) / 2; const base = labH + (C.h - labH) / 2;
   const lab = EX.root && EX.root.querySelector('#exCmpLab'); let html = '';
-  let li = 0, lastX = -999; for (const it of C.items) { const rr = it.r * k; it.mesh.scale.setScalar(Math.max(rr, 0.6)); it.mesh.position.set(x + rr, base, 0); const cxm = x + rr; li = cxm - lastX < 110 ? li + 1 : 0; lastX = cxm; html += `<span style="left:${cxm}px;bottom:${(li % 2) * 30 - 6}px"><b>${exEsc(it.name)}</b><small>${exEsc(it.sub)}</small></span>`; x += rr * 2 + gap; }
+  let li = 0, lastX = -999; for (const it of C.items) { const rr = it.r * k; it.mesh.scale.setScalar(Math.max(rr, 0.6)); it.mesh.position.set(x + rr, base, 0); const cxm = x + rr; li = cxm - lastX < 110 ? li + 1 : 0; lastX = cxm; html += `<span style="left:${cxm}px;bottom:${(li % 2) * 26 + 4}px"><b>${exEsc(it.name)}</b><small>${exEsc(it.sub)}</small></span>`; x += rr * 2 + gap; }
   if (lab) lab.innerHTML = html;
   const missing = EX.pl && EX.pl.r == null; if (lab && missing) lab.innerHTML += `<em>${exEsc(EXL('這顆行星沒有半徑資料,不繪製外觀(不亂猜)', 'No radius data for this planet — not drawn (no guessing)'))}</em>`;
 }
@@ -305,13 +305,13 @@ function exTimeline(st) {
     cur = []; for (const p of pts) { if (p.yr > EX.year) continue; const px = X(p.per, w), py = Y(p.r, hh); if (px < 50 || px > w - 10 || py < 6 || py > hh - 40) continue; p.px = px; p.py = py; cur.push(p); x.beginPath(); x.arc(px, py, p.yr === EX.year ? 4.2 : 2.5, 0, 7); x.fillStyle = exMeth(p.m)[2]; x.globalAlpha = p.yr === EX.year ? 1 : 0.62; x.fill(); }
     x.globalAlpha = 1;
     for (const [n, per, r] of [[EXL('地球', 'Earth'), 365.25, 1], [EXL('木星', 'Jupiter'), 4333, 11.2], [EXL('海王星', 'Neptune'), 60190, 3.88], [EXL('水星', 'Mercury'), 88, 0.383]]) { const px = X(per, w), py = Y(r, hh); x.beginPath(); x.arc(px, py, 7, 0, 7); x.strokeStyle = '#fff'; x.lineWidth = 1.2; x.stroke(); x.fillStyle = '#fff'; x.fillText(n, px + 10, py + 4); }
-    x.fillStyle = 'rgba(255,255,255,.08)'; x.font = '700 64px system-ui'; x.fillText(EX.year, w - 150, 70);
+    const fsz = w < 480 ? 36 : 64; x.fillStyle = 'rgba(255,255,255,.08)'; x.font = `700 ${fsz}px system-ui`; x.textAlign = 'right'; x.fillText(EX.year, w - 12, fsz + 6); x.textAlign = 'left';
     if (hover) { x.font = '12px system-ui'; const t = `${hover.n} · ${hover.yr} · ${exMeth(hover.m)[EXL(0, 1)]}`, tw = x.measureText(t).width; x.fillStyle = 'rgba(10,12,18,.92)'; x.fillRect(Math.min(hover.px + 10, w - tw - 20), hover.py - 28, tw + 12, 22); x.fillStyle = '#fff'; x.fillText(t, Math.min(hover.px + 16, w - tw - 14), hover.py - 12); }
     st.querySelector('#exLeg').innerHTML = Object.keys(EX_METHOD).map((k) => `<span><i style="background:${EX_METHOD[k][2]}"></i>${exEsc(EXL(EX_METHOD[k][0], EX_METHOD[k][1]))}</span>`).join('') + `<span class="ex-cnt">${exEsc(EXL('到 ' + EX.year + ' 年已發現', 'Found by ' + EX.year + ': '))} ${EX.data.rows.filter((r) => r[2] && r[2] <= EX.year).length.toLocaleString()}${exEsc(EXL(' 顆(圖中只畫有半徑與週期的)', ' (only those with radius and period plotted)'))}</span>`;
   };
   yr.oninput = () => { EX.year = +yr.value; EX.play = false; pb.textContent = EXL('播放', 'Play'); st.querySelector('#exYrT').textContent = EX.year; };
   pb.onclick = () => { EX.play = !EX.play; pb.textContent = EX.play ? EXL('暫停', 'Pause') : EXL('播放', 'Play'); if (EX.play && EX.year >= EX.maxYear) EX.year = 1992; };
-  const pick = (e) => { const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let b = null, bd = (innerWidth <= 760 ? 14 : 8) ** 2; for (const p of cur) { const d = (p.px - mx) ** 2 + (p.py - my) ** 2; if (d < bd) { bd = d; b = p; } } return b; };
+  const pick = (e) => { const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let b = null, bd = (innerWidth <= 760 ? 18 : 14) ** 2; for (const p of cur) { const d = (p.px - mx) ** 2 + (p.py - my) ** 2; if (d < bd) { bd = d; b = p; } } return b; };
   cv.onpointermove = (e) => { hover = pick(e); cv.style.cursor = hover ? 'pointer' : 'default'; };
   cv.onclick = (e) => { const p = pick(e); if (p && EX.byHost.has(p.h)) { const h = EX.byHost.get(p.h); exSelect(p.h, h.pl.find((x) => x.pl === p.n)); } };
   let last = 0; exLoop((t) => { if (EX.play && t - last > 0.45) { last = t; if (EX.year < EX.maxYear) EX.year++; else EX.play = false; yr.value = EX.year; st.querySelector('#exYrT').textContent = EX.year; if (!EX.play) pb.textContent = EXL('播放', 'Play'); } draw(); });
@@ -325,7 +325,7 @@ function exMissionBtn(m) {   // 供 solar.js 的任務資訊卡呼叫
 }
 document.addEventListener('click', async (e) => {
   const b = e.target.closest && e.target.closest('[data-exofac]');
-  if (b) { e.preventDefault(); EX.fac = b.dataset.exofac; EX.lim = 150; EX.tab = 'sky'; EX.sel = null; if (EX.open) { exRender(); } else await exoOpen(); if (EX.open && EX.root) { exList(); exStar(); } return; }
+  if (b) { e.preventDefault(); EX.fac = b.dataset.exofac; EX.q = ''; EX.flt = 'all'; EX.lim = 150; EX.tab = 'sky'; EX.sel = null; if (EX.open) { exRender(); } else await exoOpen(); if (EX.open && EX.root) { const qEl = EX.root.querySelector('#exQ'); if (qEl) qEl.value = ''; const fEl = EX.root.querySelector('#exF'); if (fEl) fEl.value = 'all'; exList(); exStar(); } return; }
   const l = e.target.closest && e.target.closest('[data-mis]');
   if (l) { e.preventDefault(); e.stopPropagation(); const t = l.dataset.mis; exoClose(); if (typeof solOpenMission === 'function') solOpenMission(t); }
 }, true);
