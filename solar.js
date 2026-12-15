@@ -559,7 +559,7 @@ function solSelRadius() {
   const b = solDef(s.k);
   return b ? solBodyR(b) : 0;
 }
-const solMinDist = () => { const s = SOL.sel, mr = s && s.t === 'p' ? solModelRadius(s.k) : 0, ar = s && s.t === 'c' && typeof astShapeR === 'function' ? astShapeR(s.k) : 0; if (ar) return ar * 1.4; return mr ? mr * 1.3 : Math.max(2e-6, solSelRadius() * 1.15); };   // 選到有模型的探測器:可以拉近到模型旁邊
+const solMinDist = () => { const s = SOL.sel, mr = s && s.t === 'p' ? solModelRadius(s.k) : 0, ar = s && s.t === 'c' && typeof astShapeR === 'function' ? astShapeR(s.k) : 0; if (ar) return ar * 1.4; return mr ? mr * 1.3 : (s && s.t === 'p' && SOL.mode === 'real') ? 1e-10 : Math.max(2e-6, solSelRadius() * 1.15); };   // 探測器:模型還沒載入時也允許拉到 ~7 公尺(以前卡在 2e-6 = 150 公里,模型載入後才又開始動 → 滑行到一半停住再起步)   // 選到有模型的探測器:可以拉近到模型旁邊
 function solPick(x, y) {
   const r = SOL.el.querySelector('#solCv').getBoundingClientRect();
   const coarse = innerWidth <= 760 || (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
