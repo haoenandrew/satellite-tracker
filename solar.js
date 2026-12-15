@@ -424,8 +424,9 @@ function solFlyStep(dt, tgt) {
     // 平移與縮放同時進行,但平移量受「目前視野大小」限制:拉遠前期只能移動視野的一半、拉近後期離目標也只能差視野的一半,
     // 這樣舊/新探測器在縮放過程中都不會被瞬間甩出畫面
     let pf = ez((s - 0.05) / 0.9);
-    const cap = 0.5 * v.dist / Math.max(F.sep, 1e-12);
-    pf = s < 0.5 ? Math.min(pf, cap) : Math.max(pf, 1 - cap * (1 - ez((s - 0.6) / 0.4)));   // 後段上限逐漸收斂到 0,最後一刻剛好正對新探測器,不會跳一下
+    const cap = 1.0 * v.dist / Math.max(F.sep, 1e-12);   // 視野一個寬度內
+    pf = s < 0.5 ? Math.min(pf, cap * ez(s / 0.3)) :   // 起步用緩入,避免第一幀就跳到上限(舊探測器瞬間被甩開 → 縮小時的頓挫)
+      Math.max(pf, 1 - cap * (1 - ez((s - 0.6) / 0.4)));   // 後段上限逐漸收斂到 0,最後一刻剛好正對新探測器,不會跳一下
     v.target.copy(from).lerp(tgt, Math.min(1, Math.max(0, pf)));
     v.dist = Math.exp(Math.log(F.d0) + (F.arch - Math.log(F.d0)) * ez(s / 0.5) + (Math.log(F.d1) - F.arch) * ez((s - 0.5) / 0.5));   // 縮放與平移重疊進行:一邊拉遠一邊移動,一邊移動一邊拉近
   } else {
