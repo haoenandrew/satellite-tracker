@@ -1109,15 +1109,34 @@ function solModelsFrame() {
   }
 }
 /* 通用示意探測器:方形本體 + 兩片太陽能板 + 天線盤(約 100 個三角面)。沒有該任務的真實外形資料,尺寸與外形都不是實際值,畫面與卡片都會標示。 */
-function solGenericModel(tag) {
+function solGenericModel(tag) {   // 通用示意探測器:匯流排 + 拋物面天線(朝 +Y)+ 兩片帶支臂的太陽能板。形狀是示意,不是任何一艘真實探測器。
   if (SOLM.inst[tag]) return;
-  const root = new THREE.Group(), body = new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.6, roughness: 0.45 }), pan = new THREE.MeshStandardMaterial({ color: 0x1d3a6b, metalness: 0.3, roughness: 0.5 }), dish = new THREE.MeshStandardMaterial({ color: 0xe8e8e8, metalness: 0.2, roughness: 0.6, side: THREE.DoubleSide });
-  const inner = new THREE.Group();
-  inner.add(new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2.4), body));
-  for (const sx of [-1, 1]) { const m = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.06, 1.8), pan); m.position.set(sx * 3.2, 0, 0); inner.add(m); }
-  const d = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.7, 14, 1, true), dish); d.position.set(0, 1.35, 0); inner.add(d);   // 天線盤朝 +Y
-  root.add(inner); root.scale.setScalar(1 / M_PER_UNIT);
-  root.userData = { radius: 4.6 / M_PER_UNIT, axis: new THREE.Vector3(0, 1, 0), pose: { target: 'earth', axis: [0, 1, 0], scale: 1 }, generic: true };
+  const DS = THREE.DoubleSide, mat = (o) => new THREE.MeshStandardMaterial(Object.assign({ metalness: 0.5, roughness: 0.5, side: DS }, o));
+  const gold = mat({ color: 0xc9a227, metalness: 0.7, roughness: 0.4 }), grey = mat({ color: 0x9aa0a8, metalness: 0.6, roughness: 0.4 }), white = mat({ color: 0xe8eaee, metalness: 0.3, roughness: 0.55 }), dark = mat({ color: 0x2a2d33 });
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const cx = cv.getContext('2d');
+  cx.fillStyle = '#16346a'; cx.fillRect(0, 0, 256, 128); cx.strokeStyle = '#5b86c9'; cx.lineWidth = 2;
+  for (let i = 0; i <= 8; i++) { cx.beginPath(); cx.moveTo(i * 32, 0); cx.lineTo(i * 32, 128); cx.stroke(); }
+  for (let i = 0; i <= 4; i++) { cx.beginPath(); cx.moveTo(0, i * 32); cx.lineTo(256, i * 32); cx.stroke(); }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const cell = mat({ color: 0xffffff, map: tex, metalness: 0.2, roughness: 0.35 });
+  const inner = new THREE.Group(), add = (g, m, x, y, z, rx, ry, rz) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); if (rx) o.rotation.x = rx; if (ry) o.rotation.y = ry; if (rz) o.rotation.z = rz; inner.add(o); return o; };
+  add(new THREE.BoxGeometry(2, 2.2, 2), gold, 0, 0, 0);                         // 匯流排
+  add(new THREE.BoxGeometry(2.06, 0.5, 2.06), grey, 0, -0.85, 0);               // 底部設備艙
+  add(new THREE.BoxGeometry(0.7, 0.7, 0.5), dark, 0, -0.2, 1.2);                // 儀器
+  // 拋物面天線(朝 +Y):Lathe 旋轉剖面 y = r²/(4f)
+  const prof = []; for (let i = 0; i <= 14; i++) { const r = (i / 14) * 1.6; prof.push(new THREE.Vector2(r, r * r / 4.2)); }
+  add(new THREE.LatheGeometry(prof, 40), white, 0, 1.35, 0);
+  add(new THREE.CylinderGeometry(0.12, 0.2, 0.5, 12), grey, 0, 1.2, 0);          // 天線座
+  for (let k = 0; k < 3; k++) { const an = k * Math.PI * 2 / 3 + 0.5, o = add(new THREE.CylinderGeometry(0.035, 0.035, 1.9, 6), grey, Math.cos(an) * 0.45, 2.5, Math.sin(an) * 0.45); o.rotation.set(Math.sin(an) * 0.22, 0, -Math.cos(an) * 0.22); }
+  add(new THREE.CylinderGeometry(0.1, 0.18, 0.28, 12), dark, 0, 3.35, 0);        // 饋源喇叭
+  // 太陽能板:支臂 + 帶格線的板面(板面朝向 ±Y 的垂直面,雙面可見)
+  for (const sx of [-1, 1]) {
+    add(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 8), grey, sx * 1.8, 0, 0, 0, 0, Math.PI / 2);
+    add(new THREE.BoxGeometry(4.4, 0.08, 2.3), cell, sx * 4.3, 0, 0);
+    add(new THREE.BoxGeometry(4.5, 0.06, 0.1), grey, sx * 4.3, 0, 1.2); add(new THREE.BoxGeometry(4.5, 0.06, 0.1), grey, sx * 4.3, 0, -1.2);
+  }
+  const root = new THREE.Group(); root.add(inner); root.scale.setScalar(1 / M_PER_UNIT);
+  root.userData = { radius: 6.8 / M_PER_UNIT, axis: new THREE.Vector3(0, 1, 0), pose: { target: 'earth', axis: [0, 1, 0], scale: 1 }, generic: true };
   root.visible = false; SOL.scene.add(root); SOLM.inst[tag] = root;
 }
 const solModelRadius = (tag) => { const r = SOLM.inst[tag]; return r ? r.userData.radius : 0; };
