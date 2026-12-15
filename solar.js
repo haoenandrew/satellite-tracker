@@ -1112,13 +1112,13 @@ function solModelsFrame() {
 function solGenericModel(tag) {   // 通用示意探測器:匯流排 + 拋物面天線(朝 +Y)+ 兩片帶支臂的太陽能板。形狀是示意,不是任何一艘真實探測器。
   if (SOLM.inst[tag]) return;
   const DS = THREE.DoubleSide, mat = (o) => new THREE.MeshStandardMaterial(Object.assign({ metalness: 0.5, roughness: 0.5, side: DS }, o));
-  const gold = mat({ color: 0xc9a227, metalness: 0.7, roughness: 0.4 }), grey = mat({ color: 0x9aa0a8, metalness: 0.6, roughness: 0.4 }), white = mat({ color: 0xe8eaee, metalness: 0.3, roughness: 0.55 }), dark = mat({ color: 0x2a2d33 });
+  const gold = mat({ color: 0xd2a82a, emissive: 0x3a2c06, metalness: 0.1, roughness: 0.7 }), grey = mat({ color: 0xaab0b8, emissive: 0x20242a, metalness: 0.1, roughness: 0.65 }), white = mat({ color: 0xe8eaee, emissive: 0x24262a, metalness: 0.05, roughness: 0.6 }), dark = mat({ color: 0x5a606a, emissive: 0x16181c, metalness: 0.1, roughness: 0.7 });
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const cx = cv.getContext('2d');
   cx.fillStyle = '#16346a'; cx.fillRect(0, 0, 256, 128); cx.strokeStyle = '#5b86c9'; cx.lineWidth = 2;
   for (let i = 0; i <= 8; i++) { cx.beginPath(); cx.moveTo(i * 32, 0); cx.lineTo(i * 32, 128); cx.stroke(); }
   for (let i = 0; i <= 4; i++) { cx.beginPath(); cx.moveTo(0, i * 32); cx.lineTo(256, i * 32); cx.stroke(); }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-  const cell = mat({ color: 0xffffff, map: tex, metalness: 0.2, roughness: 0.35 });
+  const cell = mat({ color: 0xffffff, map: tex, emissive: 0x0a1630, metalness: 0.1, roughness: 0.55 });
   const inner = new THREE.Group(), add = (g, m, x, y, z, rx, ry, rz) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); if (rx) o.rotation.x = rx; if (ry) o.rotation.y = ry; if (rz) o.rotation.z = rz; inner.add(o); return o; };
   add(new THREE.BoxGeometry(2, 2.2, 2), gold, 0, 0, 0);                         // 匯流排
   add(new THREE.BoxGeometry(2.06, 0.5, 2.06), grey, 0, -0.85, 0);               // 底部設備艙
