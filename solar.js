@@ -341,6 +341,11 @@ function solBuildProbes(missions, eph, orbits) {
   SOL.selPast = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffd36a }));
   SOL.selFuture = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0x7fb6ff, dashSize: 0.4, gapSize: 0.3, transparent: true, opacity: 0.8 }));
   SOL.scene.add(SOL.selPast, SOL.selFuture);
+  // 近距離軌跡:放大到探測器附近時改用「以探測器為原點」的相對座標重畫(float32 的絕對座標在 45 AU 處有數百公里誤差,放大後線會抖、小點會偏離模型)
+  for (const [k, c] of [['nearPast', 0xffd36a], ['nearFut', 0x7fb6ff]]) {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * 97), 3).setUsage(THREE.DynamicDrawUsage));
+    SOL[k] = new THREE.Line(g, new THREE.LineBasicMaterial({ color: c, transparent: k === 'nearFut', opacity: k === 'nearFut' ? 0.85 : 1 })); SOL[k].frustumCulled = false; SOL[k].visible = false; SOL.scene.add(SOL[k]);
+  }
   SOL.pGeo = new THREE.BufferGeometry();
   SOL.pPts = new THREE.Points(SOL.pGeo, new THREE.PointsMaterial({ size: 7, sizeAttenuation: false, vertexColors: true, depthTest: false, transparent: true }));
   SOL.scene.add(SOL.pPts);
@@ -404,14 +409,35 @@ function solProbeLines_unused() {
   }
   SOL.pathGeo.setAttribute('position', new THREE.Float32BufferAttribute(seg, 3)); SOL.pathGeo.computeBoundingSphere();
 }
+const _nb = new Float32Array(3 * 97);
+function solSelNear(jd) {
+  const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k), near = !!(p && p.on && SOL.selSpacing && SOL.view.dist < SOL.selSpacing * 0.3);
+  SOL.nearPast.visible = SOL.nearFut.visible = near;
+  if (!p) return;
+  if (SOL.selPast.geometry.attributes.position) { const has = (SOL.selPast.geometry.attributes.position.count > 1); SOL.selPast.visible = has && !near; SOL.selFuture.visible = SOL.selFuture.geometry.attributes.position && SOL.selFuture.geometry.attributes.position.count > 1 && !near; }
+  if (!near) return;
+  const t = [0, 0, 0], u = [0, 0, 0], a = solProbeAt(p, jd - 0.01, t), b = a && solProbeAt(p, jd + 0.01, u), c0 = solProbeAt(p, jd, [0, 0, 0]); if (!b || !c0) { SOL.nearPast.visible = SOL.nearFut.visible = false; return; }
+  const m0 = solMap({ x: c0[0], y: c0[1], z: c0[2] }), va = solMap({ x: a[0], y: a[1], z: a[2] }), vb = solMap({ x: b[0], y: b[1], z: b[2] }), perDay = va.distanceTo(vb) / 0.02 || 1e-9;
+  const W = Math.max(1e-6, Math.min((SOL.view.dist * 6) / perDay, p.dt * 8)), N = 48, tmp = [0, 0, 0];
+  for (const [line, i0, i1] of [[SOL.nearPast, -N, 0], [SOL.nearFut, 0, N]]) {
+    const arr = line.geometry.attributes.position.array; let o = 0;
+    for (let i = i0; i <= i1; i++) { const q = i === 0 ? c0 : solProbeAt(p, jd + W * i / N, tmp); if (!q) continue; const v = solMap({ x: q[0], y: q[1], z: q[2] }); arr[o++] = v.x - m0.x; arr[o++] = v.y - m0.y; arr[o++] = v.z - m0.z; }
+    line.geometry.setDrawRange(0, o / 3); line.geometry.attributes.position.needsUpdate = true; line.position.copy(m0);
+  }
+}
 function solSelLines() {
   const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k);
   if (!p) { SOL.selPast.visible = SOL.selFuture.visible = false; return; }
   const jd = solJD(SOL.t), past = [], fut = [];
+  const tmp = [0, 0, 0]; let chord = 0, nc = 0, last = null;
   for (let i = 0; i < p.n; i++) {
-    const v = solMap({ x: p.P[i * 3], y: p.P[i * 3 + 1], z: p.P[i * 3 + 2] });
-    (p.j0 + i * p.dt <= jd ? past : fut).push(v);
+    for (let k = 0; k < (i < p.n - 1 ? 4 : 1); k++) {   // 每段內插 4 點:折線貼近真實曲線(放大時不會看到一段一段的弦)
+      const jk = p.j0 + (i + k / 4) * p.dt, a = k === 0 ? [p.P[i * 3], p.P[i * 3 + 1], p.P[i * 3 + 2]] : solProbeAt(p, jk, tmp); if (!a) continue;
+      const v = solMap({ x: a[0], y: a[1], z: a[2] }); if (last) { chord += v.distanceTo(last); nc++; } last = v;
+      (jk <= jd ? past : fut).push(v);
+    }
   }
+  SOL.selSpacing = nc ? chord / nc : 0;
   const cu = solProbeAt(p, jd, [0, 0, 0]);          // 把「現在」的內插位置接進兩段,放大時線才會穿過探測器
   if (cu) { const cv = solMap({ x: cu[0], y: cu[1], z: cu[2] }); past.push(cv); fut.unshift(cv.clone()); }
   else if (past.length && fut.length) fut.unshift(past[past.length - 1]);
@@ -714,7 +740,7 @@ function solSync(force) {
   }
   // 尾跡(日心星曆內插;被選取的探測器改畫完整路徑,不畫尾跡)
   {
-    const TP = SOL.trPos, TC = SOL.trCol, tmp2 = [0, 0, 0]; let o = 0;
+    const TP = SOL.trPos, TC = SOL.trCol, tmp2 = [0, 0, 0], TO = SOL.view.target; let o = 0; SOL.trails.position.copy(TO);
     for (const p of SOL.probes) {
       const TN = Math.max(12, Math.min(SOL_TRAIL_N, Math.ceil((SOL_TRAIL_DAYS / p.dt) * 2)));
       if (SOL.sel && SOL.sel.t === 'p' && SOL.sel.k === p.m.launch_tag) continue;
@@ -724,7 +750,7 @@ function solSync(force) {
         if (!a) { prev = null; continue; }
         const v = solMap({ x: a[0], y: a[1], z: a[2] }), f = i / TN;
         if (prev) {
-          TP[o] = prev.v.x; TP[o + 1] = prev.v.y; TP[o + 2] = prev.v.z; TP[o + 3] = v.x; TP[o + 4] = v.y; TP[o + 5] = v.z;
+          TP[o] = prev.v.x - TO.x; TP[o + 1] = prev.v.y - TO.y; TP[o + 2] = prev.v.z - TO.z; TP[o + 3] = v.x - TO.x; TP[o + 4] = v.y - TO.y; TP[o + 5] = v.z - TO.z;
           TC[o] = col[0] * prev.f; TC[o + 1] = col[1] * prev.f; TC[o + 2] = col[2] * prev.f; TC[o + 3] = col[0] * f; TC[o + 4] = col[1] * f; TC[o + 5] = col[2] * f;
           o += 6;
         }
@@ -734,8 +760,12 @@ function solSync(force) {
     SOL.trGeo.setDrawRange(0, o / 3);
     SOL.trGeo.attributes.position.needsUpdate = true; SOL.trGeo.attributes.color.needsUpdate = true;
   }
+  solSelNear(jd);
   if (typeof cometSync === 'function') cometSync(jd);
   if (typeof solFxSync === 'function') solFxSync(date, jd);
+  { const O = SOL.view.target;   // 以鏡頭目標為原點存相對座標,再把物件移到 O:放大到公尺尺度時小點才會和 3D 模型重合
+    for (let i = 0; i < pp.length; i += 3) { pp[i] -= O.x; pp[i + 1] -= O.y; pp[i + 2] -= O.z; }
+    SOL.pPts.position.copy(O); }
   SOL.pGeo.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); SOL.pGeo.setAttribute('color', new THREE.Float32BufferAttribute(pc, 3));
   if (SOL.sel && (force || performance.now() - (SOL.infoAt || 0) > 250)) { SOL.infoAt = performance.now(); solInfoRender(); }
 }

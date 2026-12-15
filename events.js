@@ -202,7 +202,8 @@ function evCone(r, on, target) {
   const m = evFxMesh('cone', () => { const g = new THREE.ConeGeometry(1, 1, 28, 1, true); g.translate(0, -0.5, 0); return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x7fd0ff, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); });   // 尖端在原點,底朝 −Y
   const dir = target.clone().sub(r.p.pos), L = dir.length(); if (L < 1e-12) { m.visible = false; return; }
   m.visible = true; m.position.copy(r.p.pos); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir.normalize());
-  m.scale.set(L * 0.11, L, L * 0.11); m.material.opacity = 0.09 + 0.04 * Math.sin(performance.now() * 0.004);
+  const Lc = Math.min(L, SOL.view.dist * 3);   // 長度不超過鏡頭距離的 3 倍,才不會整片擋住畫面
+  m.scale.set(Lc * 0.06, Lc, Lc * 0.06); m.material.opacity = 0.07 + 0.03 * Math.sin(performance.now() * 0.004);
 }
 function evCorona(r) {
   const inst = SOLM.inst[r.tag];
