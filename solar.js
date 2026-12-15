@@ -419,17 +419,18 @@ function solFlyStep(dt, tgt) {
   if (v.dist !== F.lastD || FREE.on || (typeof EV !== 'undefined' && EV.rp)) { v.fly = null; return; }   // 被別處改了距離(使用者操作、重播運鏡)→ 放棄
   F.t += dt;
   const s = Math.min(1, F.t / F.dur), ez = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
+  const from = F.from ? solPosOf(F.from) : F.T0;   // 起點:原本跟隨的天體「現在」的位置(會動);沒有就用起飛時的鏡頭中心
   if (F.arch) {   // 拉遠 → 平移 → 拉近
-    v.target.copy(F.T0).lerp(tgt, ez((s - 0.2) / 0.6));
+    v.target.copy(from).lerp(tgt, ez((s - 0.2) / 0.6));
     v.dist = Math.exp(Math.log(F.d0) + (F.arch - Math.log(F.d0)) * ez(s / 0.35) + (Math.log(F.d1) - F.arch) * ez((s - 0.55) / 0.45));
   } else {
-    v.target.copy(F.T0).lerp(tgt, ez(s / 0.45));
+    v.target.copy(from).lerp(tgt, ez(s / 0.45));
     v.dist = Math.exp(Math.log(F.d0) * (1 - ez((s - 0.15) / 0.85)) + Math.log(F.d1) * ez((s - 0.15) / 0.85));
   }
   F.lastD = v.dist;
   if (s >= 1) {
     const g = Math.max(F.goal, solMinDist());
-    if (g < v.dist * 0.98) v.fly = { t: 0, d0: v.dist, d1: g, goal: F.goal, T0: v.target.clone(), dur: 2.2, lastD: v.dist };   // 滑行途中模型才載入、最小距離變小:再補一小段
+    if (g < v.dist * 0.98) v.fly = { t: 0, d0: v.dist, d1: g, goal: F.goal, T0: v.target.clone(), from: null, dur: 2.2, lastD: v.dist, arch: 0 };   // 滑行途中模型才載入、最小距離變小:再補一小段
     else { v.fly = null; v.spin = SOL.mode === 'real' && !!SOL.sel && SOL.sel.t === 'p'; }
   }
 }
@@ -586,6 +587,7 @@ function solSelect(s) {
     const pv = SOL.preview || { az: 0.6, el: 0.55, dist: 110 };
     v0.az = pv.az; v0.el = pv.el; v0.dist = pv.dist; SOL.preview = null;
   }
+  const oldFollow = SOL.view.follow;   // 換選時,拉遠階段要繼續跟著「原本那顆」(它每秒移動十幾公里,不跟著就會立刻跑出 50 公尺寬的畫面)
   SOL.sel = s; SOL.view.follow = s; SOL.view.fly = null; SOL.view.spin = false; scheduleHash();
   if (s && s.t === 'm') {   // 沒有星曆的任務:飛到它的目標天體(優先非地球)
     const ent = SOL.byTag.get(s.k), bs = (ent.m.targets || []).map((t) => t.body).filter((b) => SOL_BODY_KEYS.has(b)), tb = bs.find((b) => b !== 'Earth') || bs[0];
@@ -614,7 +616,7 @@ function solSelect(s) {
       // 從「已貼近另一個探測器」的視角換到下一個:先拉遠、再平移、再拉近(以前距離不變直接平移,畫面等於以 50 公尺寬的視野高速掃過整個太陽系)
       const sep = pr ? pr.pos.distanceTo(v0.target) : 0, dm = Math.min(400, Math.max(sep * 0.7, 1e-3));
       const arch = !!pr && v0.dist < sep * 0.3 && dm > Math.max(v0.dist, d1) * 4;
-      v0.fly = { t: 0, d0: v0.dist, d1, goal, T0: v0.target.clone(), lastD: v0.dist, arch: arch ? Math.log(dm) : 0,
+      v0.fly = { t: 0, d0: v0.dist, d1, goal, T0: v0.target.clone(), from: oldFollow || null, lastD: v0.dist, arch: arch ? Math.log(dm) : 0,
         dur: Math.min(9, 2.2 + 0.32 * Math.log10(Math.max(10, v0.dist / d1)) + (arch ? 0.32 * Math.log10(dm / d1) : 0)) };
     } else if (cb && SOL.mode === 'real') SOL.view.dist = Math.max(solBodyR(cb.def) * 3.2, pr.orb ? (pr.orb.k.a * (1 + pr.orb.k.e) * SOL_UNIT / AU_KM) * 2.6 : 0);
     else SOL.view.dist = Math.max(SOL.view.dist > 40 ? 0.05 : SOL.view.dist, 0.002);
@@ -1202,6 +1204,11 @@ const solModelRadius = (tag) => { const r = SOLM.inst[tag]; return r ? r.userDat
  * 移動速度 = 離最近物體的距離 × 1.2 / 秒(Shift 再 ×5):在太陽系外圍一秒飛幾 AU,
  * 到了探測器旁邊一秒只移動幾公尺,所以同一套按鍵可以從行星尺度一路飛到模型旁邊。 */
 const FREE = { on: false, yaw: 0, pitch: 0, rel: null, keys: new Set(), fly: null };
+function solPosOf(f) {   // 某個跟隨目標現在的位置(複本;找不到就是原點)
+  let p = null;
+  if (f) p = f.t === 'p' ? (SOL.probes.find((x) => x.m.launch_tag === f.k) || {}).pos : f.t === 'c' ? (typeof cometPos === 'function' ? cometPos(f.k) : null) : f.k === 'Sun' ? null : f.k === 'Moon' ? SOL.moon.pos : (SOL.bodies.find((x) => x.def[2] === f.k) || {}).pos || (typeof fxMoonPos === 'function' ? fxMoonPos(f.k) : null);
+  return p ? p.clone() : new THREE.Vector3();
+}
 function solFollowPos() {
   const f = SOL.view.follow; let p = null;
   if (f) p = f.t === 'p' ? (SOL.probes.find((x) => x.m.launch_tag === f.k) || {}).pos : f.t === 'c' ? (typeof cometPos === 'function' ? cometPos(f.k) : null) : f.k === 'Sun' ? null : f.k === 'Moon' ? SOL.moon.pos : (SOL.bodies.find((x) => x.def[2] === f.k) || {}).pos || (typeof fxMoonPos === 'function' ? fxMoonPos(f.k) : null);
