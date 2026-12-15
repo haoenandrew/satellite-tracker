@@ -354,3 +354,6 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 .ev-bd{text-decoration:none;font-size:11px;opacity:.85;margin-left:2px}.ev-bd[href]:hover{opacity:1}
 /* 桌機重播:收起左側清單、重播列置中於「資訊卡左邊的空間」,不壓到資訊卡也不遮行星 */
 @media (min-width:761px){.ev-on .sol-list{display:none!important}.ev-on .ev-bar{left:calc((100% - 340px) / 2);width:min(520px,calc(100% - 380px))}}
+
+.ev-cam{display:inline-flex;gap:2px;margin-right:8px}.ev-cam button{min-width:30px;height:28px;border:1px solid #7fb6ff44;background:transparent;border-radius:7px;cursor:pointer;font-size:13px;padding:0 5px;color:inherit}.ev-cam button.on{background:#7fb6ff33;border-color:#7fb6ff}
+.ev-top b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
