@@ -418,8 +418,7 @@ function solZoomInd(nearKey) {   // 左下角:目前放大倍率與畫面寬度,
   const km = d * 2 * Math.tan(SOL.cam.fov * Math.PI / 360) * (SOL.cam.aspect || 1.6) * AU_KM / SOL_UNIT;
   const fk = (k) => k < 1 ? L(`${Math.round(k * 1000)} 公尺`, `${Math.round(k * 1000)} m`) : k < 1e4 ? L(`${k.toFixed(k < 100 ? 1 : 0)} 公里`, `${k.toFixed(k < 100 ? 1 : 0)} km`) : k < 1e8 ? L(`${(k / 1e4).toFixed(1)} 萬公里`, `${(k / 1e6).toFixed(2)} million km`) : L(`${(k / 1e8).toFixed(2)} 億公里 (${(k / AU_KM).toFixed(2)} AU)`, `${(k / 1e6).toFixed(0)} million km (${(k / AU_KM).toFixed(2)} AU)`);
   const m = mag >= 1e8 ? L((mag / 1e8).toFixed(1) + ' 億', (mag / 1e9).toFixed(1) + ' billion') : mag >= 1e5 ? L((mag / 1e4).toFixed(0) + ' 萬', (mag / 1e6).toFixed(1) + ' million') : mag >= 10 ? Math.round(mag).toLocaleString() : mag.toFixed(1);
-  el.className = 'sol-zoom' + (big ? ' on' : '');
-  el.textContent = '🔍 ' + L(`放大 ×${m}`, `Zoom ×${m}`) + (SOL.mode === 'log' ? L('(示意比例)', ' (schematic scale)') : L(` · 畫面寬約 ${fk(km)}`, ` · view ≈ ${fk(km)} wide`)) + (nearKey ? L(' · 已顯示 3D 模型(小點與軌跡線隱藏)', ' · 3D model shown (dots & paths hidden)') : '');
+  el.textContent = L(`放大 ×${m}`, `Zoom ×${m}`) + (SOL.mode === 'log' ? L(' · 示意比例', ' · schematic scale') : L(` · 畫面寬約 ${fk(km)}`, ` · view ≈ ${fk(km)} wide`));
 }
 function solModelNear(p) { const mi = SOLM.inst[p.m.launch_tag]; return !!(mi && mi.visible && SOL.cam.position.distanceTo(p.pos) < mi.userData.radius * SOL_MODEL_NEAR); }
 function solSelNear(jd) {
@@ -549,6 +548,16 @@ function solSelect(s) {
   }
   solInfoRender();
 }
+/* 任務代表圖:data/mission_photos.json(scripts/missions/fetch_photos.py 從維基百科條目主圖抓,只收 Wikimedia Commons 授權明確的;圖片直接引用 upload.wikimedia.org)。 */
+function solPhotoHtml(m) {
+  if (!SOL.photos) { if (!SOL.photosLoading) SOL.photosLoading = fetch('data/mission_photos.json').then((r) => r.json()).then((j) => { SOL.photos = j.photos || {}; if (SOL.sel) solInfoRender(); }).catch(() => { SOL.photos = {}; }); return ''; }
+  const ph = SOL.photos[m.launch_tag], inst = SOLM.inst[m.launch_tag], gen = inst && inst.userData.generic;
+  let h = '';
+  if (ph) h += `<figure class="sol-ph"><img src="${esc(ph.url)}" alt="${esc(L(m.name_zh || m.name, m.name))}" loading="lazy" referrerpolicy="no-referrer"><figcaption>${esc(ph.kind === 'art' ? L('藝術想像圖 / 渲染圖(非實拍)', 'Artist concept / rendering (not a photo)') : L('照片或探測器實際影像', 'Photo or real spacecraft imagery'))} · ${esc(ph.credit || '')} · <a target="_blank" rel="noopener" href="${esc(ph.page || '#')}">${L('來源頁', 'Source')}</a><br><small>${esc(L('圖片分類為依檔名與說明自動判斷,可能有誤,以來源頁為準。', 'Photo / concept classification is automatic and may be wrong — see the source page.'))}</small></figcaption></figure>`;
+  if (gen) h += `<div class="sol-src">${L('畫面中的 3D 外形是示意用的通用模型,不是這個探測器的真實外形與尺寸。', 'The 3D shape in the scene is a generic schematic model — not this spacecraft\'s real shape or size.')}</div>`;
+  else if (inst) h += `<div class="sol-src">${L('畫面中的 3D 模型來自 NASA 3D Resources(依公開資料縮放)。', 'The 3D model in the scene comes from NASA 3D Resources (scaled from public data).')}</div>`;
+  return h;
+}
 function solInfoRender() {
   const s = SOL.sel; if (!s) return;
   const info = SOL.el.querySelector('#solInfo'), date = new Date(SOL.t), row = (a, v) => `<div class="sol-r"><span>${a}</span><b>${v}</b></div>`;
@@ -572,7 +581,7 @@ function solInfoRender() {
     } else rows += row(L('此時間點', 'At this time'), jd < p.j0 ? L('尚未發射', 'Not launched yet') : L('星曆資料已結束', 'Ephemeris ends'));
     const sum = lang === 'zh' ? m.summary_zh || m.summary_en : m.summary_en || m.summary_zh;
     const L2 = m.links || {}, wl = (lang === 'zh' ? L2.wikipedia_zh : L2.wikipedia_en) || L2.wikipedia_en || L2.official;
-    extra = (sum ? `<p class="sol-sum">${esc(sum)}</p>` : '') + (wl ? `<a class="sol-link" target="_blank" rel="noopener" href="${esc(wl)}">${L('延伸閱讀 ↗', 'Read more ↗')}</a>` : '')
+    extra = solPhotoHtml(m) + (sum ? `<p class="sol-sum">${esc(sum)}</p>` : '') + (wl ? `<a class="sol-link" target="_blank" rel="noopener" href="${esc(wl)}">${L('延伸閱讀 ↗', 'Read more ↗')}</a>` : '')
       + `<div class="sol-chips">${(m.targets || []).map((t) => t.body).filter((b, i, arr) => arr.indexOf(b) === i).map((b) => `<a ${SOL_BODY_KEYS.has(b) ? `data-body="${b}"` : (typeof cometIdFor === 'function' && cometIdFor(b)) ? `data-comet="${cometIdFor(b)}"` : 'class="dim"'}>${esc(solTgtName(b))}</a>`).join('')}</div>`
       + (typeof evInfoHtml === 'function' ? evInfoHtml(m, p) : '')
       + (typeof exMissionBtn === 'function' ? exMissionBtn(m) : '')
