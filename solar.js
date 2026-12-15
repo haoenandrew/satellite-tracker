@@ -339,13 +339,13 @@ function solBuildProbes(missions, eph, orbits) {
   SOL.trails = new THREE.LineSegments(SOL.trGeo, new THREE.LineBasicMaterial({ vertexColors: true }));
   SOL.trails.frustumCulled = false;
   SOL.scene.add(SOL.trails);
-  SOL.selPast = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffd36a }));
+  SOL.selPast = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffd36a, transparent: true }));
   SOL.selFuture = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0x7fb6ff, dashSize: 0.4, gapSize: 0.3, transparent: true, opacity: 0.8 }));
   SOL.scene.add(SOL.selPast, SOL.selFuture);
   // 近距離軌跡:放大到探測器附近時改用「以探測器為原點」的相對座標重畫(float32 的絕對座標在 45 AU 處有數百公里誤差,放大後線會抖、小點會偏離模型)
   for (const [k, c] of [['nearPast', 0xffd36a], ['nearFut', 0x7fb6ff]]) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * 97), 3).setUsage(THREE.DynamicDrawUsage));
-    SOL[k] = new THREE.Line(g, new THREE.LineBasicMaterial({ color: c, transparent: k === 'nearFut', opacity: k === 'nearFut' ? 0.85 : 1 })); SOL[k].frustumCulled = false; SOL[k].visible = false; SOL.scene.add(SOL[k]);
+    SOL[k] = new THREE.Line(g, new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: k === 'nearFut' ? 0.85 : 1 })); SOL[k].frustumCulled = false; SOL[k].visible = false; SOL.scene.add(SOL[k]);
   }
   SOL.pGeo = new THREE.BufferGeometry();
   SOL.pPts = new THREE.Points(SOL.pGeo, new THREE.PointsMaterial({ size: 7, sizeAttenuation: false, vertexColors: true, depthTest: false, transparent: true }));
@@ -420,7 +420,17 @@ function solZoomInd(nearKey) {   // 左下角:目前放大倍率與畫面寬度,
   const m = mag >= 1e8 ? L((mag / 1e8).toFixed(1) + ' 億', (mag / 1e9).toFixed(1) + ' billion') : mag >= 1e5 ? L((mag / 1e4).toFixed(0) + ' 萬', (mag / 1e6).toFixed(1) + ' million') : mag >= 10 ? Math.round(mag).toLocaleString() : mag.toFixed(1);
   el.textContent = L(`放大 ×${m}`, `Zoom ×${m}`) + (SOL.mode === 'log' ? L(' · 示意比例', ' · schematic scale') : L(` · 畫面寬約 ${fk(km)}`, ` · view ≈ ${fk(km)} wide`));
 }
-function solModelNear(p) { const mi = SOLM.inst[p.m.launch_tag]; return !!(mi && mi.visible && SOL.cam.position.distanceTo(p.pos) < mi.userData.radius * SOL_MODEL_NEAR); }
+/* 淡出係數 0~1:距離 ≥ 4×門檻(3200 倍模型半徑)全顯示,≤ 門檻(800 倍)全消失,中間依對數距離漸變 */
+function solModelFade(p) {
+  const mi = SOLM.inst[p.m.launch_tag]; if (!mi || !mi.visible) return 1;
+  const r = SOL.cam.position.distanceTo(p.pos) / (mi.userData.radius * SOL_MODEL_NEAR);
+  return r <= 1 ? 0 : r >= 4 ? 1 : Math.log(r) / Math.log(4);
+}
+function solModelNear(p) { return solModelFade(p) < 0.03; }
+function solFadeLines() {   // 每個畫面更新選取探測器的軌跡線透明度(暫停時也會動)
+  const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k), a = p ? solModelFade(p) : 1;
+  for (const l of [SOL.selPast, SOL.selFuture, SOL.nearPast, SOL.nearFut]) { const m = l.material, base = l === SOL.selFuture ? 0.8 : l === SOL.nearFut ? 0.85 : 1; m.transparent = true; m.opacity = base * a; }
+}
 function solSelNear(jd) {
   const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k), hide = !!(p && solModelNear(p)), near = !!(p && p.on && !hide && SOL.selSpacing && SOL.view.dist < SOL.selSpacing * 0.3);
   SOL.nearPast.visible = SOL.nearFut.visible = near;
@@ -757,7 +767,7 @@ function solSync(force) {
       }
     }
     const mi = typeof SOLM !== 'undefined' && SOLM.inst[p.m.launch_tag];
-    if (p.on && !solModelNear(p)) { pp.push(p.pos.x, p.pos.y, p.pos.z); pc.push(...probeColor(p)); }   // 看得到模型時就不畫點
+    if (p.on && !solModelNear(p)) { pp.push(p.pos.x, p.pos.y, p.pos.z); pc.push(...probeColor(p), solModelFade(p)); }   // 靠近模型時漸漸淡出,近到看得見模型就不畫點
   }
   // 尾跡(日心星曆內插;被選取的探測器改畫完整路徑,不畫尾跡)
   {
@@ -766,7 +776,7 @@ function solSync(force) {
       const TN = Math.max(12, Math.min(SOL_TRAIL_N, Math.ceil((SOL_TRAIL_DAYS / p.dt) * 2)));
       if (SOL.sel && SOL.sel.t === 'p' && SOL.sel.k === p.m.launch_tag) continue;
       if (solModelNear(p)) continue;
-      const col = probeColor(p); let prev = null;
+      const col = probeColor(p).map((x) => x * solModelFade(p)); let prev = null;
       for (let i = 0; i <= TN; i++) {
         const a = solProbeAt(p, jd - SOL_TRAIL_DAYS * (1 - i / TN), tmp2);
         if (!a) { prev = null; continue; }
@@ -788,7 +798,7 @@ function solSync(force) {
   { const O = SOL.view.target;   // 以鏡頭目標為原點存相對座標,再把物件移到 O:放大到公尺尺度時小點才會和 3D 模型重合
     for (let i = 0; i < pp.length; i += 3) { pp[i] -= O.x; pp[i + 1] -= O.y; pp[i + 2] -= O.z; }
     SOL.pPts.position.copy(O); }
-  SOL.pGeo.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); SOL.pGeo.setAttribute('color', new THREE.Float32BufferAttribute(pc, 3));
+  SOL.pGeo.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); SOL.pGeo.setAttribute('color', new THREE.Float32BufferAttribute(pc, 4));
   if (SOL.sel && (force || performance.now() - (SOL.infoAt || 0) > 250)) { SOL.infoAt = performance.now(); solInfoRender(); }
 }
 
@@ -872,7 +882,8 @@ function solFrame(now) {
   solS5Frame();
   solModelsFrame();
   { // 「小點 / 軌跡線 ↔ 3D 模型」的切換狀態一變(含時間暫停時鏡頭拉近拉遠),就立刻重算一次
-    let key = ''; for (const p of SOL.probes) if (p.on && solModelNear(p)) key += p.m.launch_tag + ',';
+    let key = ''; for (const p of SOL.probes) { const a = solModelFade(p); if (p.on && a < 1) key += p.m.launch_tag + ':' + Math.round(a * 12) + ','; }
+    solFadeLines();
     const sp = SOL.selSpacing && SOL.view.dist < SOL.selSpacing * 0.3 ? 'n' : '';
     if (key + sp !== SOL._nearKey) { SOL._nearKey = key + sp; solSync(true); }
     solZoomInd(key);

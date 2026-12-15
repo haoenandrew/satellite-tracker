@@ -363,3 +363,5 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 
 .sol-ph{margin:0 0 10px}.sol-ph img{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:8px;background:#0b1222;min-height:90px}
 .sol-ph figcaption{font-size:10.5px;color:#8b97ad;margin-top:4px;line-height:1.45}.sol-ph figcaption a{color:#7fb6ff}.sol-ph figcaption small{font-size:10px;color:#6f7a90}
+
+@media (min-width:761px){.sol-note{left:14px;bottom:22px;font-size:10.5px;color:#6f7a90}}
