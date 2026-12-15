@@ -352,3 +352,5 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 @media (min-width:980px){.ev-bar{width:min(520px,calc(100vw - 600px))}}
 @media (max-width:760px){.ev-bar{bottom:max(72px,calc(env(safe-area-inset-bottom,0px) + 64px));font-size:12px}.ev-ctl button{min-width:40px;height:38px;padding:0 8px;font-size:14px;touch-action:manipulation}.ev-on #solInfo{display:none}}
 .ev-bd{text-decoration:none;font-size:11px;opacity:.85;margin-left:2px}.ev-bd[href]:hover{opacity:1}
+/* 桌機重播:收起左側清單、重播列置中於「資訊卡左邊的空間」,不壓到資訊卡也不遮行星 */
+@media (min-width:761px){.ev-on .sol-list{display:none!important}.ev-on .ev-bar{left:calc((100% - 340px) / 2);width:min(520px,calc(100% - 380px))}}
