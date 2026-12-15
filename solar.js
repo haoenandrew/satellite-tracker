@@ -178,6 +178,7 @@ function solBuild(missions, eph, orbits) {
     <div id="solTool" class="sol-info sol-tool hidden"></div>
     <div id="solHist" class="sol-hist hidden"></div>
     <div id="solScaleNote" class="sol-note"></div>
+    <div id="solZoom" class="sol-zoom"></div>
     <div id="solFreeHint" class="sol-freehint hidden"></div>
     <div id="solCredit" class="sol-credit"></div>
     <div class="sol-bar">
@@ -411,6 +412,15 @@ function solProbeLines_unused() {
 }
 /* 鏡頭近到看得見 3D 模型(約 800 倍模型半徑內)時,小點與軌跡線都隱藏;拉遠又出現。所有探測器共用。 */
 const SOL_MODEL_NEAR = 800;
+function solZoomInd(nearKey) {   // 左下角:目前放大倍率與畫面寬度,讓人知道自己有沒有在放大
+  const el = SOL.el.querySelector('#solZoom'); if (!el) return;
+  const d = SOL.view.dist, mag = (SOL.mode === 'log' ? 150 : 110) / d, big = mag >= 50;
+  const km = d * 2 * Math.tan(SOL.cam.fov * Math.PI / 360) * (SOL.cam.aspect || 1.6) * AU_KM / SOL_UNIT;
+  const fk = (k) => k < 1 ? L(`${Math.round(k * 1000)} 公尺`, `${Math.round(k * 1000)} m`) : k < 1e4 ? L(`${k.toFixed(k < 100 ? 1 : 0)} 公里`, `${k.toFixed(k < 100 ? 1 : 0)} km`) : k < 1e8 ? L(`${(k / 1e4).toFixed(1)} 萬公里`, `${(k / 1e6).toFixed(2)} million km`) : L(`${(k / 1e8).toFixed(2)} 億公里 (${(k / AU_KM).toFixed(2)} AU)`, `${(k / 1e6).toFixed(0)} million km (${(k / AU_KM).toFixed(2)} AU)`);
+  const m = mag >= 1e8 ? L((mag / 1e8).toFixed(1) + ' 億', (mag / 1e9).toFixed(1) + ' billion') : mag >= 1e5 ? L((mag / 1e4).toFixed(0) + ' 萬', (mag / 1e6).toFixed(1) + ' million') : mag >= 10 ? Math.round(mag).toLocaleString() : mag.toFixed(1);
+  el.className = 'sol-zoom' + (big ? ' on' : '');
+  el.textContent = '🔍 ' + L(`放大 ×${m}`, `Zoom ×${m}`) + (SOL.mode === 'log' ? L('(示意比例)', ' (schematic scale)') : L(` · 畫面寬約 ${fk(km)}`, ` · view ≈ ${fk(km)} wide`)) + (nearKey ? L(' · 已顯示 3D 模型(小點與軌跡線隱藏)', ' · 3D model shown (dots & paths hidden)') : '');
+}
 function solModelNear(p) { const mi = SOLM.inst[p.m.launch_tag]; return !!(mi && mi.visible && SOL.cam.position.distanceTo(p.pos) < mi.userData.radius * SOL_MODEL_NEAR); }
 function solSelNear(jd) {
   const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k), hide = !!(p && solModelNear(p)), near = !!(p && p.on && !hide && SOL.selSpacing && SOL.view.dist < SOL.selSpacing * 0.3);
@@ -852,6 +862,12 @@ function solFrame(now) {
   solSync(false);
   solS5Frame();
   solModelsFrame();
+  { // 「小點 / 軌跡線 ↔ 3D 模型」的切換狀態一變(含時間暫停時鏡頭拉近拉遠),就立刻重算一次
+    let key = ''; for (const p of SOL.probes) if (p.on && solModelNear(p)) key += p.m.launch_tag + ',';
+    const sp = SOL.selSpacing && SOL.view.dist < SOL.selSpacing * 0.3 ? 'n' : '';
+    if (key + sp !== SOL._nearKey) { SOL._nearKey = key + sp; solSync(true); }
+    solZoomInd(key);
+  }
   if (typeof astShapeFrame === 'function') astShapeFrame();
   const v = SOL.view; let tgt = new THREE.Vector3();
   const f = v.follow;
