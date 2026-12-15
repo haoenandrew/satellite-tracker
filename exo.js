@@ -208,6 +208,7 @@ function exSkyCam(S) {
   exSkyTween(S);
   const sel = exFocus(), tgt = sel && sel._p ? sel._p : [0, 0, 0];
   S.tg = S.tg || [0, 0, 0]; for (let i = 0; i < 3; i++) S.tg[i] += (tgt[i] - S.tg[i]) * 0.08;
+  if (S.zg != null) { if (S.zl !== S.dist || S.goal != null) S.zg = null; else { const lg = Math.log(S.zg / S.dist); if (Math.abs(lg) < 0.002) { S.dist = S.zg; S.zg = null; } else S.dist *= Math.exp(lg * 0.16); S.zl = S.dist; } }
   if (S.goal != null) { S.dist += (S.goal - S.dist) * 0.07; if (Math.abs(S.goal - S.dist) < S.goal * 0.01) S.goal = null; }
   const ce = Math.cos(S.el); S.cam.position.set(S.tg[0] + S.dist * ce * Math.cos(S.az), S.tg[1] + S.dist * Math.sin(S.el), S.tg[2] + S.dist * ce * Math.sin(S.az)); S.cam.lookAt(S.tg[0], S.tg[1], S.tg[2]);
   if (sel && sel._p) { const a = S.hl.geometry.attributes.position.array; a[0] = sel._p[0]; a[1] = sel._p[1]; a[2] = sel._p[2]; S.hl.geometry.attributes.position.needsUpdate = true; S.hl.material.opacity = 0.9; } else S.hl.material.opacity = 0;
@@ -236,7 +237,7 @@ function exSkyInput(cv, S) {
     else { const h = exPick(S, e, cv); hud.textContent = h ? exName(h) + ' · ' + exFmt(exLy(h.d), 1) + ' ' + EXL('光年', 'ly') + ' · ' + h.nm + EXL(' 顆行星', ' planets') : ''; cv.style.cursor = h ? 'pointer' : 'grab'; }
   };
   cv.onpointerup = (e) => { drag = null; if (moved < 6) { const h = exPick(S, e, cv); if (h) { EX.pv = h.name; S.goal = Math.min(S.dist, Math.max(14, S.rMax * 0.12)); exPv(); } else if (EX.pv) { EX.pv = null; exPv(); } } };
-  cv.onwheel = (e) => { e.preventDefault(); S.goal = null; S.dist = Math.max(3, Math.min(S.rMax * 4, S.dist * Math.exp(e.deltaY * 0.0012))); };
+  cv.onwheel = (e) => { e.preventDefault(); S.goal = null; if (S.zg == null || S.zl !== S.dist) S.zg = S.dist; S.zg = Math.max(3, Math.min(S.rMax * 4, S.zg * Math.exp(e.deltaY * 0.0012))); S.zl = S.dist; };
 }
 function exPick(S, e, cv) {
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, v = new THREE.Vector3(); let best = null, bd = (innerWidth <= 760 ? 22 : 12) ** 2;
@@ -261,8 +262,8 @@ function exSystem(st) {
   const cv = st.querySelector('#exOrb'), box = st.querySelector('.ex-orbbox'), draw = () => exOrbit(cv, box, h);
   st.querySelector('#exOpp').onclick = (e) => { EX.orbPlay = !EX.orbPlay; e.target.textContent = EX.orbPlay ? '⏸' : '▶'; };
   st.querySelector('#exOsp').onclick = (e) => { EX.orbSpd = EX.orbSpd === 1 ? 3 : EX.orbSpd === 3 ? 0.5 : 1; e.target.textContent = EX.orbSpd + '×'; };
-  st.querySelector('#exOzi').onclick = () => (EX.orbZoom = Math.min(8, EX.orbZoom * 1.5)); st.querySelector('#exOzo').onclick = () => (EX.orbZoom = Math.max(0.3, EX.orbZoom / 1.5));
-  cv.onwheel = (e) => { e.preventDefault(); EX.orbZoom = Math.max(0.3, Math.min(8, EX.orbZoom * Math.exp(-e.deltaY * 0.0015))); };
+  st.querySelector('#exOzi').onclick = () => (EX.orbZg = Math.min(8, (EX.orbZg == null ? EX.orbZoom : EX.orbZg) * 1.5)); st.querySelector('#exOzo').onclick = () => (EX.orbZg = Math.max(0.3, (EX.orbZg == null ? EX.orbZoom : EX.orbZg) / 1.5));
+  cv.onwheel = (e) => { e.preventDefault(); EX.orbZg = Math.max(0.3, Math.min(8, (EX.orbZg == null ? EX.orbZoom : EX.orbZg) * Math.exp(-e.deltaY * 0.0015))); };
   cv.onclick = (e) => { const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let b = null, bd = (innerWidth <= 760 ? 20 : 14) ** 2; for (const p of h.pl) if (p._sx != null) { const d = (p._sx - mx) ** 2 + (p._sy - my) ** 2; if (d < bd) { bd = d; b = p; } } if (b) pickPl(b); };
   EX.orbPh = 0; EX.orbLast = 0;
   exThree().then((T) => { if (EX.tab !== 'sys') return; const c = st.querySelector('#exCmp'); c.insertBefore(T.r.domElement, c.firstChild); exCmpInput(c); exCmpBuild(h); const resize = () => { const w = c.clientWidth, hh = c.clientHeight; if (!w || !hh) return; T.r.setSize(w, hh, false); T.r.domElement.style.width = w + 'px'; T.r.domElement.style.height = hh + 'px'; T.cmp.w = w; T.cmp.h = hh; exCmpLayout(); }; resize(); if (EX.ro) EX.ro.disconnect(); EX.ro = new ResizeObserver(() => { resize(); }); EX.ro.observe(c); });
@@ -273,6 +274,7 @@ function exOrbit(cv, box, h) {
   const w = box.clientWidth, hh = box.clientHeight; if (!w || !hh) return; const dpr = Math.min(devicePixelRatio || 1, 2);
   if (cv.width !== w * dpr || cv.height !== hh * dpr) { cv.width = w * dpr; cv.height = hh * dpr; cv.style.width = w + 'px'; cv.style.height = hh + 'px'; }
   const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, hh);
+  if (EX.orbZg != null) { const lg = Math.log(EX.orbZg / EX.orbZoom); if (Math.abs(lg) < 0.002) { EX.orbZoom = EX.orbZg; EX.orbZg = null; } else EX.orbZoom *= Math.exp(lg * 0.2); }
   const pls = h.pl.filter((p) => p.a != null || (p.per != null && h.smass)), A = (p) => p.a != null ? p.a : Math.cbrt((h.smass || 1) * (p.per / 365.25) ** 2);
   const amax = Math.max(0.01, ...pls.map((p) => A(p) * (1 + (p.e || 0)))), sc = Math.min(w, hh) / 2 * 0.80 / (amax * 1.1) * EX.orbZoom, cx = w / 2, cy = hh / 2;
   if (h.hz && h.hz[0] * sc < Math.max(w, hh)) { x.beginPath(); x.arc(cx, cy, h.hz[1] * sc, 0, 7); x.moveTo(cx + h.hz[0] * sc, cy); x.arc(cx, cy, h.hz[0] * sc, 0, 7, true); x.fillStyle = 'rgba(63,185,80,.16)'; x.fill('evenodd'); }

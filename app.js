@@ -123,6 +123,7 @@ async function init() {
   scene.globe.showGroundAtmosphere = true;
   scene.highDynamicRange = false;
   scene.screenSpaceCameraController.minimumZoomDistance = 500;
+  scene.screenSpaceCameraController.inertiaZoom = 0.93;   // 滾輪後多滑行一小段,縮放更平順(預設 0.8)
   scene.screenSpaceCameraController.maximumZoomDistance = MAX_ZOOM;
   viewer.screenSpaceEventHandler.removeInputAction(C.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
 

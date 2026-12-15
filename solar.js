@@ -412,6 +412,13 @@ function solProbeLines_unused() {
 }
 /* 鏡頭近到看得見 3D 模型(約 800 倍模型半徑內)時,小點與軌跡線都隱藏;拉遠又出現。所有探測器共用。 */
 const SOL_MODEL_NEAR = 800;
+function solZoomSmooth(dt) {   // 滾輪縮放:距離以 log 空間指數趨近目標(約 0.1 秒收斂 90%),畫面不再一格一跳
+  const v = SOL.view; if (v.zGoal == null) return;
+  if (v.zLast !== v.dist) { v.zGoal = null; return; }   // 別處(飛行、選取、重設視角)改了距離 → 放棄滾輪目標
+  const k = 1 - Math.exp(-dt * 16), lg = Math.log(v.zGoal / v.dist);
+  if (Math.abs(lg) < 0.0015) { v.dist = v.zGoal; v.zGoal = null; } else v.dist *= Math.exp(lg * k);
+  v.zLast = v.dist;
+}
 function solZoomInd(nearKey) {   // 左下角:目前放大倍率與畫面寬度,讓人知道自己有沒有在放大
   const el = SOL.el.querySelector('#solZoom'); if (!el) return;
   const d = SOL.view.dist, mag = (SOL.mode === 'log' ? 150 : 110) / d, big = mag >= 50;
@@ -424,7 +431,7 @@ function solZoomInd(nearKey) {   // 左下角:目前放大倍率與畫面寬度,
 function solModelFade(p) {
   const mi = SOLM.inst[p.m.launch_tag]; if (!mi || !mi.visible) return 1;
   const r = SOL.cam.position.distanceTo(p.pos) / (mi.userData.radius * SOL_MODEL_NEAR);
-  return r <= 1 ? 0 : r >= 4 ? 1 : Math.log(r) / Math.log(4);
+  return r <= 1 ? 0 : r >= 40 ? 1 : Math.log(r) / Math.log(40);
 }
 function solModelNear(p) { return solModelFade(p) < 0.03; }
 function solFadeLines() {   // 每個畫面更新選取探測器的軌跡線透明度(暫停時也會動)
@@ -469,7 +476,7 @@ function solSelLines() {
 /* ---------- 操作 ---------- */
 function solControls(cv) {
   const v = SOL.view; let down = null, pinch = 0, multi = false; const pts = new Map();
-  const zoom = (f) => { v.dist = Math.min(500, Math.max(solMinDist(), v.dist * f)); };
+  const zoom = (f) => { if (v.zGoal == null || v.zLast !== v.dist) v.zGoal = v.dist; v.zGoal = Math.min(500, Math.max(solMinDist(), v.zGoal * f)); v.zLast = v.dist; };   // 只設目標距離,每幀在 log 空間平順追上(solZoomSmooth)
   cv.onpointerdown = (e) => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, e); if (pts.size > 1) multi = true; down = { x: e.clientX, y: e.clientY, moved: 0 }; };
   cv.onpointermove = (e) => {
     const p = pts.get(e.pointerId); if (!p) return;
@@ -501,7 +508,7 @@ function solControls(cv) {
   let wt = 0, boost = 1;
   const onWheel = (e) => {
     if (e.target !== cv && e.target.closest && e.target.closest('.sol-list,.sol-info,.sol-tool,.sol-hist,.ev-bar,.sol-top,.sol-bar')) return;
-    e.preventDefault(); const n = performance.now(); boost = n - wt < 180 ? Math.min(5, boost * 1.25) : 1; wt = n;
+    e.preventDefault(); const n = performance.now(); boost = n - wt < 180 ? Math.min(3, boost * 1.12) : 1; wt = n;
     if (FREE.on) solFreeWheel(e.deltaY, boost); else zoom(Math.exp(e.deltaY * 0.0012 * boost));
   };
   SOL.el.addEventListener('wheel', onWheel, { passive: false });   // 連續滾動會加速;滑鼠停在標籤上時一樣可縮放
@@ -861,7 +868,7 @@ function solFrame(now) {
   if (!SOL.open) return;
   SOL.raf = requestAnimationFrame(solFrame);
   // 效能:畫面靜止時(沒有操作、時間沒有快轉、沒有飛行或探索史動畫)每秒只畫 30 張;一有操作立刻恢復全速
-  const solIdle = typeof perfIdle === 'function' && perfIdle() && Math.abs(SOL.speed) <= 3600 && !FREE.fly && !FREE.keys.size
+  const solIdle = typeof perfIdle === 'function' && perfIdle() && Math.abs(SOL.speed) <= 3600 && !FREE.fly && !FREE.keys.size && SOL.view.zGoal == null
     && !(typeof S5 !== 'undefined' && S5.hist) && SOL.view.target.distanceTo(SOL.view.prevTgt || SOL.view.target) < SOL.view.dist * 0.01;
   if (solIdle && now - (SOL.lastDraw || 0) < 1000 / 30 - 2) return;
   SOL.lastDraw = now; SOL.renders = (SOL.renders || 0) + 1;
@@ -902,6 +909,7 @@ function solFrame(now) {
   if (f && v.target.distanceTo(tgt) < v.dist * 0.001) v.target.copy(tgt);
   if (FREE.on) solFreeFrame(dt, tgt);
   else {
+    solZoomSmooth(dt);
     v.dist = Math.max(v.dist, solMinDist());
     const ce = Math.cos(v.el);
     SOL.cam.position.set(v.target.x + v.dist * ce * Math.cos(v.az), v.target.y + v.dist * Math.sin(v.el), v.target.z + v.dist * ce * Math.sin(v.az));
