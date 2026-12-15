@@ -370,3 +370,14 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 @media (min-width:761px){.sol-credit{right:14px!important;bottom:6px;max-width:min(26vw,calc(50vw - 290px))}}
 
 @media (min-width:761px){.sol-note{bottom:6px!important}}
+
+/* 地球模式時間列:與太陽系時間列同款(播放、即時、UTC 時鐘、日期、速度、現在),保留拖移時間的滑桿 */
+#timebar #tlClock{font-family:var(--mono,monospace);font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#timebar #tlDate{background:transparent;border:0;color:inherit;font-family:var(--mono,monospace);font-size:12.5px;color-scheme:dark;padding:2px 2px;width:auto}
+#timebar #tlSlider{-webkit-appearance:none;appearance:none;background:transparent;height:20px;outline:none!important;box-shadow:none!important;border:0;cursor:pointer}
+#timebar #tlSlider:focus,#timebar #tlSlider:focus-visible,#timebar #tlSlider:active{outline:none!important;box-shadow:none!important}
+#timebar #tlSlider::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2);border:0}
+#timebar #tlSlider::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:#fff;border:0;box-shadow:none}
+#timebar #tlSlider::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2);border:0}
+#timebar #tlSlider::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:0}
+@media (max-width:760px){#timebar #tlDate,#timebar #tlLive{display:none}#timebar #tlClock{font-size:11px}}

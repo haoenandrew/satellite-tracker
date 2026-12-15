@@ -956,6 +956,7 @@ function solFrame(now) {
     p.lab.textContent = L(p.m.name_zh || p.m.name, p.m.name);
     p.lab.classList.toggle('sel', isSel);
     put(p.lab, p.pos, isSel);
+    const fa = solModelFade(p); p.lab.style.opacity = fa < 1 ? String(fa) : ''; if (fa < 0.03) p.lab.style.display = 'none';   // 名稱標籤和軌跡一樣,靠近模型時漸漸淡出
   }
   if (typeof evFrame === 'function') evFrame(dt);
   if (typeof cometFrame === 'function') cometFrame(put, sel);

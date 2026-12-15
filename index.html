@@ -10,13 +10,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js"}}</script>
 <script>try{var __t=localStorage.getItem("theme");if(__t)document.documentElement.setAttribute("data-theme",__t)}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=230">
-<link rel="stylesheet" href="theme-pro.css?v=230">
-<link rel="stylesheet" href="ux.css?v=230">
-<link rel="stylesheet" href="rockets.css?v=230">
-<link rel="stylesheet" href="exo.css?v=230">
-<script src="icons.js?v=230"></script>
-<script src="ux.js?v=230"></script>
+<link rel="stylesheet" href="style.css?v=231">
+<link rel="stylesheet" href="theme-pro.css?v=231">
+<link rel="stylesheet" href="ux.css?v=231">
+<link rel="stylesheet" href="rockets.css?v=231">
+<link rel="stylesheet" href="exo.css?v=231">
+<script src="icons.js?v=231"></script>
+<script src="ux.js?v=231"></script>
 </head>
 <body>
 <script>if(innerWidth<=760)document.body.classList.add("left-closed")</script>
@@ -184,11 +184,11 @@
 <div id="tip" class="tip hidden"></div>
 <button id="toSolar" onclick="solOpen()"><i data-ic="planet"></i><span data-i18n="to_solar"></span></button>
 <div id="timebar" class="panel">
-  <button id="tlBack" class="mini" title="-1h" data-ic="rew"></button>
   <button id="tlPlay" class="mini" data-i18n-title="tl_play" data-ic="pause"></button>
-  <button id="tlFwd" class="mini" title="+1h" data-ic="ff"></button>
+  <span class="sol-live" id="tlLive"></span>
+  <span id="tlClock"></span>
+  <input type="date" id="tlDate">
   <input id="tlSlider" type="range" value="0" min="-1440" max="1440" step="1">
-  <span id="tlLabel"></span>
   <select id="tlSpeed" data-i18n-title="speed">
     <option value="-600">−600×</option><option value="-60">−60×</option><option value="1">1×</option>
     <option value="10">10×</option><option value="60">60×</option><option value="600">600×</option><option value="3600">3600×</option>
@@ -209,31 +209,31 @@
 <script>if (location.protocol === "file:") document.getElementById("fileWarn").classList.remove("hidden");</script>
 <script src="https://cdn.jsdelivr.net/npm/cesium@1.114.0/Build/Cesium/Cesium.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js"></script>
-<script src="i18n.js?v=230"></script>
-<script src="catalog.js?v=230"></script>
-<script src="sites.js?v=230"></script>
-<script src="observer.js?v=230"></script>
-<script src="phasec.js?v=230"></script>
-<script src="dashboard.js?v=230"></script>
-<script src="satmission.js?v=230"></script>
-<script src="phasee.js?v=230"></script>
-<script src="beginner.js?v=230"></script>
-<script src="fun.js?v=230"></script>
-<script src="tours.js?v=230"></script>
-<script src="phased.js?v=230"></script>
-<script src="body.js?v=230"></script>
-<script src="earthmodels.js?v=230"></script>
-<script src="models.js?v=230"></script>
-<script src="solar5.js?v=230"></script>
-<script src="solar.js?v=230"></script>
-<script src="comets.js?v=230"></script>
-<script src="asteroids.js?v=230"></script>
-<script src="planets_fx.js?v=230"></script>
-<script src="events.js?v=230"></script>
-<script src="rockets-svg.js?v=230"></script>
-<script src="rockets.js?v=230"></script>
-<script src="exo.js?v=230"></script>
-<script src="perf.js?v=230"></script>
-<script src="app.js?v=230"></script>
+<script src="i18n.js?v=231"></script>
+<script src="catalog.js?v=231"></script>
+<script src="sites.js?v=231"></script>
+<script src="observer.js?v=231"></script>
+<script src="phasec.js?v=231"></script>
+<script src="dashboard.js?v=231"></script>
+<script src="satmission.js?v=231"></script>
+<script src="phasee.js?v=231"></script>
+<script src="beginner.js?v=231"></script>
+<script src="fun.js?v=231"></script>
+<script src="tours.js?v=231"></script>
+<script src="phased.js?v=231"></script>
+<script src="body.js?v=231"></script>
+<script src="earthmodels.js?v=231"></script>
+<script src="models.js?v=231"></script>
+<script src="solar5.js?v=231"></script>
+<script src="solar.js?v=231"></script>
+<script src="comets.js?v=231"></script>
+<script src="asteroids.js?v=231"></script>
+<script src="planets_fx.js?v=231"></script>
+<script src="events.js?v=231"></script>
+<script src="rockets-svg.js?v=231"></script>
+<script src="rockets.js?v=231"></script>
+<script src="exo.js?v=231"></script>
+<script src="perf.js?v=231"></script>
+<script src="app.js?v=231"></script>
 </body>
 </html>

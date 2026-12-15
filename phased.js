@@ -104,9 +104,9 @@ function initTimeline() {
   const slider = $('#tlSlider'), range = $('#tlRange'), play = $('#tlPlay');
   const setRange = (h) => {
     PD.tl.rangeH = h;
-    slider.min = -h * 60; slider.max = h * 60; slider.step = 1;
+    slider.min = -h * 60; slider.max = h * 60; slider.step = Math.max(1, Math.round(h / 24));   // 範圍越大步長越大(±90 天約 1.5 小時一格)
   };
-  range.innerHTML = [6, 24, 72].map((h) => `<option value="${h}">±${h < 24 ? t('tl_h', { n: h }) : t('tl_d', { n: h / 24 })}</option>`).join('');
+  range.innerHTML = [6, 24, 72, 168, 720, 2160].map((h) => `<option value="${h}">±${h < 24 ? t('tl_h', { n: h }) : t('tl_d', { n: h / 24 })}</option>`).join('');
   range.value = String(PD.tl.rangeH);
   setRange(PD.tl.rangeH);
   range.onchange = () => setRange(+range.value);
@@ -128,19 +128,21 @@ function initTimeline() {
   };
   play.onclick = () => { viewer.clock.shouldAnimate = !viewer.clock.shouldAnimate; renderTimeLabel(); };
   $('#tlNow').onclick = () => { $('#nowBtn').click(); renderTimeLabel(); };
-  $('#tlBack').onclick = () => seek(Math.max(-PD.tl.rangeH * 60, offsetMin() - 60));
-  $('#tlFwd').onclick = () => seek(Math.min(PD.tl.rangeH * 60, offsetMin() + 60));
+  $('#tlDate').onchange = (e) => { const cur = C.JulianDate.toDate(viewer.clock.currentTime), d = new Date(e.target.value + 'T' + cur.toISOString().slice(11, 19) + 'Z'); if (!isNaN(d)) seek((d - Date.now()) / 60000); };
   renderTimeLabel();
 }
 function renderTimeLabel() {
-  if (!$('#tlLabel')) return;
+  if (!$('#tlClock')) return;
   const d = C.JulianDate.toDate(viewer.clock.currentTime), off = Math.round((d - Date.now()) / 60000);
   const a = Math.abs(off), s = off < 0 ? '−' : '+';
   const offTxt = a < 1 ? t('tl_now') : `${s}${a >= 1440 ? Math.floor(a / 1440) + t('d') + ' ' : ''}${Math.floor((a % 1440) / 60)}${t('h')} ${a % 60}${t('m')}`;
-  $('#tlLabel').innerHTML = `${esc(d.toLocaleString(locale(), { hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }))} <small>(${esc(offTxt)})</small>`;
+  $('#tlClock').textContent = d.toISOString().slice(11, 19) + ' UTC';
+  const dt = $('#tlDate'); if (document.activeElement !== dt) dt.value = d.toISOString().slice(0, 10);
+  const live = viewer.clock.shouldAnimate && viewer.clock.multiplier === 1 && Math.abs(off) < 1, lv = $('#tlLive');
+  if (lv.dataset.l !== String(live)) { lv.dataset.l = live; lv.textContent = live ? tx('即時', 'LIVE') : tx('非即時', 'NOT LIVE'); lv.classList.toggle('off', !live); }
   const sp = $('#tlSpeed'); if (sp && document.activeElement !== sp && sp.value !== String(viewer.clock.multiplier) && [...sp.options].some((o) => +o.value === viewer.clock.multiplier)) sp.value = String(viewer.clock.multiplier);
   const tp = $('#tlPlay'); tp.dataset.ic = viewer.clock.shouldAnimate ? 'pause' : 'play'; applyIcons(tp.parentNode);
-  $('#tlLabel').title = Math.abs(off) > 3 * 1440 ? t('tl_warn') : '';
+  $('#tlClock').title = Math.abs(off) > 3 * 1440 ? t('tl_warn') : offTxt;
   $('#timebar').classList.toggle('far', Math.abs(off) > 3 * 1440);
 }
 let tlLast = 0;
@@ -304,6 +306,6 @@ function initPhaseD() {
 }
 function phaseDLangChanged() {
   const sel = $('#tlRange');
-  if (sel) { const v = sel.value; sel.innerHTML = [6, 24, 72].map((h) => `<option value="${h}">±${h < 24 ? t('tl_h', { n: h }) : t('tl_d', { n: h / 24 })}</option>`).join(''); sel.value = v; }
+  if (sel) { const v = sel.value; sel.innerHTML = [6, 24, 72, 168, 720, 2160].map((h) => `<option value="${h}">±${h < 24 ? t('tl_h', { n: h }) : t('tl_d', { n: h / 24 })}</option>`).join(''); sel.value = v; }
   renderTimeLabel(); renderSpaceWx();
 }
