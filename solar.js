@@ -446,15 +446,16 @@ function solSelRebase() {
     const a = at.array; for (let i = 0; i < arr.length; i++) { a[i * 3] = arr[i].x - O.x; a[i * 3 + 1] = arr[i].y - O.y; a[i * 3 + 2] = arr[i].z - O.z; }
     at.needsUpdate = true; g.setDrawRange(0, arr.length); g.boundingSphere = null; line.frustumCulled = false; line.position.copy(O);
     if (line.material.isLineDashedMaterial) line.computeLineDistances();
-    line.visible = arr.length > 1;
+    line.visible = arr.length > 1 && !(SOL._selHide);
   });
 }
 function solLineMix() { const sp = SOL.selSpacing; return sp ? Math.min(1, Math.max(0, Math.log(SOL.view.dist / (sp * 0.3)) / Math.log(8))) : 1; }   // 1 = 只畫整條遠景軌跡,0 = 只畫近距離軌跡
 function solFadeLines() {   // 每個畫面更新選取探測器的軌跡線透明度(暫停時也會動)
   const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k), a = p ? solModelFade(p) : 1;
   const tc = solLineMix();   // 遠景整條軌跡 ↔ 近距離軌跡:依縮放平順交叉淡化,不再一格滾輪就整條消失
-  for (const l of [SOL.selPast, SOL.selFuture, SOL.nearPast, SOL.nearFut]) { const m = l.material, base = l === SOL.selFuture ? 0.8 : l === SOL.nearFut ? 0.85 : 1; m.transparent = true; m.opacity = base * a * ((l === SOL.nearPast || l === SOL.nearFut) ? 0 : 1); }   // 整條軌跡只依「靠近 3D 模型」淡出(800~32000 倍模型半徑)
-  solSelRebase();
+  for (const l of [SOL.selPast, SOL.selFuture, SOL.nearPast, SOL.nearFut]) { const m = l.material, base = l === SOL.selFuture ? 0.8 : l === SOL.nearFut ? 0.85 : 1; m.transparent = true; m.depthWrite = false; m.opacity = base * a * ((l === SOL.nearPast || l === SOL.nearFut) ? 0 : 1); }   // 整條軌跡只依「靠近 3D 模型」淡出(800~32000 倍模型半徑)
+  SOL._selHide = a < 0.02; solSelRebase();
+  if (SOL.selV) { SOL.selPast.visible = !SOL._selHide && SOL.selV[0].length > 1; SOL.selFuture.visible = !SOL._selHide && SOL.selV[1].length > 1; }
 }
 function solSelNear(jd) {
   const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k), hide = !!(p && solModelNear(p)), near = false, tc = 1;   // 不再單獨畫「探測器附近一小段」軌跡:一律顯示整條軌跡(座標已以鏡頭目標為原點,放大不抖)
