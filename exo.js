@@ -233,7 +233,7 @@ function exSkyInput(cv, S) {
   let drag = null, moved = 0; const hud = EX.root.querySelector('#exHud');
   cv.onpointerdown = (e) => { drag = { x: e.clientX, y: e.clientY }; moved = 0; cv.setPointerCapture(e.pointerId); };
   cv.onpointermove = (e) => {
-    if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; S.az -= dx * 0.006; S.el = Math.max(-1.4, Math.min(1.4, S.el + dy * 0.006)); }
+    if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; S.az += dx * 0.006; S.el = Math.max(-1.4, Math.min(1.4, S.el + dy * 0.006)); }
     else { const h = exPick(S, e, cv); hud.textContent = h ? exName(h) + ' · ' + exFmt(exLy(h.d), 1) + ' ' + EXL('光年', 'ly') + ' · ' + h.nm + EXL(' 顆行星', ' planets') : ''; cv.style.cursor = h ? 'pointer' : 'grab'; }
   };
   cv.onpointerup = (e) => { drag = null; if (moved < 6) { const h = exPick(S, e, cv); if (h) { EX.pv = h.name; S.goal = Math.min(S.dist, Math.max(14, S.rMax * 0.12)); exPv(); } else if (EX.pv) { EX.pv = null; exPv(); } } };

@@ -42,7 +42,7 @@
 | `exo.js` / `exo.css` / `data/exo.json` | 系外行星 `#exo=1`(星空 3D、恆星系統 = 俯視軌道+估算宜居帶+GLSL 物理示意行星外觀與地球/木星同比例、發現年表);資料由 `scripts/exo/fetch_exo.py` 從 NASA Exoplanet Archive 預抓(每週,併入 ephem.yml);頁面須標示致謝與「示意渲染」聲明 |
 | `icons.js` | 內嵌 SVG 圖示 `ic('name')` |
 
-腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 223)。
+腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 224)。
 
 ## 資料管線(GitHub Actions,`.github/workflows/`)
 - `prefetch.yml`:每小時抓即將發射(Launch Library 2)與太空人;每日抓發射場與統計 → 寫入 `data/*.json`。

@@ -434,15 +434,17 @@ function solModelFade(p) {
   return r <= 1 ? 0 : r >= 40 ? 1 : Math.log(r) / Math.log(40);
 }
 function solModelNear(p) { return solModelFade(p) < 0.03; }
+function solLineMix() { const sp = SOL.selSpacing; return sp ? Math.min(1, Math.max(0, Math.log(SOL.view.dist / (sp * 0.3)) / Math.log(8))) : 1; }   // 1 = 只畫整條遠景軌跡,0 = 只畫近距離軌跡
 function solFadeLines() {   // 每個畫面更新選取探測器的軌跡線透明度(暫停時也會動)
   const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k), a = p ? solModelFade(p) : 1;
-  for (const l of [SOL.selPast, SOL.selFuture, SOL.nearPast, SOL.nearFut]) { const m = l.material, base = l === SOL.selFuture ? 0.8 : l === SOL.nearFut ? 0.85 : 1; m.transparent = true; m.opacity = base * a; }
+  const tc = solLineMix();   // 遠景整條軌跡 ↔ 近距離軌跡:依縮放平順交叉淡化,不再一格滾輪就整條消失
+  for (const l of [SOL.selPast, SOL.selFuture, SOL.nearPast, SOL.nearFut]) { const m = l.material, base = l === SOL.selFuture ? 0.8 : l === SOL.nearFut ? 0.85 : 1; m.transparent = true; m.opacity = base * a * ((l === SOL.nearPast || l === SOL.nearFut) ? 1 - tc : tc); }
 }
 function solSelNear(jd) {
-  const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k), hide = !!(p && solModelNear(p)), near = !!(p && p.on && !hide && SOL.selSpacing && SOL.view.dist < SOL.selSpacing * 0.3);
+  const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k), hide = !!(p && solModelNear(p)), near = !!(p && p.on && !hide && SOL.selSpacing && solLineMix() < 0.98), tc = solLineMix();
   SOL.nearPast.visible = SOL.nearFut.visible = near;
   if (!p) return;
-  if (SOL.selPast.geometry.attributes.position) { const has = (SOL.selPast.geometry.attributes.position.count > 1); SOL.selPast.visible = has && !near && !hide; SOL.selFuture.visible = !!(SOL.selFuture.geometry.attributes.position && SOL.selFuture.geometry.attributes.position.count > 1) && !near && !hide; }
+  if (SOL.selPast.geometry.attributes.position) { const has = (SOL.selPast.geometry.attributes.position.count > 1); SOL.selPast.visible = has && tc > 0.02 && !hide; SOL.selFuture.visible = !!(SOL.selFuture.geometry.attributes.position && SOL.selFuture.geometry.attributes.position.count > 1) && tc > 0.02 && !hide; }
   if (!near) return;
   const t = [0, 0, 0], u = [0, 0, 0], a = solProbeAt(p, jd - 0.01, t), b = a && solProbeAt(p, jd + 0.01, u), c0 = solProbeAt(p, jd, [0, 0, 0]); if (!b || !c0) { SOL.nearPast.visible = SOL.nearFut.visible = false; return; }
   const m0 = solMap({ x: c0[0], y: c0[1], z: c0[2] }), va = solMap({ x: a[0], y: a[1], z: a[2] }), vb = solMap({ x: b[0], y: b[1], z: b[2] }), perDay = va.distanceTo(vb) / 0.02 || 1e-9;
@@ -891,7 +893,7 @@ function solFrame(now) {
   { // 「小點 / 軌跡線 ↔ 3D 模型」的切換狀態一變(含時間暫停時鏡頭拉近拉遠),就立刻重算一次
     let key = ''; for (const p of SOL.probes) { const a = solModelFade(p); if (p.on && a < 1) key += p.m.launch_tag + ':' + Math.round(a * 12) + ','; }
     solFadeLines();
-    const sp = SOL.selSpacing && SOL.view.dist < SOL.selSpacing * 0.3 ? 'n' : '';
+    const sp = SOL.selSpacing && solLineMix() < 0.98 ? 'n' + Math.round(Math.log(SOL.view.dist) * 6) : (SOL.selSpacing && solLineMix() < 1 ? 'e' : '');
     if (key + sp !== SOL._nearKey) { SOL._nearKey = key + sp; solSync(true); }
     solZoomInd(key);
   }

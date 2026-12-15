@@ -366,8 +366,7 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 
 @media (min-width:761px){.sol-note{left:14px;bottom:22px;font-size:10.5px;color:#6f7a90}}
 
-/* 太陽系來源字:避免被置中的時間列蓋住(寬螢幕排在時間列右側;較窄時抬高到時間列上方) */
-@media (min-width:761px){.sol-credit{bottom:74px;max-width:min(26vw,420px)}}
-@media (min-width:1560px){.sol-credit{bottom:6px;max-width:calc(50vw - 640px)}}
+/* 太陽系來源字:固定在最右下角(不隨資訊卡移動);寬度限制在置中時間列的右側 */
+@media (min-width:761px){.sol-credit{right:14px!important;bottom:6px;max-width:min(26vw,calc(50vw - 290px))}}
 
 @media (min-width:761px){.sol-note{bottom:6px!important}}
