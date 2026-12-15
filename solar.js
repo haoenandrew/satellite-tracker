@@ -935,7 +935,7 @@ function solFrame(now) {
     SOL.cam.lookAt(v.target);
   }
   SOL.stars.position.copy(SOL.cam.position);
-  SOL.r.render(SOL.scene, SOL.cam);
+  solRender();
   // 標籤:行星一定顯示;探測器依序放置,太近的略過(避免擠成一團)
   const w = innerWidth, h = innerHeight, placed = [], sel = SOL.sel;
   const put = (el, vec, must) => {
@@ -1109,10 +1109,24 @@ function solModelsFrame() {
   }
 }
 /* 通用示意探測器:方形本體 + 兩片太陽能板 + 天線盤(約 100 個三角面)。沒有該任務的真實外形資料,尺寸與外形都不是實際值,畫面與卡片都會標示。 */
+/* 繪製:鏡頭離目標很近(看得到探測器模型)時,整個場景放大 k = 1/距離 倍再畫。
+ * 原因:log 深度緩衝用 log2(1 + w),w 只有 1e-10 量級時 1 + w 在 float32 等於 1,所有表面深度相同 → 遮擋亂掉(正面看到天線盤後面的零件)。
+ * 放大後 w ≈ 1,深度精度恢復;modelView 矩陣在 JS 以雙精度相乘,所以相機相對座標仍然準確。畫完立刻還原,標籤投影等不受影響。 */
+function solRender() {
+  const v = SOL.view, c = SOL.cam;
+  if (FREE.on || !(v.dist < 1e-3)) { SOL.r.render(SOL.scene, c); return; }
+  const k = 1 / v.dist, px = c.position.x, py = c.position.y, pz = c.position.z, n0 = c.near, f0 = c.far;
+  SOL.scene.scale.setScalar(k); SOL.scene.updateMatrixWorld(true);
+  c.position.multiplyScalar(k); c.near = n0 * k; c.far = f0 * k; c.updateProjectionMatrix();
+  c.lookAt(v.target.x * k, v.target.y * k, v.target.z * k); c.updateMatrixWorld(true);
+  SOL.r.render(SOL.scene, c);
+  SOL.scene.scale.setScalar(1); SOL.scene.updateMatrixWorld(true);
+  c.position.set(px, py, pz); c.near = n0; c.far = f0; c.updateProjectionMatrix(); c.lookAt(v.target); c.updateMatrixWorld(true);
+}
 function solGenericModel(tag) {   // 通用示意探測器:匯流排 + 拋物面天線(朝 +Y)+ 兩片帶支臂的太陽能板。形狀是示意,不是任何一艘真實探測器。
   if (SOLM.inst[tag]) return;
   const DS = THREE.DoubleSide, mat = (o) => new THREE.MeshStandardMaterial(Object.assign({ metalness: 0.5, roughness: 0.5, side: DS }, o));
-  const gold = mat({ color: 0xd2a82a, emissive: 0x3a2c06, metalness: 0.1, roughness: 0.7 }), grey = mat({ color: 0xaab0b8, emissive: 0x20242a, metalness: 0.1, roughness: 0.65 }), white = mat({ color: 0xe8eaee, emissive: 0x24262a, metalness: 0.05, roughness: 0.6 }), dark = mat({ color: 0x5a606a, emissive: 0x16181c, metalness: 0.1, roughness: 0.7 });
+  const gold = mat({ color: 0xd2a82a, emissive: 0x3a2c06, metalness: 0.1, roughness: 0.7 }), grey = mat({ color: 0xaab0b8, emissive: 0x20242a, metalness: 0.1, roughness: 0.65 }), white = mat({ color: 0xe8eaee, emissive: 0x24262a, metalness: 0.05, roughness: 0.6 }), strut = mat({ color: 0xd9822b, emissive: 0x2a1604, metalness: 0.1, roughness: 0.6 }), dark = mat({ color: 0x5a606a, emissive: 0x16181c, metalness: 0.1, roughness: 0.7 });
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const cx = cv.getContext('2d');
   cx.fillStyle = '#16346a'; cx.fillRect(0, 0, 256, 128); cx.strokeStyle = '#5b86c9'; cx.lineWidth = 2;
   for (let i = 0; i <= 8; i++) { cx.beginPath(); cx.moveTo(i * 32, 0); cx.lineTo(i * 32, 128); cx.stroke(); }
@@ -1127,7 +1141,7 @@ function solGenericModel(tag) {   // 通用示意探測器:匯流排 + 拋物面
   const prof = []; for (let i = 0; i <= 14; i++) { const r = (i / 14) * 1.6; prof.push(new THREE.Vector2(r, r * r / 4.2)); }
   add(new THREE.LatheGeometry(prof, 40), white, 0, 1.35, 0);
   add(new THREE.CylinderGeometry(0.12, 0.2, 0.5, 12), grey, 0, 1.2, 0);          // 天線座
-  for (let k = 0; k < 3; k++) { const an = k * Math.PI * 2 / 3 + 0.5, o = add(new THREE.CylinderGeometry(0.035, 0.035, 1.9, 6), grey, Math.cos(an) * 0.45, 2.5, Math.sin(an) * 0.45); o.rotation.set(Math.sin(an) * 0.22, 0, -Math.cos(an) * 0.22); }
+  for (let k = 0; k < 3; k++) { const an = k * Math.PI * 2 / 3 + 0.5, o = add(new THREE.CylinderGeometry(0.045, 0.045, 1.9, 8), strut, Math.cos(an) * 0.45, 2.5, Math.sin(an) * 0.45); o.rotation.set(Math.sin(an) * 0.22, 0, -Math.cos(an) * 0.22); }
   add(new THREE.CylinderGeometry(0.1, 0.18, 0.28, 12), dark, 0, 3.35, 0);        // 饋源喇叭
   // 太陽能板:支臂 + 帶格線的板面(板面朝向 ±Y 的垂直面,雙面可見)
   for (const sx of [-1, 1]) {
