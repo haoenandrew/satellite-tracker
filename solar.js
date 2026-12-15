@@ -409,12 +409,14 @@ function solProbeLines_unused() {
   }
   SOL.pathGeo.setAttribute('position', new THREE.Float32BufferAttribute(seg, 3)); SOL.pathGeo.computeBoundingSphere();
 }
-const _nb = new Float32Array(3 * 97);
+/* 鏡頭近到看得見 3D 模型(約 800 倍模型半徑內)時,小點與軌跡線都隱藏;拉遠又出現。所有探測器共用。 */
+const SOL_MODEL_NEAR = 800;
+function solModelNear(p) { const mi = SOLM.inst[p.m.launch_tag]; return !!(mi && mi.visible && SOL.cam.position.distanceTo(p.pos) < mi.userData.radius * SOL_MODEL_NEAR); }
 function solSelNear(jd) {
-  const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k), near = !!(p && p.on && SOL.selSpacing && SOL.view.dist < SOL.selSpacing * 0.3);
+  const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k), hide = !!(p && solModelNear(p)), near = !!(p && p.on && !hide && SOL.selSpacing && SOL.view.dist < SOL.selSpacing * 0.3);
   SOL.nearPast.visible = SOL.nearFut.visible = near;
   if (!p) return;
-  if (SOL.selPast.geometry.attributes.position) { const has = (SOL.selPast.geometry.attributes.position.count > 1); SOL.selPast.visible = has && !near; SOL.selFuture.visible = SOL.selFuture.geometry.attributes.position && SOL.selFuture.geometry.attributes.position.count > 1 && !near; }
+  if (SOL.selPast.geometry.attributes.position) { const has = (SOL.selPast.geometry.attributes.position.count > 1); SOL.selPast.visible = has && !near && !hide; SOL.selFuture.visible = !!(SOL.selFuture.geometry.attributes.position && SOL.selFuture.geometry.attributes.position.count > 1) && !near && !hide; }
   if (!near) return;
   const t = [0, 0, 0], u = [0, 0, 0], a = solProbeAt(p, jd - 0.01, t), b = a && solProbeAt(p, jd + 0.01, u), c0 = solProbeAt(p, jd, [0, 0, 0]); if (!b || !c0) { SOL.nearPast.visible = SOL.nearFut.visible = false; return; }
   const m0 = solMap({ x: c0[0], y: c0[1], z: c0[2] }), va = solMap({ x: a[0], y: a[1], z: a[2] }), vb = solMap({ x: b[0], y: b[1], z: b[2] }), perDay = va.distanceTo(vb) / 0.02 || 1e-9;
@@ -736,7 +738,7 @@ function solSync(force) {
       }
     }
     const mi = typeof SOLM !== 'undefined' && SOLM.inst[p.m.launch_tag];
-    if (p.on && !(mi && SOL.cam.position.distanceTo(p.pos) < mi.userData.radius * 300)) { pp.push(p.pos.x, p.pos.y, p.pos.z); pc.push(...probeColor(p)); }   // 看得到模型時就不畫點
+    if (p.on && !solModelNear(p)) { pp.push(p.pos.x, p.pos.y, p.pos.z); pc.push(...probeColor(p)); }   // 看得到模型時就不畫點
   }
   // 尾跡(日心星曆內插;被選取的探測器改畫完整路徑,不畫尾跡)
   {
@@ -744,6 +746,7 @@ function solSync(force) {
     for (const p of SOL.probes) {
       const TN = Math.max(12, Math.min(SOL_TRAIL_N, Math.ceil((SOL_TRAIL_DAYS / p.dt) * 2)));
       if (SOL.sel && SOL.sel.t === 'p' && SOL.sel.k === p.m.launch_tag) continue;
+      if (solModelNear(p)) continue;
       const col = probeColor(p); let prev = null;
       for (let i = 0; i <= TN; i++) {
         const a = solProbeAt(p, jd - SOL_TRAIL_DAYS * (1 - i / TN), tmp2);
