@@ -365,3 +365,7 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 .sol-ph figcaption{font-size:10.5px;color:#8b97ad;margin-top:4px;line-height:1.45}.sol-ph figcaption a{color:#7fb6ff}.sol-ph figcaption small{font-size:10px;color:#6f7a90}
 
 @media (min-width:761px){.sol-note{left:14px;bottom:22px;font-size:10.5px;color:#6f7a90}}
+
+/* 太陽系來源字:避免被置中的時間列蓋住(寬螢幕排在時間列右側;較窄時抬高到時間列上方) */
+@media (min-width:761px){.sol-credit{bottom:74px;max-width:min(26vw,420px)}}
+@media (min-width:1560px){.sol-credit{bottom:6px;max-width:calc(50vw - 640px)}}

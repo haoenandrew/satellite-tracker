@@ -203,7 +203,7 @@ function solS5Frame() {
   if (SOL.open && Date.now() - S5.dsnAt > 20000) dsnFetch(false);
   // 地球 → 正在和 DSN 通訊的探測器(只有在「現在」附近才畫,倒轉時間時不畫)
   const pts = [];
-  if (S5.dsn && Math.abs(SOL.t - Date.now()) < 3600e3) {
+  if (false && S5.dsn && Math.abs(SOL.t - Date.now()) < 3600e3) {   // 已停用:連到地球的藍線(使用者覺得干擾);DSN 通訊狀態仍顯示在資訊卡
     const E = SOL.bodies[2].pos, seen = new Set();
     for (const { t } of dsnLinks()) {
       if (seen.has(t.naif)) continue; seen.add(t.naif);
