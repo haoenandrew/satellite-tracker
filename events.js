@@ -77,13 +77,17 @@ function evBind(ex, s) {
   ex.querySelectorAll('.ev-row').forEach((d) => (d.onclick = () => evJump(ent, evs[+d.dataset.i])));
   const pb = ex.querySelector('#evPlay'); if (pb) pb.onclick = () => evStart(s.k);
 }
+function evCom(b) {   // 事件天體名稱 → 彗星 / 小行星物件(支援 '67P/…' 這種全名)
+  if (typeof COM === 'undefined' || !COM.ready || !b) return null;
+  return COM.byId.get(b) || COM.byId.get(String(b).replace(/[^A-Za-z0-9]+/g, '_')) || COM.byId.get(String(b).split('/')[0]) || (COM.byAlias && COM.byAlias.has(b) ? COM.byId.get(COM.byAlias.get(b)) : null) || null;
+}
 function evBodyPos(b) {
   if (!b) return null;
   const pl = SOL.bodies.find((x) => x.def[2] === b); if (pl) return pl.pos;
   if (b === 'Sun') return new THREE.Vector3();
   if (b === 'Moon') return SOL.moon.pos;
   if (typeof fxMoonPos === 'function' && fxMoonPos(b)) return fxMoonPos(b);
-  if (typeof COM !== 'undefined' && COM.ready) { const c = COM.byId.get(b) || COM.byId.get(String(b).replace(/[^A-Za-z0-9]+/g, '_')); if (c) return c.pos; if (COM.byAlias && COM.byAlias.has(b)) return COM.byId.get(COM.byAlias.get(b)).pos; }
+  if (typeof COM !== 'undefined' && COM.ready) { const c = evCom(b); if (c) return c.pos; if (COM.byAlias && COM.byAlias.has(b)) return COM.byId.get(COM.byAlias.get(b)).pos; }
   return null;
 }
 function evSetTime(ms) {
@@ -135,18 +139,23 @@ function evStart(tag) {
 function evSkip(dir, abs) {
   const r = EV.rp; if (!r) return;
   let i = abs !== undefined ? abs : dir > 0 ? r.i : Math.max(0, r.i - 2);
+  // 已經在下一個事件前 2 小時的起點(再按 ⏭ 會原地不動)→ 直接換下一個事件
+  if (abs === undefined && dir > 0 && r.evs[i] && !r.hold && SOL.t >= r.evs[i].ms - 2 * 3600e3 - 2000) i++;
   if (i >= r.evs.length) return;
   r.i = i; r.hold = 0; r.prev = null; r.v = null; const x = r.evs[i]; SOL.t = x.ms - 2 * 3600e3; r.paused = false; EV.bar.querySelector('#evPause').textContent = '⏸'; SOL.view.snap = true;
 }
 function evStop(keep) {
   if (!EV.rp) return;
-  EV.rp = null; if (EV.plume) EV.plume.visible = false; if (EV.bar) EV.bar.classList.add('hidden'); SOL.el.classList.remove('ev-on');
+  EV.rp = null; if (typeof COM !== 'undefined') COM.evTarget = null; if (EV.plume) EV.plume.visible = false; if (EV.bar) EV.bar.classList.add('hidden'); SOL.el.classList.remove('ev-on');
   SOL.speed = 1; SOL.playing = !!keep ? SOL.playing : false; solUi();
   if (!keep && SOL.sel) solInfoRender();
 }
+function evLead(e) {   // 事件類型前綴;若說明文字本來就以它開頭(例:飛掠木星)就不重複
+  const n = L(EV_NAME[e.type][0], EV_NAME[e.type][1]); return evText(e).startsWith(n) ? '' : n;
+}
 function evShow(x, last) {
   const bar = EV.bar, now = bar.querySelector('#evNow');
-  now.innerHTML = `<i class="ev-${x.e.type}">${EV_ICON[x.e.type]}</i><b>${esc(evDate(x.e))}</b> ${esc(L(EV_NAME[x.e.type][0], EV_NAME[x.e.type][1]))}<span>${esc(evText(x.e))}${x.e.type === 'orbit' && SOLM.inst[EV.rp && EV.rp.tag] ? esc(L(' · 畫面的減速噴焰是示意(長度與點火時間不是實際值)', ' · the braking plume is schematic (length and burn time are not real)')) : ''}</span>`;
+  now.innerHTML = `<i class="ev-${x.e.type}">${EV_ICON[x.e.type]}</i><b>${esc(evDate(x.e))}</b> ${esc(evLead(x.e))}<span>${esc(evText(x.e))}${x.e.type === 'orbit' && SOLM.inst[EV.rp && EV.rp.tag] ? esc(L(' · 畫面的減速噴焰是示意(長度與點火時間不是實際值)', ' · the braking plume is schematic (length and burn time are not real)')) : ''}</span>`;
   now.classList.remove('flash'); void now.offsetWidth; now.classList.add('flash');
   if (last) bar.querySelector('#evTitle').textContent += L('(重播結束)', ' (replay finished)');
 }
@@ -219,6 +228,7 @@ function evFrame(dt) {
   const r = EV.rp; if (!r) return;
   if (!SOL.sel || SOL.sel.k !== r.tag) { evStop(true); return; }
   const next = r.evs[Math.min(r.i, r.evs.length - 1)];
+  if (typeof COM !== 'undefined') { const cc = evCom(next.e.body); COM.evTarget = cc ? cc.id : null; }   // 小天體目標即使在「只看彗星」模式下也要顯示
   // 鏡頭:依「探測器到目標天體」的距離自動拉近 / 拉遠(使用者拖曳或滾輪後 6 秒內不介入)
   const target = evBodyPos(next.e.body), pr = r.p, shown = r.evs[r.i - 1], plumeOn = !!(shown && shown.e.type === 'orbit' && r.hold > 0 && SOL.mode === 'real');
   if (target && pr.on) {

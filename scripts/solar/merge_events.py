@@ -47,7 +47,7 @@ def main():
             for x in man:
                 if x['body'] == a['body'] and x['type'] != 'landing' and abs((to_dt(x['t']) - ta).days) < 3:
                     x.setdefault('dist_km', a['dist_km']); x.setdefault('v_kms', a['v_kms']); x['alt_km'] = round(x['dist_km'] - R); x['calc'] = 1; merged = True
-                    if x['d'] == 1 and x['type'] == 'flyby':     # 手動只有日期的飛掠:改用 Horizons 算出的最近點時刻,重播才會停在真正最近點
+                    if x['d'] == 1 and x['type'] in ('flyby', 'orbit', 'arrival'):     # 手動只有日期的飛掠:改用 Horizons 算出的最近點時刻(飛掠、進入軌道、抵達皆然),重播才會停在真正最近點
                         x['t'] = jd_iso(a['jd']); x['d'] = 0
                     report.append((tag, a['body'], x['t'], jd_iso(a['jd']), round((to_dt(x['t']) - ta).total_seconds() / 86400, 1)))
             if not merged and not (typ == 'arrival' and a['body'] in owned):

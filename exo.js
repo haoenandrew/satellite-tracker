@@ -3,7 +3,11 @@
    行星外觀是依半徑與平衡溫度推測的「物理示意渲染」,不是實拍;宜居帶是依主星光度估算。 */
 const EXL = (zh, en) => (lang === 'zh' ? zh : en);
 const exEsc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const EX = { open: false, root: null, data: null, loading: null, hosts: [], byHost: new Map(), tab: 'sky', sel: null, pl: null, q: '', flt: 'all', sort: 'dist', lim: 150, log: true, year: 0, fac: null, play: false, three: null, raf: 0, orbT: 0 };
+const EX = { open: false, root: null, data: null, loading: null, hosts: [], byHost: new Map(), tab: 'sky', sel: null, pl: null, q: '', flt: 'all', sort: 'dist', lim: 150, log: true, year: 0, fac: null, play: false, three: null, raf: 0, orbT: 0, orbPlay: true, orbSpd: 1, orbZoom: 1, orbPh: 0, orbLast: 0, cmpJup: false, sideOpen: false, pv: null, hint: true };
+/* 單位白話:點(或滑過)單位會跳出說明 */
+const EX_UNIT = { 'R⊕': ['1 R⊕ = 地球的半徑(約 6,371 公里)', '1 R⊕ = Earth radius (about 6,371 km)'], 'M⊕': ['1 M⊕ = 地球的質量', '1 M⊕ = one Earth mass'], AU: ['1 AU ≈ 地球到太陽的距離(約 1.5 億公里)', '1 AU ≈ Earth–Sun distance (about 150 million km)'], 'L☉': ['1 L☉ = 太陽的亮度', '1 L☉ = the Sun\'s luminosity'], 'R☉': ['1 R☉ = 太陽的半徑(約 69.6 萬公里)', '1 R☉ = Sun radius (about 696,000 km)'], Teq: ['平衡溫度:只算主星照射、不計大氣溫室效應的理論溫度', 'Equilibrium temperature: from starlight alone, ignoring any greenhouse effect'], ly: ['1 光年 = 光走一年的距離(約 9.46 兆公里)', '1 light-year = distance light travels in a year (about 9.46 trillion km)'] };
+const exUn = (s, label) => `<abbr class="ex-u" tabindex="0" data-tip="${exEsc(EXL(EX_UNIT[s][0], EX_UNIT[s][1]))}">${exEsc(label || s)}</abbr>`;
+const exTeq = (k) => { if (k == null) return '—'; const c = Math.round(k - 273.15); return `${k} K <small class="ex-c">${EXL('(約 ', '(≈ ')}${c}°C${k > 1300 ? EXL(' · 熔岩級', ' · molten-rock hot') : ''})</small>`; };
 const EX_ZH = { 'Proxima Cen': '比鄰星', 'TRAPPIST-1': 'TRAPPIST-1', '51 Peg': '飛馬座 51', '55 Cnc': '巨蟹座 55', 'eps Eri': '天苑四', 'tau Cet': '天倉五', 'Kepler-452': '克卜勒-452', 'Kepler-22': '克卜勒-22', 'Kepler-186': '克卜勒-186', 'Kepler-62': '克卜勒-62', 'Kepler-442': '克卜勒-442', 'Kepler-16': '克卜勒-16(雙太陽行星)', 'Kepler-1649': '克卜勒-1649', 'LHS 1140': 'LHS 1140', "Teegarden's Star": '提加登星', "Barnard's Star": '巴納德星', 'GJ 667 C': '格利澤 667 C', 'GJ 581': '格利澤 581', 'GJ 876': '格利澤 876', 'GJ 1214': '格利澤 1214', 'K2-18': 'K2-18', 'TOI-700': 'TOI-700', 'HD 209458': 'HD 209458(第一顆凌日行星)', 'HD 189733': 'HD 189733', 'HR 8799': 'HR 8799(直接成像四行星)', 'bet Pic': '繪架座 β', 'Fomalhaut': '北落師門', 'PSR B1257+12': '脈衝星 PSR B1257+12', '51 Eri': '波江座 51', '47 UMa': '大熊座 47', '70 Vir': '室女座 70', '14 Her': '武仙座 14', 'WASP-12': 'WASP-12', 'WASP-121': 'WASP-121', 'LTT 1445 A': 'LTT 1445 A', 'Ross 128': '羅斯 128', 'YZ Ceti': '鯨魚座 YZ', 'Wolf 1069': '沃爾夫 1069', 'GJ 3323': '格利澤 3323', 'HD 40307': 'HD 40307', 'CoRoT-7': 'CoRoT-7', 'Kepler-10': '克卜勒-10', 'Kepler-11': '克卜勒-11', 'Kepler-90': '克卜勒-90', 'Kepler-37': '克卜勒-37', 'Kepler-69': '克卜勒-69', 'upsilon And': '仙女座 υ', 'HD 10180': 'HD 10180', 'HD 219134': 'HD 219134', 'L 98-59': 'L 98-59' };
 const EX_METHOD = { Transit: ['凌日', 'Transit', '#58a6ff'], 'Radial Velocity': ['徑向速度', 'Radial velocity', '#f0883e'], Microlensing: ['微重力透鏡', 'Microlensing', '#3fb950'], Imaging: ['直接成像', 'Imaging', '#f778ba'], 'Transit Timing Variations': ['凌日時間變化', 'Transit timing', '#a371f7'], 'Eclipse Timing Variations': ['食時間變化', 'Eclipse timing', '#d29922'], 'Orbital Brightness Modulation': ['軌道亮度調變', 'Brightness modulation', '#79c0ff'], 'Pulsar Timing': ['脈衝星計時', 'Pulsar timing', '#ff7b72'], Astrometry: ['天體測量', 'Astrometry', '#56d364'] };
 const exMeth = (m) => EX_METHOD[m] || [m || '?', m || '?', '#8b949e'];
@@ -71,7 +75,7 @@ function exRender() {
   R.innerHTML = `<div class="ex-top"><h1>${ic('telescope')}<span>${exEsc(EXL('系外行星', 'Exoplanets'))}</span><small>${EX.data.rows.length.toLocaleString()} ${exEsc(EXL('顆', 'planets'))} · ${EX.hosts.length.toLocaleString()} ${exEsc(EXL('個恆星系統', 'systems'))}</small></h1>
     <div class="ex-tabs">${tabs.map((t) => `<button class="ex-tab ${EX.tab === t[0] ? 'on' : ''}" data-tab="${t[0]}">${exEsc(t[1])}</button>`).join('')}</div>
     <button class="ex-x" aria-label="close">${exEsc(EXL('關閉', 'Close'))} ✕</button></div>
-  <div class="ex-main"><aside class="ex-side"><div class="ex-fl"><input id="exQ" type="search" class="ex-q" placeholder="${exEsc(EXL('搜尋恆星或行星…(TRAPPIST、比鄰星)', 'Search star or planet…'))}" value="${exEsc(EX.q)}">
+  <div class="ex-main"><aside class="ex-side ${EX.sideOpen ? 'open' : ''}"><button class="ex-pill" id="exPill" aria-expanded="${EX.sideOpen}"></button><div class="ex-fl"><input id="exQ" type="search" class="ex-q" placeholder="${exEsc(EXL('搜尋恆星或行星…(TRAPPIST、比鄰星)', 'Search star or planet…'))}" value="${exEsc(EX.q)}">
       <select id="exF">${[['all', '全部系統', 'All systems'], ['hab', '宜居帶內的類地行星', 'Habitable-zone small planets'], ['earth', '地球大小的行星', 'Earth-sized planets'], ['multi', '4 顆以上行星的系統', 'Systems with 4+ planets'], ['near', '離太陽 30 光年內', 'Within 30 light-years']].map((o) => `<option value="${o[0]}" ${EX.flt === o[0] ? 'selected' : ''}>${exEsc(EXL(o[1], o[2]))}</option>`).join('')}</select>
       <select id="exS">${[['dist', '由近到遠', 'Nearest first'], ['np', '行星數多到少', 'Most planets'], ['yr', '最新發現', 'Newest'], ['name', '名稱', 'Name']].map((o) => `<option value="${o[0]}" ${EX.sort === o[0] ? 'selected' : ''}>${exEsc(EXL(o[1], o[2]))}</option>`).join('')}</select></div>
     <div class="ex-list" id="exList"></div></aside>
@@ -79,14 +83,27 @@ function exRender() {
   <div class="ex-foot">${exEsc(EXL('資料:NASA Exoplanet Archive(每週更新)。行星外觀是依半徑與平衡溫度推測的物理示意渲染,不是實拍;宜居帶依主星光度估算(0.95–1.67√L AU),不代表真的適合居住。', 'Data: NASA Exoplanet Archive (weekly). Planet visuals are physics-based schematic renderings from radius and equilibrium temperature, not photos; the habitable zone is estimated from stellar luminosity and does not mean a planet is habitable.'))}</div>`;
   R.querySelector('.ex-x').onclick = exoClose;
   R.querySelectorAll('.ex-tab').forEach((b) => (b.onclick = () => exTab(b.dataset.tab)));
+  R.querySelector('#exPill').onclick = () => exSide(!EX.sideOpen);
+  R.onclick = (e) => { const u = e.target.closest && e.target.closest('.ex-u'); exTip(u); };
   const q = R.querySelector('#exQ'); q.oninput = () => { EX.q = q.value; EX.lim = 150; exList(); };
   R.querySelector('#exF').onchange = (e) => { EX.flt = e.target.value; EX.lim = 150; exList(); exStar(); };
   R.querySelector('#exS').onchange = (e) => { EX.sort = e.target.value; EX.lim = 150; exList(); };
   exList(); exStage();
 }
-function exTab(t) { EX.tab = t; EX.root.querySelectorAll('.ex-tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === t)); exStage(); }
+function exTab(t) { EX.tab = t; EX.root.querySelectorAll('.ex-tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === t)); exSide(false); exStage(); }
+function exSide(on) { EX.sideOpen = on; const a = EX.root && EX.root.querySelector('.ex-side'); if (a) a.classList.toggle('open', on); const p = EX.root && EX.root.querySelector('#exPill'); if (p) p.setAttribute('aria-expanded', on); exPill(); }
+function exPill() {
+  const p = EX.root && EX.root.querySelector('#exPill'); if (!p) return; const h = EX.sel && EX.byHost.get(EX.sel);
+  p.innerHTML = `<span>☰ ${exEsc(EXL('系統清單', 'Systems'))} (${exFiltered().length.toLocaleString()})${h ? ' · ' + exEsc(EXL('目前:', 'now: ')) + '<b>' + exEsc(exName(h)) + '</b>' : ''}</span><i>${EX.sideOpen ? '▴' : '▾'}</i>`;
+}
+function exTip(u) {   // 單位說明小浮層
+  let t = document.getElementById('exTip'); if (t) t.remove(); if (!u) return;
+  t = document.createElement('div'); t.id = 'exTip'; t.className = 'ex-tip'; t.textContent = u.dataset.tip; EX.root.appendChild(t);
+  const r = u.getBoundingClientRect(); t.style.left = Math.max(8, Math.min(innerWidth - t.offsetWidth - 8, r.left)) + 'px'; t.style.top = Math.min(innerHeight - t.offsetHeight - 8, r.bottom + 6) + 'px';
+  clearTimeout(exTip._t); exTip._t = setTimeout(() => t.remove(), 5000);
+}
 function exSelect(host, pl) {
-  const h = EX.byHost.get(host); if (!h) return; EX.sel = host; EX.pl = pl || h.pl[0]; exHash(host); exList();
+  const h = EX.byHost.get(host); if (!h) return; EX.sel = host; EX.pv = null; EX.pl = pl || h.pl[0]; exHash(host); exSide(false); { const qi = EX.root.querySelector('#exQ'); if (qi) qi.value = EX.q; } exList();
   if (EX.tab !== 'sys') exTab('sys'); else exStage();
 }
 function exFiltered() {
@@ -109,6 +126,7 @@ function exList() {
   el.querySelectorAll('.ex-it').forEach((b) => (b.onclick = () => exSelect(b.dataset.h)));
   const fx = el.querySelector('#exFacX'); if (fx) fx.onclick = () => { EX.fac = null; EX.lim = 150; exList(); exStar(); };
   const m = el.querySelector('#exMore'); if (m) m.onclick = () => { EX.lim += 150; exList(); };
+  exPill();
 }
 
 /* ---------- 舞台:依分頁切換 ---------- */
@@ -130,22 +148,39 @@ async function exThree() {
 const exLoop = (fn) => { cancelAnimationFrame(EX.raf); const f = (t) => { if (!EX.open) return; fn(t / 1000); EX.raf = requestAnimationFrame(f); }; EX.raf = requestAnimationFrame(f); };
 
 /* ----- 星空 ----- */
+const exRingR = (ly, log) => { const pc = ly / 3.26156; return log ? Math.log10(1 + pc) * 60 : Math.min(pc, 1500) * 0.5; };
+const exHostPos = (h, log) => { const ra = (h.ra || 0) * Math.PI / 180, de = (h.dec || 0) * Math.PI / 180, d = h.d || 1000, r = log ? Math.log10(1 + d) * 60 : Math.min(d, 1500) * 0.5; return [Math.cos(de) * Math.cos(ra) * r, Math.sin(de) * r, -Math.cos(de) * Math.sin(ra) * r]; };
 async function exSky(st) {
-  st.innerHTML = `<div class="ex-cv" id="exSkyBox"></div><div class="ex-hud" id="exHud"></div><div class="ex-ctl"><label><input type="checkbox" id="exLog" ${EX.log ? 'checked' : ''}> ${exEsc(EXL('對數距離(近處拉開,遠處壓縮)', 'Log distance (spreads the near, compresses the far)'))}</label><span id="exSkyN"></span></div>`;
+  st.innerHTML = `<div class="ex-cv" id="exSkyBox"><div class="ex-lbls" id="exLbls"></div></div>
+    <div class="ex-hint" id="exHint" ${EX.hint ? '' : 'hidden'}><span>${exEsc(EXL(`中間的黃點是<b>太陽(我們在這)</b>。周圍每個亮點是一顆「已確認有行星繞著它」的恆星,共 ${EX.hosts.length.toLocaleString()} 顆;顏色越藍越燙、越紅越冷。點亮點看細節。`, `The yellow dot is the <b>Sun (we are here)</b>. Each point is a star with confirmed planets (${EX.hosts.length.toLocaleString()} total); bluer = hotter, redder = cooler. Click a point.`).replace(/<\/?b>/g, ''))}</span><button id="exHintX" aria-label="close">✕</button></div>
+    <div class="ex-hud" id="exHud"></div><div class="ex-pv" id="exPv" hidden></div>
+    <div class="ex-ctl"><span class="ex-seg" role="group"><button data-log="1" class="${EX.log ? 'on' : ''}">${exEsc(EXL('展開近處(好找)', 'Spread the near (easy)'))}</button><button data-log="0" class="${EX.log ? '' : 'on'}">${exEsc(EXL('真實太空距離', 'True distance'))}</button></span><button class="ex-chip" id="exHome">${exEsc(EXL('☀ 回到太陽中心', '☀ Back to the Sun'))}</button><span id="exSkyN"></span></div>`;
   const T = await exThree(); if (EX.tab !== 'sky') return;
-  const box = st.querySelector('#exSkyBox'); box.appendChild(T.r.domElement);
+  const box = st.querySelector('#exSkyBox'); box.insertBefore(T.r.domElement, box.firstChild);
   if (!T.sky) T.sky = exBuildSky();
   const S = T.sky; exStar(); const resize = () => { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; T.r.setSize(w, h, false); T.r.domElement.style.width = w + 'px'; T.r.domElement.style.height = h + 'px'; S.cam.aspect = w / h; S.cam.updateProjectionMatrix(); S.w = w; S.h = h; };
   resize(); if (EX.ro) EX.ro.disconnect(); EX.ro = new ResizeObserver(resize); EX.ro.observe(box);
-  st.querySelector('#exLog').onchange = (e) => { EX.log = e.target.checked; exSkyPos(); exStar(); };
-  exSkyInput(T.r.domElement, S);
-  exLoop(() => { exSkyCam(S); T.r.setClearColor(0x000000, 0); T.r.render(S.scene, S.cam); });
+  st.querySelectorAll('[data-log]').forEach((b) => (b.onclick = () => { const v = b.dataset.log === '1'; if (v === EX.log) return; EX.log = v; st.querySelectorAll('[data-log]').forEach((x) => x.classList.toggle('on', x === b)); exSkyPos(true); exStar(); }));
+  st.querySelector('#exHome').onclick = () => { EX.sel = null; EX.pv = null; exPv(); exList(); S.goal = S.rMax * 1.5; S.el = 0.45; };
+  const hx = st.querySelector('#exHintX'); if (hx) hx.onclick = () => { EX.hint = false; st.querySelector('#exHint').hidden = true; };
+  exPv(); exSkyInput(T.r.domElement, S);
+  const lbls = st.querySelector('#exLbls'); S.lbl = null;
+  exLoop(() => { exSkyCam(S); exSkyLabels(S, lbls); T.r.setClearColor(0x000000, 0); T.r.render(S.scene, S.cam); });
 }
-function exSkyPos() {
+function exSkyPos(anim) {
   const S = EX.three.sky, hs = EX.hosts, pos = S.pts.geometry.attributes.position.array;
-  hs.forEach((h, i) => { const ra = (h.ra || 0) * Math.PI / 180, de = (h.dec || 0) * Math.PI / 180, d = h.d || 1000, r = EX.log ? Math.log10(1 + d) * 60 : Math.min(d, 1500) * 0.5; h._p = [Math.cos(de) * Math.cos(ra) * r, Math.sin(de) * r, -Math.cos(de) * Math.sin(ra) * r]; pos[i * 3] = h._p[0]; pos[i * 3 + 1] = h._p[1]; pos[i * 3 + 2] = h._p[2]; });
-  S.pts.geometry.attributes.position.needsUpdate = true; S.pts.geometry.computeBoundingSphere();
-  const mx = EX.log ? 60 * Math.log10(1 + 3000) : 700; S.rMax = mx; if (!S.init) { S.dist = mx * 1.5; S.init = true; }
+  S.from = anim ? { pos: Float32Array.from(pos), ring: S.rings.map((c) => c.scale.x) } : null; S.t0 = performance.now();
+  S.to = new Float32Array(pos.length);
+  hs.forEach((h, i) => { h._p1 = exHostPos(h, EX.log); S.to[i * 3] = h._p1[0]; S.to[i * 3 + 1] = h._p1[1]; S.to[i * 3 + 2] = h._p1[2]; });
+  if (!anim) { hs.forEach((h, i) => { h._p = h._p1; pos[i * 3] = S.to[i * 3]; pos[i * 3 + 1] = S.to[i * 3 + 1]; pos[i * 3 + 2] = S.to[i * 3 + 2]; }); S.pts.geometry.attributes.position.needsUpdate = true; S.pts.geometry.computeBoundingSphere(); S.rings.forEach((c) => c.scale.setScalar(exRingR(c.userData.ly, EX.log))); }
+  const mx = EX.log ? 60 * Math.log10(1 + 3000) : 700; S.rMax = mx; if (!S.init) { S.dist = mx * 1.5; S.init = true; } else if (anim) S.goal = mx * 1.5;
+}
+function exSkyTween(S) {   // 距離模式切換:星點與環平滑移動
+  if (!S.from) return; const k = Math.min(1, (performance.now() - S.t0) / 700), e = k * k * (3 - 2 * k), pos = S.pts.geometry.attributes.position.array, n = EX.hosts.length;
+  for (let i = 0; i < n * 3; i++) pos[i] = S.from.pos[i] + (S.to[i] - S.from.pos[i]) * e;
+  EX.hosts.forEach((h, i) => { h._p = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]]; });
+  S.rings.forEach((c, i) => c.scale.setScalar(S.from.ring[i] + (exRingR(c.userData.ly, EX.log) - S.from.ring[i]) * e));
+  S.pts.geometry.attributes.position.needsUpdate = true; if (k >= 1) { S.from = null; S.pts.geometry.computeBoundingSphere(); EX.hosts.forEach((h) => (h._p = h._p1)); }
 }
 function exBuildSky() {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(55, 1, 0.1, 20000), n = EX.hosts.length;
@@ -155,23 +190,43 @@ function exBuildSky() {
   const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 2.6, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0.9 })); scene.add(pts);
   const hl = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3)), new THREE.PointsMaterial({ size: 14, sizeAttenuation: false, color: 0xffd866, transparent: true, opacity: 0.0 })); scene.add(hl);
   const sun = new THREE.Mesh(new THREE.SphereGeometry(1.2, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffdd55 })); scene.add(sun);
-  const grid = new THREE.Group(); for (const ly of [10, 100, 1000]) { const pc = ly / 3.26156, r = EX.log ? Math.log10(1 + pc) * 60 : Math.min(pc, 1500) * 0.5; const c = new THREE.Mesh(new THREE.RingGeometry(r - 0.15, r + 0.15, 96), new THREE.MeshBasicMaterial({ color: 0x3b4a66, side: THREE.DoubleSide, transparent: true, opacity: 0.5 })); c.rotation.x = Math.PI / 2; c.userData.ly = ly; grid.add(c); } scene.add(grid);
-  const S = { scene, cam, pts, hl, sun, grid, az: 0.6, el: 0.45, dist: 200, w: 1, h: 1, init: false };
-  EX.three.sky = S; exSkyPos(); return S;
+  const halo = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3)), new THREE.PointsMaterial({ size: 26, sizeAttenuation: false, color: 0xffcc44, transparent: true, opacity: 0.28 })); scene.add(halo);
+  const grid = new THREE.Group(), rings = [], cp = []; for (let i = 0; i <= 96; i++) cp.push(new THREE.Vector3(Math.cos(i / 96 * Math.PI * 2), 0, Math.sin(i / 96 * Math.PI * 2)));
+  for (const ly of [10, 100, 1000]) { const c = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(cp), new THREE.LineBasicMaterial({ color: 0x4d6086, transparent: true, opacity: 0.7 })); c.userData.ly = ly; grid.add(c); rings.push(c); } scene.add(grid);
+  const S = { scene, cam, pts, hl, sun, grid, rings, az: 0.6, el: 0.45, dist: 200, w: 1, h: 1, init: false };
+  EX.three.sky = S; exSkyPos(false); return S;
 }
-function exStar() {   // 篩選或距離模式變動時,重畫星點亮暗與環
+function exStar() {   // 篩選或距離模式變動時,重畫星點亮暗
   const S = EX.three && EX.three.sky; if (!S) return;
   const ok = new Set(exFiltered().map((h) => h.name)), col = S.pts.geometry.attributes.color.array;
   EX.hosts.forEach((h, i) => { const c = exStarRGB(h.teff), on = ok.has(h.name), k = on ? (EX.flt !== 'all' ? 1.6 : 1) : 0.18; col[i * 3] = Math.min(1, c[0] * k); col[i * 3 + 1] = Math.min(1, c[1] * k); col[i * 3 + 2] = Math.min(1, c[2] * k); if (EX.flt === 'hab' && on) { col[i * 3] = 0.3; col[i * 3 + 1] = 1; col[i * 3 + 2] = 0.5; } });
-  S.pts.geometry.attributes.color.needsUpdate = true; S.grid.children.forEach((c) => { const pc = c.userData.ly / 3.26156, r = EX.log ? Math.log10(1 + pc) * 60 : Math.min(pc, 1500) * 0.5; c.geometry.dispose(); c.geometry = new THREE.RingGeometry(r - 0.15, r + 0.15, 96); });
-  const n = EX.root.querySelector('#exSkyN'); if (n) n.textContent = ok.size.toLocaleString() + EXL(' 個系統亮起 · 拖曳旋轉、滾輪縮放、點星星看系統', ' systems lit · drag to rotate, scroll to zoom, click a star');
+  S.pts.geometry.attributes.color.needsUpdate = true;
+  const n = EX.root.querySelector('#exSkyN'); if (n) n.textContent = ok.size.toLocaleString() + EXL(' 個系統亮起 · 拖曳旋轉、滾輪縮放', ' systems lit · drag to rotate, scroll to zoom');
 }
+const exFocus = () => EX.byHost.get(EX.pv || EX.sel);
 function exSkyCam(S) {
-  const sel = EX.sel && EX.byHost.get(EX.sel), tgt = sel && sel._p ? sel._p : [0, 0, 0];
+  exSkyTween(S);
+  const sel = exFocus(), tgt = sel && sel._p ? sel._p : [0, 0, 0];
   S.tg = S.tg || [0, 0, 0]; for (let i = 0; i < 3; i++) S.tg[i] += (tgt[i] - S.tg[i]) * 0.08;
+  if (S.goal != null) { S.dist += (S.goal - S.dist) * 0.07; if (Math.abs(S.goal - S.dist) < S.goal * 0.01) S.goal = null; }
   const ce = Math.cos(S.el); S.cam.position.set(S.tg[0] + S.dist * ce * Math.cos(S.az), S.tg[1] + S.dist * Math.sin(S.el), S.tg[2] + S.dist * ce * Math.sin(S.az)); S.cam.lookAt(S.tg[0], S.tg[1], S.tg[2]);
   if (sel && sel._p) { const a = S.hl.geometry.attributes.position.array; a[0] = sel._p[0]; a[1] = sel._p[1]; a[2] = sel._p[2]; S.hl.geometry.attributes.position.needsUpdate = true; S.hl.material.opacity = 0.9; } else S.hl.material.opacity = 0;
   S.pts.material.size = 2.2 + Math.min(2.2, 120 / S.dist * 1.2);
+}
+function exSkyLabels(S, box) {   // 太陽與光年環的文字標籤(HTML 疊在 3D 上)
+  if (!S.lbl) {
+    const mk = (cls, txt) => { const s = document.createElement('span'); s.className = cls; s.textContent = txt; box.appendChild(s); return s; };
+    S.lbl = { sun: mk('ex-lb ex-lb-sun', EXL('☀ 太陽(我們在這)', '☀ Sun (we are here)')), rings: S.rings.map((c) => mk('ex-lb ex-lb-ring', exFmt(c.userData.ly, 0) + ' ' + EXL('光年', 'ly'))) };
+  }
+  const w = S.w, h = S.h, v = new THREE.Vector3(), put = (el, x, y, z, dx, dy) => { v.set(x, y, z).project(S.cam); const ok = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05; el.style.display = ok ? '' : 'none'; if (ok) el.style.transform = `translate(${(v.x * 0.5 + 0.5) * w + dx}px,${(-v.y * 0.5 + 0.5) * h + dy}px)`; };
+  put(S.lbl.sun, 0, 0, 0, 10, -22);
+  S.rings.forEach((c, i) => { const r = c.scale.x, a = -0.6; put(S.lbl.rings[i], Math.cos(a) * r, 0, Math.sin(a) * r, 4, -4); });
+}
+function exPv() {   // 點星點後的迷你預覽卡
+  const box = EX.root && EX.root.querySelector('#exPv'); if (!box) return; const h = EX.pv && EX.byHost.get(EX.pv);
+  if (!h) { box.hidden = true; return; }
+  box.hidden = false; box.innerHTML = `<div><b>${exEsc(exName(h))}</b><small>${h.d != null ? exFmt(exLy(h.d), 1) + ' ' + exEsc(EXL('光年', 'ly')) : '—'} · ${h.nm} ${exEsc(EXL('顆行星', h.nm > 1 ? 'planets' : 'planet'))}${h.hab ? ' · <i class="ex-hz">' + exEsc(EXL('宜居帶有類地行星', 'HZ small planet')) + '</i>' : ''}</small></div><button class="sol-cta" id="exGo">${exEsc(EXL('進入這組恆星系統 →', 'Enter this system →'))}</button><button class="ex-pvx" aria-label="close">✕</button>`;
+  box.querySelector('#exGo').onclick = () => exSelect(h.name); box.querySelector('.ex-pvx').onclick = () => { EX.pv = null; exPv(); };
 }
 function exSkyInput(cv, S) {
   let drag = null, moved = 0; const hud = EX.root.querySelector('#exHud');
@@ -180,8 +235,8 @@ function exSkyInput(cv, S) {
     if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; S.az -= dx * 0.006; S.el = Math.max(-1.4, Math.min(1.4, S.el + dy * 0.006)); }
     else { const h = exPick(S, e, cv); hud.textContent = h ? exName(h) + ' · ' + exFmt(exLy(h.d), 1) + ' ' + EXL('光年', 'ly') + ' · ' + h.nm + EXL(' 顆行星', ' planets') : ''; cv.style.cursor = h ? 'pointer' : 'grab'; }
   };
-  cv.onpointerup = (e) => { drag = null; if (moved < 6) { const h = exPick(S, e, cv); if (h) exSelect(h.name); } };
-  cv.onwheel = (e) => { e.preventDefault(); S.dist = Math.max(3, Math.min(S.rMax * 4, S.dist * Math.exp(e.deltaY * 0.0012))); };
+  cv.onpointerup = (e) => { drag = null; if (moved < 6) { const h = exPick(S, e, cv); if (h) { EX.pv = h.name; S.goal = Math.min(S.dist, Math.max(14, S.rMax * 0.12)); exPv(); } else if (EX.pv) { EX.pv = null; exPv(); } } };
+  cv.onwheel = (e) => { e.preventDefault(); S.goal = null; S.dist = Math.max(3, Math.min(S.rMax * 4, S.dist * Math.exp(e.deltaY * 0.0012))); };
 }
 function exPick(S, e, cv) {
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, v = new THREE.Vector3(); let best = null, bd = (innerWidth <= 760 ? 22 : 12) ** 2;
@@ -196,14 +251,21 @@ function exSystem(st) {
   if (!h) { st.innerHTML = `<div class="ex-empty"><p>${exEsc(EXL('從左邊清單、星空或發現年表選一個恆星系統。', 'Pick a system from the list, the sky or the timeline.'))}</p><div class="ex-quick">${['TRAPPIST-1', 'Proxima Cen', 'Kepler-452', '51 Peg', 'HR 8799', 'Kepler-16'].filter((n) => EX.byHost.has(n)).map((n) => `<button class="ex-chip" data-h="${exEsc(n)}">${exEsc(exName(EX.byHost.get(n)))}</button>`).join('')}</div></div>`; st.querySelectorAll('[data-h]').forEach((b) => (b.onclick = () => exSelect(b.dataset.h))); return; }
   if (!EX.pl || !h.pl.includes(EX.pl)) EX.pl = h.pl[0];
   const sp = h.sp ? ` · ${exEsc(h.sp)}` : '';
-  st.innerHTML = `<div class="ex-sys"><div class="ex-hd"><h2>${exEsc(exName(h))}</h2><span>${h.d != null ? exFmt(exLy(h.d), 1) + ' ' + exEsc(EXL('光年', 'ly')) : ''}${sp} · ${h.teff ? Math.round(h.teff) + ' K' : ''}${h.srad ? ' · ' + exFmt(h.srad, 2) + ' R☉' : ''}${h.L ? ' · ' + exFmt(h.L, 3) + ' L☉' : ''}</span></div>
-    <div class="ex-orbbox"><canvas id="exOrb"></canvas><div class="ex-cap" id="exOrbCap"></div></div>
-    <div class="ex-cmpbox" id="exCmp"><div class="ex-cmplab" id="exCmpLab"></div></div>
+  st.innerHTML = `<div class="ex-sys"><div class="ex-hd"><h2>${exEsc(exName(h))}</h2><span>${h.d != null ? exFmt(exLy(h.d), 1) + ' ' + exEsc(EXL('光年', 'ly')) : ''}${sp} · ${h.teff ? Math.round(h.teff) + ' K' : ''}${h.srad ? ' · ' + exFmt(h.srad, 2) + ' ' + exUn('R☉') : ''}${h.L ? ' · ' + exFmt(h.L, 3) + ' ' + exUn('L☉') : ''}</span></div>
+    <div class="ex-orbbox"><canvas id="exOrb"></canvas><div class="ex-orbctl"><button id="exOpp" aria-label="pause">${EX.orbPlay ? '⏸' : '▶'}</button><button id="exOsp" aria-label="speed">${EX.orbSpd}×</button><button id="exOzo" aria-label="zoom out">−</button><button id="exOzi" aria-label="zoom in">+</button></div><div class="ex-cap" id="exOrbCap"></div></div>
+    <div class="ex-cmpbox" id="exCmp"><div class="ex-cmplab" id="exCmpLab"></div><button class="ex-chip ex-cmptog" id="exJup" hidden></button><div class="ex-cmphint">${exEsc(EXL('拖曳行星可旋轉;點一下放大', 'Drag to rotate; click to enlarge'))}</div></div>
     <div class="ex-pl">${h.pl.map((p, i) => `<button class="ex-row ${p === EX.pl ? 'sel' : ''}" data-i="${i}"><b>${exEsc(p.pl)}</b><span>${exEsc(EXL(EX_KINDS[p.kind][0], EX_KINDS[p.kind][1]))}${p.inHz ? ' · <i class="ex-hz">' + exEsc(EXL('宜居帶內', 'in HZ')) + '</i>' : ''}</span>
-      <small>${exEsc(EXL('半徑', 'Radius'))} ${p.r != null ? exFmt(p.r) + ' R⊕' : '—'} · ${exEsc(EXL('質量', 'Mass'))} ${p.mass != null ? exFmt(p.mass) + ' M⊕' : '—'} · ${exEsc(EXL('週期', 'Period'))} ${p.per != null ? exFmt(p.per) + ' ' + EXL('天', 'd') : '—'} · ${exEsc(EXL('軌道', 'Orbit'))} ${p.a != null ? exFmt(p.a, 3) + ' AU' : '—'} · ${exEsc(EXL('平衡溫度', 'Teq'))} ${p.teq != null ? p.teq + ' K' : '—'} · ${exEsc(EXL('發現', 'Found'))} ${p.yr || '—'} ${exEsc(EXL(exMeth(p.m)[0], exMeth(p.m)[1]))}${p.fac ? ' · ' + exEsc(p.fac) : ''}${exMisOf(p.fac) ? ` · <span class="ex-mis" role="link" tabindex="0" data-mis="${exMisOf(p.fac)}">${exEsc(EXL('看 ' + EX_MIS[exMisOf(p.fac)].zh + ' 任務 ↗', 'View ' + EX_MIS[exMisOf(p.fac)].en + ' mission ↗'))}</span>` : ''}</small></button>`).join('')}</div></div>`;
-  st.querySelectorAll('.ex-row').forEach((b) => (b.onclick = () => { EX.pl = h.pl[+b.dataset.i]; st.querySelectorAll('.ex-row').forEach((x) => x.classList.toggle('sel', x === b)); exCmpBuild(h); }));
+      <small>${exEsc(EXL('半徑', 'Radius'))} ${p.r != null ? exFmt(p.r) + ' ' + exUn('R⊕') : '—'} · ${exEsc(EXL('質量', 'Mass'))} ${p.mass != null ? exFmt(p.mass) + ' ' + exUn('M⊕') : '—'} · ${exEsc(EXL('週期', 'Period'))} ${p.per != null ? exFmt(p.per) + ' ' + EXL('天', 'd') : '—'} · ${exEsc(EXL('軌道', 'Orbit'))} ${p.a != null ? exFmt(p.a, 3) + ' ' + exUn('AU') : '—'} · ${exUn('Teq', EXL('平衡溫度', 'Teq'))} ${exTeq(p.teq)} · ${exEsc(EXL('發現', 'Found'))} ${p.yr || '—'} ${exEsc(EXL(exMeth(p.m)[0], exMeth(p.m)[1]))}${p.fac ? ' · ' + exEsc(p.fac) : ''}${exMisOf(p.fac) ? ` · <span class="ex-mis" role="link" tabindex="0" data-mis="${exMisOf(p.fac)}">${exEsc(EXL('看 ' + EX_MIS[exMisOf(p.fac)].zh + ' 任務 ↗', 'View ' + EX_MIS[exMisOf(p.fac)].en + ' mission ↗'))}</span>` : ''}</small></button>`).join('')}</div></div>`;
+  const pickPl = (p) => { EX.pl = p; EX.pulse = performance.now(); st.querySelectorAll('.ex-row').forEach((x) => x.classList.toggle('sel', h.pl[+x.dataset.i] === p)); EX.cmpZoom = null; exCmpBuild(h); };
+  st.querySelectorAll('.ex-row').forEach((b) => (b.onclick = () => pickPl(h.pl[+b.dataset.i])));
   const cv = st.querySelector('#exOrb'), box = st.querySelector('.ex-orbbox'), draw = () => exOrbit(cv, box, h);
-  exThree().then((T) => { if (EX.tab !== 'sys') return; const c = st.querySelector('#exCmp'); c.appendChild(T.r.domElement); exCmpBuild(h); const resize = () => { const w = c.clientWidth, hh = c.clientHeight; if (!w || !hh) return; T.r.setSize(w, hh, false); T.r.domElement.style.width = w + 'px'; T.r.domElement.style.height = hh + 'px'; T.cmp.w = w; T.cmp.h = hh; exCmpLayout(); }; resize(); if (EX.ro) EX.ro.disconnect(); EX.ro = new ResizeObserver(() => { resize(); }); EX.ro.observe(c); });
+  st.querySelector('#exOpp').onclick = (e) => { EX.orbPlay = !EX.orbPlay; e.target.textContent = EX.orbPlay ? '⏸' : '▶'; };
+  st.querySelector('#exOsp').onclick = (e) => { EX.orbSpd = EX.orbSpd === 1 ? 3 : EX.orbSpd === 3 ? 0.5 : 1; e.target.textContent = EX.orbSpd + '×'; };
+  st.querySelector('#exOzi').onclick = () => (EX.orbZoom = Math.min(8, EX.orbZoom * 1.5)); st.querySelector('#exOzo').onclick = () => (EX.orbZoom = Math.max(0.3, EX.orbZoom / 1.5));
+  cv.onwheel = (e) => { e.preventDefault(); EX.orbZoom = Math.max(0.3, Math.min(8, EX.orbZoom * Math.exp(-e.deltaY * 0.0015))); };
+  cv.onclick = (e) => { const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let b = null, bd = (innerWidth <= 760 ? 20 : 14) ** 2; for (const p of h.pl) if (p._sx != null) { const d = (p._sx - mx) ** 2 + (p._sy - my) ** 2; if (d < bd) { bd = d; b = p; } } if (b) pickPl(b); };
+  EX.orbPh = 0; EX.orbLast = 0;
+  exThree().then((T) => { if (EX.tab !== 'sys') return; const c = st.querySelector('#exCmp'); c.insertBefore(T.r.domElement, c.firstChild); exCmpInput(c); exCmpBuild(h); const resize = () => { const w = c.clientWidth, hh = c.clientHeight; if (!w || !hh) return; T.r.setSize(w, hh, false); T.r.domElement.style.width = w + 'px'; T.r.domElement.style.height = hh + 'px'; T.cmp.w = w; T.cmp.h = hh; exCmpLayout(); }; resize(); if (EX.ro) EX.ro.disconnect(); EX.ro = new ResizeObserver(() => { resize(); }); EX.ro.observe(c); });
   EX.orbT = 0; exLoop((t) => { draw(); const T = EX.three; if (T && T.cmp && T.cmp.scene) { const u = T.cmp.mats; for (const m of u) m.uniforms.uTime.value = t; T.r.setClearColor(0x000000, 0); T.r.render(T.cmp.scene, T.cmp.cam); } });
 }
 const EX_REF = [['Mercury', 0.387], ['Venus', 0.723], ['Earth', 1], ['Mars', 1.524], ['Jupiter', 5.203], ['Saturn', 9.537]];
@@ -212,17 +274,18 @@ function exOrbit(cv, box, h) {
   if (cv.width !== w * dpr || cv.height !== hh * dpr) { cv.width = w * dpr; cv.height = hh * dpr; cv.style.width = w + 'px'; cv.style.height = hh + 'px'; }
   const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, hh);
   const pls = h.pl.filter((p) => p.a != null || (p.per != null && h.smass)), A = (p) => p.a != null ? p.a : Math.cbrt((h.smass || 1) * (p.per / 365.25) ** 2);
-  const amax = Math.max(0.01, ...pls.map((p) => A(p) * (1 + (p.e || 0)))), sc = Math.min(w, hh) / 2 * 0.80 / (amax * 1.1), cx = w / 2, cy = hh / 2;
+  const amax = Math.max(0.01, ...pls.map((p) => A(p) * (1 + (p.e || 0)))), sc = Math.min(w, hh) / 2 * 0.80 / (amax * 1.1) * EX.orbZoom, cx = w / 2, cy = hh / 2;
   if (h.hz && h.hz[0] * sc < Math.max(w, hh)) { x.beginPath(); x.arc(cx, cy, h.hz[1] * sc, 0, 7); x.moveTo(cx + h.hz[0] * sc, cy); x.arc(cx, cy, h.hz[0] * sc, 0, 7, true); x.fillStyle = 'rgba(63,185,80,.16)'; x.fill('evenodd'); }
   x.setLineDash([3, 4]); x.strokeStyle = 'rgba(160,175,200,.28)'; x.fillStyle = 'rgba(160,175,200,.55)'; x.font = '10.5px system-ui'; x.lineWidth = 1;
   for (const [n, a] of EX_REF) if (a * sc > 8 && a <= amax * 1.15) { x.beginPath(); x.arc(cx, cy, a * sc, 0, 7); x.stroke(); x.fillText(EXL({ Mercury: '水星軌道', Venus: '金星軌道', Earth: '地球軌道', Mars: '火星軌道', Jupiter: '木星軌道', Saturn: '土星軌道' }[n], n), cx + a * sc * 0.72 + 3, cy - a * sc * 0.7); }
   x.setLineDash([]);
-  const t = performance.now() / 1000, fast = Math.min(...pls.map((p) => p.per || 365)) , spd = 6 / Math.max(fast, 0.05);   // 最內側行星約 6 秒一圈
+  const nw = performance.now() / 1000; if (EX.orbLast && EX.orbPlay) EX.orbPh += Math.min(0.1, nw - EX.orbLast) * EX.orbSpd; EX.orbLast = nw; const t = EX.orbPh, fast = Math.min(...pls.map((p) => p.per || 365)) , spd = 6 / Math.max(fast, 0.05);   // 最內側行星約 6 秒一圈
   x.fillStyle = (() => { const c = exStarRGB(h.teff); return `rgb(${c.map((v) => Math.round(v * 255)).join(',')})`; })(); x.beginPath(); x.arc(cx, cy, Math.max(3, Math.min(10, (h.srad || 1) * 3)), 0, 7); x.fill();
   for (const p of pls) {
     const a = A(p) * sc, e = Math.min(p.e || 0, 0.9), b = a * Math.sqrt(1 - e * e), sel = p === EX.pl;
     x.beginPath(); x.ellipse(cx - a * e, cy, a, b, 0, 0, 7); x.strokeStyle = sel ? 'rgba(88,166,255,.9)' : 'rgba(200,210,230,.4)'; x.lineWidth = sel ? 1.6 : 1; x.stroke();
     const ang = ((t * spd / ((p.per || 365) / fast)) + (p.pl.length * 0.7)) % (2 * Math.PI), px = cx - a * e + a * Math.cos(ang), py = cy + b * Math.sin(ang);
+    p._sx = px; p._sy = py; if (sel) { const k = ((performance.now() - (EX.pulse || 0)) / 1200) % 1; x.beginPath(); x.arc(px, py, 8 + k * 10, 0, 7); x.strokeStyle = `rgba(88,166,255,${0.8 * (1 - k)})`; x.lineWidth = 1.5; x.stroke(); }
     x.beginPath(); x.arc(px, py, sel ? 5 : 3.5, 0, 7); x.fillStyle = sel ? '#58a6ff' : '#cbd5e1'; x.fill();
     if (sel || pls.length <= 4) { x.fillStyle = 'rgba(230,236,245,.9)'; x.font = '11px system-ui'; x.fillText(p.pl.replace(h.name, '').trim() || p.pl, px + 7, py - 6); }
   }
@@ -230,14 +293,14 @@ function exOrbit(cv, box, h) {
 }
 /* 行星外觀 GLSL(依 kind / 平衡溫度),以及與地球、木星同比例並排 */
 const EX_VS = 'varying vec3 vP; varying vec3 vN; void main(){ vP = position; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }';
-const EX_FS = `precision highp float; varying vec3 vP; varying vec3 vN; uniform float uKind, uT, uTime, uSeed; uniform vec3 uLight;
+const EX_FS = `precision highp float; varying vec3 vP; varying vec3 vN; uniform float uKind, uT, uTime, uSeed, uRot; uniform vec3 uLight;
 float h31(vec3 p){ p = fract(p*0.3183099 + vec3(.1,.2,.3)); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float vn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.0-2.0*f);
   return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x), mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y), mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x), mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z); }
 float fbm(vec3 p){ float s = 0.0, a = 0.5; for(int i=0;i<5;i++){ s += a*vn(p); p = p*2.03 + 7.1; a *= 0.5; } return s; }
 void main(){
   vec3 n = normalize(vP); float lock = (uKind > 4.5 && uKind < 5.5) ? 1.0 : 0.0;
-  float sp = uTime * 0.12 * (1.0 - lock); float cs = cos(sp), sn = sin(sp); vec3 q = vec3(n.x*cs + n.z*sn, n.y, -n.x*sn + n.z*cs);
+  float sp = uTime * 0.12 * (1.0 - lock) + uRot; float cs = cos(sp), sn = sin(sp); vec3 q = vec3(n.x*cs + n.z*sn, n.y, -n.x*sn + n.z*cs);
   vec3 L = normalize(uLight); float ndl = dot(normalize(vN), L); float day = smoothstep(-0.12, 0.28, ndl);
   vec3 col; vec3 glow = vec3(0.0); float spec = 0.0;
   if (uKind < 0.5) { // 岩質
@@ -247,7 +310,7 @@ void main(){
     col = mix(vec3(0.07,0.05,0.045), vec3(0.2,0.12,0.09), t); glow = vec3(1.0,0.38,0.06)*crack*1.6 + vec3(0.9,0.2,0.0)*smoothstep(0.55,0.8,t)*0.35; }
   else if (uKind < 2.5) { // 氣態巨行星(依溫度換色)
     float lat = q.y, turb = fbm(vec3(q.x*2.0, q.y*7.0, q.z*2.0) + uSeed)*0.9; float band = sin(lat*(11.0+uSeed) + turb*5.0)*0.5 + 0.5; float fine = fbm(vec3(q.x*3.0, q.y*26.0, q.z*3.0) + uSeed);
-    vec3 a = vec3(0.85,0.72,0.55), b = vec3(0.58,0.38,0.24); if (uT < 250.0) { a = vec3(0.86,0.9,0.93); b = vec3(0.6,0.7,0.82); } else if (uT > 1000.0) { a = vec3(0.32,0.12,0.08); b = vec3(0.08,0.05,0.07); } else if (uT > 600.0) { a = vec3(0.45,0.5,0.62); b = vec3(0.2,0.24,0.38); }
+    vec3 a = vec3(0.85,0.72,0.55), b = vec3(0.58,0.38,0.24); if (uT < 250.0) { a = vec3(0.86,0.9,0.93); b = vec3(0.6,0.7,0.82); } else if (uT > 1500.0) { a = vec3(0.32,0.12,0.08); b = vec3(0.08,0.05,0.07); } else if (uT > 1000.0) { a = vec3(0.2,0.33,0.68); b = vec3(0.05,0.09,0.28); } else if (uT > 600.0) { a = vec3(0.45,0.5,0.62); b = vec3(0.2,0.24,0.38); }
     col = mix(b, a, band*0.8 + fine*0.25); if (uT > 1000.0) glow = vec3(1.0,0.25,0.05)*smoothstep(0.1,-0.35,ndl)*0.55; }
   else if (uKind < 3.5) { // 冰巨星 / 迷你海王星
     float band = fbm(vec3(q.x*1.5, q.y*5.0, q.z*1.5) + uSeed); col = mix(vec3(0.3,0.55,0.78), vec3(0.62,0.78,0.9), band); col = mix(col, vec3(0.58,0.55,0.8), smoothstep(0.55,0.9,fbm(q*2.0+uSeed))*0.35); }
@@ -265,38 +328,52 @@ void main(){
   float rim = pow(1.0 - max(dot(normalize(vN), vd), 0.0), 3.0); vec3 atm = uKind > 1.5 && uKind < 5.5 ? (uKind < 2.5 ? vec3(0.8,0.7,0.5) : (uKind < 3.5 ? vec3(0.5,0.75,1.0) : vec3(0.4,0.65,1.0))) : vec3(0.0);
   c += atm * rim * 0.55 * (0.25 + 0.75*day);
   gl_FragColor = vec4(c, 1.0); }`;
-function exMat(kind, T, seed) { return new THREE.ShaderMaterial({ vertexShader: EX_VS, fragmentShader: EX_FS, uniforms: { uKind: { value: kind }, uT: { value: T == null ? 300 : T }, uTime: { value: 0 }, uSeed: { value: seed }, uLight: { value: new THREE.Vector3(-0.7, 0.35, 0.65) } } }); }
+function exMat(kind, T, seed) { return new THREE.ShaderMaterial({ vertexShader: EX_VS, fragmentShader: EX_FS, uniforms: { uKind: { value: kind }, uT: { value: T == null ? 300 : T }, uTime: { value: 0 }, uSeed: { value: seed }, uRot: { value: 0 }, uLight: { value: new THREE.Vector3(-0.7, 0.35, 0.65) } } }); }
 function exCmpBuild(h) {
   const T = EX.three; if (!T) return;
   if (T.cmp) T.cmp.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
-  const scene = new THREE.Scene(), p = EX.pl, mats = [], items = [];
-  const add = (r, kind, temp, seed, name, sub) => { const m = exMat(kind, temp, seed), g = new THREE.Mesh(new THREE.SphereGeometry(1, 56, 40), m); g.userData.r = r; scene.add(g); mats.push(m); items.push({ mesh: g, r, name, sub }); };
+  const scene = new THREE.Scene(), p = EX.pl, mats = [], items = [], small = p.r != null && p.r < 2.5, jup = !small || EX.cmpJup;
+  const add = (r, kind, temp, seed, name, sub) => { const m = exMat(kind, temp, seed), g = new THREE.Mesh(new THREE.SphereGeometry(1, 56, 40), m); g.userData.r = r; scene.add(g); mats.push(m); items.push({ mesh: g, r, name, sub, rot: 0 }); };
   add(1, 4, 288, 3.1, EXL('地球', 'Earth'), '1 R⊕');
   if (p.r != null) add(p.r, EX_KINDS[p.kind][2], p.teq, (p.pl.length % 7) + 1.3, p.pl, exFmt(p.r) + ' R⊕');
-  add(11.2, 2, 300, 4.2, EXL('木星', 'Jupiter'), '11.2 R⊕');
+  if (jup) add(11.2, 2, 300, 4.2, EXL('木星', 'Jupiter'), '11.2 R⊕');
   items.sort((a, b) => a.r - b.r);
-  T.cmp = { scene, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, -100, 100), mats, items, w: T.cmp ? T.cmp.w : 600, h: T.cmp ? T.cmp.h : 200 }; exCmpLayout();
+  T.cmp = { scene, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, -100, 100), mats, items, zoom: null, w: T.cmp ? T.cmp.w : 600, h: T.cmp ? T.cmp.h : 200 };
+  const jb = EX.root && EX.root.querySelector('#exJup'); if (jb) { jb.hidden = !small; jb.textContent = EX.cmpJup ? EXL('− 移除木星(放大看)', '− Remove Jupiter (zoom in)') : EXL('＋ 加入木星 (11.2 R⊕) 全比例對比', '+ Add Jupiter (11.2 R⊕) at full scale'); jb.onclick = () => { EX.cmpJup = !EX.cmpJup; exCmpBuild(h); }; }
+  exCmpLayout();
+}
+function exCmpHit(e, c) {
+  const C = EX.three && EX.three.cmp; if (!C) return null; const r = c.getBoundingClientRect(), mx = e.clientX - r.left, my = r.height - (e.clientY - r.top);
+  for (const it of C.items) { if (!it.mesh.visible) continue; const q = it.mesh.position; if ((q.x - mx) ** 2 + (q.y - my) ** 2 <= (it.mesh.scale.x + 6) ** 2) return it; }
+  return null;
+}
+function exCmpInput(c) {   // 拖曳旋轉行星、點一下放大 / 還原
+  let d = null, mv = 0;
+  c.onpointerdown = (e) => { if (e.target.closest('button')) return; d = { x: e.clientX, it: exCmpHit(e, c) }; mv = 0; if (d.it) c.setPointerCapture(e.pointerId); };
+  c.onpointermove = (e) => { const C = EX.three && EX.three.cmp; if (!d) { c.style.cursor = exCmpHit(e, c) ? 'grab' : ''; return; } if (!d.it) return; const dx = e.clientX - d.x; mv += Math.abs(dx); d.x = e.clientX; d.it.rot += dx * 0.012; d.it.mesh.material.uniforms.uRot.value = d.it.rot; };
+  c.onpointerup = () => { const C = EX.three && EX.three.cmp; if (d && d.it && mv < 5 && C) { C.zoom = C.zoom === d.it ? null : d.it; exCmpLayout(); } d = null; };
 }
 function exCmpLayout() {
-  const C = EX.three && EX.three.cmp; if (!C) return; const gap = 28, tot = C.items.reduce((s, i) => s + i.r * 2, 0), pad = 24, labH = 58, availW = Math.max(100, C.w - pad * 2 - gap * (C.items.length - 1)), availH = Math.max(40, C.h - labH - 12);
-  const k = Math.min(availW / tot, availH / (Math.max(...C.items.map((i) => i.r)) * 2));   // 同一比例尺
+  const C = EX.three && EX.three.cmp; if (!C) return; const list = C.zoom ? [C.zoom] : C.items; C.items.forEach((i) => (i.mesh.visible = list.includes(i)));
+  const gap = 28, tot = list.reduce((s, i) => s + i.r * 2, 0), pad = 24, labH = 58, availW = Math.max(100, C.w - pad * 2 - gap * (list.length - 1)), availH = Math.max(40, C.h - labH - 12);
+  const k = Math.min(availW / tot, availH / (Math.max(...list.map((i) => i.r)) * 2));   // 同一比例尺
   C.cam.left = 0; C.cam.right = C.w; C.cam.top = C.h; C.cam.bottom = 0; C.cam.updateProjectionMatrix();
-  const used = tot * k + gap * (C.items.length - 1); let x = (C.w - used) / 2; const base = labH + (C.h - labH) / 2;
+  const used = tot * k + gap * (list.length - 1); let x = (C.w - used) / 2; const base = labH + (C.h - labH) / 2;
   const lab = EX.root && EX.root.querySelector('#exCmpLab'); let html = '';
-  let li = 0, lastX = -999; for (const it of C.items) { const rr = it.r * k; it.mesh.scale.setScalar(Math.max(rr, 0.6)); it.mesh.position.set(x + rr, base, 0); const cxm = x + rr; li = cxm - lastX < 110 ? li + 1 : 0; lastX = cxm; html += `<span style="left:${cxm}px;bottom:${(li % 2) * 26 + 4}px"><b>${exEsc(it.name)}</b><small>${exEsc(it.sub)}</small></span>`; x += rr * 2 + gap; }
+  let li = 0, lastX = -999; for (const it of list) { const rr = it.r * k; it.mesh.scale.setScalar(Math.max(rr, 0.6)); it.mesh.position.set(x + rr, base, 0); const cxm = x + rr; li = cxm - lastX < 110 ? li + 1 : 0; lastX = cxm; html += `<span style="left:${cxm}px;bottom:${(li % 2) * 26 + 4}px"><b>${exEsc(it.name)}</b><small>${exEsc(it.sub)}</small></span>`; x += rr * 2 + gap; }
   if (lab) lab.innerHTML = html;
   const missing = EX.pl && EX.pl.r == null; if (lab && missing) lab.innerHTML += `<em>${exEsc(EXL('這顆行星沒有半徑資料,不繪製外觀(不亂猜)', 'No radius data for this planet — not drawn (no guessing)'))}</em>`;
 }
 
 /* ----- 發現年表 ----- */
 function exTimeline(st) {
-  st.innerHTML = `<div class="ex-tl"><canvas id="exTl"></canvas><div class="ex-tlbar"><button id="exPlay" class="ex-chip">${exEsc(EX.play ? EXL('暫停', 'Pause') : EXL('播放', 'Play'))}</button><input id="exYr" type="range" min="1992" max="${EX.maxYear}" value="${EX.year}"><b id="exYrT">${EX.year}</b></div><div class="ex-leg" id="exLeg"></div></div>`;
-  const cv = st.querySelector('#exTl'), box = st.querySelector('.ex-tl'), yr = st.querySelector('#exYr'), pb = st.querySelector('#exPlay'), pts = EX.data.rows.filter((r) => r[12] != null && r[9] != null && r[2]).map((r) => ({ h: r[1], n: r[0], yr: r[2], per: r[9], r: r[12], m: r[3] }));
+  st.innerHTML = `<div class="ex-tl"><div class="ex-leg" id="exLeg"></div><div class="ex-tlcv" id="exTlCv"><canvas id="exTl"></canvas></div><div class="ex-tlbar"><button id="exPlay" class="ex-chip">${exEsc(EX.play ? EXL('暫停', 'Pause') : EXL('播放', 'Play'))}</button><input id="exYr" type="range" min="1992" max="${EX.maxYear}" value="${EX.year}"><b id="exYrT">${EX.year}</b></div></div>`;
+  const cv = st.querySelector('#exTl'), box = st.querySelector('#exTlCv'), yr = st.querySelector('#exYr'), pb = st.querySelector('#exPlay'), pts = EX.data.rows.filter((r) => r[12] != null && r[9] != null && r[2]).map((r) => ({ h: r[1], n: r[0], yr: r[2], per: r[9], r: r[12], m: r[3] }));
   const years = {}; pts.forEach((p) => (years[p.yr] = (years[p.yr] || 0) + 1));
   let cur = [], hover = null;
   const X = (p, w) => 56 + (Math.log10(p) + 1) / 7.2 * (w - 76), Y = (r, hh) => hh - 44 - (Math.log10(r) + 0.5) / 2.1 * (hh - 80);
   const draw = () => {
-    const w = box.clientWidth, hh = box.clientHeight - 54; if (!w || hh < 50) return; const dpr = Math.min(devicePixelRatio || 1, 2);
+    const w = box.clientWidth, hh = box.clientHeight; if (!w || hh < 50) return; const dpr = Math.min(devicePixelRatio || 1, 2);
     if (cv.width !== w * dpr || cv.height !== hh * dpr) { cv.width = w * dpr; cv.height = hh * dpr; cv.style.width = w + 'px'; cv.style.height = hh + 'px'; }
     const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, hh); x.font = '11px system-ui'; x.strokeStyle = 'rgba(160,175,200,.14)'; x.fillStyle = 'rgba(160,175,200,.7)';
     for (const p of [0.1, 1, 10, 100, 1000, 1e4, 1e5]) { const px = X(p, w); x.beginPath(); x.moveTo(px, 10); x.lineTo(px, hh - 44); x.stroke(); x.fillText(p >= 1000 ? p / 1000 + 'k' : p, px - 6, hh - 28); }
@@ -313,7 +390,7 @@ function exTimeline(st) {
   pb.onclick = () => { EX.play = !EX.play; pb.textContent = EX.play ? EXL('暫停', 'Pause') : EXL('播放', 'Play'); if (EX.play && EX.year >= EX.maxYear) EX.year = 1992; };
   const pick = (e) => { const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let b = null, bd = (innerWidth <= 760 ? 18 : 14) ** 2; for (const p of cur) { const d = (p.px - mx) ** 2 + (p.py - my) ** 2; if (d < bd) { bd = d; b = p; } } return b; };
   cv.onpointermove = (e) => { hover = pick(e); cv.style.cursor = hover ? 'pointer' : 'default'; };
-  cv.onclick = (e) => { const p = pick(e); if (p && EX.byHost.has(p.h)) { const h = EX.byHost.get(p.h); exSelect(p.h, h.pl.find((x) => x.pl === p.n)); } };
+  cv.onclick = (e) => { const p = pick(e); if (p && EX.byHost.has(p.h)) { EX.q = ''; const h = EX.byHost.get(p.h); exSelect(p.h, h.pl.find((x) => x.pl === p.n)); } };
   let last = 0; exLoop((t) => { if (EX.play && t - last > 0.45) { last = t; if (EX.year < EX.maxYear) EX.year++; else EX.play = false; yr.value = EX.year; st.querySelector('#exYrT').textContent = EX.year; if (!EX.play) pb.textContent = EXL('播放', 'Play'); } draw(); });
 }
 

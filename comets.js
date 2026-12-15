@@ -146,7 +146,7 @@ function cometSync(jd) {
   const sel = SOL.sel && SOL.sel.t === 'c' ? SOL.sel.k : null, log = SOL.mode === 'log', hp = [];
   for (const c of COM.list) {
     const q = comXY(c, jd), r = Math.hypot(q.x, q.y, q.z); c.r = r; c.q = q; c.pos.copy(solMap(q));
-    c.vis = COM.mode === 'off' ? c.id === sel : c.ast ? (COM.mode === 'all' || (COM.mode === 'ast' && c.group !== 'main') || c.id === sel) : (COM.mode === 'all' || r < 5 || c.id === sel);
+    c.vis = COM.mode === 'off' ? (c.id === sel || c.id === COM.evTarget) : c.ast ? (COM.mode === 'all' || (COM.mode === 'ast' && c.group !== 'main') || (c.id === sel || c.id === COM.evTarget)) : (COM.mode === 'all' || r < 5 || (c.id === sel || c.id === COM.evTarget));
     c.line.visible = c.vis; c.line.material.opacity = c.id === sel ? 0.85 : 0.3;
     if (c.vis) hp.push(c.pos.x, c.pos.y, c.pos.z);
     c.act = c.ast || COM_INERT.has(c.id) ? 0 : comAct(r);
