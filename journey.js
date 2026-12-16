@@ -60,6 +60,60 @@ const JRN_CFG = {
       { d: 5.0, k: 'flyby', view: 'moon', zh: '載人繞月飛掠(計畫時程):沿自由返回軌道繞過月球背面,不入月軌道', en: 'Crewed lunar flyby (planned): a free-return loop behind the Moon, no lunar orbit' },
       { d: 10.0, k: 'splash', view: 'earth', zh: '再入與濺落太平洋(計畫時程約第 10 天)', en: 'Re-entry and Pacific splashdown (planned: about day 10)' }] },
 };
+
+/* 阿波羅 10 / 12 / 14 / 15 / 16:事件時刻(MET 換算成天)取自英文維基百科各任務頁的資料(其 UTC 時刻與 NASA 任務報告一致處已對過):
+ *   10:LOI 75:55:54、分離 98:11:57、對接 106:22、TEI 137:39:14、濺落 192:03:23;12:TLI 2:47:23、LOI 83:25:26、分離 107:54:02、登月 110:32:36、起飛 143:03:48、TEI 172:27:17、濺落 244:36:25;
+ *   14:LOI 81:56:41、分離 103:48、登月 108:15、起飛 141:46、TEI 148:36、濺落 217:02;15:TLI 2:50:03、LOI 78:31:47、分離 100:39:16、登月 104:42:29、起飛 171:37、TEI 223:49、濺落 295:12;
+ *   16:LOI 74:28、分離 96:13:31、登月 104:29:35、起飛 175:32、TEI 200:22、濺落 265:51:05。阿波羅 10、14、16 的 TLI 時刻沒有查到,採約 2.5 小時(各任務實際約在 2.5~2.8 小時之間)。 */
+(function () {
+  const H = (h) => +(h / 24).toFixed(4), pad = (n) => (n === 10 ? [28.6272, -80.6208, '甘迺迪太空中心 39B', 'Kennedy LC-39B'] : [28.6083, -80.6041, '甘迺迪太空中心 39A', 'Kennedy LC-39A']);
+  const mk = (tag, n, nz, ne, launch, tliH, loiH, undH, landH, liftH, dockH, teiH, splH, site, extra) => {
+    const c = { name: [nz, ne], veh: 'saturn5', pad: pad(n), launch, mode: landH ? 'land' : 'orbit', src: J_SRC.afj, tli: H(tliH), loi: H(loiH), tei: H(teiH), splash: H(splH), approx: tliH === 2.5, ev: [] };
+    if (landH) { c.undock = H(undH); c.land = H(landH); c.liftoff = H(liftH); c.dock = H(dockH); c.site = site; }
+    const e = c.ev, tliTxt = (m) => `TLI 點火(MET ${m}):S-IVB 第二次點火,把${nz}送上奔月軌道`, tliEn = (m) => `TLI burn (MET ${m}): the S-IVB reignites and sends ${ne} toward the Moon`;
+    const mt = (h) => `${Math.floor(h)}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
+    e.push({ d: H(tliH), k: 'tli', view: 'earth', zh: tliTxt(mt(tliH)) + (c.approx ? '(時刻為約略值)' : ''), en: tliEn(mt(tliH)) + (c.approx ? ' (time approximate)' : '') });
+    e.push({ d: H(loiH), k: 'loi', view: 'moon', zh: `LOI 入月軌道(MET ${mt(loiH)}):在月球背面點火減速,被月球重力捕獲`, en: `Lunar orbit insertion (MET ${mt(loiH)}): a braking burn behind the Moon` });
+    if (extra.undock) e.push({ d: H(undH), k: 'undock', view: 'moon', zh: extra.undock[0], en: extra.undock[1] });
+    if (landH) {
+      e.push({ d: H(landH), k: 'land', view: 'site', zh: extra.land[0], en: extra.land[1] });
+      e.push({ d: H(liftH), k: 'liftoff', view: 'site', zh: extra.lift[0], en: extra.lift[1] });
+      e.push({ d: H(dockH), k: 'dock', view: 'moon', zh: '登月艙上升段在軌道上與指揮艙會合對接', en: 'The ascent stage rendezvouses and docks with the command module in lunar orbit' });
+    } else e.push({ d: H(dockH), k: 'dock', view: 'moon', zh: extra.dock[0], en: extra.dock[1] });
+    e.push({ d: H(teiH), k: 'tei', view: 'moon', zh: `TEI 返航點火(MET ${mt(teiH)}):在月球背面點火離開月球軌道`, en: `Trans-Earth injection (MET ${mt(teiH)}): a burn behind the Moon sends the ship home` });
+    e.push({ d: H(splH), k: 'splash', view: 'earth', zh: extra.splash[0], en: extra.splash[1] });
+    JRN_CFG[tag] = c;
+  };
+  mk('1969-043', 10, '阿波羅 10 號', 'Apollo 10', '1969-05-18T16:49:00Z', 2.5, 75.9317, 98.1992, 0, 0, 106.3667, 137.6539, 192.0564, null, {
+    undock: ['登月艙「史努比」與指揮艙「查理布朗」分離(MET 98:12):史塔福與塞爾南駕登月艙下降到離月面約 14.4 公里,是登月前的完整「彩排」,但刻意不降落', 'Snoopy separates from Charlie Brown (MET 98:12): Stafford and Cernan fly the LM down to ~14.4 km above the surface — a full dress rehearsal that deliberately stops short of landing'],
+    dock: ['登月艙上升段與指揮艙會合對接(MET 106:22)。這次演練驗證了登月艙在月球軌道的操作,為阿波羅 11 號鋪路', 'The ascent stage docks with the command module (MET 106:22), proving lunar-orbit LM operations for Apollo 11'],
+    splash: ['再入與濺落太平洋(MET 192:03,5/26 16:52 UTC):再入速度約 11.1 公里/秒,是載人太空船至今的最高速度紀錄', 'Re-entry and Pacific splashdown (MET 192:03, 26 May 16:52 UTC): at ~11.1 km/s it set the speed record for a crewed vehicle']
+  });
+  mk('1969-099', 39, '阿波羅 12 號', 'Apollo 12', '1969-11-14T16:22:00Z', 2.7897, 83.4239, 107.9006, 110.5434, 143.0633, 145.6056, 172.4547, 244.6070, [-3.0124, -23.4216, '風暴洋(近測量員 3 號)', 'Ocean of Storms (near Surveyor 3)'], {
+    undock: ['登月艙「無畏號」與指揮艙「洋基快艇號」分離(MET 107:54),戈登留在軌道上', 'Intrepid separates from Yankee Clipper (MET 107:54); Gordon stays in orbit'],
+    land: ['著陸風暴洋(MET 110:33,11/19 06:54 UTC):康拉德與比恩精準降落在測量員 3 號探測器約 180 公尺處,後來帶回它的零件檢查在月面待了兩年半的變化', 'Touchdown in the Ocean of Storms (MET 110:33, 19 Nov 06:54 UTC): Conrad and Bean land ~180 m from Surveyor 3 and later bring parts of it home'],
+    lift: ['上升段離開月面(MET 143:04):兩次出艙共約 7 小時 45 分', 'The ascent stage lifts off (MET 143:04) after two moonwalks totalling 7 h 45 min'],
+    splash: ['再入與濺落太平洋(MET 244:36,11/24 20:58 UTC)', 'Re-entry and Pacific splashdown (MET 244:36, 24 Nov 20:58 UTC)']
+  });
+  mk('1971-008', 39, '阿波羅 14 號', 'Apollo 14', '1971-01-31T21:03:02Z', 2.5, 81.9447, 103.7947, 108.2525, 141.7611, 143.5472, 148.6006, 217.0328, [-3.6453, -17.4714, '弗拉毛羅高地', 'Fra Mauro highlands'], {
+    undock: ['登月艙「安塔瑞斯號」與指揮艙「小鷹號」分離,魯薩留在軌道上', 'Antares separates from Kitty Hawk; Roosa stays in orbit'],
+    land: ['著陸弗拉毛羅(MET 108:15,2/5 09:18 UTC):原本是阿波羅 13 號的目標。謝巴德與米契爾在此完成兩次出艙', 'Touchdown at Fra Mauro (MET 108:15, 5 Feb 09:18 UTC), the original Apollo 13 target; Shepard and Mitchell make two moonwalks'],
+    lift: ['上升段離開月面(MET 141:46):謝巴德在月面揮了兩桿高爾夫球', 'The ascent stage lifts off (MET 141:46); Shepard had famously hit two golf balls on the surface'],
+    splash: ['再入與濺落太平洋(MET 217:02,2/9 21:05 UTC)', 'Re-entry and Pacific splashdown (MET 217:02, 9 Feb 21:05 UTC)']
+  });
+  mk('1971-063', 39, '阿波羅 15 號', 'Apollo 15', '1971-07-26T13:34:00Z', 2.8341, 78.5297, 100.6545, 104.7081, 171.6231, 173.6070, 223.8125, 295.1983, [26.1322, 3.6339, '哈德利-亞平寧(哈德利溪谷旁)', 'Hadley–Apennine (beside Hadley Rille)'], {
+    undock: ['登月艙「獵鷹號」與指揮艙「奮進號」分離,沃登留在軌道上', 'Falcon separates from Endeavour; Worden stays in orbit'],
+    land: ['著陸哈德利平原(MET 104:42,7/30 22:16 UTC):斯科特與歐文第一次使用月球車,三次出艙共約 18.5 小時,帶回「創世紀石」', 'Touchdown on the Hadley plain (MET 104:42, 30 Jul 22:16 UTC): Scott and Irwin use the first lunar rover and bring back the "Genesis Rock"'],
+    lift: ['上升段離開月面(MET 171:37):在月面停留約 67 小時', 'The ascent stage lifts off (MET 171:37) after ~67 h on the surface'],
+    splash: ['再入與濺落太平洋(MET 295:12,8/7 20:46 UTC)', 'Re-entry and Pacific splashdown (MET 295:12, 7 Aug 20:46 UTC)']
+  });
+  mk('1972-031', 39, '阿波羅 16 號', 'Apollo 16', '1972-04-16T17:54:00Z', 2.5, 74.4742, 96.2253, 104.4931, 175.5297, 177.6883, 200.3592, 265.8514, [-8.973, 15.5002, '笛卡兒高地', 'Descartes highlands'], {
+    undock: ['登月艙「獵戶座號」與指揮艙「卡斯帕號」分離,馬丁利留在軌道上', 'Orion separates from Casper; Mattingly stays in orbit'],
+    land: ['著陸笛卡兒高地(MET 104:30,4/21 02:23 UTC):約翰·楊與杜克是第一次降落在月球高地,三次出艙共約 20 小時', 'Touchdown in the Descartes highlands (MET 104:30, 21 Apr 02:23 UTC): Young and Duke make the first landing in the lunar highlands, with ~20 h of moonwalks'],
+    lift: ['上升段離開月面(MET 175:32):在月面停留約 71 小時', 'The ascent stage lifts off (MET 175:32) after ~71 h on the surface'],
+    splash: ['再入與濺落太平洋(MET 265:51,4/27 19:45 UTC)', 'Re-entry and Pacific splashdown (MET 265:51, 27 Apr 19:45 UTC)']
+  });
+})();
 Object.values(JRN_CFG).forEach((c) => { c.ev.sort((a, b) => a.d - b.d); });
 
 /* ---------- 資料 ---------- */
@@ -156,7 +210,8 @@ function jrnRegolith() {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(160, 160); t.anisotropy = 8; return t;
 }
 const jm = (o) => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.6, metalness: 0.15 }, o));
-function jrnRocket(kind) {   // 單位 km(1 m = 0.001 km),原點在底部中心,+Y 為機頭方向;回傳 {g, parts, len, flame}
+function jrnRocket(kind) {
+  if (typeof kind === 'object') return jrnRocketGen(kind);   // 單位 km(1 m = 0.001 km),原點在底部中心,+Y 為機頭方向;回傳 {g, parts, len, flame}
   const g = new THREE.Group(), parts = {}, m = 0.001, cyl = (r, h, mat, y, seg = 24) => { const x = new THREE.Mesh(new THREE.CylinderGeometry(r * m, r * m, h * m, seg), mat); x.position.y = (y + h / 2) * m; return x; };
   const white = jm({ color: 0xf2f2f0, roughness: 0.5 }), black = jm({ color: 0x151515 }), orange = jm({ color: 0xc9772e, roughness: 0.8 }), silver = jm({ color: 0xbfc4c9, metalness: 0.4 }), grey = jm({ color: 0x9a9fa6 });
   if (kind === 'saturn5') {
@@ -171,6 +226,44 @@ function jrnRocket(kind) {   // 單位 km(1 m = 0.001 km),原點在底部中心,
   const icps = new THREE.Group(); icps.add(cyl(2.5, 13.7, jm({ color: 0xe9e4d8 }), 65, 20)); const orion = new THREE.Group(); orion.add(cyl(2.4, 4, silver, 78.7, 16)); const oc = new THREE.Mesh(new THREE.ConeGeometry(2.4 * m, 3.3 * m, 16), grey); oc.position.y = (82.7 + 1.65) * m; orion.add(oc);
   const tower = new THREE.Group(); tower.add(cyl(0.35, 9, black, 86, 8)); const tc = new THREE.Mesh(new THREE.ConeGeometry(0.7 * m, 3 * m, 12), white); tc.position.y = 96.5 * m; tower.add(tc);
   g.add(core, icps, orion, tower); Object.assign(parts, { core, icps, tower }); return { g, parts, len: 98, flame: [4.2, 35] };
+}
+function jrnRocketGen(sp) {   // 一般任務的示意火箭:核心級 + 上節 + 整流罩 + 成對助推器(外形依國家 / 年代挑選,非實際使用的火箭)
+  const g = new THREE.Group(), parts = {}, m = 0.001, cyl = (r, h, mat, y, seg = 20) => { const x = new THREE.Mesh(new THREE.CylinderGeometry(r * m, r * m, h * m, seg), mat); x.position.y = (y + h / 2) * m; return x; };
+  const body = jm({ color: sp.col[0], roughness: 0.55 }), accent = jm({ color: sp.col[1], roughness: 0.6 }), dark = jm({ color: 0x1c1c1e });
+  const core = new THREE.Group(); core.add(cyl(sp.coreR, sp.coreH, body, 0), cyl(sp.coreR * 1.01, 3, accent, sp.coreH * 0.55), cyl(sp.coreR * 1.01, 2, dark, 3));
+  const up = new THREE.Group(), uh = sp.coreH * 0.32; up.add(cyl(sp.coreR * 0.78, uh, body, sp.coreH));
+  const fr = sp.fairR, fh = sp.fairH, tower = new THREE.Group(); tower.add(cyl(fr, fh, jm({ color: sp.col[2], roughness: 0.45 }), sp.coreH + uh));
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(fr * m, fr * 2.2 * m, 20), jm({ color: sp.col[2], roughness: 0.45 })); nose.position.y = (sp.coreH + uh + fh + fr * 1.1) * m; tower.add(nose);
+  const L2 = new THREE.Group(), R2 = new THREE.Group();
+  for (let i = 0; i < sp.n; i++) {
+    const a = (i / sp.n) * Math.PI * 2 + Math.PI / 4, b = new THREE.Group(); b.add(cyl(sp.bR, sp.bH, i % 2 ? body : accent, 0, 16)); const bn = new THREE.Mesh(new THREE.ConeGeometry(sp.bR * m, sp.bR * 2.4 * m, 16), dark); bn.position.y = (sp.bH + sp.bR * 1.2) * m; b.add(bn);
+    b.position.set(Math.cos(a) * (sp.coreR + sp.bR) * m, 0, Math.sin(a) * (sp.coreR + sp.bR) * m); (i % 2 ? R2 : L2).add(b);
+  }
+  g.add(core, up, tower, L2, R2); Object.assign(parts, { core, tower, srbL: L2, srbR: R2 });
+  return { g, parts, len: sp.coreH + uh + fh + fr * 2.2, flame: [sp.coreR * 0.95, sp.coreH * 1.15] };
+}
+const JRN_SITES = {   // 代表性發射場(依國家推定,不一定是該次實際發射場)
+  US: [28.5729, -80.6490, '卡納維爾角(美國)', 'Cape Canaveral (USA)'], SU: [45.9200, 63.3420, '拜科努爾(蘇聯 / 俄羅斯)', 'Baikonur (USSR / Russia)'], RU: [45.9200, 63.3420, '拜科努爾(俄羅斯)', 'Baikonur (Russia)'],
+  CN: [28.2460, 102.0270, '西昌(中國)', 'Xichang (China)'], CN2: [19.6140, 110.9510, '文昌(中國)', 'Wenchang (China)'], J: [30.4000, 130.9700, '種子島(日本)', 'Tanegashima (Japan)'], J2: [31.2510, 131.0820, '內之浦(日本)', 'Uchinoura (Japan)'],
+  EU: [5.2390, -52.7750, '庫魯(歐洲)', 'Kourou (Europe)'], IN: [13.7200, 80.2300, '斯里赫里戈達(印度)', 'Sriharikota (India)'] };
+function jrnProSpec(m) {
+  const st = m.state, y = +String(m.launch).slice(0, 4);
+  if (st === 'SU' || st === 'RU') return { site: JRN_SITES[st], sp: { coreR: 1.4, coreH: 27, n: 4, bR: 1.1, bH: 19, fairR: 1.6, fairH: 6, col: [0xd8dcd5, 0x4b6f55, 0xc9cdc6] }, tmeco: 530 };
+  if (st === 'CN') return { site: y < 2016 ? JRN_SITES.CN : JRN_SITES.CN2, sp: { coreR: 1.7, coreH: 33, n: 4, bR: 0.75, bH: 15, fairR: 2.0, fairH: 8, col: [0xf1f1ee, 0xc0392b, 0xf1f1ee] }, tmeco: 560 };
+  if (st === 'J') return { site: y < 2000 ? JRN_SITES.J2 : JRN_SITES.J, sp: { coreR: 2.0, coreH: 34, n: 2, bR: 0.75, bH: 15, fairR: 2.1, fairH: 9, col: [0xf3f3f1, 0xd0531f, 0xf3f3f1] }, tmeco: 560 };
+  if (st === 'IN') return { site: JRN_SITES.IN, sp: { coreR: 1.4, coreH: 30, n: 4, bR: 0.5, bH: 12, fairR: 1.6, fairH: 6, col: [0xf3f1ea, 0xe07b24, 0xf3f1ea] }, tmeco: 600 };
+  if (st === 'I-ESA' || st === 'I-ESRO' || st === 'D' || st === 'UAE' || st === 'KR' || st === 'IL') {
+    const eu = st === 'I-ESA' && y >= 1979;
+    return { site: eu ? JRN_SITES.EU : JRN_SITES.US, sp: eu ? { coreR: 2.7, coreH: 29, n: 2, bR: 1.5, bH: 31, fairR: 2.7, fairH: 14, col: [0xf3f3f1, 0x2b5f9e, 0xf3f3f1] } : { coreR: 1.4, coreH: 28, n: 2, bR: 0.6, bH: 14, fairR: 1.5, fairH: 6, col: [0xf3f3f1, 0x2b5f9e, 0xdadada] }, tmeco: 570 };
+  }
+  const modern = y >= 2000;   // 美國
+  return { site: JRN_SITES.US, sp: modern ? { coreR: 1.8, coreH: 33, n: 2, bR: 0.78, bH: 20, fairR: 2.6, fairH: 11, col: [0xf3f3f1, 0x2f4a7a, 0xf3f3f1] } : { coreR: 1.4, coreH: 29, n: 2, bR: 0.6, bH: 16, fairR: 1.6, fairH: 6, col: [0xe8e6df, 0x8a3b24, 0xe8e6df] }, tmeco: 600 };
+}
+function jrnProStart(m, after) {   // 一般任務的發射序幕:代表性火箭 + 發射場,演完呼叫 after()
+  const ps = jrnProSpec(m), tag = 'pro:' + m.launch_tag, base = JRN_CFG['1969-059'];
+  JRN_CFG[tag] = { name: [(m.name_zh || m.name) + ' · 發射序幕', m.name + ' · Launch prologue'], veh: 'generic', vehSpec: ps.sp, pad: ps.site, base: '1969-059', splash: base.splash, tli: base.tli, ev: [], mode: 'prologue', dur: 13, tmeco: ps.tmeco, after, src: null,
+    note: ['示意動畫:' + m.launch + ' 發射。火箭外形與發射場是依國家與年代挑選的「代表性」畫面,並非這次任務實際使用的火箭;上升時間已壓縮。', 'Illustrative: ' + m.launch + ' launch. The rocket and launch site are representative picks by country and era, not necessarily the vehicle actually used; ascent time is compressed.'] };
+  jrnStart(tag);
 }
 function jrnFlame() {
   const g = new THREE.Group();
@@ -241,7 +334,7 @@ function jrnStart(tag) {
     if (typeof evStop === 'function') evStop(false);
     if (typeof S5 !== 'undefined' && S5.hist) solHistStop(false);
     if (typeof FREE !== 'undefined' && FREE.on && typeof solFreeToggle === 'function') solFreeToggle(false);
-    jrnInit(); const S = JRN.S, B = jrnBuild(tag);
+    jrnInit(); const S = JRN.S, B = jrnBuild(c.base || tag);
     S.tag = tag; S.B = B; S.c = c; jrnPlace(S, c, B);
     const NPT = 1400, arr = new Float32Array(NPT * 3), t0 = B.tIns, t1 = c.splash; S.full = arr; S.NPT = NPT; S.tt = new Float32Array(NPT);
     for (let i = 0; i < NPT; i++) { const t = t0 + (t1 - t0) * (i / (NPT - 1)), p = jrnPos(B, t); arr[i * 3] = p[0]; arr[i * 3 + 1] = p[1]; arr[i * 3 + 2] = 0; S.tt[i] = t; }
@@ -250,7 +343,7 @@ function jrnStart(tag) {
     S.ghost.geometry.computeBoundingSphere();
     S.stage = 'launch'; S.u = 0; S.met = 0; S.hold = 0; S.i = 0; S.paused = false; S.done = false; S.az = -0.9; S.el = 0.28; S.user = { az: 0, el: 0, zoom: 1, until: 0 }; S.smokePts = []; S.stageFx = {}; S.fb = 0;
     S.cam = { tx: S.site.x, ty: S.site.y, tz: S.site.z, dist: 0.5 }; S.rocket = null;
-    S.dur = c.veh === 'sls' ? 15 : 17; S.tmeco = c.veh === 'sls' ? 498 : 700;
+    S.dur = c.dur || (c.veh === 'sls' ? 15 : 17); S.tmeco = c.tmeco || (c.veh === 'sls' ? 498 : 700);
     jrnMountRocket(S, c);
     JRN.on = true; SOL.el.classList.add('jrn-on'); SOL.scene.visible = false;
     SOL.cam.up.set(0, 0, 1); SOL.cam.fov = 50; SOL.cam.updateProjectionMatrix();
@@ -263,7 +356,7 @@ function jrnMountRocket(S, c) {
   if (S.rocket) S.scene.remove(S.rocket.g);
   if (S.flame) S.scene.remove(S.flame);
   (S.debris || []).forEach((d) => S.scene.remove(d.m)); S.debris = [];
-  const R = jrnRocket(c.veh); S.rocket = R; S.scene.add(R.g);
+  const R = jrnRocket(c.vehSpec || c.veh); S.rocket = R; S.scene.add(R.g);
   S.flame = jrnFlame(); S.scene.add(S.flame);
   S.stageFx = { sep1: false, sepT: false, sep2: false };
 }
@@ -309,7 +402,7 @@ function jrnBarUpdate(full) {
     d.querySelector('#jrnTitle').textContent = L(c.name[0], c.name[1]); d.querySelector('#jrnPause').textContent = '⏸'; d.querySelector('#jrnNow').innerHTML = '';
     d.querySelector('#jrnProg').querySelectorAll('u').forEach((u) => u.remove());
     c.ev.forEach((e, i) => { const u = document.createElement('u'); u.style.left = (e.d / c.splash) * 100 + '%'; u.className = 'ev-special'; u.onclick = () => jrnSkip(i); d.querySelector('#jrnProg').appendChild(u); });
-    d.querySelector('#jrnNote').textContent = L('軌跡為受限三體問題的物理推算示意(非實際星曆);事件時刻依 NASA 公開時間表' + (c.planned ? '(此任務為計畫時程)' : '') + ';發射與登月畫面為示意動畫。', 'Trajectories are physics-based schematic reconstructions (not real ephemerides); event times follow NASA public timelines' + (c.planned ? ' (planned timeline for this mission)' : '') + '; launch and landing visuals are illustrative.');
+    d.querySelector('#jrnNote').textContent = c.note ? L(c.note[0], c.note[1]) : L('軌跡為受限三體問題的物理推算示意(非實際星曆);事件時刻依 NASA 公開時間表' + (c.planned ? '(此任務為計畫時程)' : '') + ';發射與登月畫面為示意動畫。', 'Trajectories are physics-based schematic reconstructions (not real ephemerides); event times follow NASA public timelines' + (c.planned ? ' (planned timeline for this mission)' : '') + '; launch and landing visuals are illustrative.');
   }
 }
 function jrnShow(e, big) {
@@ -342,10 +435,10 @@ function jrnLaunchFrame(S, dt) {
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), fw); R.g.quaternion.copy(q); R.g.position.copy(pos);
   // 分離事件(示意時刻:Saturn V S-IC 於 u=.22,逃生塔 .30,S-II .72;SLS 固態火箭 .2,整流/逃生塔 .3,核心級最後)
   const sepAt = (part, name, vel) => { const m = R.parts[part]; if (!m || !m.parent) return; const wp = new THREE.Vector3(), wq = new THREE.Quaternion(); m.getWorldPosition(wp); m.getWorldQuaternion(wq); R.g.remove(m); m.position.copy(wp); m.quaternion.copy(wq); S.scene.add(m); S.debris.push({ m, v: fw.clone().multiplyScalar(vel.f).addScaledVector(upv, vel.u).addScaledVector(new THREE.Vector3().crossVectors(fw, new THREE.Vector3(0, 0, 1)).normalize(), vel.s || 0), t: 0 }); };
-  const fx = S.stageFx, sat = c.veh === 'saturn5';
-  if (u >= (sat ? 0.22 : 0.2) && !fx.sep1) { fx.sep1 = true; if (sat) sepAt('s1', 's1', { f: 0.03, u: -0.02 }); else { sepAt('srbL', 'l', { f: 0.02, u: 0, s: -0.03 }); sepAt('srbR', 'r', { f: 0.02, u: 0, s: 0.03 }); } jrnShow({ t: 'T+' + jrnT(S), zh: sat ? '第一節 S-IC 分離:五具 F-1 引擎燒完 2.5 分鐘,空殼脫離墜落大西洋' : '兩具固態火箭助推器燒完分離(約 T+2:10),核心級繼續點火', en: sat ? 'S-IC separation: the five F-1 engines have burned for 2.5 min; the spent stage falls away' : 'The twin solid boosters burn out and separate (~T+2:10); the core stage keeps firing' }, false); }
-  if (u >= 0.30 && !fx.sepT) { fx.sepT = true; sepAt('tower', 'tower', { f: 0.06, u: 0.02, s: 0.02 }); jrnShow({ t: 'T+' + jrnT(S), zh: '逃生塔(LES)拋棄:進入太空後不再需要', en: 'Launch-escape tower jettisoned — it is no longer needed in space' }, false); }
-  if (u >= 0.72 && !fx.sep2) { fx.sep2 = true; if (sat) { sepAt('s2', 's2', { f: 0.03, u: -0.01 }); jrnShow({ t: 'T+' + jrnT(S), zh: '第二節 S-II 分離,第三節 S-IVB 點火入軌', en: 'S-II separates; the S-IVB ignites to reach orbit' }, false); } else jrnShow({ t: 'T+' + jrnT(S), zh: '核心級即將熄火,準備與上節 ICPS 分離', en: 'Core stage approaches cut-off before ICPS separation' }, false); }
+  const fx = S.stageFx, sat = c.veh === 'saturn5', gen = c.veh === 'generic';
+  if (u >= (sat ? 0.22 : 0.2) && !fx.sep1) { fx.sep1 = true; if (sat) sepAt('s1', 's1', { f: 0.03, u: -0.02 }); else { sepAt('srbL', 'l', { f: 0.02, u: 0, s: -0.03 }); sepAt('srbR', 'r', { f: 0.02, u: 0, s: 0.03 }); } jrnShow(gen ? { t: 'T+' + jrnT(S), zh: '助推器燒完分離(約 T+2 分):空殼脫落,核心級繼續推進', en: 'The boosters burn out and separate (~T+2 min); the core stage keeps firing' } : { t: 'T+' + jrnT(S), zh: sat ? '第一節 S-IC 分離:五具 F-1 引擎燒完 2.5 分鐘,空殼脫離墜落大西洋' : '兩具固態火箭助推器燒完分離(約 T+2:10),核心級繼續點火', en: sat ? 'S-IC separation: the five F-1 engines have burned for 2.5 min; the spent stage falls away' : 'The twin solid boosters burn out and separate (~T+2:10); the core stage keeps firing' }, false); }
+  if (u >= 0.30 && !fx.sepT) { fx.sepT = true; sepAt('tower', 'tower', { f: 0.06, u: 0.02, s: 0.02 }); jrnShow(gen ? { t: 'T+' + jrnT(S), zh: '整流罩拋棄:衛星已飛出大氣層,不再需要外殼保護', en: 'Fairing jettisoned: above the atmosphere the payload no longer needs the shell' } : { t: 'T+' + jrnT(S), zh: '逃生塔(LES)拋棄:進入太空後不再需要', en: 'Launch-escape tower jettisoned — it is no longer needed in space' }, false); }
+  if (u >= 0.72 && !fx.sep2) { fx.sep2 = true; if (sat) { sepAt('s2', 's2', { f: 0.03, u: -0.01 }); jrnShow({ t: 'T+' + jrnT(S), zh: '第二節 S-II 分離,第三節 S-IVB 點火入軌', en: 'S-II separates; the S-IVB ignites to reach orbit' }, false); } else if (gen) jrnShow({ t: 'T+' + jrnT(S), zh: '第一節熄火,上節點火:再加速一段,就能進入軌道', en: 'First stage cut-off; the upper stage ignites for the final push into orbit' }, false); else jrnShow({ t: 'T+' + jrnT(S), zh: '核心級即將熄火,準備與上節 ICPS 分離', en: 'Core stage approaches cut-off before ICPS separation' }, false); }
   // 火焰 / 煙跡
   const thr = u < 0.01 ? 0.5 + u * 50 : 1, fl = S.flame, fk = (R.flame[0] * 0.001) * 1.05, fh = (R.flame[1] * 0.001) * (0.8 + Math.random() * 0.4) * thr * (u > 0.97 ? Math.max(0.2, (1 - u) / 0.03) : 1);
   fl.position.copy(pos); fl.quaternion.copy(q); fl.scale.set(fk * (sat && fx.sep1 ? 0.6 : 1), fh, fk * (sat && fx.sep1 ? 0.6 : 1)); fl.visible = true;
@@ -355,9 +448,9 @@ function jrnLaunchFrame(S, dt) {
   for (const dd2 of S.debris) { dd2.t += dt; dd2.m.position.addScaledVector(dd2.v, dt * 1.0); dd2.v.addScaledVector(upv, -dt * 0.012); if (dd2.m.rotation) dd2.m.rotateX(dt * 0.4); }
   S.pad.visible = h < 5; S.earth.visible = true; jrnSetBg(S, h);
   S.craft.visible = false; S.craftDot.visible = false; S.lm.visible = false; S.lmDot.visible = false; S.burn.visible = false;
-  S.ghost.visible = u > 0.9; S.trail.visible = false; S.moon.visible = u > 0.6; S.patch.visible = false;
+  S.ghost.visible = u > 0.9 && !c.after; S.trail.visible = false; S.moon.visible = u > 0.6 && !c.after; S.patch.visible = false;
   // 鏡頭:貼近 → 隨高度拉遠看見地球彎曲
-  const cd = Math.max(0.35, 0.3 + h * 0.035 + J_ez((u - 0.93) / 0.07) * 2500), tgt = pos.clone().addScaledVector(fw, Math.min(0.08, h * 0.1)).addScaledVector(upv, -0.02 + (u < 0.06 ? 0.03 : 0));
+  const sk = Math.min(1, R.len / 90), cd = Math.max(0.35 * sk, 0.3 * sk + h * 0.035 + J_ez((u - 0.93) / 0.07) * 2500), tgt = pos.clone().addScaledVector(fw, Math.min(0.08, h * 0.1)).addScaledVector(upv, -0.02 + (u < 0.06 ? 0.03 : 0));
   const side = new THREE.Vector3().crossVectors(fw, new THREE.Vector3(0, 0, 1)).normalize(), cp = tgt.clone().addScaledVector(side, cd * (0.9 + 0.1 * Math.sin(u * 3))).addScaledVector(upv, cd * 0.15).addScaledVector(fw, -cd * 0.35);
   const U = S.user, wz = performance.now() < U.until ? U.zoom : 1;
   let off = cp.clone().sub(tgt).multiplyScalar(wz); if (U.az || U.el) { const ax = new THREE.Vector3(0, 0, 1); off.applyAxisAngle(ax, U.az); const sd = new THREE.Vector3().crossVectors(off, ax).normalize(); off.applyAxisAngle(sd, -U.el * 0.8); }
@@ -365,6 +458,7 @@ function jrnLaunchFrame(S, dt) {
   S.cur = { pos, h, u, v: 0, T: jrnT(S) };
   const hud = JRN.bar.querySelector('#jrnHud'); hud.textContent = L('發射升空', 'Launch') + ' · T+' + jrnT(S) + ' · ' + L('高度 ', 'altitude ') + (h < 10 ? h.toFixed(1) : Math.round(h)) + ' km · ' + L('離地速度(示意)', 'speed (schematic) ') + Math.round(7800 * Math.min(1, u * 1.1) ** 1.6) + ' m/s';
   JRN.bar.querySelector('#jrnFill').style.width = '0%';
+  if (S.u >= 1.0 && !S.paused && c.after) { const f = c.after; jrnStop(); f(); return; }   // 一般任務的發射序幕:演完直接交棒
   if (S.u >= 1.0 && !S.paused) {   // 入軌:進入第 1 幕
     S.stage = 'flight'; S.met = S.B.tIns; S.cam.tx = pos.x; S.cam.ty = pos.y; S.cam.tz = pos.z; S.cam.dist = Math.max(S.cam.dist, 200);
     S.flame.visible = false; S.smoke.visible = false; S.debris.forEach((x) => S.scene.remove(x.m)); S.debris = []; S.rocket.g.visible = false; S.pad.visible = false;

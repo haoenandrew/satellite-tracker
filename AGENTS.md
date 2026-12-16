@@ -40,11 +40,12 @@
 | `rockets.js` / `rockets-svg.js` / `rockets.css` / `data/rockets.json` | 各國火箭圖鑑 `#rockets=1`(70 款同比例 SVG 並排、篩選、分節構造、授權照片、明信片);資料由 `scripts/build_rockets.py` 產生(手動維護規格,照片抓 Wikimedia 並檢查授權) |
 | `events.js` / `data/mission_events.json` | 任務事件列表與重播(跟著探測器、事件前減速停格);資料由 `scripts/solar/build_events.py`(Horizons 偵測行星最近點;「進入軌道」以最近點速度<脫離速度判定,>150 倍半徑不列)+ `events_manual.json`(手動精選,可帶 `src` 來源)經 `merge_events.py` 合併;`build_event_ephem.py` 抓事件前後各 1.5 天高密度星曆(`data/event_ephem/`);`verify_events.py` 稽核資料(不連網)。距離一律標「距中心」與「離表面」 |
 | `exo.js` / `exo.css` / `data/exo.json` | 系外行星 `#exo=1`(星空 3D、恆星系統 = 俯視軌道+估算宜居帶+GLSL 物理示意行星外觀與地球/木星同比例、發現年表);資料由 `scripts/exo/fetch_exo.py` 從 NASA Exoplanet Archive 預抓(每週,併入 ephem.yml);頁面須標示致謝與「示意渲染」聲明 |
-| `journey.js` / `data/journey/lunar.json` / `scripts/journey/build_trajectories.py` | 太空旅程劇場(太陽系模式,選到阿波羅 8/11/13/17、阿提米絲 1/2 時資訊卡的「從發射台到濺落」):第 0 幕發射升空(Saturn V / SLS 示意模型、分離事件)→ 入軌 → TLI → 月球飛掠 / 環月 / 登月艙降落起飛 / DRO → 再入濺落。借用 `SOL.r` 渲染(`solRender()` 開頭攔截 `JRN.on`,`solFrame` 呼叫 `jrnFrame`),自己的 scene/相機,單位 km、地心旋轉座標系(+x 朝月)。軌跡 = 平面 CR3BP 數值積分(自由返回:月球近點 111 km、再入 50 km;DRO),再依 NASA 公開事件時刻(`JRN_CFG`)拉伸時間;**不是實際星曆,畫面有標示**。阿提米絲 2 號為計畫時程。新增任務在 `JRN_CFG` 加一筆 |
+| `journey.js` / `data/journey/lunar.json` / `scripts/journey/build_trajectories.py` | 太空旅程劇場(太陽系模式,選到阿波羅 8/10/11/12/13/14/15/16/17、阿提米絲 1/2 時資訊卡的「從發射台到濺落」):第 0 幕發射升空(Saturn V / SLS 示意模型、分離事件)→ 入軌 → TLI → 月球飛掠 / 環月 / 登月艙降落起飛 / DRO → 再入濺落。借用 `SOL.r` 渲染(`solRender()` 開頭攔截 `JRN.on`,`solFrame` 呼叫 `jrnFrame`),自己的 scene/相機,單位 km、地心旋轉座標系(+x 朝月)。軌跡 = 平面 CR3BP 數值積分(自由返回:月球近點 111 km、再入 50 km;DRO),再依 NASA 公開事件時刻(`JRN_CFG`)拉伸時間;**不是實際星曆,畫面有標示**。阿提米絲 2 號為計畫時程。新增任務在 `JRN_CFG` 加一筆(阿波羅 10/12/14/15/16 以 `mk()` 產生,MET 取自維基百科任務頁,10/14/16 的 TLI 為約略值)。同檔另有 **一般任務發射序幕** `jrnProStart(m, after)`:依國家 / 年代挑代表性火箭(`jrnProSpec`)與發射場(`JRN_SITES`),畫面標明非實際火箭,演完呼叫 after |
 | `landing.js` | 行星著陸示意動畫(太陽系模式,11 個有著陸事件的任務資訊卡「著陸過程」):5 套模板——天空起重機(好奇號/毅力號)、氣囊(探路者/勇氣/機會)、動力反推(鳳凰/洞察/天問一號)、傘降(惠更斯→土衛六)、微重力接觸(NEAR→愛神星、菲萊→67P)。同 journey.js 作法(`solRender()` 攔截 `LND.on`、`solFrame` 呼叫 `lndFrame`)。高度/速度為公開關鍵節點的約略值並內插,外形與動作為示意,畫面有標示;新增任務在 `LND_CFG` 加一筆 |
+| `ffwd.js` | 「從發射到現在」任務時間軸快轉(有星曆的 65 個任務的資訊卡):可選發射序幕(`jrnProStart`)→ 用 `SOL.t` 直接驅動時間從發射日快轉到現在(運作中)或任務結束,鏡頭依離地球距離自動取景(近地以地球為中心、其餘以太陽為中心,使用者操作後 5 秒不自動取景),HUD 顯示離地球 / 離太陽 / 光時 / 相對太陽速度(皆由 `solProbeAt` 即時算),事件經過時顯示說明;終章運作中任務回即時(LIVE)並說明訊號單程時間。快轉節奏與發射序幕為示意 |
 | `icons.js` | 內嵌 SVG 圖示 `ic('name')` |
 
-腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 251)。
+腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 253)。
 
 ## 資料管線(GitHub Actions,`.github/workflows/`)
 - `prefetch.yml`:每小時抓即將發射(Launch Library 2)與太空人;每日抓發射場與統計 → 寫入 `data/*.json`。

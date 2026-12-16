@@ -670,7 +670,7 @@ function solInfoRender() {
     const L2 = m.links || {}, wl = (lang === 'zh' ? L2.wikipedia_zh : L2.wikipedia_en) || L2.wikipedia_en || L2.official;
     extra = solPhotoHtml(m) + (sum ? `<p class="sol-sum">${esc(sum)}</p>` : '') + (wl ? `<a class="sol-link" target="_blank" rel="noopener" href="${esc(wl)}">${L('延伸閱讀 ↗', 'Read more ↗')}</a>` : '')
       + `<div class="sol-chips">${(m.targets || []).map((t) => t.body).filter((b, i, arr) => arr.indexOf(b) === i).map((b) => `<a ${SOL_BODY_KEYS.has(b) ? `data-body="${b}"` : (typeof cometIdFor === 'function' && cometIdFor(b)) ? `data-comet="${cometIdFor(b)}"` : 'class="dim"'}>${esc(solTgtName(b))}</a>`).join('')}</div>`
-      + (typeof evInfoHtml === 'function' ? evInfoHtml(m, p) : '') + (typeof jrnInfoHtml === 'function' ? jrnInfoHtml(m) : '') + (typeof lndInfoHtml === 'function' ? lndInfoHtml(m) : '')
+      + (typeof evInfoHtml === 'function' ? evInfoHtml(m, p) : '') + (typeof jrnInfoHtml === 'function' ? jrnInfoHtml(m) : '') + (typeof lndInfoHtml === 'function' ? lndInfoHtml(m) : '') + (typeof ffInfoHtml === 'function' ? ffInfoHtml(m) : '')
       + (typeof exMissionBtn === 'function' ? exMissionBtn(m) : '')
       + `<div class="sol-src">${p ? L('位置:JPL Horizons 星曆', 'Position: JPL Horizons ephemeris') : L('任務資料:GCAT + 維基百科', 'Mission data: GCAT + Wikipedia')}${m.status_verified ? '' : L(' · 目前狀態尚無可靠來源確認', ' · current status not confirmed')}</div>`;
   } else if (s.t === 'c') {
@@ -733,6 +733,7 @@ function solInfoRender() {
     if (typeof evBind === 'function') evBind(ex, s);
     if (typeof jrnBind === 'function') jrnBind(ex, s);
     if (typeof lndBind === 'function') lndBind(ex, s);
+    if (typeof ffBind === 'function') ffBind(ex, s);
   }
 }
 function solLight(km) {
@@ -940,13 +941,14 @@ function solFrame(now) {
   if (!SOL.open) return;
   SOL.raf = requestAnimationFrame(solFrame);
   // 效能:畫面靜止時(沒有操作、時間沒有快轉、沒有飛行或探索史動畫)每秒只畫 30 張;一有操作立刻恢復全速
-  const solIdle = typeof perfIdle === 'function' && perfIdle() && Math.abs(SOL.speed) <= 3600 && !FREE.fly && !FREE.keys.size && SOL.view.zGoal == null && !SOL.view.fly && !SOL.view.spin && !(typeof JRN !== 'undefined' && JRN.on) && !(typeof LND !== 'undefined' && LND.on)
+  const solIdle = typeof perfIdle === 'function' && perfIdle() && Math.abs(SOL.speed) <= 3600 && !FREE.fly && !FREE.keys.size && SOL.view.zGoal == null && !SOL.view.fly && !SOL.view.spin && !(typeof JRN !== 'undefined' && JRN.on) && !(typeof LND !== 'undefined' && LND.on) && !(typeof FF !== 'undefined' && FF.on)
     && !(typeof S5 !== 'undefined' && S5.hist) && SOL.view.target.distanceTo(SOL.view.prevTgt || SOL.view.target) < SOL.view.dist * 0.01;
   if (solIdle && now - (SOL.lastDraw || 0) < 1000 / 30 - 2) return;
   SOL.lastDraw = now; SOL.renders = (SOL.renders || 0) + 1;
   const dt = Math.min(0.1, (now - (SOL.last || now)) / 1000); SOL.last = now;
   if (typeof JRN !== 'undefined' && JRN.on) jrnFrame(dt);
   if (typeof LND !== 'undefined' && LND.on) lndFrame(dt);
+  if (typeof FF !== 'undefined' && FF.on) ffFrame(dt);
   // 效能:2 秒平均低於 30 fps 就把解析度降到 1 倍(高 DPI 螢幕最吃力),之後不再升回,避免來回跳
   if (dt > 0 && !solIdle) { SOL.fpsN = (SOL.fpsN || 0) + 1; SOL.fpsT = (SOL.fpsT || 0) + dt;
     if (SOL.fpsT > 2) { const fps = SOL.fpsN / SOL.fpsT; SOL.fpsN = 0; SOL.fpsT = 0;
