@@ -50,6 +50,8 @@ select,input[type=search],input[type=date],input[type=text]{background-color:rgb
 select{appearance:none!important;-webkit-appearance:none!important;-moz-appearance:none!important;padding-right:26px;cursor:pointer;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%238b94a7' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='none' d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 9px center}
+select::-ms-expand{display:none}
+select::picker-icon{display:none!important;content:none!important}
 select:focus,input:focus{outline:none;border-color:color-mix(in srgb,var(--acc) 60%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
 :root:not([data-theme=light]) select option{background:#12151c;color:#e9ecf3}
 

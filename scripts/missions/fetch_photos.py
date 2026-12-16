@@ -8,8 +8,23 @@ import json, os, re, sys, time, urllib.parse, urllib.request
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 UA = {'User-Agent': 'satellite-tracker-build/1.0 (https://github.com/haoenandrew/satellite-tracker)'}
 OK_LIC = re.compile(r'public domain|cc0|cc[- ]by(-sa)?[- ]\d|pd-|nasa|usgs|^pd|^attribution$', re.I)
-BAD = re.compile(r'logo|patch|emblem|insignia|crest|flag|map|icon|symbol|badge|\.svg|\.gif|\.tif|profile|chart|infographic|trajectory|orbit|diagram|timeline|graph', re.I)
+BAD = re.compile(r'logo|patch|emblem|insignia|crest|flag|map|icon|symbol|badge|\.svg|\.gif|\.tif|profile|chart|infographic|trajectory|orbit|diagram|timeline|graph|stamp|cpa[_ -]?\d|miniature[_ ]sheet|topovenera|locations[_ ]planitia|antenna[_ ]for[_ ]|mole[_ ]push|ion[_ ]thruster|whipple[_ ]shield|scooped[_ ]sampling|impact[_ ]ejecta|launch[_ ]kit[_ ]cover|mission[_ ]control|launch[_ ]of[_ ]pioneer', re.I)
 ART = re.compile(r'artist|concept|illustration|rendering|render|simulation|animation|depiction|impression|drawing|painting|cgi|model|mockup|replica|computer[- ]generated|schematic', re.I)
+OVERRIDES = {
+    '2020-052': 'PIA23962-Mars2020-Rover&Helicopter-20200714 (cropped).jpg',
+    '2018-042': 'InSight spacecraft model.png',
+    '1970-029': 'View of damaged Apollo 13 Service Module from the Lunar-Command Modules (as13-59-8500).jpg',
+    '1972-012': 'Testing Pioneer F Spacecraft - GPN-2000-001626.jpg',
+    '2013-063': 'MAVEN spacecraft model.png',
+    '2014-076': 'Artist’s impression of Hayabusa2 touching down on asteroid 1998 KY26 (artist’s impression) (noirlab2527b).jpg',
+    '2007-043': 'Dawn spacecraft model.png',
+    '1985-056': 'Giotto (spacecraft).jpg',
+    '2023-053': 'JUICE spacecraft concept.jpg',
+    '2021-110': 'DART-Separation-from-Second-Stage 01.jpg',
+    '2024-083': "Chang'e 6 lander and ascender.jpg",
+    '2024-U02': "Chang'e 6 lander and ascender.jpg",
+    '2003-027': 'NASA Mars Rover.jpg',
+}
 CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.photos_cache.json')
 
 
@@ -74,7 +89,13 @@ def main():
     for i, m in enumerate(ms):
         tag = m['launch_tag']
         if tag in cache:
-            continue
+            cur = cache[tag]
+            if not cur or not BAD.search(urllib.parse.unquote(cur.get('page', ''))):
+                continue
+        if tag in OVERRIDES:
+            r = lic(OVERRIDES[tag])
+            if r:
+                cache[tag] = r; continue
         w = (m.get('links') or {}).get('wikipedia_en')
         if not w:
             cache[tag] = None; continue

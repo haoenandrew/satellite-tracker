@@ -46,7 +46,7 @@ function ffRun(tag) {
   const ent = SOL.byTag.get(tag), p = ent.p, m = ent.m;
   if (typeof evStop === 'function') evStop(false);
   if (typeof LND !== 'undefined' && LND.on) lndStop(true);
-  if (typeof JRN !== 'undefined' && JRN.on) jrnStop();
+  if (typeof JRN !== 'undefined' && JRN.on) jrnStop(true);
   if (typeof S5 !== 'undefined' && S5.hist) solHistStop(false);
   if (typeof S5 !== 'undefined' && S5.tool) solTool(null);
   if (typeof FREE !== 'undefined' && FREE.on && typeof solFreeToggle === 'function') solFreeToggle(false);
@@ -61,6 +61,7 @@ function ffRun(tag) {
   bar.querySelector('#ffPause').textContent = '⏸'; bar.querySelector('#ffNow').innerHTML = `<b>${esc(new Date(t0).toISOString().slice(0, 10))}</b> ${esc(L('發射 · 時間開始快轉', 'Launch — the clock starts to run'))}`;
   FF.S = { tag, p, m, t0, t1, live, evs, ei: 0, tau: 0, dur: Math.min(46, Math.max(22, 14 + 6 * Math.log10(spanD + 1) * 1.6)), paused: false, userUntil: 0, near: true, hudAt: 0, prevMode, finished: false, d: 0 };
   FF.on = true; SOL.sel = { t: 'p', k: tag }; const v = SOL.view; v.fly = null; v.spin = false; v.zGoal = null; v.follow = { t: 'b', k: 'Earth' }; v.snap = true; v.el = 0.55;
+  if (typeof solTheatreSync === 'function') solTheatreSync();
   SOL.playing = false; SOL.speed = 1; SOL.t = t0; solUi(); solRebuildOrbits(); solSync(true);
   ffHooks();
   setStatus(L('▶ 任務快轉:拖曳 / 滾輪可自己取景(5 秒後恢復自動),⏭ 直接到終點,✕ 離開', '▶ Mission time-lapse — drag / wheel to frame it yourself (auto-framing resumes after 5 s); ⏭ jumps to the end, ✕ exits'), 7000);
@@ -71,7 +72,7 @@ function ffBar() {
   d.innerHTML = `<div class="ev-top"><b id="ffTitle"></b><span class="ev-ctl"><button id="ffRe" title="${esc(L('從頭重播', 'Restart'))}">⟲</button><button id="ffPause" title="${esc(L('暫停 / 繼續', 'Pause / resume'))}">⏸</button><button id="ffNext" title="${esc(L('跳到終點', 'Jump to the end'))}">⏭</button><button id="ffX" title="${esc(L('離開', 'Exit'))}">✕</button></span></div>
     <div class="ev-now" id="ffNow"></div><div class="ev-hud" id="ffHud"></div><div class="ev-prog" id="ffProg"><i id="ffFill"></i></div>`;
   SOL.el.appendChild(d); FF.bar = d;
-  d.querySelector('#ffX').onclick = () => ffStop(false);
+  d.querySelector('#ffX').onclick = () => { if (typeof solTheatreCancel === 'function') solTheatreCancel(); ffStop(false); };
   d.querySelector('#ffPause').onclick = () => { const S = FF.S; if (!S || S.finished) return; S.paused = !S.paused; d.querySelector('#ffPause').textContent = S.paused ? '▶' : '⏸'; };
   d.querySelector('#ffNext').onclick = () => ffSeek(1);
   d.querySelector('#ffRe').onclick = () => { const S = FF.S; if (S) ffStart(S.tag, false); };
@@ -84,14 +85,14 @@ function ffSeek(frac) {
 function ffStop(keep) {
   if (!FF.on) return; const S = FF.S; FF.on = false; if (FF.bar) FF.bar.classList.add('hidden'); SOL.el.classList.remove('ev-on');
   if (!S.live || !S.finished) SOL.playing = false; else { SOL.speed = 1; SOL.playing = true; }
-  if (!keep) { if (S.prevMode && S.prevMode !== SOL.mode) solSetMode(S.prevMode); solUi(); if (SOL.sel) solInfoRender(); }
+  if (!keep) { if (typeof solTheatreSync === 'function') solTheatreSync(); if (S.prevMode && S.prevMode !== SOL.mode) solSetMode(S.prevMode); solUi(); if (SOL.sel) solInfoRender(); }
 }
 let _ffh = false;
 function ffHooks() {
   if (_ffh) return; _ffh = true;
   const f = () => { if (FF.on && FF.S) FF.S.userUntil = performance.now() + 5000; };
   for (const k of ['wheel', 'pointerdown']) SOL.el.addEventListener(k, (e) => { if (e.target === SOL.r.domElement) f(); }, { capture: true, passive: true });
-  document.addEventListener('keydown', (e) => { if (FF.on && e.key === 'Escape') ffStop(false); }, true);
+  document.addEventListener('keydown', (e) => { if (FF.on && e.key === 'Escape') { if (typeof solTheatreCancel === 'function') solTheatreCancel(); ffStop(false); } }, true);
 }
 
 /* ---------- 數值格式 ---------- */

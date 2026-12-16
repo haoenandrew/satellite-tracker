@@ -67,18 +67,17 @@ function evInfoHtml(m, p) {
   if (!EV.data) { evLoad(); return ''; }
   const evs = evList(m.launch_tag); if (evs.length < 1) return '';
   if (p) evDense(SOL.byTag.get(m.launch_tag));
-  const now = SOL.t;
+  const hasJrn = typeof jrnHas === 'function' && jrnHas(m.launch_tag);
   const rows = evs.map((e, i) => { const bd = evBadge(e, m), fut = evMs(e) > Date.now(); return `<div class="ev-row${fut ? ' fut' : ''}" data-i="${i}" title="${esc(L('跳到這一刻', 'Jump to this moment'))}"><i class="ev-${e.type}">${EV_ICON[e.type]}</i><b>${esc(evDate(e))}${fut ? ' ' + esc(L('(預定)', '(planned)')) : ''}</b><span>${esc(evText(e))} <a class="ev-bd" title="${esc(bd.tip)}" ${bd.url ? `href="${esc(bd.url)}" target="_blank" rel="noopener"` : ''}>${bd.ic}${bd.url ? '↗' : ''}</a></span></div>`; }).join('');
-  const canPlay = p && evPlayable(p, evs);
-  return `<div class="sol-sub">${L('任務事件', 'Mission events')} (${evs.length})</div><div class="ev-list">${rows}</div>`
-    + (canPlay ? `<button class="sol-cta" id="evPlay">${ic('play')}${L('任務重播:跟著探測器飛', 'Mission replay — fly along')}</button>` : `<div class="sol-src">${p ? L('此任務星曆涵蓋的事件不足 2 個,可點事件跳到該日,不提供連續重播。', 'Ephemeris covers fewer than 2 events — click any event to jump there; replay is unavailable.') : L('這個任務沒有即時星曆,只能列出事件、跳到那一天,不提供重播。', 'No live ephemeris for this mission — events are listed but there is no replay.')}</div>`)
-    + `<div class="sol-src">${L('標籤:🗂 任務資料庫 · 🧮 JPL Horizons 計算的最近點(距離為離天體中心,括號為離表面)· 📖 人工整理自公開資料,點 ↗ 看來源(任務官方頁或該事件的 NASA 頁)。只有日期的事件以當天中午(UTC)代表;被標「預定」的是尚未發生的預測。', 'Badges: 🗂 mission database · 🧮 closest approach computed from JPL Horizons (distance to body center; surface altitude in brackets) · 📖 compiled from public sources — click ↗ for the source. Date-only events are placed at noon UTC; "planned" marks future predictions.')}</div>`;
+  const note = (!p && !hasJrn)
+    ? `<div class="sol-src">${L('這個任務沒有即時星曆,點選上方任一事件可將太陽系時間跳至該日。', 'No live ephemeris for this mission — click any event above to jump the clock to that date.')}</div>`
+    : `<div class="sol-src">${L('🗂 任務資料庫 · 🧮 JPL Horizons 計算最近點(距中心/離表面)· 📖 公開資料(↗ 看來源)。點任一事件跳到該日。', 'Badges: 🗂 mission DB · 🧮 Horizons closest approach · 📖 public sources (↗). Click any event to jump there.')}</div>`;
+  return `<div class="sol-sub">${L('任務事件', 'Mission events')} (${evs.length})</div><div class="ev-list">${rows}</div>${note}`;
 }
 function evBind(ex, s) {
   if (s.t !== 'p' && s.t !== 'm') return;
   const ent = SOL.byTag.get(s.k), evs = evList(s.k);
   ex.querySelectorAll('.ev-row').forEach((d) => (d.onclick = () => evJump(ent, evs[+d.dataset.i])));
-  const pb = ex.querySelector('#evPlay'); if (pb) pb.onclick = () => evStart(s.k);
 }
 function evCom(b) {   // 事件天體名稱 → 彗星 / 小行星物件(支援 '67P/…' 這種全名)
   if (typeof COM === 'undefined' || !COM.ready || !b) return null;
@@ -114,7 +113,7 @@ function evBarEl() {
     <div class="ev-now" id="evNow"></div><div class="ev-hud" id="evHud"></div><div class="ev-prog" id="evProg"><i id="evFill"></i></div>`;
   SOL.el.appendChild(d); EV.bar = d;
   d.querySelectorAll('[data-cam]').forEach((b) => (b.onclick = () => { EV.cam = b.dataset.cam; d.querySelectorAll('[data-cam]').forEach((x) => x.classList.toggle('on', x === b)); if (EV.rp) EV.rp.userUntil = 0; }));
-  d.querySelector('#evX').onclick = () => evStop(false);
+  d.querySelector('#evX').onclick = () => { if (typeof solTheatreCancel === 'function') solTheatreCancel(); evStop(false); };
   d.querySelector('#evPause').onclick = () => { const r = EV.rp; if (!r) return; r.paused = !r.paused; d.querySelector('#evPause').textContent = r.paused ? '▶' : '⏸'; };
   d.querySelector('#evNext').onclick = () => evSkip(1);
   d.querySelector('#evPrev').onclick = () => evSkip(-1);
@@ -136,6 +135,7 @@ function evStart(tag) {
   const single = evs.length === 1, pStart = (p.j0 - 2440587.5) * 864e5 + 3600e3, a = single ? Math.max(evs[0].ms - 5 * 864e5, pStart) : evs[0].ms, b = evs[evs.length - 1].ms, t0 = single ? a : Math.max(a - 3 * 864e5, pStart);
   evs.forEach((x, i) => { const u = document.createElement('u'); u.style.left = (b > a ? (x.ms - a) / (b - a) : 1) * 100 + '%'; u.className = 'ev-' + x.e.type; u.onclick = () => evSkip(0, i); bar.querySelector('#evProg').appendChild(u); });
   EV.rp = { tag, p, evs, i: 0, hold: 0, paused: false, t0: a, t1: b, hudAt: 0 };
+  if (typeof solTheatreSync === 'function') solTheatreSync();
   SOL.view.follow = { t: 'p', k: tag }; SOL.view.snap = true;
   SOL.t = t0; SOL.playing = true; SOL.speed = 1; solUi(); solRebuildOrbits();
   setStatus(L('▶ 任務重播:事件前自動減速,按 ⏭ 跳下一個事件、✕ 結束', '▶ Mission replay — slows down before each event; ⏭ skips, ✕ exits'), 7000);
@@ -152,7 +152,7 @@ function evStop(keep) {
   if (!EV.rp) return;
   EV.rp = null; for (const k of ['burst', 'corona']) if (EV[k]) EV[k].visible = false; if (typeof COM !== 'undefined') COM.evTarget = null; if (EV.plume) EV.plume.visible = false; if (EV.bar) EV.bar.classList.add('hidden'); SOL.el.classList.remove('ev-on');
   SOL.speed = 1; SOL.playing = !!keep ? SOL.playing : false; solUi();
-  if (!keep && SOL.sel) solInfoRender();
+  if (!keep) { if (typeof solTheatreSync === 'function') solTheatreSync(); if (SOL.sel) solInfoRender(); }
 }
 function evLead(e) {   // 事件類型前綴;若說明文字本來就以它開頭(例:飛掠木星)就不重複
   const n = L(EV_NAME[e.type][0], EV_NAME[e.type][1]); return evText(e).startsWith(n) ? '' : n;
@@ -272,7 +272,7 @@ function evFrame(dt) {
   evCorona(r);
   evPlume(r, plumeOn); evBurst(r, shown && (shown.e.type === 'impact' || shown.e.type === 'sample') && r.hold > 0 ? shown.e.type : null);
   if (r.paused) { SOL.speed = 0; return; }
-  if (r.hold > 0) { r.hold -= dt; SOL.speed = 1; if (r.hold <= 0 && r.i >= r.evs.length) { evShow(r.evs[r.evs.length - 1], true); r.paused = true; SOL.speed = 0; EV.bar.querySelector('#evPause').textContent = '▶'; } return; }
+  if (r.hold > 0) { r.hold -= dt; SOL.speed = 1; if (r.hold <= 0 && r.i >= r.evs.length) { if (typeof solTheatreAdvance === 'function' && solTheatreAdvance(r.tag)) return; evShow(r.evs[r.evs.length - 1], true); r.paused = true; SOL.speed = 0; EV.bar.querySelector('#evPause').textContent = '▶'; } return; }
   if (r.i >= r.evs.length) return;
   const delta = (next.ms - SOL.t) / 1000;
   if (delta <= 300) { SOL.t = next.ms; evShow(next, false); r.i++; r.hold = 4.8; SOL.speed = 1; return; }

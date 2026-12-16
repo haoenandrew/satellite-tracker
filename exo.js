@@ -99,7 +99,9 @@ function exPill() {
 function exTip(u) {   // 單位說明小浮層
   let t = document.getElementById('exTip'); if (t) t.remove(); if (!u) return;
   t = document.createElement('div'); t.id = 'exTip'; t.className = 'ex-tip'; t.textContent = u.dataset.tip; EX.root.appendChild(t);
-  const r = u.getBoundingClientRect(); t.style.left = Math.max(8, Math.min(innerWidth - t.offsetWidth - 8, r.left)) + 'px'; t.style.top = Math.min(innerHeight - t.offsetHeight - 8, r.bottom + 6) + 'px';
+  const r = u.getBoundingClientRect(), hd = u.closest('.ex-hd'), topRef = hd ? hd.getBoundingClientRect().bottom + 4 : r.bottom + 6;
+  t.style.left = Math.max(8, Math.min(innerWidth - t.offsetWidth - 8, r.left)) + 'px';
+  t.style.top = Math.min(innerHeight - t.offsetHeight - 8, topRef) + 'px';
   clearTimeout(exTip._t); exTip._t = setTimeout(() => t.remove(), 5000);
 }
 function exSelect(host, pl) {
@@ -151,9 +153,9 @@ const exLoop = (fn) => { cancelAnimationFrame(EX.raf); const f = (t) => { if (!E
 const exRingR = (ly, log) => { const pc = ly / 3.26156; return log ? Math.log10(1 + pc) * 60 : Math.min(pc, 1500) * 0.5; };
 const exHostPos = (h, log) => { const ra = (h.ra || 0) * Math.PI / 180, de = (h.dec || 0) * Math.PI / 180, d = h.d || 1000, r = log ? Math.log10(1 + d) * 60 : Math.min(d, 1500) * 0.5; return [Math.cos(de) * Math.cos(ra) * r, Math.sin(de) * r, -Math.cos(de) * Math.sin(ra) * r]; };
 async function exSky(st) {
-  st.innerHTML = `<div class="ex-cv" id="exSkyBox"><div class="ex-lbls" id="exLbls"></div></div>
-    <div class="ex-hint" id="exHint" ${EX.hint ? '' : 'hidden'}><span>${exEsc(EXL(`中間的黃點是<b>太陽(我們在這)</b>。周圍每個亮點是一顆「已確認有行星繞著它」的恆星,共 ${EX.hosts.length.toLocaleString()} 顆;顏色越藍越燙、越紅越冷。點亮點看細節。`, `The yellow dot is the <b>Sun (we are here)</b>. Each point is a star with confirmed planets (${EX.hosts.length.toLocaleString()} total); bluer = hotter, redder = cooler. Click a point.`).replace(/<\/?b>/g, ''))}</span><button id="exHintX" aria-label="close">✕</button></div>
-    <div class="ex-hud" id="exHud"></div><div class="ex-pv" id="exPv" hidden></div>
+  st.innerHTML = `<div class="ex-cv" id="exSkyBox"><div class="ex-lbls" id="exLbls"></div>
+      <div class="ex-hint" id="exHint" ${EX.hint ? '' : 'hidden'}><span>${exEsc(EXL(`中間的黃點是<b>太陽(我們在這)</b>。周圍每個亮點是一顆「已確認有行星繞著它」的恆星,共 ${EX.hosts.length.toLocaleString()} 顆;顏色越藍越燙、越紅越冷。點亮點看細節。`, `The yellow dot is the <b>Sun (we are here)</b>. Each point is a star with confirmed planets (${EX.hosts.length.toLocaleString()} total); bluer = hotter, redder = cooler. Click a point.`).replace(/<\/?b>/g, ''))}</span><button id="exHintX" aria-label="close">✕</button></div>
+      <div class="ex-hud" id="exHud"></div><div class="ex-pv" id="exPv" hidden></div></div>
     <div class="ex-ctl"><span class="ex-seg" role="group"><button data-log="1" class="${EX.log ? 'on' : ''}">${exEsc(EXL('展開近處(好找)', 'Spread the near (easy)'))}</button><button data-log="0" class="${EX.log ? '' : 'on'}">${exEsc(EXL('真實太空距離', 'True distance'))}</button></span><button class="ex-chip" id="exHome">${exEsc(EXL('☀ 回到太陽中心', '☀ Back to the Sun'))}</button><span id="exSkyN"></span></div>`;
   const T = await exThree(); if (EX.tab !== 'sky') return;
   const box = st.querySelector('#exSkyBox'); box.insertBefore(T.r.domElement, box.firstChild);
@@ -182,15 +184,28 @@ function exSkyTween(S) {   // 距離模式切換:星點與環平滑移動
   S.rings.forEach((c, i) => c.scale.setScalar(S.from.ring[i] + (exRingR(c.userData.ly, EX.log) - S.from.ring[i]) * e));
   S.pts.geometry.attributes.position.needsUpdate = true; if (k >= 1) { S.from = null; S.pts.geometry.computeBoundingSphere(); EX.hosts.forEach((h) => (h._p = h._p1)); }
 }
+function exSpriteTex(ring) {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 30);
+  if (ring) {
+    gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.26, 'rgba(255,255,255,0)');
+    gr.addColorStop(0.68, 'rgba(255,255,255,0)'); gr.addColorStop(0.82, 'rgba(255,255,255,0.95)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  } else {
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.65)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  }
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
 function exBuildSky() {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(55, 1, 0.1, 20000), n = EX.hosts.length;
   const geo = new THREE.BufferGeometry(), col = new Float32Array(n * 3); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
   EX.hosts.forEach((h, i) => { const c = exStarRGB(h.teff); col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2]; });
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 2.6, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0.9 })); scene.add(pts);
-  const hl = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3)), new THREE.PointsMaterial({ size: 14, sizeAttenuation: false, color: 0xffd866, transparent: true, opacity: 0.0 })); scene.add(hl);
-  const sun = new THREE.Mesh(new THREE.SphereGeometry(1.2, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffdd55 })); scene.add(sun);
-  const halo = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3)), new THREE.PointsMaterial({ size: 26, sizeAttenuation: false, color: 0xffcc44, transparent: true, opacity: 0.28 })); scene.add(halo);
+  const texDot = exSpriteTex(false), texRing = exSpriteTex(true);
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 4.2, sizeAttenuation: false, vertexColors: true, map: texDot, transparent: true, alphaTest: 0.01, depthWrite: false, opacity: 0.92 })); scene.add(pts);
+  const hl = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3)), new THREE.PointsMaterial({ size: 22, sizeAttenuation: false, map: texRing, color: 0xffd866, transparent: true, alphaTest: 0.01, depthWrite: false, opacity: 0.0 })); scene.add(hl);
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(1.2, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffdd55 })); scene.add(sun);
+  const halo = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3)), new THREE.PointsMaterial({ size: 34, sizeAttenuation: false, map: texDot, color: 0xffcc44, transparent: true, alphaTest: 0.01, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.35 })); scene.add(halo);
   const grid = new THREE.Group(), rings = [], cp = []; for (let i = 0; i <= 96; i++) cp.push(new THREE.Vector3(Math.cos(i / 96 * Math.PI * 2), 0, Math.sin(i / 96 * Math.PI * 2)));
   for (const ly of [10, 100, 1000]) { const c = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(cp), new THREE.LineBasicMaterial({ color: 0x4d6086, transparent: true, opacity: 0.7 })); c.userData.ly = ly; grid.add(c); rings.push(c); } scene.add(grid);
   const S = { scene, cam, pts, hl, sun, grid, rings, az: 0.6, el: 0.45, dist: 200, w: 1, h: 1, init: false };
@@ -211,15 +226,16 @@ function exSkyCam(S) {
   if (S.zg != null) { if (S.zl !== S.dist || S.goal != null) S.zg = null; else { const lg = Math.log(S.zg / S.dist); if (Math.abs(lg) < 0.002) { S.dist = S.zg; S.zg = null; } else S.dist *= Math.exp(lg * 0.16); S.zl = S.dist; } }
   if (S.goal != null) { S.dist += (S.goal - S.dist) * 0.07; if (Math.abs(S.goal - S.dist) < S.goal * 0.01) S.goal = null; }
   const ce = Math.cos(S.el); S.cam.position.set(S.tg[0] + S.dist * ce * Math.cos(S.az), S.tg[1] + S.dist * Math.sin(S.el), S.tg[2] + S.dist * ce * Math.sin(S.az)); S.cam.lookAt(S.tg[0], S.tg[1], S.tg[2]);
-  if (sel && sel._p) { const a = S.hl.geometry.attributes.position.array; a[0] = sel._p[0]; a[1] = sel._p[1]; a[2] = sel._p[2]; S.hl.geometry.attributes.position.needsUpdate = true; S.hl.material.opacity = 0.9; } else S.hl.material.opacity = 0;
-  S.pts.material.size = 2.2 + Math.min(2.2, 120 / S.dist * 1.2);
+  const hlHost = sel || (EX.hv && EX.byHost.get(EX.hv));
+  if (hlHost && hlHost._p) { const a = S.hl.geometry.attributes.position.array; a[0] = hlHost._p[0]; a[1] = hlHost._p[1]; a[2] = hlHost._p[2]; S.hl.geometry.attributes.position.needsUpdate = true; S.hl.material.opacity = sel ? 0.95 : 0.7; } else S.hl.material.opacity = 0;
+  S.pts.material.size = 3.8 + Math.min(2.6, 120 / S.dist * 1.4);
 }
-function exSkyLabels(S, box) {   // 太陽與光年環的文字標籤(HTML 疊在 3D 上)
+function exSkyLabels(S, box) {   // 太陽與光年環的文字標籤(HTML 疊在 3D 上,不裁切邊緣)
   if (!S.lbl) {
     const mk = (cls, txt) => { const s = document.createElement('span'); s.className = cls; s.textContent = txt; box.appendChild(s); return s; };
     S.lbl = { sun: mk('ex-lb ex-lb-sun', EXL('☀ 太陽(我們在這)', '☀ Sun (we are here)')), rings: S.rings.map((c) => mk('ex-lb ex-lb-ring', exFmt(c.userData.ly, 0) + ' ' + EXL('光年', 'ly'))) };
   }
-  const w = S.w, h = S.h, v = new THREE.Vector3(), put = (el, x, y, z, dx, dy) => { v.set(x, y, z).project(S.cam); const ok = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05; el.style.display = ok ? '' : 'none'; if (ok) el.style.transform = `translate(${(v.x * 0.5 + 0.5) * w + dx}px,${(-v.y * 0.5 + 0.5) * h + dy}px)`; };
+  const w = S.w, h = S.h, v = new THREE.Vector3(), put = (el, x, y, z, dx, dy) => { v.set(x, y, z).project(S.cam); const ok = v.z < 1 && Math.abs(v.x) < 1.12 && Math.abs(v.y) < 1.12; el.style.display = ok ? '' : 'none'; if (ok) { const ew = el.offsetWidth || 64, eh = el.offsetHeight || 18; const px = Math.max(8, Math.min(w - ew - 8, (v.x * 0.5 + 0.5) * w + dx)), py = Math.max(8, Math.min(h - eh - 8, (-v.y * 0.5 + 0.5) * h + dy)); el.style.transform = `translate(${px}px,${py}px)`; } };
   put(S.lbl.sun, 0, 0, 0, 10, -22);
   S.rings.forEach((c, i) => { const r = c.scale.x, a = -0.6; put(S.lbl.rings[i], Math.cos(a) * r, 0, Math.sin(a) * r, 4, -4); });
 }
@@ -234,13 +250,13 @@ function exSkyInput(cv, S) {
   cv.onpointerdown = (e) => { drag = { x: e.clientX, y: e.clientY }; moved = 0; cv.setPointerCapture(e.pointerId); };
   cv.onpointermove = (e) => {
     if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; S.az += dx * 0.006; S.el = Math.max(-1.4, Math.min(1.4, S.el + dy * 0.006)); }
-    else { const h = exPick(S, e, cv); hud.textContent = h ? exName(h) + ' · ' + exFmt(exLy(h.d), 1) + ' ' + EXL('光年', 'ly') + ' · ' + h.nm + EXL(' 顆行星', ' planets') : ''; cv.style.cursor = h ? 'pointer' : 'grab'; }
+    else { const h = exPick(S, e, cv); EX.hv = h ? h.name : null; hud.textContent = h ? exName(h) + ' · ' + exFmt(exLy(h.d), 1) + ' ' + EXL('光年', 'ly') + ' · ' + h.nm + EXL(' 顆行星', ' planets') : ''; cv.style.cursor = h ? 'pointer' : 'grab'; }
   };
-  cv.onpointerup = (e) => { drag = null; if (moved < 6) { const h = exPick(S, e, cv); if (h) { EX.pv = h.name; S.goal = Math.min(S.dist, Math.max(14, S.rMax * 0.12)); exPv(); } else if (EX.pv) { EX.pv = null; exPv(); } } };
+  cv.onpointerup = (e) => { drag = null; if (moved < 10) { const h = exPick(S, e, cv); if (h) { EX.pv = h.name; S.goal = Math.min(S.dist, Math.max(14, S.rMax * 0.12)); if (innerWidth <= 760) { const hn = EX.root.querySelector('#exHint'); if (hn) hn.hidden = true; EX.hint = false; } exPv(); } else if (EX.pv) { EX.pv = null; exPv(); } } };
   cv.onwheel = (e) => { e.preventDefault(); S.goal = null; if (S.zg == null || S.zl !== S.dist) S.zg = S.dist; S.zg = Math.max(3, Math.min(S.rMax * 4, S.zg * Math.exp(e.deltaY * 0.0012))); S.zl = S.dist; };
 }
 function exPick(S, e, cv) {
-  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, v = new THREE.Vector3(); let best = null, bd = (innerWidth <= 760 ? 22 : 12) ** 2;
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, v = new THREE.Vector3(); let best = null, bd = (innerWidth <= 760 ? 26 : 20) ** 2;
   const ok = EX.flt === 'all' ? null : new Set(exFiltered().map((h) => h.name));
   for (const h of EX.hosts) { if (!h._p || (ok && !ok.has(h.name))) continue; v.set(h._p[0], h._p[1], h._p[2]).project(S.cam); if (v.z > 1) continue; const dx = (v.x * 0.5 + 0.5) * r.width - x, dy = (-v.y * 0.5 + 0.5) * r.height - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = h; } }
   return best;
@@ -357,12 +373,12 @@ function exCmpInput(c) {   // 拖曳旋轉行星、點一下放大 / 還原
 }
 function exCmpLayout() {
   const C = EX.three && EX.three.cmp; if (!C) return; const list = C.zoom ? [C.zoom] : C.items; C.items.forEach((i) => (i.mesh.visible = list.includes(i)));
-  const gap = 28, tot = list.reduce((s, i) => s + i.r * 2, 0), pad = 24, labH = 58, availW = Math.max(100, C.w - pad * 2 - gap * (list.length - 1)), availH = Math.max(40, C.h - labH - 12);
+  const gap = 28, tot = list.reduce((s, i) => s + i.r * 2, 0), pad = 24, labH = 66, availW = Math.max(100, C.w - pad * 2 - gap * (list.length - 1)), availH = Math.max(40, C.h - labH - 12);
   const k = Math.min(availW / tot, availH / (Math.max(...list.map((i) => i.r)) * 2));   // 同一比例尺
   C.cam.left = 0; C.cam.right = C.w; C.cam.top = C.h; C.cam.bottom = 0; C.cam.updateProjectionMatrix();
   const used = tot * k + gap * (list.length - 1); let x = (C.w - used) / 2; const base = labH + (C.h - labH) / 2;
   const lab = EX.root && EX.root.querySelector('#exCmpLab'); let html = '';
-  let li = 0, lastX = -999; for (const it of list) { const rr = it.r * k; it.mesh.scale.setScalar(Math.max(rr, 0.6)); it.mesh.position.set(x + rr, base, 0); const cxm = x + rr; li = cxm - lastX < 110 ? li + 1 : 0; lastX = cxm; html += `<span style="left:${cxm}px;bottom:${(li % 2) * 26 + 4}px"><b>${exEsc(it.name)}</b><small>${exEsc(it.sub)}</small></span>`; x += rr * 2 + gap; }
+  let li = 0, lastX = -999; for (const it of list) { const rr = it.r * k; it.mesh.scale.setScalar(Math.max(rr, 0.6)); it.mesh.position.set(x + rr, base, 0); const cxm = x + rr; li = cxm - lastX < 110 ? li + 1 : 0; lastX = cxm; html += `<span style="left:${cxm}px;bottom:${(li % 2) * 24 + 8}px"><b>${exEsc(it.name)}</b><small>${exEsc(it.sub)}</small></span>`; x += rr * 2 + gap; }
   if (lab) lab.innerHTML = html;
   const missing = EX.pl && EX.pl.r == null; if (lab && missing) lab.innerHTML += `<em>${exEsc(EXL('這顆行星沒有半徑資料,不繪製外觀(不亂猜)', 'No radius data for this planet — not drawn (no guessing)'))}</em>`;
 }

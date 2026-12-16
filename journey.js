@@ -54,11 +54,11 @@ const JRN_CFG = {
       { d: 15.6292, k: 'droout', view: 'moonwide', zh: '離開 DRO(12/01),準備返航', en: 'Departs the DRO (1 Dec) for home' },
       { d: 19.4139, k: 'flyby2', view: 'moon', zh: '第二次近月飛掠(12/05):離月面約 130 公里,把太空船甩向地球', en: 'Return lunar flyby (5 Dec), ~130 km above the surface, slinging Orion toward Earth' },
       { d: 25.4538, k: 'splash', view: 'earth', zh: '再入與濺落太平洋(12/11):以「跳躍式再入」減速,隔熱罩承受約 2,800 °C', en: 'Re-entry and Pacific splashdown (11 Dec): a skip entry slows the capsule; the heat shield sees ~2,800 °C' }] },
-  '2026-069': { name: ['阿提米絲 2 號(載人)', 'Artemis II (crewed)'], veh: 'sls', pad: [28.6272, -80.6208, '甘迺迪太空中心 39B', 'Kennedy LC-39B'], launch: '2026-04-01T22:35:00Z', mode: 'fly', planned: true, src: J_SRC.a2,
+  '2026-069': { name: ['阿提米絲 2 號(載人)', 'Artemis II (crewed)'], veh: 'sls', pad: [28.6272, -80.6208, '甘迺迪太空中心 39B', 'Kennedy LC-39B'], launch: '2026-04-01T22:35:00Z', mode: 'fly', approx: true, src: J_SRC.a2,
     tli: 1.08, flyby: 5.0, splash: 10.0, ev: [
-      { d: 1.08, k: 'tli', view: 'earth', zh: '奔月點火(計畫時程:先在高橢圓地球軌道檢查約 24 小時,再點火奔月)', en: 'Translunar injection (planned timeline: ~24 h of checkout in a high Earth orbit, then the burn)' },
-      { d: 5.0, k: 'flyby', view: 'moon', zh: '載人繞月飛掠(計畫時程):沿自由返回軌道繞過月球背面,不入月軌道', en: 'Crewed lunar flyby (planned): a free-return loop behind the Moon, no lunar orbit' },
-      { d: 10.0, k: 'splash', view: 'earth', zh: '再入與濺落太平洋(計畫時程約第 10 天)', en: 'Re-entry and Pacific splashdown (planned: about day 10)' }] },
+      { d: 1.08, k: 'tli', view: 'earth', zh: '奔月點火:在高橢圓地球軌道完成系統檢查後點火奔月(時刻依公開時程取約略值)', en: 'Translunar injection: after high-Earth-orbit checkout, the ship burns for the Moon (timing approximate)' },
+      { d: 5.0, k: 'flyby', view: 'moon', zh: '載人繞月飛掠:沿自由返回軌道繞過月球背面,不進入環月軌道(時刻為約略值)', en: 'Crewed lunar flyby: a free-return loop behind the Moon without entering lunar orbit (timing approximate)' },
+      { d: 10.0, k: 'splash', view: 'earth', zh: '再入與濺落太平洋(任務約第 10 天)', en: 'Re-entry and Pacific splashdown (around mission day 10)' }] },
 };
 
 /* 阿波羅 10 / 12 / 14 / 15 / 16:事件時刻(MET 換算成天)取自英文維基百科各任務頁的資料(其 UTC 時刻與 NASA 任務報告一致處已對過):
@@ -346,6 +346,7 @@ function jrnStart(tag) {
     S.dur = c.dur || (c.veh === 'sls' ? 15 : 17); S.tmeco = c.tmeco || (c.veh === 'sls' ? 498 : 700);
     jrnMountRocket(S, c);
     JRN.on = true; SOL.el.classList.add('jrn-on'); SOL.scene.visible = false;
+    if (typeof solTheatreSync === 'function') solTheatreSync();
     SOL.cam.up.set(0, 0, 1); SOL.cam.fov = 50; SOL.cam.updateProjectionMatrix();
     jrnBar(); jrnBarUpdate(true); jrnHooks(true);
     jrnShow({ t: 'T+0:00', zh: '點火升空:' + c.pad[2] + '。畫面為示意動畫,火箭外形與比例依公開資料、上升時間壓縮。', en: 'Liftoff from ' + c.pad[3] + '. Illustrative animation — rocket shape and proportions follow public data; ascent time is compressed.' }, false);
@@ -360,17 +361,17 @@ function jrnMountRocket(S, c) {
   S.flame = jrnFlame(); S.scene.add(S.flame);
   S.stageFx = { sep1: false, sepT: false, sep2: false };
 }
-function jrnStop() {
+function jrnStop(silent) {
   if (!JRN.on) return; JRN.on = false; const S = JRN.S;
   SOL.el.classList.remove('jrn-on'); SOL.scene.visible = true; SOL.cam.up.copy(S.cam0.up); SOL.cam.fov = S.cam0.fov; SOL.cam.near = 1e-9; SOL.cam.far = 1e5; SOL.cam.updateProjectionMatrix();
   if (JRN.bar) JRN.bar.classList.add('hidden'); S.labs.innerHTML = ''; S.labs.dataset.k = ''; jrnHooks(false); SOL.view.snap = true;
-  if (SOL.sel) solInfoRender();
+  if (!silent) { if (typeof solTheatreSync === 'function') solTheatreSync(); if (SOL.sel) solInfoRender(); }
 }
 function jrnHooks(on) {
   if (on && !JRN.hk) {
     JRN.hk = (e) => { if (!JRN.on || e.target !== SOL.r.domElement) return; e.stopImmediatePropagation(); jrnInput(e); };
     for (const k of ['pointerdown', 'pointermove', 'pointerup', 'wheel']) SOL.el.addEventListener(k, JRN.hk, { capture: true, passive: false });
-    document.addEventListener('keydown', (e) => { if (JRN.on && e.key === 'Escape') { e.stopImmediatePropagation(); jrnStop(); } }, true);
+    document.addEventListener('keydown', (e) => { if (JRN.on && e.key === 'Escape') { e.stopImmediatePropagation(); if (typeof solTheatreCancel === 'function') solTheatreCancel(); jrnStop(false); } }, true);
   }
 }
 let _jdrag = null;
@@ -389,7 +390,7 @@ function jrnBar() {
   d.innerHTML = `<div class="ev-top"><b id="jrnTitle"></b><span class="ev-ctl"><button id="jrnRe" title="${esc(L('從頭重播', 'Restart'))}">⟲</button><button id="jrnPause" title="${esc(L('暫停 / 繼續', 'Pause / resume'))}">⏸</button><button id="jrnNext" title="${esc(L('下一個事件', 'Next event'))}">⏭</button><button id="jrnX" title="${esc(L('離開旅程劇場', 'Leave'))}">✕</button></span></div>
     <div class="ev-now" id="jrnNow"></div><div class="ev-hud" id="jrnHud"></div><div class="ev-prog" id="jrnProg"><i id="jrnFill"></i></div><div class="jrn-note" id="jrnNote"></div>`;
   SOL.el.appendChild(d); JRN.bar = d;
-  d.querySelector('#jrnX').onclick = jrnStop;
+  d.querySelector('#jrnX').onclick = () => { if (typeof solTheatreCancel === 'function') solTheatreCancel(); jrnStop(false); };
   d.querySelector('#jrnPause').onclick = () => { const S = JRN.S; S.paused = !S.paused; d.querySelector('#jrnPause').textContent = S.paused ? '▶' : '⏸'; };
   d.querySelector('#jrnNext').onclick = jrnSkip;
   d.querySelector('#jrnRe').onclick = () => jrnStart(JRN.S.tag);
@@ -402,7 +403,7 @@ function jrnBarUpdate(full) {
     d.querySelector('#jrnTitle').textContent = L(c.name[0], c.name[1]); d.querySelector('#jrnPause').textContent = '⏸'; d.querySelector('#jrnNow').innerHTML = '';
     d.querySelector('#jrnProg').querySelectorAll('u').forEach((u) => u.remove());
     c.ev.forEach((e, i) => { const u = document.createElement('u'); u.style.left = (e.d / c.splash) * 100 + '%'; u.className = 'ev-special'; u.onclick = () => jrnSkip(i); d.querySelector('#jrnProg').appendChild(u); });
-    d.querySelector('#jrnNote').textContent = c.note ? L(c.note[0], c.note[1]) : L('軌跡為受限三體問題的物理推算示意(非實際星曆);事件時刻依 NASA 公開時間表' + (c.planned ? '(此任務為計畫時程)' : '') + ';發射與登月畫面為示意動畫。', 'Trajectories are physics-based schematic reconstructions (not real ephemerides); event times follow NASA public timelines' + (c.planned ? ' (planned timeline for this mission)' : '') + '; launch and landing visuals are illustrative.');
+    d.querySelector('#jrnNote').textContent = c.note ? L(c.note[0], c.note[1]) : L('軌跡為受限三體問題的物理推算示意(非實際星曆);事件時刻依公開時間表整理' + (c.approx ? '(部分時刻為約略值)' : '') + ';發射與登月畫面為示意動畫。', 'Trajectories are physics-based schematic reconstructions (not real ephemerides); event times follow public timelines' + (c.approx ? ' (some times approximate)' : '') + '; launch and landing visuals are illustrative.');
   }
 }
 function jrnShow(e, big) {
@@ -458,7 +459,7 @@ function jrnLaunchFrame(S, dt) {
   S.cur = { pos, h, u, v: 0, T: jrnT(S) };
   const hud = JRN.bar.querySelector('#jrnHud'); hud.textContent = L('發射升空', 'Launch') + ' · T+' + jrnT(S) + ' · ' + L('高度 ', 'altitude ') + (h < 10 ? h.toFixed(1) : Math.round(h)) + ' km · ' + L('離地速度(示意)', 'speed (schematic) ') + Math.round(7800 * Math.min(1, u * 1.1) ** 1.6) + ' m/s';
   JRN.bar.querySelector('#jrnFill').style.width = '0%';
-  if (S.u >= 1.0 && !S.paused && c.after) { const f = c.after; jrnStop(); f(); return; }   // 一般任務的發射序幕:演完直接交棒
+  if (S.u >= 1.0 && !S.paused && c.after) { const f = c.after; jrnStop(true); f(); return; }   // 一般任務的發射序幕:演完直接交棒
   if (S.u >= 1.0 && !S.paused) {   // 入軌:進入第 1 幕
     S.stage = 'flight'; S.met = S.B.tIns; S.cam.tx = pos.x; S.cam.ty = pos.y; S.cam.tz = pos.z; S.cam.dist = Math.max(S.cam.dist, 200);
     S.flame.visible = false; S.smoke.visible = false; S.debris.forEach((x) => S.scene.remove(x.m)); S.debris = []; S.rocket.g.visible = false; S.pad.visible = false;

@@ -670,7 +670,7 @@ function solInfoRender() {
     const L2 = m.links || {}, wl = (lang === 'zh' ? L2.wikipedia_zh : L2.wikipedia_en) || L2.wikipedia_en || L2.official;
     extra = solPhotoHtml(m) + (sum ? `<p class="sol-sum">${esc(sum)}</p>` : '') + (wl ? `<a class="sol-link" target="_blank" rel="noopener" href="${esc(wl)}">${L('延伸閱讀 ↗', 'Read more ↗')}</a>` : '')
       + `<div class="sol-chips">${(m.targets || []).map((t) => t.body).filter((b, i, arr) => arr.indexOf(b) === i).map((b) => `<a ${SOL_BODY_KEYS.has(b) ? `data-body="${b}"` : (typeof cometIdFor === 'function' && cometIdFor(b)) ? `data-comet="${cometIdFor(b)}"` : 'class="dim"'}>${esc(solTgtName(b))}</a>`).join('')}</div>`
-      + (typeof evInfoHtml === 'function' ? evInfoHtml(m, p) : '') + (typeof jrnInfoHtml === 'function' ? jrnInfoHtml(m) : '') + (typeof lndInfoHtml === 'function' ? lndInfoHtml(m) : '') + (typeof ffInfoHtml === 'function' ? ffInfoHtml(m) : '')
+      + (typeof evInfoHtml === 'function' ? evInfoHtml(m, p) : '') + solTheatreHtml(m, p)
       + (typeof exMissionBtn === 'function' ? exMissionBtn(m) : '')
       + `<div class="sol-src">${p ? L('位置:JPL Horizons 星曆', 'Position: JPL Horizons ephemeris') : L('任務資料:GCAT + 維基百科', 'Mission data: GCAT + Wikipedia')}${m.status_verified ? '' : L(' · 目前狀態尚無可靠來源確認', ' · current status not confirmed')}</div>`;
   } else if (s.t === 'c') {
@@ -731,10 +731,82 @@ function solInfoRender() {
     ex.querySelectorAll('[data-comet]').forEach((a) => (a.onclick = () => solSelect({ t: 'c', k: a.dataset.comet })));
     if (typeof cometBindInfo === 'function') cometBindInfo(ex, s);
     if (typeof evBind === 'function') evBind(ex, s);
-    if (typeof jrnBind === 'function') jrnBind(ex, s);
-    if (typeof lndBind === 'function') lndBind(ex, s);
-    if (typeof ffBind === 'function') ffBind(ex, s);
+    solTheatreBind(ex, s);
   }
+}
+/* ---------- 統一任務劇場(整合發射序幕 / 載人探月 / 事件重播 / 著陸 / 全程快轉) ---------- */
+function solTheatreCaps(m, p) {
+  const tag = m.launch_tag;
+  const hasJrn = typeof jrnHas === 'function' && jrnHas(tag);
+  const hasPro = !!p && !hasJrn && typeof jrnProStart === 'function';
+  const hasEv = !!p && typeof evPlayable === 'function' && typeof evList === 'function' && evPlayable(p, evList(tag));
+  const hasLnd = typeof LND_CFG !== 'undefined' && !!LND_CFG[tag];
+  const hasFf = !!p && typeof ffAvail === 'function' && ffAvail(m);
+  return { tag, hasJrn, hasPro, hasEv, hasLnd, hasFf };
+}
+function solTheatreHtml(m, p) {
+  const c = solTheatreCaps(m, p);
+  if (!c.hasJrn && !c.hasEv && !c.hasLnd && !c.hasFf) return '';
+  let mainLbl;
+  if (c.hasJrn) mainLbl = L('播放完整任務劇場(發射 → 月球 → 濺落)', 'Full mission theatre (pad to splashdown)');
+  else if (c.hasLnd) mainLbl = L('播放完整任務劇場(發射 → 巡航 → 著陸)', 'Full mission theatre (launch → cruise → landing)');
+  else if (c.hasEv) mainLbl = L('播放完整任務劇場(發射 → 巡航與飛掠)', 'Full mission theatre (launch → flybys & events)');
+  else mainLbl = L(m.status === 'active' ? '播放完整任務劇場(發射 → 今日即時位置)' : '播放完整任務劇場(發射 → 任務終點)', m.status === 'active' ? 'Full mission theatre (launch → live position)' : 'Full mission theatre (launch → mission end)');
+  const pills = [];
+  if (!c.hasJrn && c.hasPro) pills.push(`<button type="button" class="th-pill" data-act="pro">🚀 ${L('發射序幕', 'Launch')}</button>`);
+  if (c.hasEv) pills.push(`<button type="button" class="th-pill" data-act="ev">🛰 ${L('事件重播', 'Events')}</button>`);
+  if (c.hasLnd) pills.push(`<button type="button" class="th-pill" data-act="lnd">⤓ ${L('著陸過程', 'Landing')}</button>`);
+  if (c.hasFf) pills.push(`<button type="button" class="th-pill" data-act="ff">⏩ ${L(m.status === 'active' ? '快轉至今' : '全程快轉', m.status === 'active' ? 'To LIVE' : 'Time-lapse')}</button>`);
+  const notes = [];
+  if (c.hasJrn) notes.push(L('載人探月軌跡為物理推算示意(非實際星曆),發射與登月動作為示意動畫;部分事件時刻為公開時程約略值。', 'Crewed lunar trajectories are physics-based schematics (not real ephemerides); launch and landing visuals are illustrative and some timestamps are approximate.'));
+  else {
+    if (p) notes.push(L('太陽系座標與距離 / 光時來自 JPL Horizons 真實星曆。', 'Solar-system positions, distances and light time come from JPL Horizons ephemerides.'));
+    if (c.hasPro) notes.push(L('發射序幕依國家與年代選取代表性火箭與發射場(示意動畫,非實際火箭)。', 'The launch prologue uses a representative rocket and pad by country/era (illustrative).'));
+    if (c.hasLnd) notes.push(L('著陸過程以公開高度與速度節點內插繪製,外形與動作為示意。', 'Landing animations interpolate public altitude/speed milestones with schematic visuals.'));
+  }
+  return `<div class="th-box"><div class="sol-sub">${L('任務劇場', 'Mission theatre')}</div><button type="button" class="sol-cta th-main" id="thPlay">${ic('play')}<span>${esc(mainLbl)}</span></button>${pills.length > 1 ? `<div class="th-pills">${pills.join('')}</div>` : ''}<details class="th-note"><summary>ⓘ ${L('動畫性質與資料依據', 'Animation & data basis')}</summary><div class="sol-src">${esc(notes.join(' '))}</div></details></div>`;
+}
+function solTheatreBind(ex, s) {
+  if (s.t !== 'p' && s.t !== 'm') return;
+  const mb = ex.querySelector('#thPlay'); if (mb) mb.onclick = () => solTheatrePlay(s.k, 'full');
+  ex.querySelectorAll('.th-pill[data-act]').forEach((b) => (b.onclick = () => solTheatrePlay(s.k, b.dataset.act)));
+}
+function solTheatreSync() {
+  if (!SOL.el) return;
+  const on = !!((typeof JRN !== 'undefined' && JRN.on) || (typeof LND !== 'undefined' && LND.on) || (typeof FF !== 'undefined' && FF.on) || (typeof EV !== 'undefined' && EV.rp));
+  SOL.el.classList.toggle('th-on', on);
+}
+function solTheatreCancel() { SOL.theatre = null; }
+function solTheatreAdvance(tag) {
+  const th = SOL.theatre;
+  if (!th || th.tag !== tag || !th.q.length) { SOL.theatre = null; return false; }
+  const step = th.q.shift();
+  const ent = SOL.byTag && SOL.byTag.get(tag);
+  if (!ent) { SOL.theatre = null; return false; }
+  if (step === 'pro' && typeof jrnProStart === 'function') { jrnProStart(ent.m, () => solTheatreAdvance(tag)); return true; }
+  if (step === 'ev' && typeof evStart === 'function') { Promise.resolve(typeof evLoad === 'function' ? evLoad() : 0).then(() => evStart(tag)); return true; }
+  if (step === 'lnd' && typeof lndStart === 'function') { if (typeof evStop === 'function') evStop(true); lndStart(tag); return true; }
+  if (step === 'ff' && typeof ffStart === 'function') { ffStart(tag, false); return true; }
+  SOL.theatre = null; return false;
+}
+function solTheatrePlay(tag, act) {
+  const ent = SOL.byTag && SOL.byTag.get(tag); if (!ent) return;
+  const c = solTheatreCaps(ent.m, ent.p);
+  SOL.theatre = null;
+  if (act === 'full') {
+    if (c.hasJrn) { jrnStart(tag); return; }
+    const q = [];
+    if (c.hasPro) q.push('pro');
+    if (c.hasEv) q.push('ev');
+    else if (c.hasFf) q.push('ff');
+    if (c.hasLnd) q.push('lnd');
+    if (!q.length) return;
+    SOL.theatre = { tag, q }; solTheatreAdvance(tag); return;
+  }
+  if (act === 'pro' && c.hasPro) { SOL.theatre = { tag, q: ['pro', c.hasEv ? 'ev' : 'ff'] }; solTheatreAdvance(tag); return; }
+  if (act === 'ev' && c.hasEv) evStart(tag);
+  else if (act === 'lnd' && c.hasLnd) lndStart(tag);
+  else if (act === 'ff' && c.hasFf) ffStart(tag, false);
 }
 function solLight(km) {
   const s = km / C_KMS;
@@ -946,8 +1018,16 @@ function solFrame(now) {
   if (solIdle && now - (SOL.lastDraw || 0) < 1000 / 30 - 2) return;
   SOL.lastDraw = now; SOL.renders = (SOL.renders || 0) + 1;
   const dt = Math.min(0.1, (now - (SOL.last || now)) / 1000); SOL.last = now;
-  if (typeof JRN !== 'undefined' && JRN.on) jrnFrame(dt);
-  if (typeof LND !== 'undefined' && LND.on) lndFrame(dt);
+  const stageOn = (typeof JRN !== 'undefined' && JRN.on) || (typeof LND !== 'undefined' && LND.on);
+  const labWrap = SOL.el.querySelector('#solLabels');
+  if (stageOn) {
+    if (typeof JRN !== 'undefined' && JRN.on) jrnFrame(dt);
+    if (typeof LND !== 'undefined' && LND.on) lndFrame(dt);
+    if (labWrap) labWrap.style.display = 'none';
+    solRender();
+    return;
+  }
+  if (labWrap && labWrap.style.display === 'none') labWrap.style.display = '';
   if (typeof FF !== 'undefined' && FF.on) ffFrame(dt);
   // 效能:2 秒平均低於 30 fps 就把解析度降到 1 倍(高 DPI 螢幕最吃力),之後不再升回,避免來回跳
   if (dt > 0 && !solIdle) { SOL.fpsN = (SOL.fpsN || 0) + 1; SOL.fpsT = (SOL.fpsT || 0) + dt;
@@ -996,30 +1076,45 @@ function solFrame(now) {
   }
   SOL.stars.position.copy(SOL.cam.position);
   solRender();
-  // 標籤:行星一定顯示;探測器依序放置,太近的略過(避免擠成一團)
+  // 標籤:行星一定顯示;探測器依序放置,太近的略過(避免擠成一團);做太陽/近距離行星背面遮擋剔除
   const w = innerWidth, h = innerHeight, placed = [], sel = SOL.sel;
-  const put = (el, vec, must) => {
+  const thTag = (typeof EV !== 'undefined' && EV.rp && EV.rp.tag) || (typeof FF !== 'undefined' && FF.on && FF.S && FF.S.tag) || null;
+  const camP = SOL.cam.position, occ = [[new THREE.Vector3(), solBodyR(SOL_SUN) * 0.98, 'Sun']];
+  for (const b of SOL.bodies) { const rb = solBodyR(b.def); if (camP.distanceTo(b.pos) < rb * 150) occ.push([b.pos, rb * 0.98, b.def[2]]); }
+  const occHide = (vec, selfK) => {
+    const dx = vec.x - camP.x, dy = vec.y - camP.y, dz = vec.z - camP.z, L = Math.hypot(dx, dy, dz);
+    if (!(L > 1e-12)) return false;
+    const ux = dx / L, uy = dy / L, uz = dz / L;
+    for (const [c, R, k] of occ) {
+      if (k === selfK) continue;
+      const cx = c.x - camP.x, cy = c.y - camP.y, cz = c.z - camP.z, t = cx * ux + cy * uy + cz * uz;
+      if (t > 0 && t < L - R * 0.2) { if (cx * cx + cy * cy + cz * cz - t * t < R * R) return true; }
+    }
+    return false;
+  };
+  const put = (el, vec, must, selfK) => {
     const p = vec.clone().project(SOL.cam), x = (p.x * 0.5 + 0.5) * w + 8, y = (-p.y * 0.5 + 0.5) * h - 8;
     let on = p.z < 1 && x > -50 && x < w + 50 && y > -20 && y < h + 20;
+    if (on && occHide(vec, selfK)) on = false;
     if (on && !must && placed.some((q) => Math.abs(q[0] - x) < 90 && Math.abs(q[1] - y) < 15)) on = false;
     el.style.display = on ? '' : 'none';
     if (on) { el.style.transform = `translate(${x}px,${y}px)`; placed.push([x, y]); }
   };
   for (const b of SOL_LAB_ORDER.map((k) => SOL.bodies.find((x) => x.def[2] === k))) {
     const isSel = !!sel && sel.t === 'b' && sel.k === b.def[2];
-    put(b.lab, b.pos, isSel); b.lab.classList.toggle('sel', isSel);
+    put(b.lab, b.pos, isSel, b.def[2]); b.lab.classList.toggle('sel', isSel);
   }
-  if (SOL.mode === 'real') { put(SOL.moon.lab, SOL.moon.pos, false); SOL.moon.lab.classList.toggle('sel', !!sel && sel.k === 'Moon'); }
+  if (SOL.mode === 'real') { put(SOL.moon.lab, SOL.moon.pos, false, 'Moon'); SOL.moon.lab.classList.toggle('sel', !!sel && sel.k === 'Moon'); }
   for (const p of SOL.probes) {
     const isSel = !!sel && sel.t === 'p' && sel.k === p.m.launch_tag;
-    if (!p.on) { p.lab.style.display = 'none'; continue; }
+    if (!p.on || (thTag && p.m.launch_tag !== thTag)) { p.lab.style.display = 'none'; continue; }
     p.lab.textContent = L(p.m.name_zh || p.m.name, p.m.name);
     p.lab.classList.toggle('sel', isSel);
     put(p.lab, p.pos, isSel);
     const fa = solLabelFade(p); p.lab.style.opacity = fa < 1 ? String(fa) : ''; if (fa < 0.03) p.lab.style.display = 'none';   // 名稱標籤和軌跡一樣,靠近模型時漸漸淡出
   }
   if (typeof evFrame === 'function') evFrame(dt);
-  if (typeof cometFrame === 'function') cometFrame(put, sel);
+  if (typeof cometFrame === 'function') cometFrame(put, sel, thTag);
   if (typeof solFxFrame === 'function') solFxFrame(put);
 }
 
@@ -1063,8 +1158,13 @@ async function solOpen() {
 function solClose() {
   if (!SOL.open) return;
   modeFade();
+  solTheatreCancel();
   if (typeof BV !== 'undefined' && BV.open) bodyClose(true);
+  if (typeof JRN !== 'undefined' && JRN.on) jrnStop(true);
+  if (typeof LND !== 'undefined' && LND.on) lndStop(true);
+  if (typeof FF !== 'undefined' && FF.on) ffStop(true);
   if (typeof evStop === 'function') evStop(false);
+  solTheatreSync();
   FREE.on = false; FREE.keys.clear();
   SOL.open = false; cancelAnimationFrame(SOL.raf);
   SOL.el.classList.add('hidden');
@@ -1088,7 +1188,9 @@ function solOpenMission(tag) {                 // 從地球模式的搜尋框跳
 function solarLangChanged() { if (SOL.open && SOL.ready) { SOL.el.querySelector('#solSpeed').dataset.lang = ''; solUi(); solSync(true); } }
 function initSolar() {
   $('#solarBtn').onclick = () => (SOL.open ? solClose() : solOpen());
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && SOL.open) solClose(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && SOL.open && !(typeof JRN !== 'undefined' && JRN.on) && !(typeof LND !== 'undefined' && LND.on) && !(typeof FF !== 'undefined' && FF.on) && !(typeof EV !== 'undefined' && EV.rp)) solClose();
+  });
 }
 
 

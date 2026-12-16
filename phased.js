@@ -127,6 +127,9 @@ function initTimeline() {
     scheduleHash();
   };
   play.onclick = () => { viewer.clock.shouldAnimate = !viewer.clock.shouldAnimate; renderTimeLabel(); };
+  const tb = $('#tlBack'), tf = $('#tlFwd');
+  if (tb) tb.onclick = () => seek(offsetMin() - 60);
+  if (tf) tf.onclick = () => seek(offsetMin() + 60);
   $('#tlNow').onclick = () => { $('#nowBtn').click(); renderTimeLabel(); };
   $('#tlDate').onchange = (e) => { const cur = C.JulianDate.toDate(viewer.clock.currentTime), d = new Date(e.target.value + 'T' + cur.toISOString().slice(11, 19) + 'Z'); if (!isNaN(d)) seek((d - Date.now()) / 60000); };
   renderTimeLabel();

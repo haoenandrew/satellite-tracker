@@ -167,13 +167,14 @@ function cometSync(jd) {
   COM.headGeo.setAttribute('position', new THREE.Float32BufferAttribute(hp, 3));
   if (!hp.length) COM.headGeo.setDrawRange(0, 0); else COM.headGeo.setDrawRange(0, hp.length / 3);
 }
-function cometFrame(put, sel) {
+function cometFrame(put, sel, thTag) {
   if (!COM.ready) return;
   for (const c of COM.list) {
     const isSel = !!sel && sel.t === 'c' && sel.k === c.id;
-    if (!c.vis) { c.lab.style.display = 'none'; continue; }
+    const isTgt = !!COM.evTarget && c.id === COM.evTarget;
+    if (!c.vis || (thTag && !isSel && !isTgt)) { c.lab.style.display = 'none'; continue; }
     c.lab.textContent = (c.ast ? '🪨 ' : '☄ ') + comN(c); c.lab.classList.toggle('sel', isSel);
-    put(c.lab, c.pos, isSel);
+    put(c.lab, c.pos, isSel || isTgt);
   }
 }
 const cometPickList = () => (COM.ready ? COM.list.filter((c) => c.vis).map((c) => ({ s: { t: 'c', k: c.id }, v: c.pos })) : []);

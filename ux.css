@@ -352,14 +352,30 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 @media (min-width:980px){.ev-bar{width:min(520px,calc(100vw - 600px))}}
 @media (max-width:760px){.ev-bar{bottom:max(72px,calc(env(safe-area-inset-bottom,0px) + 64px));font-size:12px}.ev-ctl button{min-width:40px;height:38px;padding:0 8px;font-size:14px;touch-action:manipulation}.ev-on #solInfo{display:none}}
 .ev-bd{text-decoration:none;font-size:11px;opacity:.85;margin-left:2px}.ev-bd[href]:hover{opacity:1}
-/* 桌機重播:收起左側清單、重播列置中於「資訊卡左邊的空間」,不壓到資訊卡也不遮行星 */
-@media (min-width:761px){.ev-on .sol-list{display:none!important}.ev-on .ev-bar{left:calc((100% - 340px) / 2);width:min(520px,calc(100% - 380px))}}
+/* 桌機重播/快轉:進劇場一律隱藏左右清單與資訊卡,控制列置中於潔淨畫布 */
+@media (min-width:761px){.ev-on .sol-list{display:none!important}.ev-on .ev-bar{left:calc((100% - 340px) / 2);width:min(520px,calc(100% - 380px))}#solar.th-on .ev-bar{left:50%;width:min(600px,calc(100vw - 40px))}}
+#solar.th-on #solList,#solar.th-on #solInfo,#solar.th-on #solTool,#solar.th-on #solHist,#solar.th-on .m-listbtn,#solar.th-on #solFreeHint{display:none!important}
+
+/* 統一任務劇場卡片與章節膠囊 */
+.th-box{margin-top:8px}
+.th-main{margin:6px 0 8px!important;font-weight:600;border-color:rgba(88,166,255,.55)!important;background:linear-gradient(135deg,rgba(88,166,255,.22),rgba(60,120,220,.14))!important}
+.th-main:hover{background:linear-gradient(135deg,rgba(88,166,255,.34),rgba(60,120,220,.24))!important}
+.th-pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.th-pill{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:32px;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#d7e3f7;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.th-pill:hover{background:rgba(88,166,255,.18);border-color:rgba(88,166,255,.55);color:#fff}
+@media (max-width:760px){.th-pill{min-height:38px;padding:5px 12px;font-size:12.5px}}
+.th-note{border-top:0;margin:2px 0 0;padding:0}
+.th-note summary{font-size:11.5px;font-weight:500;color:#8b97ad;padding:4px 0;list-style:none}
+.th-note summary::-webkit-details-marker{display:none}
+.th-note summary::before{font-size:10px;width:12px}
+.th-note .sol-src{margin-top:4px;line-height:1.5}
 
 .ev-cam{display:inline-flex;gap:2px;margin-right:8px}.ev-cam button{min-width:30px;height:28px;border:1px solid #7fb6ff44;background:transparent;border-radius:7px;cursor:pointer;font-size:13px;padding:0 5px;color:inherit}.ev-cam button.on{background:#7fb6ff33;border-color:#7fb6ff}
 .ev-top b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .sol-zoom{position:absolute;left:14px;bottom:22px;z-index:5;font-size:10.5px;color:#6f7a90;pointer-events:none;max-width:calc(100vw - 40px)}
-@media (max-width:760px){.sol-zoom{left:10px;top:60px;bottom:auto;font-size:11px}}
+#solar.th-on .sol-zoom,#solar.jrn-on .sol-zoom{display:none!important}
+@media (max-width:760px){.sol-zoom{left:12px;top:auto;bottom:max(58px,calc(env(safe-area-inset-bottom,0px) + 54px));font-size:10.5px;color:#8b97ad;text-shadow:0 1px 3px #000}#solar:has(.sol-list.open) .sol-zoom,#solar:has(#solInfo:not(.hidden)) .sol-zoom,#solar:has(#solTool:not(.hidden)) .sol-zoom,#solar:has(#solHist:not(.hidden)) .sol-zoom{display:none!important}}
 
 .sol-ph{margin:0 0 10px}.sol-ph img{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:8px;background:#0b1222;min-height:90px}
 .sol-ph figcaption{font-size:10.5px;color:#8b97ad;margin-top:4px;line-height:1.45}.sol-ph figcaption a{color:#7fb6ff}.sol-ph figcaption small{font-size:10px;color:#6f7a90}
@@ -381,6 +397,9 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 #timebar #tlSlider::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2);border:0}
 #timebar #tlSlider::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:0}
 @media (max-width:760px){#timebar #tlDate,#timebar #tlLive{display:none}#timebar #tlClock{font-size:11px}}
+@media (max-width:560px){#timebar .tl-step{display:none}}
+#timebar .tl-step{width:auto!important;min-width:34px!important;padding:0 7px!important;font-family:var(--mono,monospace);font-size:11px;font-weight:600;border-radius:999px!important}
+@media (min-width:761px){#status{bottom:6px;max-width:calc(50vw - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}}
 
 /* ---- 太空旅程劇場(journey.js)---- */
 #solar.jrn-on > *:not(canvas):not(.jrn-ui){display:none!important}
