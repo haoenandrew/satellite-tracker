@@ -670,7 +670,7 @@ function solInfoRender() {
     const L2 = m.links || {}, wl = (lang === 'zh' ? L2.wikipedia_zh : L2.wikipedia_en) || L2.wikipedia_en || L2.official;
     extra = solPhotoHtml(m) + (sum ? `<p class="sol-sum">${esc(sum)}</p>` : '') + (wl ? `<a class="sol-link" target="_blank" rel="noopener" href="${esc(wl)}">${L('延伸閱讀 ↗', 'Read more ↗')}</a>` : '')
       + `<div class="sol-chips">${(m.targets || []).map((t) => t.body).filter((b, i, arr) => arr.indexOf(b) === i).map((b) => `<a ${SOL_BODY_KEYS.has(b) ? `data-body="${b}"` : (typeof cometIdFor === 'function' && cometIdFor(b)) ? `data-comet="${cometIdFor(b)}"` : 'class="dim"'}>${esc(solTgtName(b))}</a>`).join('')}</div>`
-      + (typeof evInfoHtml === 'function' ? evInfoHtml(m, p) : '') + (typeof jrnInfoHtml === 'function' ? jrnInfoHtml(m) : '')
+      + (typeof evInfoHtml === 'function' ? evInfoHtml(m, p) : '') + (typeof jrnInfoHtml === 'function' ? jrnInfoHtml(m) : '') + (typeof lndInfoHtml === 'function' ? lndInfoHtml(m) : '')
       + (typeof exMissionBtn === 'function' ? exMissionBtn(m) : '')
       + `<div class="sol-src">${p ? L('位置:JPL Horizons 星曆', 'Position: JPL Horizons ephemeris') : L('任務資料:GCAT + 維基百科', 'Mission data: GCAT + Wikipedia')}${m.status_verified ? '' : L(' · 目前狀態尚無可靠來源確認', ' · current status not confirmed')}</div>`;
   } else if (s.t === 'c') {
@@ -732,6 +732,7 @@ function solInfoRender() {
     if (typeof cometBindInfo === 'function') cometBindInfo(ex, s);
     if (typeof evBind === 'function') evBind(ex, s);
     if (typeof jrnBind === 'function') jrnBind(ex, s);
+    if (typeof lndBind === 'function') lndBind(ex, s);
   }
 }
 function solLight(km) {
@@ -939,12 +940,13 @@ function solFrame(now) {
   if (!SOL.open) return;
   SOL.raf = requestAnimationFrame(solFrame);
   // 效能:畫面靜止時(沒有操作、時間沒有快轉、沒有飛行或探索史動畫)每秒只畫 30 張;一有操作立刻恢復全速
-  const solIdle = typeof perfIdle === 'function' && perfIdle() && Math.abs(SOL.speed) <= 3600 && !FREE.fly && !FREE.keys.size && SOL.view.zGoal == null && !SOL.view.fly && !SOL.view.spin && !(typeof JRN !== 'undefined' && JRN.on)
+  const solIdle = typeof perfIdle === 'function' && perfIdle() && Math.abs(SOL.speed) <= 3600 && !FREE.fly && !FREE.keys.size && SOL.view.zGoal == null && !SOL.view.fly && !SOL.view.spin && !(typeof JRN !== 'undefined' && JRN.on) && !(typeof LND !== 'undefined' && LND.on)
     && !(typeof S5 !== 'undefined' && S5.hist) && SOL.view.target.distanceTo(SOL.view.prevTgt || SOL.view.target) < SOL.view.dist * 0.01;
   if (solIdle && now - (SOL.lastDraw || 0) < 1000 / 30 - 2) return;
   SOL.lastDraw = now; SOL.renders = (SOL.renders || 0) + 1;
   const dt = Math.min(0.1, (now - (SOL.last || now)) / 1000); SOL.last = now;
   if (typeof JRN !== 'undefined' && JRN.on) jrnFrame(dt);
+  if (typeof LND !== 'undefined' && LND.on) lndFrame(dt);
   // 效能:2 秒平均低於 30 fps 就把解析度降到 1 倍(高 DPI 螢幕最吃力),之後不再升回,避免來回跳
   if (dt > 0 && !solIdle) { SOL.fpsN = (SOL.fpsN || 0) + 1; SOL.fpsT = (SOL.fpsT || 0) + dt;
     if (SOL.fpsT > 2) { const fps = SOL.fpsN / SOL.fpsT; SOL.fpsN = 0; SOL.fpsT = 0;
@@ -1170,7 +1172,8 @@ function solModelsFrame() {
  * 原因:log 深度緩衝用 log2(1 + w),w 只有 1e-10 量級時 1 + w 在 float32 等於 1,所有表面深度相同 → 遮擋亂掉(正面看到天線盤後面的零件)。
  * 放大後 w ≈ 1,深度精度恢復;modelView 矩陣在 JS 以雙精度相乘,所以相機相對座標仍然準確。畫完立刻還原,標籤投影等不受影響。 */
 function solRender() {
-  if (typeof JRN !== 'undefined' && JRN.on) { jrnRender(); return; }   // 太空旅程劇場自己的舞台
+  if (typeof JRN !== 'undefined' && JRN.on) { jrnRender(); return; }
+  if (typeof LND !== 'undefined' && LND.on) { lndRender(); return; }   // 太空旅程劇場自己的舞台
   const v = SOL.view, c = SOL.cam;
   if (FREE.on || !(v.dist < 1e-3)) { SOL.r.render(SOL.scene, c); return; }
   const k = 1 / v.dist, px = c.position.x, py = c.position.y, pz = c.position.z, n0 = c.near, f0 = c.far;
