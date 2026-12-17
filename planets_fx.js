@@ -39,11 +39,14 @@ function fxShell(col, h, k) {
     vertexShader: `#include <common>
 #include <logdepthbuf_pars_vertex>
 varying vec3 vN; varying vec3 vV;
-void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; #include <logdepthbuf_vertex> }`,
+void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv;
+#include <logdepthbuf_vertex>
+}`,
     fragmentShader: `#include <common>
 #include <logdepthbuf_pars_fragment>
 varying vec3 vN; varying vec3 vV; uniform vec3 uCol; uniform float uRs; uniform float uK; uniform vec3 uSun;
-void main(){ #include <logdepthbuf_fragment>
+void main(){
+#include <logdepthbuf_fragment>
 vec3 n = normalize(vN); float nv = clamp(dot(n, normalize(vV)), 0.0, 1.0); float b = sqrt(1.0 - nv * nv) * uRs;
 float I = b >= 1.0 ? pow(clamp((uRs - b) / (uRs - 1.0), 0.0, 1.0), 2.0) : pow(clamp(b, 0.0, 1.0), 6.0);
 float day = smoothstep(-0.3, 0.5, dot(n, uSun)); I *= uK * mix(0.10, 1.0, day); gl_FragColor = vec4(uCol, clamp(I, 0.0, 1.0)); }`,
