@@ -1,0 +1,198 @@
+/* ===== 介面 v4(ui2.css):質感重整 =====
+ * 範圍:地球模式左欄標題區、太陽系任務清單與探測器資訊卡、地球模式衛星資訊卡、所有動畫下方的控制板。
+ * 最後載入、只做覆寫;不改任何 id / 結構,事件與資料邏輯不受影響。
+ * 設計原則:一種強調色(藍)、髮絲邊線、柔和玻璃面板、數字用等寬字、區塊標題用小字加大字距。 */
+:root{
+  --u-hair:rgba(255,255,255,.075); --u-hair2:rgba(255,255,255,.15);
+  --u-fill:rgba(255,255,255,.04); --u-fill2:rgba(255,255,255,.08);
+  --u-acc:#58a6ff; --u-acc-bg:rgba(88,166,255,.14); --u-acc-line:rgba(88,166,255,.42);
+  --u-card:linear-gradient(180deg,rgba(24,29,42,.9),rgba(11,14,22,.9));
+  --u-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 22px 56px rgba(0,0,0,.5),0 2px 10px rgba(0,0,0,.3);
+  --u-sub:#8d97aa; --u-text:#e6ebf5;
+}
+:root[data-theme=light]{
+  --u-hair:rgba(16,24,40,.1); --u-hair2:rgba(16,24,40,.2); --u-fill:rgba(16,24,40,.04); --u-fill2:rgba(16,24,40,.08);
+  --u-acc:#1d6fe5; --u-acc-bg:rgba(29,111,229,.1); --u-acc-line:rgba(29,111,229,.4);
+  --u-card:linear-gradient(180deg,rgba(255,255,255,.96),rgba(246,248,252,.94));
+  --u-shadow:0 22px 50px rgba(20,32,60,.18),0 2px 8px rgba(20,32,60,.08); --u-sub:#5b6577; --u-text:#141923;
+}
+
+/* ============ 1. 地球模式:左欄標題區重排 ============
+ * 做法:把 .head / .hbtns / .quick 的容器拆掉(display:contents),讓所有按鈕成為 .lhead 的直接子項,
+ * 再用 order 排成:標題列 → 搜尋 → 模式切換磚 → 工具列 → 分頁。按鈕之後才被動態插入也不受影響。 */
+#left .lhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#left .lhead .head,#left .lhead .hbtns,#left .lhead .quick{display:contents!important}
+#left .lhead .head h1{order:1;flex:1 1 0;min-width:0;margin:0;font-size:12.5px;font-weight:600;letter-spacing:.14em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[lang=en] #left .lhead .head h1{letter-spacing:.04em;font-size:12px}
+#left .lhead #langBtn{order:2}#left .lhead #themeBtn{order:3}#left .lhead #uxCollapse{order:4}
+#left .lhead .icon,#left .lhead .mini{height:30px;min-width:30px;padding:0 6px;border-radius:8px;flex:none}
+#left .lhead .searchbox{order:10;flex:0 0 100%;margin:2px 0 0}
+/* 模式切換磚 */
+#left .lhead #homeBtn{order:20}#left .lhead #solarBtn{order:21}#left .lhead #exoBtn{order:22}#left .lhead #rocketsBtn{order:23}#left .lhead #dashBtn{order:24}
+#left .lhead #homeBtn,#left .lhead #solarBtn,#left .lhead #exoBtn,#left .lhead #rocketsBtn,#left .lhead #dashBtn{
+  flex:1 1 calc(20% - 7px);min-width:0;height:58px;margin:0;padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  background:var(--u-fill);border:1px solid var(--u-hair);border-radius:12px;color:var(--mute);font-size:10.5px;letter-spacing:.02em;
+  transition:background .15s,border-color .15s,color .15s,transform .15s}
+#left .lhead #homeBtn span,#left .lhead #solarBtn span,#left .lhead #exoBtn span,#left .lhead #rocketsBtn span,#left .lhead #dashBtn span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#left .lhead #homeBtn:hover,#left .lhead #solarBtn:hover,#left .lhead #exoBtn:hover,#left .lhead #rocketsBtn:hover,#left .lhead #dashBtn:hover{background:var(--u-fill2);border-color:var(--u-hair2);color:var(--fg);transform:translateY(-1px)}
+#left .lhead #homeBtn{background:linear-gradient(180deg,var(--u-acc-bg),rgba(88,166,255,.04));border-color:var(--u-acc-line);color:var(--fg)}
+#left .lhead #homeBtn .ic{color:var(--u-acc)}
+/* 工具列:左邊「現在 / 分享」膠囊,右邊小圖示(劇場、護照、說明) */
+#left .lhead #nowBtn{order:30}#left .lhead #shareBtn{order:31}
+#left .lhead #nowBtn,#left .lhead #shareBtn{flex:0 0 auto;flex-direction:row;height:30px;margin:0;padding:0 12px 0 10px;gap:6px;border-radius:999px;background:transparent;border:1px solid var(--u-hair);color:var(--mute);font-size:12px;display:inline-flex;align-items:center}
+#left .lhead #nowBtn .ic,#left .lhead #shareBtn .ic{width:14px;height:14px}
+#left .lhead #nowBtn:hover,#left .lhead #shareBtn:hover{background:var(--u-fill2);color:var(--fg);border-color:var(--u-hair2)}
+#left .lhead #uxTour{order:32;margin-left:auto}#left .lhead #uxPass{order:33}#left .lhead #uxHelp{order:34}
+#left .lhead #uxTour,#left .lhead #uxPass{font-size:15px;position:relative}
+#left .lhead #uxPass sup{font-size:9.5px;font-weight:600;margin-left:2px;color:var(--amber,#f0a94a);align-self:flex-start;margin-top:4px}
+#left .lhead #ptabs{order:40;flex:0 0 100%;margin:4px 0 10px}
+@media (max-width:760px){
+  #left .lhead .icon,#left .lhead .mini{height:38px;min-width:38px}
+  #left .lhead #nowBtn,#left .lhead #shareBtn{height:36px}
+  #left .lhead #homeBtn,#left .lhead #solarBtn,#left .lhead #exoBtn,#left .lhead #rocketsBtn,#left .lhead #dashBtn{height:60px}
+}
+
+/* ============ 2. 太陽系:左側任務清單 ============ */
+@media (min-width:761px){
+  #solar .sol-list{width:272px;padding:14px 12px 8px!important;gap:10px!important;border-radius:16px!important;background:var(--u-card)!important;border:1px solid var(--u-hair)!important;box-shadow:var(--u-shadow)}
+}
+.sol-qrow{display:flex;gap:6px;align-items:center}
+.sol-qrow #solQ{flex:1;min-width:0;height:36px;padding:0 12px 0 34px!important;border-radius:10px!important;font-size:13px;
+  background:var(--u-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238d97aa' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 11px 50%!important;
+  border:1px solid var(--u-hair)!important;color:var(--u-text);transition:border-color .15s,box-shadow .15s}
+.sol-qrow #solQ:focus{outline:0;border-color:var(--u-acc-line)!important;box-shadow:0 0 0 3px var(--u-acc-bg)}
+.sol-qrow #solQ::-webkit-search-cancel-button{filter:invert(.7)}
+.sol-fbtn{position:relative;flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--u-hair);background:var(--u-fill);color:var(--u-sub);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .15s,color .15s,border-color .15s}
+.sol-fbtn .ic{width:16px;height:16px}
+.sol-fbtn:hover{background:var(--u-fill2);color:#fff}
+.sol-list.flt-open .sol-fbtn{background:var(--u-acc-bg);border-color:var(--u-acc-line);color:#d6e8ff}
+.sol-fbtn .n{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--u-acc);color:#06101f;font:600 10px/16px var(--mono,monospace);text-align:center}
+.sol-fbtn .n.hidden{display:none}
+/* 篩選區:預設收起,點漏斗展開 */
+.sol-list .sol-flt{display:none;grid-template-columns:1fr 1fr;gap:6px;padding:10px;border-radius:12px;background:var(--u-fill);border:1px solid var(--u-hair)}
+.sol-list.flt-open .sol-flt{display:grid}
+.sol-list .sol-flt select,.sol-list .sol-flt>select{height:32px;border-radius:8px!important;font-size:12px;background-color:rgba(255,255,255,.05)!important}
+.sol-list .sol-flt>select:nth-last-of-type(1),.sol-list .sol-flt>select:nth-last-of-type(2){grid-column:1/-1}
+.sol-list .sol-flt .sol-livechk{grid-column:1/-1}
+.sol-freset{grid-column:1/-1;justify-self:end;background:none;border:0;color:var(--u-acc);font:inherit;font-size:11.5px;cursor:pointer;padding:2px 2px 0}
+.sol-freset:hover{text-decoration:underline}
+.sol-list .sol-n{font:500 10.5px var(--mono,monospace);letter-spacing:.08em;color:var(--u-sub);text-transform:none;padding:0 2px}
+#solItems{margin:0 -6px;padding:0 6px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent}
+#solItems .sol-sub{position:sticky;top:0;z-index:1;margin:0 -6px;padding:9px 8px 5px;background:linear-gradient(180deg,rgba(14,18,28,.96) 70%,transparent);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--u-sub)}
+.sol-it{position:relative;padding:8px 9px!important;border-radius:9px!important;gap:10px!important;font-size:13px!important;transition:background .12s}
+.sol-it:hover{background:var(--u-fill2)!important}
+.sol-it i{width:7px!important;height:7px!important;box-shadow:0 0 0 3px rgba(255,255,255,.04)}
+.sol-it i.d-active{box-shadow:0 0 8px rgba(115,255,153,.6)}
+.sol-it span{color:var(--u-text)}
+.sol-it small{font-size:10.5px!important;color:var(--u-sub)!important}
+
+/* ============ 3. 太陽系:探測器 / 天體資訊卡 ============ */
+@media (min-width:761px){
+  #solar .sol-info{width:324px;padding:0 0 16px!important;border-radius:18px!important;background:var(--u-card)!important;border:1px solid var(--u-hair)!important;box-shadow:var(--u-shadow);overflow-x:hidden}
+}
+#solar .sol-info{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent}
+#solar .sol-ih{position:sticky;top:0;z-index:3;margin:0!important;padding:14px 12px 10px 18px;background:linear-gradient(180deg,rgba(18,23,34,.98) 72%,rgba(18,23,34,0));align-items:flex-start;gap:8px}
+#solar .sol-ih b{font-size:18px!important;font-weight:650;letter-spacing:.005em;line-height:1.25;color:var(--u-text);padding-top:3px}
+#solar .sol-ibtns{display:flex;gap:2px;flex:none}
+#solar .sol-ibtns>*,#solar .sol-ih a{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;border:0;background:transparent;color:var(--u-sub);cursor:pointer;padding:0}
+#solar .sol-ibtns>*:hover,#solar .sol-ih a:hover{background:var(--u-fill2);color:#fff}
+#solar #solIBody{display:flex;flex-direction:column;padding:0 18px}
+#solar #solIExtra{display:contents}
+#solar #solIRows{order:-1;margin:6px 0 4px;padding:2px 12px;border-radius:12px;background:var(--u-fill);border:1px solid var(--u-hair)}
+#solar .sol-ph{order:-2;margin:2px -18px 12px!important;position:relative}
+#solar .sol-ph img{border-radius:0!important;max-height:180px!important;min-height:120px;width:100%;mask-image:linear-gradient(180deg,#000 78%,transparent);-webkit-mask-image:linear-gradient(180deg,#000 78%,transparent)}
+#solar .sol-ph figcaption{padding:0 18px;margin-top:2px}
+#solar .sol-r{border-top:1px solid var(--u-hair)!important;padding:7px 0!important;font-size:12.5px!important;gap:14px}
+#solar .sol-r:first-child{border-top:0!important}
+#solar .sol-r span{color:var(--u-sub)!important}
+#solar .sol-r b{font-weight:500!important;font-family:var(--font);font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--u-text)}
+#solar .sol-sub{margin:16px 0 6px!important;font-size:10.5px!important;font-weight:600;letter-spacing:.16em!important;color:var(--u-sub)!important}
+#solar .sol-sum{font-size:12.5px!important;line-height:1.65!important;color:#b9c3d6!important;margin:12px 0 4px!important}
+#solar .sol-link{display:inline-block;margin:2px 0;font-size:12px;color:var(--u-acc);text-decoration:none}
+#solar .sol-link:hover{text-decoration:underline}
+#solar .sol-chips{gap:6px!important;margin:8px 0 2px!important}
+#solar .sol-chips a{padding:4px 11px!important;border-radius:99px!important;font-size:11.5px!important;background:var(--u-fill)!important;border:1px solid var(--u-hair)!important;color:#cfd8ea!important;transition:background .12s,border-color .12s}
+#solar .sol-chips a:hover{background:var(--u-acc-bg)!important;border-color:var(--u-acc-line)!important;color:#fff!important}
+#solar .sol-src{font-size:10.5px!important;line-height:1.55;color:#6f7a90!important;margin-top:12px}
+/* 主要動作鈕:漸層強調;任務劇場的章節膠囊:次要分段 */
+#solar .sol-cta{display:flex;align-items:center;justify-content:center;gap:8px;height:42px;margin:10px 0 4px!important;padding:0 14px!important;border-radius:12px!important;font-size:13px!important;font-weight:600;color:#eaf3ff!important;
+  background:linear-gradient(180deg,rgba(88,166,255,.3),rgba(60,120,220,.18))!important;border:1px solid rgba(88,166,255,.5)!important;box-shadow:0 1px 0 rgba(255,255,255,.14) inset,0 6px 18px rgba(40,100,220,.18);transition:filter .15s,transform .15s}
+#solar .sol-cta:hover{filter:brightness(1.15);transform:translateY(-1px)}
+#solar .sol-cta:active{transform:none}
+#solar .th-main{height:46px}
+#solar .th-pills{gap:6px;margin:0 0 10px}
+#solar .th-pill{min-height:34px!important;border-radius:10px!important;font-size:12px!important;background:var(--u-fill)!important;border:1px solid var(--u-hair)!important;color:#d3ddf0!important}
+#solar .th-pill:hover{background:var(--u-acc-bg)!important;border-color:var(--u-acc-line)!important}
+#solar .th-note summary{color:var(--u-sub)}
+
+/* ============ 4. 地球模式:衛星資訊卡 ============ */
+@media (min-width:761px){
+  #info.panel{width:348px;padding:20px 20px 18px;border-radius:18px;background:var(--u-card);border:1px solid var(--u-hair);box-shadow:var(--u-shadow)}
+}
+#info{scrollbar-width:thin}
+#info h2{margin:0 0 8px;font-size:20px;font-weight:650;line-height:1.25;letter-spacing:.005em;color:var(--fg)}
+#info .close{width:30px;height:30px;top:14px;right:14px;display:flex;align-items:center;justify-content:center;border-radius:9px;font-size:20px;line-height:1;padding:0;transition:background .12s,color .12s}
+#info .close:hover{background:var(--u-fill2);color:var(--fg)}
+#info .tag{margin:0 0 4px;padding:3px 11px;font-size:10.5px;letter-spacing:.06em;font-weight:650;text-transform:uppercase}
+#info dl{margin:12px 0 4px;padding:2px 14px;border-radius:12px;background:var(--u-fill);border:1px solid var(--u-hair);gap:0 16px}
+#info dt,#info dd{padding:7px 0;border-top:1px solid var(--u-hair);font-size:12.5px}
+#info dl>dt:first-child,#info dl>dt:first-child+dd{border-top:0}
+#info dt{color:var(--u-sub)}
+#info dd{font-family:var(--mono,monospace);font-size:12px;color:var(--fg)}
+#info dd .gl-note,#info dd small{display:block;margin-top:2px;font-family:var(--font,inherit);font-size:10.5px;color:var(--u-sub)}
+#info .sec{margin-top:16px;padding-top:0;border-top:0}
+#info .sec h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:10.5px;font-weight:650;letter-spacing:.16em;text-transform:uppercase;color:var(--u-sub)}
+#info .sec h3::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--live,#3ddc84);box-shadow:0 0 8px var(--live,#3ddc84)}
+#info .srcnote{font-size:10.5px;line-height:1.55;color:var(--u-sub);opacity:.85}
+#info .warn{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:rgba(245,165,36,.1);border:1px solid rgba(245,165,36,.3);font-size:12px}
+#info .chips{gap:6px}
+#info .chip{padding:4px 11px;font-size:11.5px;background:var(--u-fill);border:1px solid var(--u-hair);transition:background .12s,border-color .12s}
+#info .chip:hover{background:var(--u-acc-bg);border-color:var(--u-acc-line)}
+#info .row{gap:8px;margin-top:16px}
+#info .btn{height:40px;margin:0;padding:0 12px;border-radius:11px;font-size:13px;font-weight:550;background:var(--u-fill);border:1px solid var(--u-hair);transition:background .15s,border-color .15s,transform .15s}
+#info .btn:hover{background:var(--u-fill2);border-color:var(--u-hair2)}
+#info #flyBtn{background:linear-gradient(180deg,rgba(88,166,255,.3),rgba(60,120,220,.18));border-color:rgba(88,166,255,.5);color:#eaf3ff}
+#info #flyBtn:hover{filter:brightness(1.15);transform:translateY(-1px)}
+#info .btn.on{background:rgba(62,207,142,.14);border-color:rgba(62,207,142,.5);color:#b9f3d5}
+#info #cmpBtn{margin-top:8px;height:36px;font-weight:500;color:var(--u-sub)}
+#info #cmpBtn:hover{color:var(--fg)}
+#info .links{display:flex;gap:14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--u-hair)}
+#info .links a{margin:0;font-size:11.5px;text-decoration:none}
+#info .links a:hover{text-decoration:underline}
+
+/* ============ 5. 所有動畫下方的控制板 ============
+ * 事件重播(.ev-bar)、快轉、旅程劇場與著陸(.jrn-bar)共用同一套外觀。位置與寬度規則沿用原檔,這裡只改質感。 */
+.ev-bar,.jrn-bar{padding:12px 16px 14px;border-radius:18px;background:linear-gradient(180deg,rgba(20,26,40,.93),rgba(9,12,20,.93));border:1px solid var(--u-hair2);
+  box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 20px 50px rgba(0,0,0,.55);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);color:var(--u-text)}
+.ev-top{gap:12px}
+.ev-top>b{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:#cdd8ee}
+.ev-top>b::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--u-acc);box-shadow:0 0 10px var(--u-acc)}
+.ev-ctl{display:inline-flex;align-items:center;gap:6px}
+.ev-ctl button{width:34px;height:34px;min-width:34px;margin:0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border-radius:50%!important;
+  background:var(--u-fill)!important;border:1px solid var(--u-hair)!important;color:#d3ddf0!important;font-size:14px;line-height:1;cursor:pointer;transition:background .14s,border-color .14s,transform .14s}
+.ev-ctl button:hover{background:var(--u-fill2)!important;border-color:var(--u-hair2)!important;color:#fff!important}
+.ev-ctl button:active{transform:scale(.94)}
+.ev-ctl button[id$="Pause"]{width:38px;height:38px;background:#eaf1ff!important;border-color:#eaf1ff!important;color:#0a1020!important;box-shadow:0 4px 14px rgba(120,170,255,.28)}
+.ev-ctl button[id$="Pause"]:hover{background:#fff!important;transform:scale(1.05)}
+.ev-ctl button[id$="X"]{margin-left:6px!important;border-color:transparent!important;background:transparent!important;color:var(--u-sub)!important}
+.ev-ctl button[id$="X"]:hover{background:rgba(255,90,90,.14)!important;color:#ffb4b4!important}
+.ev-cam{gap:0!important;margin-right:10px!important;padding:3px;border-radius:999px;background:var(--u-fill);border:1px solid var(--u-hair)}
+.ev-cam button{min-width:32px!important;height:28px!important;border:0!important;border-radius:999px!important;font-size:13px;opacity:.7;transition:background .14s,opacity .14s}
+.ev-cam button:hover{opacity:1}
+.ev-cam button.on{background:var(--u-acc-bg)!important;box-shadow:inset 0 0 0 1px var(--u-acc-line)!important;opacity:1}
+.ev-now{margin-top:10px!important;font-size:14px;line-height:1.5!important;color:var(--u-text)}
+.ev-now b{margin:0 8px 0 0!important;font-weight:650;color:#fff}
+.ev-now span{margin-top:2px;font-size:12.5px!important;line-height:1.55;color:#a3afc6!important}
+.ev-hud{margin-top:6px!important;font:500 11px var(--mono,monospace)!important;letter-spacing:.03em;color:#7f8ca6!important;font-variant-numeric:tabular-nums}
+.ev-prog{height:5px!important;margin-top:12px!important;border-radius:99px!important;background:rgba(255,255,255,.1)!important;cursor:pointer}
+.ev-prog i{border-radius:99px!important;background:linear-gradient(90deg,#4c8dff,#7cc4ff)!important;box-shadow:0 0 10px rgba(110,170,255,.55)}
+.ev-prog u{top:-3px!important;width:11px!important;height:11px!important;margin-left:-5.5px!important;border-radius:50%!important;background:#ffd27a!important;border:2px solid #0b1020;box-shadow:0 0 0 1px rgba(255,255,255,.2);transition:transform .12s}
+.ev-prog u:hover{transform:scale(1.35)}
+.ev-prog u.ev-end{background:#ff8a8a!important}.ev-prog u.ev-launch{background:#7dffa8!important}
+.jrn-bar .th-note summary,.ev-bar .th-note summary{font-size:11px}
+.jrn-bar .jrn-note{font-size:10.5px;line-height:1.55;color:#7f8ca6}
+@media (max-width:760px){
+  .ev-bar,.jrn-bar{padding:10px 12px 12px;border-radius:16px}
+  .ev-ctl button{width:38px;height:38px;min-width:38px}
+  .ev-ctl button[id$="Pause"]{width:42px;height:42px}
+}
