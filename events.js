@@ -81,7 +81,8 @@ function evBind(ex, s) {
 }
 function evCom(b) {   // 事件天體名稱 → 彗星 / 小行星物件(支援 '67P/…' 這種全名)
   if (typeof COM === 'undefined' || !COM.ready || !b) return null;
-  return COM.byId.get(b) || COM.byId.get(String(b).replace(/[^A-Za-z0-9]+/g, '_')) || COM.byId.get(String(b).split('/')[0]) || (COM.byAlias && COM.byAlias.has(b) ? COM.byId.get(COM.byAlias.get(b)) : null) || null;
+  const s = String(b), head = s.split('/')[0];
+  return COM.byId.get(b) || COM.byId.get(s.replace(/[^A-Za-z0-9]+/g, '_')) || COM.byId.get(head) || (COM.byDes && COM.byDes.get(head)) || (COM.byAlias && COM.byAlias.has(b) ? COM.byId.get(COM.byAlias.get(b)) : null) || null;
 }
 function evBodyPos(b) {
   if (!b) return null;
@@ -119,6 +120,12 @@ function evBarEl() {
   d.querySelector('#evPrev').onclick = () => evSkip(-1);
   return d;
 }
+let _evh = false;
+function evHooks() {
+  if (_evh) return; _evh = true;
+  const f = () => { if (EV.rp && !(EV.rp.cinT > 0 && EV.rp.cinT < 1.2)) EV.rp.userUntil = performance.now() + 6000; };
+  for (const k of ['wheel', 'pointerdown']) SOL.el.addEventListener(k, (e) => { if (e.target === SOL.r.domElement) f(); }, { capture: true, passive: true });
+}
 function evStart(tag) {
   const ent = SOL.byTag.get(tag), p = ent && ent.p; if (!p) return;
   const evs = evList(tag).filter((e) => evCover(p, e)).map((e) => ({ e, ms: evMs(e) })).sort((a, b) => a.ms - b.ms);
@@ -126,7 +133,10 @@ function evStart(tag) {
   if (typeof S5 !== 'undefined' && S5.hist) solHistStop(false);
   if (typeof S5 !== 'undefined' && S5.tool) solTool(null);
   if (typeof FREE !== 'undefined' && FREE.on && typeof solFreeToggle === 'function') solFreeToggle(false);
+  if (typeof solCinemaClear === 'function') solCinemaClear();
+  if (typeof solEnsureModel === 'function') solEnsureModel(tag);
   evDense(ent);
+  evHooks();
   const bar = evBarEl(); bar.classList.remove('hidden'); SOL.el.classList.add('ev-on');
   bar.querySelector('#evTitle').textContent = L(ent.m.name_zh || ent.m.name, ent.m.name);
   bar.querySelector('#evNow').innerHTML = ''; bar.querySelector('#evHud').textContent = ''; bar.querySelector('#evFill').style.width = '0%';
@@ -134,7 +144,7 @@ function evStart(tag) {
   bar.querySelector('#evProg').querySelectorAll('u').forEach((u) => u.remove());
   const single = evs.length === 1, pStart = (p.j0 - 2440587.5) * 864e5 + 3600e3, a = single ? Math.max(evs[0].ms - 5 * 864e5, pStart) : evs[0].ms, b = evs[evs.length - 1].ms, t0 = single ? a : Math.max(a - 3 * 864e5, pStart);
   evs.forEach((x, i) => { const u = document.createElement('u'); u.style.left = (b > a ? (x.ms - a) / (b - a) : 1) * 100 + '%'; u.className = 'ev-' + x.e.type; u.onclick = () => evSkip(0, i); bar.querySelector('#evProg').appendChild(u); });
-  EV.rp = { tag, p, evs, i: 0, hold: 0, paused: false, t0: a, t1: b, hudAt: 0 };
+  EV.rp = { tag, p, evs, i: 0, hold: 0, paused: false, finished: false, t0: a, t1: b, hudAt: 0, userUntil: 0, cinT: 0, cinStart: null };
   if (typeof solTheatreSync === 'function') solTheatreSync();
   SOL.view.follow = { t: 'p', k: tag }; SOL.view.snap = true;
   SOL.t = t0; SOL.playing = true; SOL.speed = 1; solUi(); solRebuildOrbits();
@@ -146,20 +156,23 @@ function evSkip(dir, abs) {
   // 已經在下一個事件前 2 小時的起點(再按 ⏭ 會原地不動)→ 直接換下一個事件
   if (abs === undefined && dir > 0 && r.evs[i] && !r.hold && SOL.t >= r.evs[i].ms - 2 * 3600e3 - 2000) i++;
   if (i >= r.evs.length) return;
-  r.i = i; r.hold = 0; r.prev = null; r.v = null; const x = r.evs[i]; SOL.t = x.ms - 2 * 3600e3; r.paused = false; EV.bar.querySelector('#evPause').textContent = '⏸'; SOL.view.snap = true;
+  r.i = i; r.hold = 0; r.finished = false; r.prev = null; r.v = null; r.cinT = 0; r.cinStart = null; if (typeof solCinemaClear === 'function') solCinemaClear(); const x = r.evs[i]; SOL.t = x.ms - 2 * 3600e3; r.paused = false; EV.bar.querySelector('#evPause').textContent = '⏸'; SOL.view.snap = true;
 }
 function evStop(keep) {
   if (!EV.rp) return;
-  EV.rp = null; for (const k of ['burst', 'corona']) if (EV[k]) EV[k].visible = false; if (typeof COM !== 'undefined') COM.evTarget = null; if (EV.plume) EV.plume.visible = false; if (EV.bar) EV.bar.classList.add('hidden'); SOL.el.classList.remove('ev-on');
+  EV.rp = null; for (const k of ['burst', 'corona', 'tpsGlow']) if (EV[k]) EV[k].visible = false; if (typeof evHideLocalStage === 'function') evHideLocalStage(); if (typeof COM !== 'undefined') COM.evTarget = null; if (EV.plume) EV.plume.visible = false; if (EV.bar) EV.bar.classList.add('hidden'); SOL.el.classList.remove('ev-on');
+  if (typeof solCinemaClear === 'function') solCinemaClear();
   SOL.speed = 1; SOL.playing = !!keep ? SOL.playing : false; solUi();
-  if (!keep) { if (typeof solTheatreSync === 'function') solTheatreSync(); if (SOL.sel) solInfoRender(); }
+  if (typeof solTheatreSync === 'function') solTheatreSync();
+  if (!keep) { if (SOL.sel) solInfoRender(); }
 }
 function evLead(e) {   // 事件類型前綴;若說明文字本來就以它開頭(例:飛掠木星)就不重複
   const n = L(EV_NAME[e.type][0], EV_NAME[e.type][1]); return evText(e).startsWith(n) ? '' : n;
 }
 function evShow(x, last) {
   const bar = EV.bar, now = bar.querySelector('#evNow');
-  now.innerHTML = `<i class="ev-${x.e.type}">${EV_ICON[x.e.type]}</i><b>${esc(evDate(x.e))}</b> ${esc(evLead(x.e))}<span>${esc(evText(x.e))}${(x.e.type === 'orbit' || x.e.type === 'arrival') && SOLM.inst[EV.rp && EV.rp.tag] ? esc(L(' · 畫面的減速噴焰是示意(長度與點火時間不是實際值)', ' · the braking plume is schematic (length and burn time are not real)')) : ''}${SOLM.inst[EV.rp && EV.rp.tag] && SOLM.inst[EV.rp.tag].userData.generic ? esc(L(' · 探測器 3D 是示意通用模型(非真實外形與尺寸)', ' · the 3D probe is a generic schematic model (not its real shape or size)')) : ''}${x.e.type === 'impact' || x.e.type === 'sample' ? esc(L(' · 畫面的閃光 / 塵羽是示意(大小與時間不是實際值)', ' · the flash / dust puff is schematic (size and timing are not real)')) : ''}</span>`;
+  const schBody = (EV.local && EV.local.visible) || (EV.rp && evNeedLocalBody(EV.rp.tag, x.e, EV.rp.p && EV.rp.p.pos));
+  now.innerHTML = `<i class="ev-${x.e.type}">${EV_ICON[x.e.type]}</i><b>${esc(evDate(x.e))}</b> ${esc(evLead(x.e))}<span>${esc(evText(x.e))}${(x.e.type === 'orbit' || x.e.type === 'arrival') && SOLM.inst[EV.rp && EV.rp.tag] ? esc(L(' · 畫面的減速噴焰是示意(長度與點火時間不是實際值)', ' · the braking plume is schematic (length and burn time are not real)')) : ''}${SOLM.inst[EV.rp && EV.rp.tag] && SOLM.inst[EV.rp.tag].userData.generic ? esc(L(' · 探測器 3D 是示意通用模型(非真實外形與尺寸)', ' · the 3D probe is a generic schematic model (not its real shape or size)')) : ''}${schBody ? esc(L(' · 畫面的小天體外形與近距位置為示意重現(非真實尺寸或即時位置)', ' · the close-up small body shape and spacing are schematic')) : ''}${x.e.type === 'impact' || x.e.type === 'sample' ? esc(L(' · 畫面的閃光 / 塵羽是示意(大小與時間不是實際值)', ' · the flash / dust puff is schematic (size and timing are not real)')) : ''}</span>`;
   now.classList.remove('flash'); void now.offsetWidth; now.classList.add('flash');
   if (last) bar.querySelector('#evTitle').textContent += L('(重播結束)', ' (replay finished)');
 }
@@ -173,37 +186,244 @@ function evHud(r, next, pr) {
     r.prev = { t: SOL.t, rel };
   } else { r.prev = null; r.v = null; }
   if (now - r.hudAt < 300) return;
-  r.hudAt = now; const hud = EV.bar.querySelector('#evHud'), def = solDef(next.e.body);
-  let txt = L('下一個事件:', 'Next: ') + L(EV_NAME[next.e.type][0], EV_NAME[next.e.type][1]);
+  r.hudAt = now; const hud = EV.bar.querySelector('#evHud'), def = solDef(next.e.body), bLabel = evBody(next.e.body);
+  let txt = L('下一個事件:', 'Next: ') + L(EV_NAME[next.e.type][0], EV_NAME[next.e.type][1]) + (bLabel ? ' (' + bLabel + ')' : '');
   if (tg && pr.on && SOL.mode === 'real') {
     const d = pr.pos.distanceTo(tg) * AU_KM / SOL_UNIT, alt = def ? d - def[4] : null;
     txt += ' · ' + L('距中心 ', 'center ') + fmt(Math.round(d)) + ' km' + (alt != null && def[4] > 100 ? ' · ' + L('離表面 ', 'altitude ') + fmt(Math.round(alt)) + ' km' : '') + (r.v != null && !r.paused && SOL.speed > 0 ? ' · ' + L('相對速度 ', 'speed ') + r.v.toFixed(r.v < 100 ? 2 : 0) + ' km/s' : '');
   }
   hud.textContent = txt + ' · ' + new Date(SOL.t).toISOString().slice(0, 10);
+  if (!r.paused && !r.finished && r.hold <= 0) {
+    const remMs = next.ms - SOL.t;
+    const remStr = remMs >= 2 * 86400e3 ? Math.round(remMs / 86400e3) + L(' 天', ' d') : remMs > 0 ? Math.max(1, Math.round(remMs / 3600e3)) + L(' 小時', ' h') : L('即將抵達', 'arriving');
+    const en = L(EV_NAME[next.e.type][0], EV_NAME[next.e.type][1]);
+    EV.bar.querySelector('#evNow').innerHTML = `<i class="ev-${next.e.type}">${EV_ICON[next.e.type]}</i><b>${esc(new Date(SOL.t).toISOString().slice(0, 10))}</b> <span>${esc(L('航向目標 · 正在前往「', 'En route · approaching '))}${esc(bLabel || L('下一站', 'next target'))}${esc(L('」' + en + '（剩餘約 ' + remStr + '）', ' ' + en + ' (~' + remStr + ' left)'))}</span>`;
+  }
 }
 /* 進入軌道的減速點火:事件停格時在探測器前方(逆向點火,噴焰朝前進方向)畫一束示意噴焰。
    只對已有 3D 模型的探測器畫;長度與亮度是示意,不是實際推力或點火時長。 */
 let _evA, _evB;
-/* 撞擊閃光 / 採樣塵羽:示意特效(大小與時間不是實際值),只在事件停格時出現 */
+/* 小天體近距舞台（解決 9P/Arrokoth 缺星曆或 Bennu/Ryugu 兩體漂移，並提供撞擊與採樣動態） */
+function evIsSmallBody(b) {
+  if (!b) return false;
+  if (b === 'Sun' || String(b).includes('L2') || b === 'interstellar') return false;
+  if (typeof solDef === 'function' && solDef(b)) return false;
+  return true;
+}
+function evNeedLocalBody(tag, ev, prPos) {
+  if (!ev || !evIsSmallBody(ev.body)) return false;
+  if (ev.type === 'impact' || ev.type === 'sample') return true;
+  const tg = evBodyPos(ev.body);
+  if (!tg || !prPos) return true;
+  return (tg.distanceTo(prPos) * AU_KM / SOL_UNIT) > 2500;
+}
+function evBodyStyle(bName) {
+  const s = String(bName || '').toLowerCase();
+  if (/arrokoth/.test(s)) return { kind: 'bilobe', col: 0x8f4e3a, bright: 0xb67a63 };
+  if (/67p|churyumov/.test(s)) return { kind: 'bilobe', col: 0x3f3b37, bright: 0x625d57 };
+  if (/^[0-9]+p|tempel|wild|hartley|comet/.test(s)) return { kind: 'comet', col: 0x454850, bright: 0x7da4c4 };
+  if (/bennu|ryugu/.test(s)) return { kind: 'rubble', col: 0x3a3938, bright: 0x5d5b59 };
+  return { kind: 'rubble', col: 0x787167, bright: 0x9b9386 };
+}
+function evRockTex(hexBase, hexHi) {
+  EV._rtex = EV._rtex || {};
+  const key = hexBase + '_' + hexHi;
+  if (EV._rtex[key]) return EV._rtex[key];
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const css = (h) => '#' + (h >>> 0).toString(16).padStart(6, '0');
+  g.fillStyle = css(hexBase); g.fillRect(0, 0, 128, 128);
+  let s = ((hexBase ^ (hexHi << 3)) >>> 0) || 1337;
+  const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  for (let i = 0; i < 36; i++) {
+    const x = rnd() * 128, y = rnd() * 128, r = 2 + rnd() * 9;
+    g.fillStyle = 'rgba(0,0,0,' + (0.12 + rnd() * 0.18).toFixed(2) + ')';
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = css(hexHi); g.globalAlpha = 0.28; g.lineWidth = 1;
+    g.beginPath(); g.arc(x - r * 0.14, y - r * 0.14, r * 0.92, 0.4, Math.PI * 1.4); g.stroke();
+    g.globalAlpha = 1;
+  }
+  for (let i = 0; i < 140; i++) {
+    g.fillStyle = rnd() > 0.5 ? css(hexHi) : '#121010';
+    g.globalAlpha = 0.16; g.fillRect(rnd() * 128, rnd() * 128, 1.5, 1.5);
+  }
+  g.globalAlpha = 1;
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return (EV._rtex[key] = t);
+}
+function evBuildLocalBody(bName, rm) {
+  if (EV.local && EV.localKey === bName && Math.abs((EV.localRm || 0) - rm) <= rm * 0.15) return EV.local;
+  if (EV.local) { SOL.scene.remove(EV.local); EV.local = null; }
+  const st = evBodyStyle(bName), g = new THREE.Group();
+  const baseMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: evRockTex(st.col, st.bright), roughness: 0.92, metalness: 0.04 });
+  const hiMat = new THREE.MeshStandardMaterial({ color: st.bright, roughness: 0.88, metalness: 0.04 });
+  const R = Math.max(rm * 2.2, 1.5e-10);
+  const deform = (geo, sx, sy, sz, amp, ridge) => {
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      const l = Math.hypot(x, y, z) || 1, nx = x / l, ny = y / l, nz = z / l;
+      const n = 1 + amp * (Math.sin(nx * 9.3 + ny * 6.1) * 0.55 + Math.cos(nz * 8.7 - nx * 4.3) * 0.45) + (ridge ? ridge * Math.max(0, 1 - Math.abs(ny) * 2.6) : 0);
+      pos.setXYZ(i, x * sx * n, y * sy * n, z * sz * n);
+    }
+    geo.computeVertexNormals(); return geo;
+  };
+  if (st.kind === 'bilobe') {
+    g.add(new THREE.Mesh(deform(new THREE.SphereGeometry(R * 0.68, 48, 32), 1.12, 0.84, 0.92, 0.09, 0), baseMat));
+    const sm = new THREE.Mesh(deform(new THREE.SphereGeometry(R * 0.46, 48, 32), 1.04, 0.88, 0.90, 0.09, 0), baseMat);
+    const axis = new THREE.Vector3(0.72, 0.34, 0.22);
+    sm.position.copy(axis).multiplyScalar(R); g.add(sm);
+    const neck = new THREE.Mesh(new THREE.TorusGeometry(R * 0.28, R * 0.09, 12, 24), hiMat);
+    neck.position.copy(axis).multiplyScalar(R * 0.54);
+    neck.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), axis.clone().normalize());
+    g.add(neck);
+    EV.localR = R * 1.15;
+  } else if (st.kind === 'comet') {
+    g.add(new THREE.Mesh(deform(new THREE.SphereGeometry(R * 0.88, 48, 32), 1.32, 0.82, 0.90, 0.12, 0), baseMat));
+    const coma = new THREE.Sprite(new THREE.SpriteMaterial({ map: evGlowTex(), color: 0x8cc8ff, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false }));
+    coma.scale.set(R * 4.0, R * 4.0, 1); g.add(coma);
+    EV.localR = R * 1.10;
+  } else {
+    g.add(new THREE.Mesh(deform(new THREE.SphereGeometry(R * 0.90, 48, 32), 1.04, 0.86, 1.02, 0.10, 0.15), baseMat));
+    for (let k = 0; k < 5; k++) {
+      const a = k * 1.25, bld = new THREE.Mesh(new THREE.DodecahedronGeometry(R * 0.12, 1), hiMat);
+      bld.position.set(Math.cos(a) * R * 0.72, Math.sin(k * 2.1) * R * 0.42, Math.sin(a) * R * 0.72);
+      g.add(bld);
+    }
+    EV.localR = R * 1.02;
+  }
+  g.frustumCulled = false; g.visible = false; SOL.scene.add(g);
+  EV.local = g; EV.localKey = bName; EV.localRm = rm; EV.localBaseR = R;
+  return g;
+}
+function evHideLocalStage() {
+  for (const k of ['local', 'impactor', 'ejecta', 'tagArm', 'pebbles']) if (EV[k]) EV[k].visible = false;
+  EV.localPos = null;
+}
+function evUpdateLocalStage(tag, prPos, bName, evType, pPhase, rm) {
+  if (!prPos || !bName) { evHideLocalStage(); return null; }
+  const inst = SOLM.inst && SOLM.inst[tag], rUse = Math.max(rm || (inst && inst.userData && inst.userData.radius) || 6e-11, 4e-11);
+  const body = evBuildLocalBody(bName, rUse), R = EV.localR || (rUse * 2.2);
+  const toSun = prPos.lengthSq() > 1e-12 ? prPos.clone().negate().normalize() : new THREE.Vector3(0, 0, 1);
+  const tang = new THREE.Vector3(-toSun.z, 0.18, toSun.x).normalize();
+  const distB = R + rUse * (evType === 'sample' ? 2.9 : 3.9);
+  const lPos = prPos.clone().addScaledVector(tang, distB).addScaledVector(toSun, distB * 0.28);
+  body.visible = true; body.position.copy(lPos);
+  body.rotation.y = (performance.now() * 0.00018) % (Math.PI * 2);
+  EV.localPos = lPos;
+  const toB = lPos.clone().sub(prPos).normalize();
+  const surfPos = lPos.clone().addScaledVector(toB, -R * 0.92);
+  if (evType === 'impact') {
+    const imp = evFxMesh('impactor', () => new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.4, 0.9, 12), new THREE.MeshStandardMaterial({ color: 0xd97d3a, emissive: 0x3b1a04, metalness: 0.8, roughness: 0.3 })));
+    const p = Math.min(1, Math.max(0, pPhase));
+    if (p < 0.45) {
+      const k = p / 0.45;
+      imp.visible = true; imp.position.copy(prPos).lerp(surfPos, k);
+      imp.scale.setScalar(rUse * 0.35);
+      imp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), toB);
+    } else imp.visible = false;
+    const ej = evFxMesh('ejecta', () => new THREE.Mesh(new THREE.ConeGeometry(1, 1, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe4b8, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })));
+    if (p >= 0.42) {
+      const ek = Math.min(1, (p - 0.42) / 0.55);
+      ej.visible = true;
+      ej.position.copy(surfPos).addScaledVector(toB, -R * (0.35 + ek * 0.9));
+      ej.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), toB);
+      ej.scale.set(R * (0.28 + ek * 1.15), R * (0.4 + ek * 2.1), R * (0.28 + ek * 1.15));
+      ej.material.opacity = Math.max(0, (1 - ek * 0.72) * 0.58);
+    } else ej.visible = false;
+    if (EV.tagArm) EV.tagArm.visible = false;
+    if (EV.pebbles) EV.pebbles.visible = false;
+  } else if (evType === 'sample') {
+    const p = Math.min(1, Math.max(0, pPhase));
+    const ext = p < 0.45 ? p / 0.45 : p < 0.65 ? 1 : Math.max(0, 1 - (p - 0.65) / 0.35);
+    const arm = evFxMesh('tagArm', () => {
+      const g = new THREE.Group();
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 8), new THREE.MeshStandardMaterial({ color: 0xb8c0cc, metalness: 0.7, roughness: 0.35 }));
+      rod.position.y = 0.5; g.add(rod);
+      const head = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.14, 16), new THREE.MeshStandardMaterial({ color: 0xe6e8ec, metalness: 0.6, roughness: 0.4 }));
+      head.position.y = 1; g.add(head); return g;
+    });
+    const span = prPos.distanceTo(surfPos) * (0.18 + 0.80 * ext);
+    arm.visible = true; arm.position.copy(prPos);
+    arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), toB);
+    arm.scale.set(rUse * 0.8, Math.max(rUse * 0.2, span), rUse * 0.8);
+    const peb = evFxMesh('pebbles', () => {
+      const g = new THREE.Group(), pm = new THREE.MeshStandardMaterial({ color: 0xb5aba0, roughness: 0.85, metalness: 0.08 });
+      const bg = new THREE.DodecahedronGeometry(1, 0);
+      for (let i = 0; i < 16; i++) {
+        const m = new THREE.Mesh(bg, pm);
+        m.userData = { a: (i / 16) * Math.PI * 2, e: 0.3 + (i % 4) * 0.22, s: 0.035 + (i % 3) * 0.02 };
+        g.add(m);
+      }
+      return g;
+    });
+    if (p >= 0.40) {
+      const pk = Math.min(1, (p - 0.40) / 0.55);
+      peb.visible = true; peb.position.copy(surfPos);
+      peb.children.forEach((m) => {
+        const d = m.userData, rad = R * (0.12 + pk * d.e * 1.4);
+        m.position.copy(toB).multiplyScalar(-rad * 0.55)
+          .addScaledVector(toSun, Math.cos(d.a) * rad * 0.45)
+          .addScaledVector(tang, Math.sin(d.a) * rad * 0.45);
+        m.scale.setScalar(R * d.s * Math.max(0.2, 1 - pk * 0.5));
+      });
+    } else peb.visible = false;
+    if (EV.impactor) EV.impactor.visible = false;
+    if (EV.ejecta) EV.ejecta.visible = false;
+  } else {
+    for (const k of ['impactor', 'ejecta', 'tagArm', 'pebbles']) if (EV[k]) EV[k].visible = false;
+  }
+  return { lPos, R };
+}
+/* 撞擊閃光 / 採樣塵羽:柔邊徑向輝光特效(大小與時間不是實際值),不遮蔽探測器本體 */
+function evGlowTex() {
+  if (EV._tex) return EV._tex;
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 63);
+  gr.addColorStop(0, 'rgba(255,255,255,1)');
+  gr.addColorStop(0.22, 'rgba(255,255,255,0.65)');
+  gr.addColorStop(0.55, 'rgba(255,255,255,0.16)');
+  gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  return (EV._tex = new THREE.CanvasTexture(c));
+}
 function evBurst(r, type) {
   if (!type) { if (EV.burst) EV.burst.visible = false; return; }
-  if (!EV.burst) { EV.burst = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); EV.burst.frustumCulled = false; SOL.scene.add(EV.burst); }
-  const m = EV.burst, p = (4.8 - r.hold) / 4.8, imp = type === 'impact';
-  m.visible = true; m.position.copy(r.p.pos);
-  m.material.color.setHex(imp ? (p < 0.25 ? 0xffffff : 0xff9a3c) : 0xc9a46a);
-  m.material.opacity = imp ? Math.max(0, 1 - p) * 0.9 : Math.max(0, Math.sin(Math.min(1, p * 1.2) * Math.PI)) * 0.45;
-  m.scale.setScalar(SOL.view.dist * (imp ? 0.015 + p * 0.07 : 0.01 + p * 0.05));
+  if (!EV.burst) { EV.burst = new THREE.Sprite(new THREE.SpriteMaterial({ map: evGlowTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); EV.burst.frustumCulled = false; SOL.scene.add(EV.burst); }
+  const m = EV.burst, p = Math.min(1, Math.max(0, (4.8 - r.hold) / 4.8)), imp = type === 'impact';
+  const inst = SOLM.inst && SOLM.inst[r.tag], R = (inst && inst.userData && inst.userData.radius) || 6e-11;
+  m.visible = true;
+  if (EV.localPos && EV.local && EV.local.visible) {
+    const dir = r.p.pos.clone().sub(EV.localPos).normalize();
+    m.position.copy(EV.localPos).addScaledVector(dir, (EV.localR || R) * 0.92);
+  } else m.position.copy(r.p.pos);
+  m.material.color.setHex(imp ? (p < 0.25 ? 0xffffff : 0xff9a3c) : 0xe8c484);
+  m.material.opacity = imp ? Math.max(0, 1 - p) * 0.85 : Math.max(0, Math.sin(Math.min(1, p * 1.15) * Math.PI)) * 0.55;
+  const sc = (EV.localPos && EV.local && EV.local.visible)
+    ? (EV.localR || R) * (imp ? 0.75 + p * 1.75 : 0.55 + p * 1.05)
+    : Math.max(R * (imp ? 4 + p * 14 : 3.2 + p * 7.5), SOL.view.dist * (imp ? 0.04 + p * 0.14 : 0.03 + p * 0.08));
+  m.scale.set(sc, sc, 1);
 }
-/* 帕克號近日點熱暈(示意:離太陽越近越亮) */
+/* 帕克號近日點熱暈與 1,400°C 防熱盾輝光（柔邊徑向輝光） */
 function evFxMesh(key, mk) { if (!EV[key]) { EV[key] = mk(); EV[key].frustumCulled = false; SOL.scene.add(EV[key]); } return EV[key]; }
 function evCorona(r) {
   const inst = SOLM.inst[r.tag];
   const rAU = r.p.pos.length() / SOL_UNIT;
-  if (r.tag !== '2018-065' || !inst || !inst.visible || rAU > 0.15) { if (EV.corona) EV.corona.visible = false; return; }
-  const m = evFxMesh('corona', () => new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false })));
-  const R = inst.userData.radius || 1e-9, k = Math.min(1, (0.15 - rAU) / 0.1), sun = r.p.pos.clone().negate().normalize();
-  m.visible = true; m.position.copy(r.p.pos).addScaledVector(sun, R * 1.1); m.scale.set(R * 2.6, R * 1.6, R * 2.6).multiplyScalar(0.8 + 0.2 * Math.sin(performance.now() * 0.01)); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), sun);
-  m.material.opacity = 0.15 + 0.4 * k;
+  if (r.tag !== '2018-065' || !inst || !inst.visible || rAU > 0.25) {
+    if (EV.corona) EV.corona.visible = false;
+    if (EV.tpsGlow) EV.tpsGlow.visible = false;
+    return;
+  }
+  const m = evFxMesh('corona', () => new THREE.Sprite(new THREE.SpriteMaterial({ map: evGlowTex(), color: 0xff8a24, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false })));
+  const tps = evFxMesh('tpsGlow', () => new THREE.Sprite(new THREE.SpriteMaterial({ map: evGlowTex(), color: 0xff4a12, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false })));
+  const R = inst.userData.radius || 1e-9, k = Math.min(1, (0.25 - rAU) / 0.18), sun = r.p.pos.clone().negate().normalize();
+  const pulse = 0.92 + 0.08 * Math.sin(performance.now() * 0.008);
+  const sc = R * 4.2 * pulse;
+  m.visible = true; m.position.copy(r.p.pos).addScaledVector(sun, R * 0.95); m.scale.set(sc, sc, 1);
+  m.material.opacity = 0.22 + 0.48 * k;
+  tps.visible = true; tps.position.copy(r.p.pos).addScaledVector(sun, R * 0.48); tps.scale.set(R * 2.5 * pulse, R * 2.5 * pulse, 1);
+  tps.material.opacity = 0.28 + 0.55 * k;
 }
 function evPlume(r, on) {
   const inst = SOLM.inst[r.tag];
@@ -230,17 +450,18 @@ function evPlume(r, on) {
 const _evUp = { x: 0, y: 1, z: 0 };
 function evDirector(r, dt, pp, tp, delta) {
   const v = SOL.view, now = performance.now();
-  if (r.lastAz != null && (Math.abs(v.az - r.lastAz) > 1e-3 || Math.abs(v.el - r.lastEl) > 1e-3)) r.userUntil = now + 6000;
-  if (r.lastDist != null && Math.abs(v.dist - r.lastDist) / Math.max(r.lastDist, 1e-12) > 0.015) r.userUntil = now + 6000;
-  let want = null, rate = 1.6;
+  let want = null, rate = 1.1;
   const rx = pp.x - tp.x, ry = pp.y - tp.y, rz = pp.z - tp.z, rl = Math.hypot(rx, ry, rz) || 1;
+  // 確保目標行星向陽面納入構圖(太陽在原點 0,0,0,故 -tp 指向太陽)
+  const tl = Math.hypot(tp.x, tp.z) || 1, sx = -tp.x / tl, sz = -tp.z / tl;
   if (!(r.userUntil > now)) {
-    if (r.hold > 0 || delta < 3600) {          // 近距離:垂直於連線的側面
-      const c = Math.cos(0.4), s = Math.sin(0.4), bx = (rx * c - rz * s) / Math.hypot(rx, rz || 1e-12), bz = (rx * s + rz * c) / Math.hypot(rx, rz || 1e-12);   // 鏡頭在探測器後方(略偏一側),面向目標天體
-      want = [bx * 0.95, 0.2, bz * 0.95]; r.stage = 3; rate = 1.4;
-    } else if (delta < 24 * 3600) {            // 接近:從探測器後方看過去
-      want = [rx / rl, 0.28, rz / rl]; r.stage = 2; rate = 1.2;
-    } else { r.stage = 1; v.az += dt * 0.04; }  // 遠景:緩慢環繞
+    if (r.hold > 0 || delta < 3600) {
+      const c = Math.cos(0.4), s = Math.sin(0.4), hx = Math.hypot(rx, rz) || 1e-12;
+      const bx = (rx * c - rz * s) / hx * 0.55 + sx * 0.45, bz = (rx * s + rz * c) / hx * 0.55 + sz * 0.45;
+      want = [bx, 0.25, bz]; r.stage = 3; rate = 1.15;
+    } else if (delta < 24 * 3600) {
+      want = [rx / rl * 0.7 + sx * 0.3, 0.28, rz / rl * 0.7 + sz * 0.3]; r.stage = 2; rate = 1.05;
+    } else { r.stage = 1; v.az += dt * 0.025; }
   }
   if (want) {
     const l = Math.hypot(...want), ux = want[0] / l, uy = want[1] / l, uz = want[2] / l, ta = Math.atan2(uz, ux), te = Math.asin(Math.max(-1, Math.min(1, uy)));
@@ -253,29 +474,102 @@ function evFrame(dt) {
   const r = EV.rp; if (!r) return;
   if (!SOL.sel || SOL.sel.k !== r.tag) { evStop(true); return; }
   const next = r.evs[Math.min(r.i, r.evs.length - 1)];
-  if (typeof COM !== 'undefined') { const cc = evCom(next.e.body); COM.evTarget = cc ? cc.id : null; }   // 小天體目標即使在「只看彗星」模式下也要顯示
-  // 鏡頭:依「探測器到目標天體」的距離自動拉近 / 拉遠(使用者拖曳或滾輪後 6 秒內不介入)
-  const target = evBodyPos(next.e.body), pr = r.p, shown = r.evs[r.i - 1], plumeOn = !!(shown && (shown.e.type === 'orbit' || shown.e.type === 'arrival') && r.hold > 0 && SOL.mode === 'real');
-  if (target && pr.on) {
+  const focusEv = ((r.hold > 0 || r.finished) && r.evs[r.i - 1]) ? r.evs[r.i - 1] : next;
+  if (typeof COM !== 'undefined') { const cc = evCom(focusEv.e.body); COM.evTarget = cc ? cc.id : null; }   // 小天體目標即使在「只看彗星」模式下也要顯示
+  // 鏡頭:重要事件 / 貼身模式採用與 ffwd 一致的對數平滑雙主體電影構圖;否則依距離平滑推拉
+  const pr = r.p, shown = r.evs[r.i - 1], plumeOn = !!(shown && (shown.e.type === 'orbit' || shown.e.type === 'arrival') && (r.hold > 0 || r.finished) && SOL.mode === 'real');
+  const hasLndStage = typeof LND_CFG !== 'undefined' && !!LND_CFG[r.tag];
+  const isLandingNext = focusEv.e.type === 'landing' && hasLndStage;
+  const userWait = r.userUntil > performance.now();
+  const useCinema = !userWait && !isLandingNext && SOL.mode === 'real' && typeof solCinemaCompute === 'function' && EV.cam !== 'wide'
+    && (r.hold > 0 || r.finished || (EV.cam === 'close' && (next.ms - SOL.t) / 1000 < 2400))
+    && focusEv.e.type !== 'launch' && focusEv.e.type !== 'end';
+  let cinHandled = false;
+  if (useCinema && pr.on) {
+    if (typeof solEnsureModel === 'function') solEnsureModel(r.tag);
+    const bName = focusEv.e.body || '';
+    const isPbd = r.tag === '1977-084' && focusEv.e.type === 'special' && bName === 'Earth';
+    const isParker = r.tag === '2018-065' && bName === 'Sun';
+    const isInter = bName === 'interstellar';
+    const isL2 = String(bName).includes('L2');
+    const rm = (SOLM.inst[r.tag] && SOLM.inst[r.tag].userData && SOLM.inst[r.tag].userData.radius) || 6e-11;
+    const useLocal = !isPbd && !isInter && !isL2 && evNeedLocalBody(r.tag, focusEv.e, pr.pos);
+    let tp, rb;
+    if (useLocal) {
+      if (typeof COM !== 'undefined') COM.evTarget = null;
+      const pPhase = r.hold > 0 ? Math.min(1, Math.max(0, (4.8 - r.hold) / 4.8)) : (r.finished ? 1 : 0.15);
+      const stg = evUpdateLocalStage(r.tag, pr.pos, bName, focusEv.e.type, pPhase, rm);
+      tp = stg.lPos; rb = stg.R;
+    } else {
+      evHideLocalStage();
+      tp = isPbd || isInter ? new THREE.Vector3() : isL2 ? (SOL.bodies && SOL.bodies[2] ? SOL.bodies[2].pos : new THREE.Vector3()) : (evBodyPos(bName) || new THREE.Vector3());
+      const cc = evCom(bName), def = solDef(isL2 ? 'Earth' : bName);
+      rb = (isPbd || isInter) ? solBodyR(SOL_SUN) : def ? solBodyR(def) : (cc && typeof astShapeR === 'function' ? (astShapeR(cc.id) || 2e-6) : 0);
+    }
+    const evKey = focusEv.e.t + ':' + focusEv.e.type;
+    if (!r.cinStart || r.cinKey !== evKey) {
+      r.cinKey = evKey; r.cinT = 0;
+      r.cinStart = {
+        fromPos: SOL.cam.position.clone(),
+        fromLook: SOL.view.target.clone(),
+        fromDist: Math.max(1e-12, SOL.cam.position.distanceTo(SOL.view.target)),
+        fromFov: SOL.cam.fov || 45,
+      };
+    }
+    r.cinT += dt;
+    const inDur = 1.10, uIn = Math.min(1, r.cinT / inDur);
+    const mode = isParker ? 'parker' : useLocal ? 'smallbody' : (isPbd || isInter) ? 'lookback' : 'twoshot';
+    const fovOpt = isPbd ? 26 : isInter ? 32 : isParker ? 46 : isL2 ? 40 : (useLocal ? 44 : 0);
+    const shot = solCinemaCompute(pr.pos, tp, rb, rm, { mode, fov: fovOpt, driftT: Math.max(0, r.cinT - inDur), showOrbits: isPbd || isInter });
+    let cur = shot;
+    if (uIn < 1 && typeof ffBlendToShot === 'function') {
+      cur = ffBlendToShot(r.cinStart.fromPos, r.cinStart.fromLook, r.cinStart.fromDist, r.cinStart.fromFov, shot, shot.anchor, uIn, false);
+    }
+    if (uIn > 0.35 || uIn >= 1) {
+      SOL.cinema = { on: true, tag: r.tag, camPos: cur.camPos, lookAt: cur.lookAt, fov: cur.fov, anchor: cur.anchor, showOrbits: isPbd || isInter, highlightBodies: isPbd ? ['Sun', 'Earth', 'Jupiter', 'Saturn'] : isInter ? ['Sun', 'Earth', 'Jupiter', 'Saturn', 'Neptune'] : null, earthTag: isPbd, hideProbeLabel: true };
+    } else {
+      SOL.cinema = null;
+      SOL.cam.position.copy(cur.camPos); SOL.view.target.copy(cur.anchor); SOL.view.dist = cur.dist;
+      SOL.cam.fov = cur.fov; SOL.cam.updateProjectionMatrix(); SOL.cam.lookAt(cur.lookAt);
+    }
+    r.lastAz = SOL.view.az; r.lastEl = SOL.view.el; r.lastDist = SOL.view.dist;
+    cinHandled = true;
+  } else {
+    evHideLocalStage();
+    r.cinT = 0; r.cinStart = null; r.cinKey = null;
+    if (typeof solCinemaClear === 'function' && SOL.cinema) solCinemaClear();
+  }
+  const target = evBodyPos(next.e.body);
+  if (!cinHandled && target && pr.on) {
     evDirector(r, dt, pr.pos, target, (next.ms - SOL.t) / 1000);
-    if (!(r.userUntil > performance.now())) {
+    if (!userWait) {
       const d = pr.pos.distanceTo(target), def = solDef(next.e.body), rb = def ? solBodyR(def) : 2e-5;
       const inst = typeof SOLM !== 'undefined' && SOLM.inst ? SOLM.inst[r.tag] : null;
       const nearEv = r.hold > 0 || (next.ms - SOL.t) / 1000 < 1800;
-      let want = Math.min(3, Math.max(d * 3, rb * 3.5, 2e-6));   // 預設:看得到探測器與目標
-      if (inst && (EV.cam === 'close' || (EV.cam === 'auto' && (plumeOn || nearEv)))) want = Math.max(inst.userData.radius * 12, solMinDist());   // 貼身:約 12 倍模型半徑
-      if (EV.cam === 'wide') want = Math.min(3, Math.max(d * 4, rb * 8, 2e-6));   // 全景:連目標一起看
-      SOL.view.dist = Math.exp(Math.log(SOL.view.dist) + (Math.log(want) - Math.log(SOL.view.dist)) * Math.min(1, dt * 2.2));
+      let want = Math.min(3, Math.max(d * 3, rb * 3.5, 2e-6));
+      if (isLandingNext) want = Math.min(3, Math.max(d * 2.5, rb * 3.0, 2e-6));   // 著陸前維持行星軌道高空視角,不直接貼近地面懸空模型
+      else if (inst && (EV.cam === 'close' || (EV.cam === 'auto' && (plumeOn || nearEv)))) want = Math.max(rb * 2.6, inst.userData.radius * 18, solMinDist());
+      if (EV.cam === 'wide') want = Math.min(3, Math.max(d * 4, rb * 8, 2e-6));
+      SOL.view.dist = Math.exp(Math.log(SOL.view.dist) + (Math.log(want) - Math.log(SOL.view.dist)) * (1 - Math.exp(-dt * 1.8)));
     }
     r.lastDist = SOL.view.dist;
   }
   evCorona(r);
-  evPlume(r, plumeOn); evBurst(r, shown && (shown.e.type === 'impact' || shown.e.type === 'sample') && r.hold > 0 ? shown.e.type : null);
+  evPlume(r, plumeOn); evBurst(r, shown && (shown.e.type === 'impact' || shown.e.type === 'sample') && (r.hold > 0 || r.finished) ? shown.e.type : null);
   if (r.paused) { SOL.speed = 0; return; }
-  if (r.hold > 0) { r.hold -= dt; SOL.speed = 1; if (r.hold <= 0 && r.i >= r.evs.length) { if (typeof solTheatreAdvance === 'function' && solTheatreAdvance(r.tag)) return; evShow(r.evs[r.evs.length - 1], true); r.paused = true; SOL.speed = 0; EV.bar.querySelector('#evPause').textContent = '▶'; } return; }
+  if (r.hold > 0) { r.hold -= dt; SOL.speed = 0; if (r.hold <= 0 && r.i >= r.evs.length) { if (typeof solTheatreAdvance === 'function' && solTheatreAdvance(r.tag)) return; evShow(r.evs[r.evs.length - 1], true); r.finished = true; r.paused = true; SOL.speed = 0; EV.bar.querySelector('#evPause').textContent = '▶'; } return; }
   if (r.i >= r.evs.length) return;
   const delta = (next.ms - SOL.t) / 1000;
-  if (delta <= 300) { SOL.t = next.ms; evShow(next, false); r.i++; r.hold = 4.8; SOL.speed = 1; return; }
+  if (delta <= 300) {
+    SOL.t = next.ms;
+    solRebuildOrbits(); solSync(true); if (typeof solModelsFrame === 'function') solModelsFrame();
+    const isLndHand = next.e.type === 'landing' && typeof SOL.theatre !== 'undefined' && SOL.theatre && SOL.theatre.tag === r.tag && SOL.theatre.q[0] === 'lnd';
+    if (isLndHand) {
+      evBarEl().querySelector('#evNow').innerHTML = `<i class="ev-landing">⤓</i><b>${esc(evDate(next.e))}</b> <span>${esc(L('即將進入著陸階段…', 'Entering landing sequence…'))}</span>`;
+      r.i++; r.hold = 1.4; SOL.speed = 0; return;
+    }
+    evShow(next, false); r.i++; r.hold = 4.8; SOL.speed = 0; return;
+  }
   SOL.speed = Math.min(Math.max(900, delta / 1.5), delta / Math.max(dt, 1 / 120) * 0.8);   // 至少 15 分鐘/秒,避免尾端指數趨近永遠到不了
   // 進度條與距離 HUD
   const f = Math.max(0, Math.min(1, (SOL.t - r.t0) / (r.t1 - r.t0))); EV.bar.querySelector('#evFill').style.width = f * 100 + '%';

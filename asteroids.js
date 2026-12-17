@@ -117,12 +117,14 @@ async function astShapeBuild(c, sh) {
   AST_SH.loading = null;
 }
 function astShapeFrame() {
-  const m = AST_SH.mesh, s = SOL.sel, c = s && s.t === 'c' && COM.byId ? COM.byId.get(s.k) : null, sh = astShapeOf(c);
+  const m = AST_SH.mesh, s = SOL.sel;
+  const tid = (typeof COM !== 'undefined' && COM.evTarget) ? COM.evTarget : (s && s.t === 'c' ? s.k : null);
+  const c = tid && COM.byId ? COM.byId.get(tid) : null, sh = astShapeOf(c);
   if (!sh || SOL.mode !== 'real') { if (m) m.visible = false; return; }
   if (AST_SH.des !== c.des) { if (!AST_SH.loading) astShapeBuild(c, sh); if (m) m.visible = false; return; }
   if (!m) return;
-  const d = SOL.cam.position.distanceTo(c.pos);
-  m.visible = d < 2e-4;   // 約 3 萬公里內才畫(再遠只是不到 1 像素)
+  const d = SOL.cam.position.distanceTo(c.pos), rSh = astShapeR(c.id);
+  m.visible = d < Math.max(2e-4, rSh * 600);
   if (!m.visible) return;
   m.position.copy(c.pos);
   m.rotation.y = c.rot_h ? ((solJD(SOL.t) * 24 / c.rot_h) % 1) * 2 * Math.PI : 0;

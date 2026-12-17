@@ -158,9 +158,15 @@ async function lndLoadGlb(fn, opts, runId, onReady) {
     const inner = base.clone(true), grp = new THREE.Group();
     if (opts.scale) inner.scale.setScalar(opts.scale);
     inner.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(inner);
-    const ctr = box.getCenter(new THREE.Vector3());
-    inner.position.set(-ctr.x, opts.centerY ? -ctr.y : -box.min.y, -ctr.z);
+    // SkinnedMesh 綁定姿勢包圍盒常偏低(例如 perseverance.glb 懸空約 1.1 m),優先只量測實體剛體網格或保留原 Y 基準
+    const box = new THREE.Box3();
+    let hasRigid = false;
+    inner.traverse((o) => {
+      if (o.isMesh && !o.isSkinnedMesh) { box.expandByObject(o); hasRigid = true; }
+    });
+    if (!hasRigid) box.setFromObject(inner);
+    const ctr = box.isEmpty() ? new THREE.Vector3() : box.getCenter(new THREE.Vector3());
+    inner.position.set(-ctr.x, opts.keepY ? (opts.yOff || 0) : (box.isEmpty() ? 0 : -box.min.y), -ctr.z);
     inner.traverse((o) => {
       if (o.isMesh) {
         o.userData._shared = true;
@@ -989,7 +995,7 @@ function lndStart(tag) {
 
   // 在 LND.S 與 LND.on 建立完成後才啟動 GLB 替換(確保快取命中時仍同步生效)
   if (tpl === 'skycrane') {
-    lndLoadGlb('perseverance.glb', { scale: 1.15, rotY: Math.PI * 0.5 }, runId, (grp) => {
+    lndLoadGlb('perseverance.glb', { scale: 1.15, rotY: Math.PI * 0.5, keepY: true, yOff: 0 }, runId, (grp) => {
       grp.position.copy(P.rover.position); grp.rotation.copy(P.rover.rotation); grp.visible = P.rover.visible;
       P.rover.visible = false; V.remove(P.rover); V.add(grp); P.rover = grp;
     });
@@ -1004,7 +1010,7 @@ function lndStart(tag) {
       P.near.visible = false; V.remove(P.near); V.add(grp); P.near = grp;
     });
   } else if (tpl === 'philae') {
-    lndLoadGlb('rosetta.glb', { scale: 0.85, centerY: true, rotY: 0.4 }, runId, (grp) => {
+    lndLoadGlb('rosetta.glb', { scale: 0.85, keepY: true, yOff: 0, rotY: 0.4 }, runId, (grp) => {
       grp.position.copy(P.rosetta.position); grp.rotation.copy(P.rosetta.rotation); grp.visible = P.rosetta.visible;
       P.rosetta.visible = false; scene.remove(P.rosetta); scene.add(grp); P.rosetta = grp;
     });
@@ -1526,14 +1532,15 @@ function lndFrame(dt) {
   if (S.cam.snap) {
     S.cam.d = wantD; S.cam.el = camEl; S.cam.azOff = wantAzOff; S.cam.localOff.set(0, 0, 0); S.cam.snap = false;
   } else {
-    const kd = 1 - Math.exp(-dt * 4.5), ko = 1 - Math.exp(-dt * 7.5);
+    const kd = 1 - Math.exp(-dt * 2.4), ko = 1 - Math.exp(-dt * 4.0);
     S.cam.d = Math.exp(Math.log(S.cam.d) + (Math.log(wantD) - Math.log(S.cam.d)) * kd);
     S.cam.el += (camEl - S.cam.el) * kd;
-    S.cam.azOff += (wantAzOff - S.cam.azOff) * kd;
+    let dAz = wantAzOff - S.cam.azOff; dAz = Math.atan2(Math.sin(dAz), Math.cos(dAz));
+    S.cam.azOff += dAz * kd;
     S.cam.localOff.multiplyScalar(1 - ko);
   }
   S.cam.target.set(fx, fy, fz);
-  S.az += dt * 0.085;
+  S.az += dt * 0.045;
   const az = S.az + S.cam.azOff + U.az;
   const el = Math.min(1.25, Math.max(-0.22, S.cam.el + U.el));
   const D = S.cam.d * wz;

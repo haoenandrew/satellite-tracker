@@ -8,7 +8,7 @@
  */
 'use strict';
 
-const SOL = { open: false, ready: false, el: null, loading: null, mode: 'real', t: 0, speed: 1, playing: true, last: 0, sel: null, raf: 0, probes: [], lastLabel: 0 };
+const SOL = { open: false, ready: false, el: null, loading: null, mode: 'real', t: 0, speed: 1, playing: true, last: 0, sel: null, raf: 0, probes: [], lastLabel: 0, cinema: null };
 const SOL_LIBS = [
   'https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js',
 ];
@@ -225,7 +225,7 @@ function solBuild(missions, eph, orbits) {
 
   const mkBody = (def, withOrbit) => {
     const grp = new THREE.Group(), tilt = new THREE.Group();
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.MeshStandardMaterial({ map: solTexture(def[8], def[3]), roughness: 0.95, metalness: 0 }));
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), new THREE.MeshStandardMaterial({ map: solTexture(def[8], def[3]), roughness: 0.95, metalness: 0 }));
     tilt.rotation.x = (def[7] * Math.PI) / 180; tilt.add(mesh); grp.add(tilt); SOL.scene.add(grp);
     const o = { def, grp, mesh, tilt, pos: new THREE.Vector3(), au: 0 };
     if (withOrbit) { o.line = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: def[3], transparent: true, opacity: 0.38 })); SOL.scene.add(o.line); }
@@ -269,6 +269,7 @@ function solBuild(missions, eph, orbits) {
   el.querySelector('#solQ').oninput = solList;
   el.querySelector('#solFreeBtn').onclick = () => solFreeToggle(!FREE.on);
   el.querySelector('#solHome').onclick = () => {   // 回到全景:取消選取、離開自由移動、鏡頭回到初始
+    solCinemaClear();
     if (FREE.on) solFreeToggle(false);
     SOL.preview = null; solSelect(null); Object.assign(SOL.view, { az: 0.6, el: 0.55, dist: 110 }); SOL.view.follow = null;
   };
@@ -455,6 +456,71 @@ function solZoomInd(nearKey) {   // 左下角:目前放大倍率與畫面寬度,
   const m = mag >= 1e8 ? L((mag / 1e8).toFixed(1) + ' 億', (mag / 1e9).toFixed(1) + ' billion') : mag >= 1e5 ? L((mag / 1e4).toFixed(0) + ' 萬', (mag / 1e6).toFixed(1) + ' million') : mag >= 10 ? Math.round(mag).toLocaleString() : mag.toFixed(1);
   el.textContent = L(`放大 ×${m}`, `Zoom ×${m}`) + (SOL.mode === 'log' ? L(' · 示意比例', ' · schematic scale') : L(` · 畫面寬約 ${fk(km)}`, ` · view ≈ ${fk(km)} wide`));
 }
+function solCinemaClear() {
+  SOL.cinema = null;
+  if (SOL.cam && Math.abs(SOL.cam.fov - 45) > 0.05) { SOL.cam.fov = 45; SOL.cam.updateProjectionMatrix(); }
+}
+function solEnsureModel(tag) {
+  const ent = SOL.byTag && SOL.byTag.get(tag); if (!ent || !ent.p) return null;
+  if (SOLM.inst[tag]) return SOLM.inst[tag];
+  const fn = modelFor(tag);
+  if (fn && MDL_POSE[fn] && !MDL_NOT_SCENE.has(fn)) solModelLoad(ent.p, fn);
+  else if (!ent.p.land) solGenericModel(tag);
+  return SOLM.inst[tag] || null;
+}
+function solCinemaCompute(pp, tp, rb, rm, opts) {
+  opts = opts || {};
+  const toT = tp.clone().sub(pp), Dpb = toT.length(), u = Dpb > 1e-12 ? toT.divideScalar(Dpb) : new THREE.Vector3(1, 0, 0);
+  const wUp = Math.abs(u.y) > 0.94 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
+  const right = new THREE.Vector3().crossVectors(u, wUp).normalize();
+  const up = new THREE.Vector3().crossVectors(right, u).normalize();
+  const sunDir = pp.lengthSq() > 1e-12 ? pp.clone().negate().normalize() : new THREE.Vector3(0, 0, 1);
+  const side = opts.sideSign || (right.dot(sunDir) >= 0 ? 1 : -1);
+  const angDeg = (rb > 0 && Dpb > rb * 1.02) ? 2 * THREE.MathUtils.radToDeg(Math.atan2(rb, Dpb)) : 0;
+  let fov = opts.fov || 44;
+  if (opts.mode === 'parker') fov = opts.fov || 46;
+  else if (opts.mode === 'lookback') fov = opts.fov || 28;
+  else if (opts.mode === 'portrait') fov = opts.fov || 42;
+  else if (!opts.fov) {
+    if (angDeg >= 55) fov = 52;
+    else if (angDeg >= 15) fov = 44;
+    else if (angDeg >= 2) fov = Math.min(42, Math.max(18, angDeg * 2.5));
+    else fov = 24;
+  }
+  const aspect = Math.max(0.40, (SOL.cam && SOL.cam.aspect) || (innerWidth / Math.max(1, innerHeight)));
+  const vTan = Math.tan(THREE.MathUtils.degToRad(fov) * 0.5), effTan = Math.min(vTan, vTan * aspect * 1.15);
+  const rSafe = Math.max(rm || 4e-11, 2e-11);
+  let dCam = Math.max(rSafe / (effTan * (opts.mode === 'parker' ? 0.18 : 0.16)), rSafe * 3.8);
+  if (Dpb > 1e-10) dCam = Math.min(dCam, Dpb * 0.35);
+  const sway = Math.sin((opts.driftT || 0) * 0.42) * 0.055;
+  if (opts.mode === 'parker') {
+    const camPos = pp.clone()
+      .addScaledVector(u, -dCam * 0.42)
+      .addScaledVector(right, side * dCam * (aspect < 0.85 ? 0.56 : 0.88))
+      .addScaledVector(up, dCam * 0.14);
+    const lookAt = pp.clone()
+      .addScaledVector(u, dCam * 0.10)
+      .addScaledVector(right, side * dCam * sway * 0.15)
+      .addScaledVector(up, -dCam * vTan * 0.04);
+    return { camPos, lookAt, fov, anchor: pp.clone(), dist: camPos.distanceTo(pp) };
+  }
+  if (opts.mode === 'smallbody') {
+    const mid = pp.clone().lerp(tp, 0.54);
+    const span = (Dpb + rSafe + Math.max(rb, rSafe)) * 0.55;
+    const hTan = vTan * aspect;
+    const dSb = Math.max(span / (hTan * (aspect < 0.85 ? 0.78 : 0.66)), Math.max(rb, rSafe * 1.3) / (vTan * 0.34), rSafe * 7.5);
+    const viewDir = right.clone().multiplyScalar(side * 0.94).addScaledVector(u, -0.26).addScaledVector(up, 0.16).normalize();
+    const camPos = mid.clone().addScaledVector(viewDir, dSb).addScaledVector(right, side * dSb * sway * 0.15);
+    const lookAt = mid.clone().addScaledVector(up, -dSb * vTan * (aspect < 0.85 ? 0.20 : 0.14));
+    return { camPos, lookAt, fov, anchor: mid, dist: camPos.distanceTo(mid) };
+  }
+  const sideLat = side * (aspect < 0.85 ? 0.24 : 0.40) + sway;
+  const kLook = (opts.mode === 'lookback') ? 0.14 : (angDeg > 50 ? 0.12 : (aspect < 0.85 ? 0.14 : 0.22));
+  const camPos = pp.clone().addScaledVector(u, -dCam).addScaledVector(right, dCam * effTan * sideLat).addScaledVector(up, dCam * vTan * 0.08);
+  const lookDir = u.clone().addScaledVector(right, -side * effTan * kLook).addScaledVector(up, -vTan * 0.13).normalize();
+  const lookAt = camPos.clone().addScaledVector(lookDir, dCam);
+  return { camPos, lookAt, fov, anchor: pp.clone(), dist: camPos.distanceTo(pp) };
+}
 /* 淡出係數 0~1:距離 ≥ 4×門檻(3200 倍模型半徑)全顯示,≤ 門檻(800 倍)全消失,中間依對數距離漸變 */
 function solModelFade(p) {
   const mi = SOLM.inst[p.m.launch_tag]; if (!mi || !mi.visible) return 1;
@@ -472,7 +538,7 @@ function solModelNear(p) { return solModelFade(p) < 0.03; }
 function solSelRebase() {
   if (!SOL.selV) return;
   const O = SOL.view.target, last = SOL.selO;
-  if (last && last.distanceTo(O) < SOL.view.dist * 0.02) return;
+  if (last && last.distanceTo(O) < SOL.view.dist * 0.004) return;
   SOL.selO = O.clone();
   [SOL.selPast, SOL.selFuture].forEach((line, k) => {
     const arr = SOL.selV[k], g = line.geometry; let at = g.attributes.position;
@@ -485,11 +551,23 @@ function solSelRebase() {
 }
 function solLineMix() { const sp = SOL.selSpacing; return sp ? Math.min(1, Math.max(0, Math.log(SOL.view.dist / (sp * 0.3)) / Math.log(8))) : 1; }   // 1 = 只畫整條遠景軌跡,0 = 只畫近距離軌跡
 function solFadeLines() {   // 每個畫面更新選取探測器的軌跡線透明度(暫停時也會動)
-  const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k), a = p ? solModelFade(p) : 1;
-  const tc = solLineMix();   // 遠景整條軌跡 ↔ 近距離軌跡:依縮放平順交叉淡化,不再一格滾輪就整條消失
+  const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k);
+  const cin = !!(SOL.cinema && SOL.cinema.on), a = cin ? 0 : (p ? solModelFade(p) : 1);
   for (const l of [SOL.selPast, SOL.selFuture, SOL.nearPast, SOL.nearFut]) { const m = l.material, base = l === SOL.selFuture ? 0.8 : l === SOL.nearFut ? 0.85 : 1; m.transparent = true; m.depthWrite = false; m.opacity = base * a * ((l === SOL.nearPast || l === SOL.nearFut) ? 0 : 1); }   // 整條軌跡只依「靠近 3D 模型」淡出(800~32000 倍模型半徑)
-  SOL._selHide = a < 0.02; solSelRebase();
+  SOL._selHide = cin || a < 0.02;
+  if (!SOL._selHide) solSelRebase();
   if (SOL.selV) { SOL.selPast.visible = !SOL._selHide && SOL.selV[0].length > 1; SOL.selFuture.visible = !SOL._selHide && SOL.selV[1].length > 1; }
+  // 行星軌道與小行星帶:高倍率或電影特寫時平滑淡出(回望太陽系時保留軌道環以利辨識)
+  const orbCut = cin ? (SOL.cinema.showOrbits ? 0.82 : 0) : Math.min(1, Math.max(0, (Math.log(Math.max(SOL.view.dist, 1e-12)) - Math.log(0.008)) / (Math.log(0.18) - Math.log(0.008))));
+  if (SOL.bodies) {
+    for (const b of SOL.bodies) {
+      if (!b.line) continue;
+      const dBody = SOL.cam.position.distanceTo(b.pos), nearFade = cin ? 1 : Math.min(1, Math.max(0, (dBody - solBodyR(b.def) * 14) / (solBodyR(b.def) * 24)));
+      const op = 0.38 * orbCut * nearFade;
+      b.line.material.opacity = op; b.line.visible = op > 0.01;
+    }
+  }
+  if (SOL.belt) { const bop = cin ? 0 : 0.6 * orbCut; SOL.belt.material.opacity = bop; SOL.belt.visible = bop > 0.01; }
 }
 function solSelNear(jd) {
   const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k), hide = !!(p && solModelNear(p)), near = false, tc = 1;   // 不再單獨畫「探測器附近一小段」軌跡:一律顯示整條軌跡(座標已以鏡頭目標為原點,放大不抖)
@@ -553,8 +631,9 @@ function solControls(cv) {
   };
   cv.onpointerup = cv.onpointercancel = (e) => {
     pts.delete(e.pointerId); pinch = 0;
-    // 雙指縮放放手時不要當成「點空白處」:否則會取消選取並彈回全景
-    if (down && !multi && down.moved < 5 && e.type === 'pointerup') solPick(e.clientX, e.clientY);
+    // 劇場/重播/快轉進行中點空白處絕不中斷播放並退回全景
+    const thBusy = (typeof JRN !== 'undefined' && JRN.on) || (typeof LND !== 'undefined' && LND.on) || (typeof FF !== 'undefined' && FF.on) || (typeof EV !== 'undefined' && !!EV.rp);
+    if (!thBusy && down && !multi && down.moved < 5 && e.type === 'pointerup') solPick(e.clientX, e.clientY);
     down = null; if (!pts.size) multi = false;
   };
   let wt = 0, boost = 1;
@@ -571,7 +650,19 @@ function solSelRadius() {
   const b = solDef(s.k);
   return b ? solBodyR(b) : 0;
 }
-const solMinDist = () => { const s = SOL.sel, mr = s && s.t === 'p' ? solModelRadius(s.k) : 0, ar = s && s.t === 'c' && typeof astShapeR === 'function' ? astShapeR(s.k) : 0; if (ar) return ar * 1.4; return mr ? mr * 1.3 : (s && s.t === 'p' && SOL.mode === 'real') ? 1e-10 : Math.max(2e-6, solSelRadius() * 1.15); };   // 探測器:模型還沒載入時也允許拉到 ~7 公尺(以前卡在 2e-6 = 150 公里,模型載入後才又開始動 → 滑行到一半停住再起步)   // 選到有模型的探測器:可以拉近到模型旁邊
+const solMinDist = () => {
+  const s = SOL.sel;
+  if (s && s.t === 'p') {
+    const pr = SOL.probes && SOL.probes.find((x) => x.m.launch_tag === s.k);
+    if (pr && pr.mode === 'land') {
+      const cb = pr.land && SOL.bodies.find((x) => x.def[2] === pr.land.w);
+      if (cb) return Math.max(solBodyR(cb.def) * 0.28, 2e-6);
+    }
+  }
+  const mr = s && s.t === 'p' ? solModelRadius(s.k) : 0, ar = s && s.t === 'c' && typeof astShapeR === 'function' ? astShapeR(s.k) : 0;
+  if (ar) return ar * 1.4;
+  return mr ? mr * 1.3 : (s && s.t === 'p' && SOL.mode === 'real') ? 1e-10 : Math.max(2e-6, solSelRadius() * 1.15);
+};
 function solPick(x, y) {
   const r = SOL.el.querySelector('#solCv').getBoundingClientRect();
   const coarse = innerWidth <= 760 || (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
@@ -613,8 +704,43 @@ function solSelect(s) {
   if (s.t === 'b') SOL.view.dist = Math.max(solSelRadius() * 4, solMinDist());
   else if (s.t === 'c') SOL.view.dist = 3;
   else if (s.t === 'p') {
-    const pr = SOL.probes.find((x) => x.m.launch_tag === s.k), W = pr && (pr.orb ? pr.orb.center : pr.land ? pr.land.w : null), cb = W && SOL.bodies.find((x) => x.def[2] === W);
-    if (SOL.mode === 'real' && !FREE.on) {   // 點選探測器:鏡頭從目前視角慢慢滑行到畫面寬約 50 公尺
+    let pr = SOL.probes.find((x) => x.m.launch_tag === s.k);
+    // 已結束 / 尚未發射的任務在目前時間沒有座標(p.pos = 太陽原點):自動將時間跳到其運作期間再對焦,絕不衝進太陽
+    if (pr && !pr.on) {
+      let jumpMs = null;
+      if (pr.land) {
+        const tFrom = Date.parse(pr.land.from), tTo = pr.land.to ? Date.parse(pr.land.to) : Infinity;
+        if (isFinite(tFrom)) jumpMs = Math.min(tTo - 3600e3, tFrom + 86400e3);
+      }
+      if (jumpMs == null && typeof evList === 'function' && typeof evCover === 'function' && typeof evMs === 'function') {
+        const core = evList(s.k).find((e) => e.type !== 'launch' && e.type !== 'end' && evCover(pr, e));
+        if (core) jumpMs = evMs(core);
+      }
+      if (jumpMs == null) {
+        const pEnd = ((pr.j0 + pr.dt * Math.max(0, pr.n - 2)) - 2440587.5) * 864e5;
+        jumpMs = pEnd;
+      }
+      if (jumpMs != null && isFinite(jumpMs)) {
+        SOL.t = jumpMs; SOL.playing = false; solUi(); solRebuildOrbits(); solSync(true);
+        setStatus(L(`⏱ 已切換至「${L(pr.m.name_zh || pr.m.name, pr.m.name)}」運作時期 (${new Date(jumpMs).toISOString().slice(0, 10)})`, `⏱ Jumped to ${pr.m.name} active era (${new Date(jumpMs).toISOString().slice(0, 10)})`), 5500);
+      }
+    }
+    const W = pr && (pr.orb ? pr.orb.center : pr.land ? pr.land.w : null), cb = W && SOL.bodies.find((x) => x.def[2] === W);
+    if (pr && pr.mode === 'land' && cb && SOL.mode === 'real' && !FREE.on) {
+      // 地表著陸器在太陽系全景模式停在「高空軌道鳥瞰」(看清目標行星與著陸位置,細部檢視交給著陸劇場,不在行星多邊形邊緣懸空穿幫)
+      const d1 = Math.max(solBodyR(cb.def) * 2.4, 2e-6);
+      v0.zGoal = null; v0.zFly = 0; v0.spin = false;
+      const sep = pr.pos.distanceTo(v0.target), dm = Math.min(400, Math.max(sep * 1.15, 1e-3));
+      const arch = v0.dist < sep * 0.3 && dm > Math.max(v0.dist, d1) * 4;
+      let dir0 = null, uu = null, r2s = 0;
+      if (arch) {
+        const ce0 = Math.cos(v0.el); dir0 = new THREE.Vector3(ce0 * Math.cos(v0.az), Math.sin(v0.el), ce0 * Math.sin(v0.az));
+        const A0 = oldFollow ? solPosOf(oldFollow) : v0.target.clone();
+        uu = A0.clone().addScaledVector(dir0, dm).sub(pr.pos); r2s = uu.length(); uu.divideScalar(r2s || 1);
+      }
+      v0.fly = { t: 0, d0: v0.dist, d1, goal: d1, T0: v0.target.clone(), from: oldFollow || null, sep, lastD: v0.dist, arch: arch ? Math.log(dm) : 0, dir0, u: uu, r2s,
+        dur: Math.min(5.5, 1.8 + 0.25 * Math.log10(Math.max(10, v0.dist / d1))) };
+    } else if (SOL.mode === 'real' && !FREE.on) {   // 點選軌道/深空探測器:鏡頭滑行至模型特寫
       const asp = SOL.cam.aspect || 1.6, goal = 50 / (2 * Math.tan(SOL.cam.fov * Math.PI / 360) * asp * M_PER_UNIT);
       const d1 = Math.max(goal, solMinDist());
       v0.zGoal = null; v0.zFly = 0; v0.spin = false;
@@ -641,7 +767,10 @@ function solPhotoHtml(m) {
   const ph = SOL.photos[m.launch_tag], inst = SOLM.inst[m.launch_tag], gen = inst && inst.userData.generic;
   let h = '';
   if (ph) h += `<figure class="sol-ph"><img src="${esc(ph.url)}" alt="${esc(L(m.name_zh || m.name, m.name))}" loading="lazy" referrerpolicy="no-referrer"><figcaption>${esc(ph.kind === 'art' ? L('藝術想像圖 / 渲染圖(非實拍)', 'Artist concept / rendering (not a photo)') : L('照片或探測器實際影像', 'Photo or real spacecraft imagery'))} · ${esc(ph.credit || '')} · <a target="_blank" rel="noopener" href="${esc(ph.page || '#')}">${L('來源頁', 'Source')}</a><br><small>${esc(L('圖片分類為依檔名與說明自動判斷,可能有誤,以來源頁為準。', 'Photo / concept classification is automatic and may be wrong — see the source page.'))}</small></figcaption></figure>`;
-  if (gen) h += `<div class="sol-src">${L('畫面中的 3D 外形是示意用的通用模型,不是這個探測器的真實外形與尺寸。', 'The 3D shape in the scene is a generic schematic model — not this spacecraft\'s real shape or size.')}</div>`;
+  const arch = inst && inst.userData && inst.userData.genKind;
+  const archZh = arch === 'rtg' ? '（深空核能型・無太陽能板）' : arch === 'spin' ? '（早期自旋圓筒型）' : arch === 'solar' ? '（雙翼太陽能板型）' : '';
+  const archEn = arch === 'rtg' ? ' (deep-space RTG · no solar arrays)' : arch === 'spin' ? ' (spin-stabilized drum)' : arch === 'solar' ? ' (dual solar wings)' : '';
+  if (gen) h += `<div class="sol-src">${L('畫面中的 3D 外形是示意用的通用模型' + archZh + '，並非這艘探測器的真實外形與尺寸。', 'The 3D shape in the scene is a generic schematic model' + archEn + ' — not this spacecraft\'s real shape or size.')}</div>`;
   else if (inst) h += `<div class="sol-src">${L('畫面中的 3D 模型來自 NASA 3D Resources(依公開資料縮放)。', 'The 3D model in the scene comes from NASA 3D Resources (scaled from public data).')}</div>`;
   return h;
 }
@@ -779,15 +908,21 @@ function solTheatreSync() {
 function solTheatreCancel() { SOL.theatre = null; }
 function solTheatreAdvance(tag) {
   const th = SOL.theatre;
-  if (!th || th.tag !== tag || !th.q.length) { SOL.theatre = null; return false; }
+  if (!th || th.tag !== tag || !th.q.length) { SOL.theatre = null; solTheatreSync(); return false; }
   const step = th.q.shift();
   const ent = SOL.byTag && SOL.byTag.get(tag);
-  if (!ent) { SOL.theatre = null; return false; }
+  if (!ent) { SOL.theatre = null; solTheatreSync(); return false; }
   if (step === 'pro' && typeof jrnProStart === 'function') { jrnProStart(ent.m, () => solTheatreAdvance(tag)); return true; }
-  if (step === 'ev' && typeof evStart === 'function') { Promise.resolve(typeof evLoad === 'function' ? evLoad() : 0).then(() => evStart(tag)); return true; }
-  if (step === 'lnd' && typeof lndStart === 'function') { if (typeof evStop === 'function') evStop(true); lndStart(tag); return true; }
-  if (step === 'ff' && typeof ffStart === 'function') { ffStart(tag, false); return true; }
-  SOL.theatre = null; return false;
+  if (step === 'ff' && typeof ffStart === 'function') { if (typeof modeFade === 'function') modeFade(); ffStart(tag, false); return true; }
+  if (step === 'ev' && typeof evStart === 'function') { if (typeof modeFade === 'function') modeFade(); Promise.resolve(typeof evLoad === 'function' ? evLoad() : 0).then(() => evStart(tag)); return true; }
+  if (step === 'lnd' && typeof lndStart === 'function') {
+    if (typeof evStop === 'function') evStop(true);
+    if (typeof FF !== 'undefined' && FF.on && typeof ffStop === 'function') ffStop(true);
+    if (typeof modeFade === 'function') modeFade();
+    lndStart(tag);
+    return true;
+  }
+  SOL.theatre = null; solTheatreSync(); return false;
 }
 function solTheatrePlay(tag, act) {
   const ent = SOL.byTag && SOL.byTag.get(tag); if (!ent) return;
@@ -797,13 +932,13 @@ function solTheatrePlay(tag, act) {
     if (c.hasJrn) { jrnStart(tag); return; }
     const q = [];
     if (c.hasPro) q.push('pro');
-    if (c.hasEv) q.push('ev');
-    else if (c.hasFf) q.push('ff');
+    if (c.hasFf) q.push('ff');
+    else if (c.hasEv) q.push('ev');
     if (c.hasLnd) q.push('lnd');
     if (!q.length) return;
     SOL.theatre = { tag, q }; solTheatreAdvance(tag); return;
   }
-  if (act === 'pro' && c.hasPro) { SOL.theatre = { tag, q: ['pro', c.hasEv ? 'ev' : 'ff'] }; solTheatreAdvance(tag); return; }
+  if (act === 'pro' && c.hasPro) { SOL.theatre = { tag, q: ['pro', c.hasFf ? 'ff' : 'ev'] }; solTheatreAdvance(tag); return; }
   if (act === 'ev' && c.hasEv) evStart(tag);
   else if (act === 'lnd' && c.hasLnd) lndStart(tag);
   else if (act === 'ff' && c.hasFf) ffStart(tag, false);
@@ -873,7 +1008,8 @@ function solSync(force) {
   const date = new Date(SOL.t), log = SOL.mode === 'log';
   SOL.sun.scale.setScalar(solBodyR(SOL_SUN));
   try { SOL.sun.quaternion.copy(solOrient('Sun', date, true)); } catch (e) { SOL.sun.rotation.y = SOL.t / 3600e3 / 609.1 * 6.2832; } SOL.glow.scale.setScalar(Math.max(solBodyR(SOL_SUN) * 6, 0.05));
-  const marks = [];
+  const marks = [], TO = SOL.view.target, hideMarks = !!(SOL.cinema && SOL.cinema.on && !SOL.cinema.showOrbits);
+  SOL.marks.position.copy(TO);
   for (const b of SOL.bodies) {
     const p = solPos(b.def[2], date);
     b.au = Math.hypot(p.x, p.y, p.z);
@@ -883,8 +1019,8 @@ function solSync(force) {
     else { try { b.tilt.quaternion.copy(solOrient(b.def[2], date, true)); b.mesh.rotation.set(0, 0, 0); } catch (e) { b.mesh.rotation.y = solRot(b.def); } }
     if (b.def[2] === 'Saturn') { try { SOL.ring.quaternion.copy(solOrient('Saturn', date, false)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2)); } catch (e) { SOL.ring.rotation.x = Math.PI / 2; } }
     if (b.atm) { b.atm.scale.setScalar(solBodyR(b.def)); b.clouds.scale.setScalar(solBodyR(b.def)); }
-    b.lab.textContent = solName(b.def);
-    marks.push(b.pos.x, b.pos.y, b.pos.z);
+    b.lab.textContent = (SOL.cinema && SOL.cinema.on && SOL.cinema.earthTag && b.def[2] === 'Earth') ? L('地球 (暗淡藍點)', 'Earth (Pale Blue Dot)') : solName(b.def);
+    if (!hideMarks && SOL.cam.position.distanceTo(b.pos) > solBodyR(b.def) * 45) marks.push(b.pos.x - TO.x, b.pos.y - TO.y, b.pos.z - TO.z);
   }
   const sat = SOL.bodies[5]; SOL.ring.scale.setScalar(solBodyR(sat.def));
   const earth = SOL.bodies[2];
@@ -896,8 +1032,12 @@ function solSync(force) {
     SOL.moon.lab.textContent = solName(SOL_MOON);
   }
   SOL.moon.lab.style.display = log ? 'none' : '';
-  SOL.marks.geometry.setAttribute('position', new THREE.Float32BufferAttribute(marks, 3));
+  SOL.marks.visible = marks.length > 0;
+  SOL.markGeo.setAttribute('position', new THREE.Float32BufferAttribute(marks, 3));
+  SOL.markGeo.setDrawRange(0, marks.length / 3);
   // 探測器
+  const thTag = (typeof EV !== 'undefined' && EV.rp && EV.rp.tag) || (typeof FF !== 'undefined' && FF.on && FF.S && FF.S.tag) || null;
+  const cinHide = !!(SOL.cinema && SOL.cinema.on);
   const jd = solJD(SOL.t), pp = [], pc = [], tmp = [0, 0, 0];
   for (const p of SOL.probes) {
     if (p.orb) p.orb.ring.visible = false;
@@ -906,51 +1046,57 @@ function solSync(force) {
     p.mode = 'helio';
     if (!log && p.orb) {                                   // 環繞行星:行星位置 + 二體軌道位置
       const cb = SOL.bodies.find((b) => b.def[2] === p.orb.center), fresh = Math.abs(jd - p.orb.k.t0) < 20;
-      p.orb.ring.visible = !!(cb && fresh);
+      p.orb.ring.visible = !cinHide && !!(cb && fresh);
       if (cb && fresh) { p.pos.copy(cb.pos).add(solKmToScene(solKeplerAt(p.orb.k, jd))); p.orb.ring.position.copy(cb.pos); p.on = true; p.mode = 'orbit'; }
     }
     if (!log && p.land) {                                  // 著陸器:固定在地表(隨行星自轉)
       const L = p.land, t0 = Date.parse(L.from) / 86400000 + 2440587.5, t1 = L.to ? Date.parse(L.to) / 86400000 + 2440587.5 : 1e9;
       const cb = SOL.bodies.find((b) => b.def[2] === L.w);
       if (cb && jd >= t0 && jd <= t1) {
-        const la = (L.lat * Math.PI) / 180, lo = (L.lon * Math.PI) / 180, R = solBodyR(cb.def) * 1.0008;
+        const la = (L.lat * Math.PI) / 180, lo = (L.lon * Math.PI) / 180, R = solBodyR(cb.def) * 1.00003;
         p.pos.set(Math.cos(la) * Math.cos(lo), Math.sin(la), -Math.cos(la) * Math.sin(lo)).multiplyScalar(R).applyQuaternion(cb.tilt.quaternion).add(cb.pos);
         p.on = true; p.mode = 'land';
       }
     }
-    const mi = typeof SOLM !== 'undefined' && SOLM.inst[p.m.launch_tag];
-    if (p.on && !solModelNear(p)) { pp.push(p.pos.x, p.pos.y, p.pos.z); pc.push(...probeColor(p), solModelFade(p)); }   // 靠近模型時漸漸淡出,近到看得見模型就不畫點
+    if (p.on && !cinHide && (!thTag || p.m.launch_tag === thTag) && !solModelNear(p)) { pp.push(p.pos.x, p.pos.y, p.pos.z); pc.push(...probeColor(p), solModelFade(p)); }   // 靠近模型/電影特寫/他艦時隱藏小點
   }
-  // 尾跡(日心星曆內插;被選取的探測器改畫完整路徑,不畫尾跡)
+  // 尾跡(日心星曆內插;被選取或劇場中僅聚焦主角且電影特寫全隱)
   {
-    const TP = SOL.trPos, TC = SOL.trCol, tmp2 = [0, 0, 0], TO = SOL.view.target; let o = 0; SOL.trails.position.copy(TO);
-    for (const p of SOL.probes) {
-      const TN = Math.max(12, Math.min(SOL_TRAIL_N, Math.ceil((SOL_TRAIL_DAYS / p.dt) * 2)));
-      if (SOL.sel && SOL.sel.t === 'p' && SOL.sel.k === p.m.launch_tag) continue;
-      if (solModelNear(p)) continue;
-      const col = probeColor(p).map((x) => x * solModelFade(p)); let prev = null;
-      for (let i = 0; i <= TN; i++) {
-        const a = solProbeAt(p, jd - SOL_TRAIL_DAYS * (1 - i / TN), tmp2);
-        if (!a) { prev = null; continue; }
-        const v = solMap({ x: a[0], y: a[1], z: a[2] }), f = i / TN;
-        if (prev) {
-          TP[o] = prev.v.x - TO.x; TP[o + 1] = prev.v.y - TO.y; TP[o + 2] = prev.v.z - TO.z; TP[o + 3] = v.x - TO.x; TP[o + 4] = v.y - TO.y; TP[o + 5] = v.z - TO.z;
-          TC[o] = col[0] * prev.f; TC[o + 1] = col[1] * prev.f; TC[o + 2] = col[2] * prev.f; TC[o + 3] = col[0] * f; TC[o + 4] = col[1] * f; TC[o + 5] = col[2] * f;
-          o += 6;
+    const TP = SOL.trPos, TC = SOL.trCol, tmp2 = [0, 0, 0]; let o = 0; SOL.trails.position.copy(TO);
+    if (!cinHide) {
+      for (const p of SOL.probes) {
+        if (thTag && p.m.launch_tag !== thTag) continue;
+        const TN = Math.max(12, Math.min(SOL_TRAIL_N, Math.ceil((SOL_TRAIL_DAYS / p.dt) * 2)));
+        if (SOL.sel && SOL.sel.t === 'p' && SOL.sel.k === p.m.launch_tag) continue;
+        if (solModelNear(p)) continue;
+        const col = probeColor(p).map((x) => x * solModelFade(p)); let prev = null;
+        for (let i = 0; i <= TN; i++) {
+          const a = solProbeAt(p, jd - SOL_TRAIL_DAYS * (1 - i / TN), tmp2);
+          if (!a) { prev = null; continue; }
+          const v = solMap({ x: a[0], y: a[1], z: a[2] }), f = i / TN;
+          if (prev) {
+            TP[o] = prev.v.x - TO.x; TP[o + 1] = prev.v.y - TO.y; TP[o + 2] = prev.v.z - TO.z; TP[o + 3] = v.x - TO.x; TP[o + 4] = v.y - TO.y; TP[o + 5] = v.z - TO.z;
+            TC[o] = col[0] * prev.f; TC[o + 1] = col[1] * prev.f; TC[o + 2] = col[2] * prev.f; TC[o + 3] = col[0] * f; TC[o + 4] = col[1] * f; TC[o + 5] = col[2] * f;
+            o += 6;
+          }
+          prev = { v, f };
         }
-        prev = { v, f };
       }
     }
+    SOL.trails.visible = o > 0;
     SOL.trGeo.setDrawRange(0, o / 3);
     SOL.trGeo.attributes.position.needsUpdate = true; SOL.trGeo.attributes.color.needsUpdate = true;
   }
   solSelNear(jd);
   if (typeof cometSync === 'function') cometSync(jd);
   if (typeof solFxSync === 'function') solFxSync(date, jd);
-  { const O = SOL.view.target;   // 以鏡頭目標為原點存相對座標,再把物件移到 O:放大到公尺尺度時小點才會和 3D 模型重合
-    for (let i = 0; i < pp.length; i += 3) { pp[i] -= O.x; pp[i + 1] -= O.y; pp[i + 2] -= O.z; }
-    SOL.pPts.position.copy(O); }
+  {
+    for (let i = 0; i < pp.length; i += 3) { pp[i] -= TO.x; pp[i + 1] -= TO.y; pp[i + 2] -= TO.z; }
+    SOL.pPts.position.copy(TO);
+  }
+  SOL.pPts.visible = pp.length > 0;
   SOL.pGeo.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); SOL.pGeo.setAttribute('color', new THREE.Float32BufferAttribute(pc, 4));
+  SOL.pGeo.setDrawRange(0, pp.length / 3);
   if (SOL.sel && (force || performance.now() - (SOL.infoAt || 0) > 250)) { SOL.infoAt = performance.now(); solInfoRender(); }
 }
 
@@ -1013,7 +1159,7 @@ function solFrame(now) {
   if (!SOL.open) return;
   SOL.raf = requestAnimationFrame(solFrame);
   // 效能:畫面靜止時(沒有操作、時間沒有快轉、沒有飛行或探索史動畫)每秒只畫 30 張;一有操作立刻恢復全速
-  const solIdle = typeof perfIdle === 'function' && perfIdle() && Math.abs(SOL.speed) <= 3600 && !FREE.fly && !FREE.keys.size && SOL.view.zGoal == null && !SOL.view.fly && !SOL.view.spin && !(typeof JRN !== 'undefined' && JRN.on) && !(typeof LND !== 'undefined' && LND.on) && !(typeof FF !== 'undefined' && FF.on)
+  const solIdle = typeof perfIdle === 'function' && perfIdle() && Math.abs(SOL.speed) <= 3600 && !FREE.fly && !FREE.keys.size && SOL.view.zGoal == null && !SOL.view.fly && !SOL.view.spin && !(SOL.cinema && SOL.cinema.on) && !(typeof JRN !== 'undefined' && JRN.on) && !(typeof LND !== 'undefined' && LND.on) && !(typeof FF !== 'undefined' && FF.on)
     && !(typeof S5 !== 'undefined' && S5.hist) && SOL.view.target.distanceTo(SOL.view.prevTgt || SOL.view.target) < SOL.view.dist * 0.01;
   if (solIdle && now - (SOL.lastDraw || 0) < 1000 / 30 - 2) return;
   SOL.lastDraw = now; SOL.renders = (SOL.renders || 0) + 1;
@@ -1044,6 +1190,7 @@ function solFrame(now) {
   solSync(false);
   solS5Frame();
   solModelsFrame();
+  if (typeof evFrame === 'function') evFrame(dt);
   { // 「小點 / 軌跡線 ↔ 3D 模型」的切換狀態一變(含時間暫停時鏡頭拉近拉遠),就立刻重算一次
     let key = ''; for (const p of SOL.probes) { const a = solModelFade(p); if (p.on && a < 1) key += p.m.launch_tag + ':' + Math.round(a * 12) + ','; }
     solFadeLines();
@@ -1054,7 +1201,7 @@ function solFrame(now) {
   if (typeof astShapeFrame === 'function') astShapeFrame();
   const v = SOL.view; let tgt = new THREE.Vector3();
   const f = v.follow;
-  if (f) tgt = f.t === 'p' ? (SOL.probes.find((x) => x.m.launch_tag === f.k) || {}).pos || tgt : f.t === 'c' ? (typeof cometPos === 'function' && cometPos(f.k)) || tgt : f.k === 'Sun' ? tgt : f.k === 'Moon' ? SOL.moon.pos : (SOL.bodies.find((x) => x.def[2] === f.k) || { pos: (typeof fxMoonPos === 'function' && fxMoonPos(f.k)) || tgt }).pos;
+  if (f) tgt = f.t === 'custom' ? (f.custom || tgt) : f.t === 'p' ? (SOL.probes.find((x) => x.m.launch_tag === f.k) || {}).pos || tgt : f.t === 'c' ? (typeof cometPos === 'function' && cometPos(f.k)) || tgt : f.k === 'Sun' ? tgt : f.k === 'Moon' ? SOL.moon.pos : (SOL.bodies.find((x) => x.def[2] === f.k) || { pos: (typeof fxMoonPos === 'function' && fxMoonPos(f.k)) || tgt }).pos;
   if (v.snap) { v.target.copy(tgt); v.snap = false; }
   // 跟隨移動中的天體:先把目標跟著天體這一幀的位移一起移動,再把剩下的偏差慢慢收斂。
   // (只用 lerp 的話,秒速十幾公里的探測器會一直落後鏡頭好幾公里,拉近到模型時就對不準)
@@ -1063,16 +1210,26 @@ function solFrame(now) {
   v.prevKey = fkey; v.prevTgt = (v.prevTgt || new THREE.Vector3()).copy(tgt);
   v.target.lerp(tgt, f ? 0.2 : 0.12);
   if (f && v.target.distanceTo(tgt) < v.dist * 0.001) v.target.copy(tgt);
-  if (v.fly) solFlyStep(dt, tgt);
-  if (FREE.on) solFreeFrame(dt, tgt);
-  else {
-    solZoomSmooth(dt);
-    v.dist = Math.max(v.dist, solMinDist());
-    if (v.spin && !v.fly && !(typeof EV !== 'undefined' && EV.rp)) v.az += dt * 0.1;   // 到達後畫面慢慢繞著探測器轉(約 60 秒一圈),一操作就停
-    const ce = Math.cos(v.el);
-    SOL.cam.position.set(v.target.x + v.dist * ce * Math.cos(v.az), v.target.y + v.dist * Math.sin(v.el), v.target.z + v.dist * ce * Math.sin(v.az));
+  if (SOL.cinema && SOL.cinema.on && SOL.cinema.camPos && SOL.cinema.lookAt) {
+    v.target.copy(SOL.cinema.anchor || SOL.cinema.lookAt);
+    v.dist = Math.max(1e-12, SOL.cinema.camPos.distanceTo(v.target));
+    SOL.cam.position.copy(SOL.cinema.camPos);
+    SOL.cam.fov = SOL.cinema.fov || 45;
     SOL.cam.near = Math.max(1e-16, v.dist * 0.002); SOL.cam.far = 1e5; SOL.cam.updateProjectionMatrix();
-    SOL.cam.lookAt(v.target);
+    SOL.cam.lookAt(SOL.cinema.lookAt);
+  } else {
+    if (Math.abs(SOL.cam.fov - 45) > 0.05) { SOL.cam.fov += (45 - SOL.cam.fov) * (1 - Math.exp(-dt * 4.5)); SOL.cam.updateProjectionMatrix(); }
+    if (v.fly) solFlyStep(dt, tgt);
+    if (FREE.on) solFreeFrame(dt, tgt);
+    else {
+      solZoomSmooth(dt);
+      v.dist = Math.max(v.dist, solMinDist());
+      if (v.spin && !v.fly && !(typeof EV !== 'undefined' && EV.rp)) v.az += dt * 0.1;   // 到達後畫面慢慢繞著探測器轉(約 60 秒一圈),一操作就停
+      const ce = Math.cos(v.el);
+      SOL.cam.position.set(v.target.x + v.dist * ce * Math.cos(v.az), v.target.y + v.dist * Math.sin(v.el), v.target.z + v.dist * ce * Math.sin(v.az));
+      SOL.cam.near = Math.max(1e-16, v.dist * 0.002); SOL.cam.far = 1e5; SOL.cam.updateProjectionMatrix();
+      SOL.cam.lookAt(v.target);
+    }
   }
   SOL.stars.position.copy(SOL.cam.position);
   solRender();
@@ -1100,20 +1257,25 @@ function solFrame(now) {
     el.style.display = on ? '' : 'none';
     if (on) { el.style.transform = `translate(${x}px,${y}px)`; placed.push([x, y]); }
   };
+  const cinOn = !!(SOL.cinema && SOL.cinema.on), cinHl = cinOn && SOL.cinema.highlightBodies ? new Set(SOL.cinema.highlightBodies) : null;
   for (const b of SOL_LAB_ORDER.map((k) => SOL.bodies.find((x) => x.def[2] === k))) {
-    const isSel = !!sel && sel.t === 'b' && sel.k === b.def[2];
+    const isSel = (!!sel && sel.t === 'b' && sel.k === b.def[2]) || (cinHl ? cinHl.has(b.def[2]) : false);
+    if (cinOn && !cinHl) { b.lab.style.display = 'none'; continue; }
+    if (cinHl && !cinHl.has(b.def[2])) { b.lab.style.display = 'none'; continue; }
     put(b.lab, b.pos, isSel, b.def[2]); b.lab.classList.toggle('sel', isSel);
   }
-  if (SOL.mode === 'real') { put(SOL.moon.lab, SOL.moon.pos, false, 'Moon'); SOL.moon.lab.classList.toggle('sel', !!sel && sel.k === 'Moon'); }
+  if (SOL.mode === 'real') {
+    if (cinOn && (!cinHl || !cinHl.has('Moon'))) SOL.moon.lab.style.display = 'none';
+    else { put(SOL.moon.lab, SOL.moon.pos, false, 'Moon'); SOL.moon.lab.classList.toggle('sel', !!sel && sel.k === 'Moon'); }
+  }
   for (const p of SOL.probes) {
     const isSel = !!sel && sel.t === 'p' && sel.k === p.m.launch_tag;
-    if (!p.on || (thTag && p.m.launch_tag !== thTag)) { p.lab.style.display = 'none'; continue; }
+    if (!p.on || (thTag && p.m.launch_tag !== thTag) || (cinOn && SOL.cinema.hideProbeLabel && p.m.launch_tag === thTag)) { p.lab.style.display = 'none'; continue; }
     p.lab.textContent = L(p.m.name_zh || p.m.name, p.m.name);
     p.lab.classList.toggle('sel', isSel);
     put(p.lab, p.pos, isSel);
     const fa = solLabelFade(p); p.lab.style.opacity = fa < 1 ? String(fa) : ''; if (fa < 0.03) p.lab.style.display = 'none';   // 名稱標籤和軌跡一樣,靠近模型時漸漸淡出
   }
-  if (typeof evFrame === 'function') evFrame(dt);
   if (typeof cometFrame === 'function') cometFrame(put, sel, thTag);
   if (typeof solFxFrame === 'function') solFxFrame(put);
 }
@@ -1128,6 +1290,7 @@ function modeFade() {          // 切換模式時的短暫淡入(先黑、再淡
 }
 async function solOpen() {
   if (SOL.open) return;
+  solCinemaClear();
   modeFade();
   if (!SOL.el) { SOL.el = document.createElement('div'); SOL.el.id = 'solar'; document.body.appendChild(SOL.el); }
   if (typeof dashOpen === 'function' && dashOpen()) closeDash();
@@ -1158,6 +1321,7 @@ async function solOpen() {
 function solClose() {
   if (!SOL.open) return;
   modeFade();
+  solCinemaClear();
   solTheatreCancel();
   if (typeof BV !== 'undefined' && BV.open) bodyClose(true);
   if (typeof JRN !== 'undefined' && JRN.on) jrnStop(true);
@@ -1237,7 +1401,7 @@ async function solModelLoad(p, fn) {
     const pose = MDL_POSE[fn], root = new THREE.Group(), inner = g.scene;
     const box = new THREE.Box3().setFromObject(inner), c = box.getCenter(new THREE.Vector3());
     inner.position.sub(c);                                  // 以模型中心為原點
-    inner.traverse((o) => { if (o.isMesh) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => { m.envMap = SOLM.env; m.envMapIntensity = 0.55; m.needsUpdate = true; }); } });
+    inner.traverse((o) => { if (o.isMesh) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => { m.envMap = SOLM.env; m.envMapIntensity = 0.78; m.needsUpdate = true; }); } });
     root.add(inner);
     root.scale.setScalar(pose.scale / M_PER_UNIT);
     root.userData = { radius: box.getSize(new THREE.Vector3()).length() / 2 * pose.scale / M_PER_UNIT, axis: new THREE.Vector3(...pose.axis).normalize(), pose };
@@ -1254,16 +1418,18 @@ function solModelsFrame() {
   for (const p of SOL.probes) {
     const fn = modelFor(p.m.launch_tag), gen = !fn && !p.land;   // 沒有真實模型的探測器(非著陸器)改用示意的通用模型
     if (!gen && (!fn || !MDL_POSE[fn] || MDL_NOT_SCENE.has(fn))) continue;
-    const tag = p.m.launch_tag, root = SOLM.inst[tag];
-    if (!root && gen) { if (p.on && SOL.sel && SOL.sel.k === tag) solGenericModel(tag); continue; }
+    const tag = p.m.launch_tag; let root = SOLM.inst[tag];
+    const cinHit = !!(SOL.cinema && SOL.cinema.on && SOL.cinema.tag === tag);
+    if (cinHit && !root) root = solEnsureModel(tag);
+    if (!root && gen) { if (p.on && ((SOL.sel && SOL.sel.k === tag) || cinHit)) solGenericModel(tag); continue; }
     if (!root) {   // 鏡頭靠近(< 約 75 萬公里)或被選取時才下載模型
       if (p.on && (cam.distanceTo(p.pos) < 0.01 || (SOL.sel && SOL.sel.k === tag))) solModelLoad(p, fn);
       continue;
     }
-    root.visible = p.on;
-    if (!p.on) continue;
+    root.visible = p.on || cinHit;
+    if (!root.visible) continue;
     root.position.copy(p.pos);
-    const ud = root.userData, t = ud.pose.target;
+    const ud = root.userData, t = (cinHit && SOL.cinema.poseTarget) ? SOL.cinema.poseTarget : ud.pose.target;
     if (t === 'earth') _v.copy(SOL.bodies[2].pos).sub(p.pos);
     else if (t === 'sun') _v.copy(p.pos).negate();
     else if (t === 'north') _v.set(0, 1, 0);
@@ -1279,44 +1445,139 @@ function solRender() {
   if (typeof JRN !== 'undefined' && JRN.on) { jrnRender(); return; }
   if (typeof LND !== 'undefined' && LND.on) { lndRender(); return; }   // 太空旅程劇場自己的舞台
   const v = SOL.view, c = SOL.cam;
-  if (FREE.on || !(v.dist < 1e-3)) { SOL.r.render(SOL.scene, c); return; }
-  const k = 1 / v.dist, px = c.position.x, py = c.position.y, pz = c.position.z, n0 = c.near, f0 = c.far;
-  SOL.scene.scale.setScalar(k); SOL.scene.updateMatrixWorld(true);
-  c.position.multiplyScalar(k); c.near = n0 * k; c.far = f0 * k; c.updateProjectionMatrix();
-  c.lookAt(v.target.x * k, v.target.y * k, v.target.z * k); c.updateMatrixWorld(true);
+  if (FREE.on || !(v.dist < 1e-2)) { SOL.r.render(SOL.scene, c); return; }
+  const T = v.target, L = (SOL.cinema && SOL.cinema.on && SOL.cinema.lookAt) ? SOL.cinema.lookAt : T;
+  const k = 1 / Math.max(v.dist, 1e-12), px = c.position.x, py = c.position.y, pz = c.position.z, n0 = c.near, f0 = c.far;
+  SOL.scene.position.set(-T.x * k, -T.y * k, -T.z * k); SOL.scene.scale.setScalar(k); SOL.scene.updateMatrixWorld(true);
+  c.position.set((px - T.x) * k, (py - T.y) * k, (pz - T.z) * k); c.near = Math.max(1e-4, n0 * k); c.far = f0 * k; c.updateProjectionMatrix();
+  c.lookAt((L.x - T.x) * k, (L.y - T.y) * k, (L.z - T.z) * k); c.updateMatrixWorld(true);
   SOL.r.render(SOL.scene, c);
-  SOL.scene.scale.setScalar(1); SOL.scene.updateMatrixWorld(true);
-  c.position.set(px, py, pz); c.near = n0; c.far = f0; c.updateProjectionMatrix(); c.lookAt(v.target); c.updateMatrixWorld(true);
+  SOL.scene.position.set(0, 0, 0); SOL.scene.scale.setScalar(1); SOL.scene.updateMatrixWorld(true);
+  c.position.set(px, py, pz); c.near = n0; c.far = f0; c.updateProjectionMatrix(); c.lookAt(L); c.updateMatrixWorld(true);
 }
-function solGenericModel(tag) {   // 通用示意探測器:匯流排 + 拋物面天線(朝 +Y)+ 兩片帶支臂的太陽能板。形狀是示意,不是任何一艘真實探測器。
+function solGenericKind(tag, m) {
+  const tgts = (m && m.targets || []).map(x => String(x.body || '').toLowerCase());
+  const name = String((m && m.name) || '');
+  const yr = parseInt(String((m && m.launch) || tag || '').slice(0, 4), 10) || 2000;
+  if (tag === '2006-001' || tag === '1973-019' || tag === '1990-090B' || tag === '1990-090' || tag === '1972-012' || tag === '1977-076' ||
+      /new horizons|pioneer\s*1[01]|ulysses/i.test(name) ||
+      tgts.some(b => /saturn|uranus|neptune|pluto|kuiper|interstellar/.test(b))) return 'rtg';
+  if (tag === '1965-105' || tag === '1997-045' || tag === '1994-071' || tag === '1998-041' || yr <= 1970 ||
+      /pioneer\s*[6789]|explorer|ace|wind|nozomi|suisei|sakigake|giotto/i.test(name)) return 'spin';
+  return 'solar';
+}
+function solGenericTex(kind) {
+  const cv = document.createElement('canvas'); cv.width = 128; cv.height = 128; const cx = cv.getContext('2d');
+  if (kind === 'mli') {
+    cx.fillStyle = '#c89b22'; cx.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 90; i++) {
+      const x = (i * 53) % 128, y = (i * 97) % 128, w = 10 + (i % 18), h = 8 + ((i * 7) % 14);
+      cx.fillStyle = i % 2 ? 'rgba(255,228,110,.26)' : 'rgba(110,72,8,.28)';
+      cx.fillRect(x, y, w, h);
+    }
+  } else if (kind === 'carbon') {
+    cx.fillStyle = '#181c22'; cx.fillRect(0, 0, 128, 128);
+    cx.fillStyle = '#252b34';
+    for (let y = 0; y < 128; y += 8) for (let x = 0; x < 128; x += 8) if (((x + y) / 8) % 2 === 0) cx.fillRect(x, y, 4, 4);
+  } else {
+    cv.width = 256; cx.fillStyle = '#143266'; cx.fillRect(0, 0, 256, 128);
+    cx.strokeStyle = '#5c8ad1'; cx.lineWidth = 2;
+    for (let i = 0; i <= 8; i++) { cx.beginPath(); cx.moveTo(i * 32, 0); cx.lineTo(i * 32, 128); cx.stroke(); }
+    for (let i = 0; i <= 4; i++) { cx.beginPath(); cx.moveTo(0, i * 32); cx.lineTo(256, i * 32); cx.stroke(); }
+    cx.strokeStyle = 'rgba(180,215,255,.35)'; cx.lineWidth = 1;
+    for (let i = 0; i < 16; i++) { cx.beginPath(); cx.moveTo(i * 16 + 8, 0); cx.lineTo(i * 16 + 8, 128); cx.stroke(); }
+  }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function solGenericModel(tag) {   // 三型分類示意探測器（深空核能 / 自旋圓筒 / 雙翼太陽能）：外形為示意，非真實探測器尺度
   if (SOLM.inst[tag]) return;
-  const DS = THREE.DoubleSide, mat = (o) => new THREE.MeshStandardMaterial(Object.assign({ metalness: 0.5, roughness: 0.5, side: DS }, o));
-  const gold = mat({ color: 0xd2a82a, emissive: 0x3a2c06, metalness: 0.1, roughness: 0.7 }), grey = mat({ color: 0xaab0b8, emissive: 0x20242a, metalness: 0.1, roughness: 0.65 }), white = mat({ color: 0xe8eaee, emissive: 0x24262a, metalness: 0.05, roughness: 0.6 }), strut = mat({ color: 0xd9822b, emissive: 0x2a1604, metalness: 0.1, roughness: 0.6 }), dark = mat({ color: 0x5a606a, emissive: 0x16181c, metalness: 0.1, roughness: 0.7 });
-  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const cx = cv.getContext('2d');
-  cx.fillStyle = '#16346a'; cx.fillRect(0, 0, 256, 128); cx.strokeStyle = '#5b86c9'; cx.lineWidth = 2;
-  for (let i = 0; i <= 8; i++) { cx.beginPath(); cx.moveTo(i * 32, 0); cx.lineTo(i * 32, 128); cx.stroke(); }
-  for (let i = 0; i <= 4; i++) { cx.beginPath(); cx.moveTo(0, i * 32); cx.lineTo(256, i * 32); cx.stroke(); }
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-  const cell = mat({ color: 0xffffff, map: tex, emissive: 0x0a1630, metalness: 0.1, roughness: 0.55 });
-  const inner = new THREE.Group(), add = (g, m, x, y, z, rx, ry, rz) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); if (rx) o.rotation.x = rx; if (ry) o.rotation.y = ry; if (rz) o.rotation.z = rz; inner.add(o); return o; };
-  add(new THREE.BoxGeometry(2, 2.2, 2), gold, 0, 0, 0);                         // 匯流排
-  add(new THREE.BoxGeometry(2.06, 0.5, 2.06), grey, 0, -0.85, 0);               // 底部設備艙
-  add(new THREE.BoxGeometry(0.7, 0.7, 0.5), dark, 0, -0.2, 1.2);                // 儀器
-  // 拋物面天線(朝 +Y):Lathe 旋轉剖面 y = r²/(4f)
-  const prof = []; for (let i = 0; i <= 14; i++) { const r = (i / 14) * 1.6; prof.push(new THREE.Vector2(r, r * r / 4.2)); }
-  add(new THREE.LatheGeometry(prof, 40), white, 0, 1.35, 0);
-  add(new THREE.CylinderGeometry(0.12, 0.2, 0.5, 12), grey, 0, 1.2, 0);          // 天線座
-  for (let k = 0; k < 3; k++) { const an = k * Math.PI * 2 / 3 + 0.5, o = add(new THREE.CylinderGeometry(0.045, 0.045, 1.9, 8), strut, Math.cos(an) * 0.45, 2.5, Math.sin(an) * 0.45); o.rotation.set(Math.sin(an) * 0.22, 0, -Math.cos(an) * 0.22); }
-  add(new THREE.CylinderGeometry(0.1, 0.18, 0.28, 12), dark, 0, 3.35, 0);        // 饋源喇叭
-  // 太陽能板:支臂 + 帶格線的板面(板面朝向 ±Y 的垂直面,雙面可見)
-  for (const sx of [-1, 1]) {
-    add(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 8), grey, sx * 1.8, 0, 0, 0, 0, Math.PI / 2);
-    add(new THREE.BoxGeometry(4.4, 0.08, 2.3), cell, sx * 4.3, 0, 0);
-    add(new THREE.BoxGeometry(4.5, 0.06, 0.1), grey, sx * 4.3, 0, 1.2); add(new THREE.BoxGeometry(4.5, 0.06, 0.1), grey, sx * 4.3, 0, -1.2);
+  const ent = SOL.byTag && SOL.byTag.get(tag);
+  const kind = solGenericKind(tag, ent && ent.m);
+  const DS = THREE.DoubleSide, env = SOLM.env || null;
+  const mat = (o) => new THREE.MeshStandardMaterial(Object.assign({ metalness: 0.5, roughness: 0.48, side: DS, envMap: env, envMapIntensity: 0.85 }, o));
+  const mliTex = solGenericTex('mli'), carbTex = solGenericTex('carbon'), cellTex = solGenericTex('cell');
+  const gold = mat({ color: 0xe8be46, map: mliTex, emissive: 0x382804, metalness: 0.72, roughness: 0.34 });
+  const white = mat({ color: 0xeaebef, emissive: 0x202328, metalness: 0.08, roughness: 0.55 });
+  const grey = mat({ color: 0xaab2bc, emissive: 0x1b1f26, metalness: 0.65, roughness: 0.42 });
+  const dark = mat({ color: 0x2b303a, emissive: 0x111318, metalness: 0.55, roughness: 0.52 });
+  const carbon = mat({ color: 0xffffff, map: carbTex, emissive: 0x0b0d10, metalness: 0.25, roughness: 0.65 });
+  const strut = mat({ color: 0xd58632, emissive: 0x281404, metalness: 0.45, roughness: 0.48 });
+  const cell = mat({ color: 0xffffff, map: cellTex, emissive: 0x0a1732, metalness: 0.35, roughness: 0.32 });
+  const inner = new THREE.Group();
+  const add = (g, m, x, y, z, rx, ry, rz) => {
+    const o = new THREE.Mesh(g, m);
+    o.position.set(x, y, z);
+    if (rx) o.rotation.x = rx; if (ry) o.rotation.y = ry; if (rz) o.rotation.z = rz;
+    inner.add(o); return o;
+  };
+  const dish = (r, y0, f, hornY) => {
+    const prof = []; for (let i = 0; i <= 16; i++) { const rr = (i / 16) * r; prof.push(new THREE.Vector2(rr, rr * rr / (4 * f))); }
+    add(new THREE.LatheGeometry(prof, 40), white, 0, y0, 0);
+    add(new THREE.CylinderGeometry(0.14, 0.24, 0.42, 12), grey, 0, y0 - 0.18, 0);
+    for (let k = 0; k < 3; k++) {
+      const an = k * Math.PI * 2 / 3 + 0.5;
+      const o = add(new THREE.CylinderGeometry(0.038, 0.038, hornY - y0 + 0.15, 8), strut, Math.cos(an) * r * 0.32, (y0 + hornY) * 0.5, Math.sin(an) * r * 0.32);
+      o.rotation.set(Math.sin(an) * 0.22, 0, -Math.cos(an) * 0.22);
+    }
+    add(new THREE.CylinderGeometry(0.09, 0.17, 0.28, 12), dark, 0, hornY, 0);
+  };
+  let rad = 5.4;
+  if (kind === 'rtg') {
+    add(new THREE.CylinderGeometry(1.18, 1.28, 1.05, 6), gold, 0, 0, 0);
+    add(new THREE.CylinderGeometry(1.22, 1.22, 0.24, 6), white, 0, 0.58, 0);
+    dish(1.75, 0.86, 1.15, 2.72);
+    // RTG 核能電池（無太陽能板）：黑化鋁散熱鰭片圓筒
+    const rtg = new THREE.Group();
+    const rBody = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 1.65, 12), dark);
+    rtg.add(rBody);
+    for (let k = 0; k < 4; k++) {
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.48, 0.045), dark);
+      fin.rotation.y = k * Math.PI / 4; rtg.add(fin);
+    }
+    rtg.position.set(1.82, -0.35, 0); rtg.rotation.z = -1.08; inner.add(rtg);
+    add(new THREE.CylinderGeometry(0.06, 0.08, 1.1, 8), grey, 1.15, -0.1, 0, 0, 0, 1.15);
+    // 科學儀器（如長焦相機遮光罩 + 反向磁力計長臂）
+    add(new THREE.CylinderGeometry(0.22, 0.22, 0.85, 12), dark, -0.85, 0.25, 0.72, 0.9, 0, 0.6);
+    add(new THREE.CylinderGeometry(0.035, 0.045, 2.4, 8), grey, -2.05, -0.25, 0, 0, 0, 1.45);
+    add(new THREE.BoxGeometry(0.22, 0.22, 0.22), gold, -3.15, -0.38, 0);
+    rad = 4.2;
+  } else if (kind === 'spin') {
+    add(new THREE.CylinderGeometry(1.08, 1.08, 1.42, 24), cell, 0, 0, 0);
+    add(new THREE.CylinderGeometry(1.12, 1.12, 0.14, 24), gold, 0, 0.74, 0);
+    add(new THREE.CylinderGeometry(1.12, 1.12, 0.14, 24), gold, 0, -0.74, 0);
+    add(new THREE.CylinderGeometry(0.26, 0.34, 0.52, 14), white, 0, 1.02, 0);
+    add(new THREE.CylinderGeometry(0.07, 0.11, 1.45, 10), grey, 0, 1.85, 0);
+    add(new THREE.TorusGeometry(0.26, 0.035, 8, 20), strut, 0, 1.55, 0, Math.PI / 2, 0, 0);
+    for (let k = 0; k < 4; k++) {
+      const an = k * Math.PI / 2 + 0.35;
+      const w = add(new THREE.CylinderGeometry(0.025, 0.025, 2.35, 6), grey, Math.cos(an) * 2.1, -0.1, Math.sin(an) * 2.1);
+      w.rotation.set(Math.sin(an) * Math.PI / 2, 0, -Math.cos(an) * Math.PI / 2);
+      add(new THREE.SphereGeometry(0.11, 10, 10), gold, Math.cos(an) * 3.25, -0.1, Math.sin(an) * 3.25);
+    }
+    rad = 3.8;
+  } else {
+    add(new THREE.CylinderGeometry(0.95, 1.05, 1.55, 8), gold, 0, 0, 0);
+    add(new THREE.CylinderGeometry(1.06, 1.06, 0.32, 8), white, 0, -0.68, 0);
+    add(new THREE.BoxGeometry(0.55, 0.52, 0.42), dark, 0, 0.1, 0.96);
+    add(new THREE.CylinderGeometry(0.14, 0.28, 0.36, 14), dark, 0, -1.04, 0); // 推進噴嘴
+    dish(1.48, 0.95, 0.98, 2.48);
+    // 雙翼太陽能板（正面光伏格柵 + 背面碳纖維結構框）
+    for (const sx of [-1, 1]) {
+      add(new THREE.CylinderGeometry(0.055, 0.055, 1.35, 8), grey, sx * 1.48, 0, 0, 0, 0, Math.PI / 2);
+      add(new THREE.BoxGeometry(3.85, 0.04, 1.95), cell, sx * 3.95, 0.03, 0);
+      add(new THREE.BoxGeometry(3.85, 0.04, 1.95), carbon, sx * 3.95, -0.03, 0);
+      add(new THREE.BoxGeometry(3.95, 0.08, 0.09), grey, sx * 3.95, 0, 1.0);
+      add(new THREE.BoxGeometry(3.95, 0.08, 0.09), grey, sx * 3.95, 0, -1.0);
+    }
+    rad = 6.2;
   }
   const root = new THREE.Group(); root.add(inner); root.scale.setScalar(1 / M_PER_UNIT);
-  root.userData = { radius: 6.8 / M_PER_UNIT, axis: new THREE.Vector3(0, 1, 0), pose: { target: 'earth', axis: [0, 1, 0], scale: 1 }, generic: true };
+  root.userData = { radius: rad / M_PER_UNIT, axis: new THREE.Vector3(0, 1, 0), pose: { target: 'earth', axis: [0, 1, 0], scale: 1 }, generic: true, genKind: kind };
   root.visible = false; SOL.scene.add(root); SOLM.inst[tag] = root;
+  if (!SOLM.env && typeof mdlLibs === 'function') mdlLibs().then(({ RoomEnvironment }) => {
+    if (!SOLM.env) SOLM.env = new THREE.PMREMGenerator(SOL.r).fromScene(new RoomEnvironment(), 0.04).texture;
+    root.traverse((o) => { if (o.isMesh && o.material && !o.material.envMap) { o.material.envMap = SOLM.env; o.material.needsUpdate = true; } });
+  }).catch(() => {});
 }
 const solModelRadius = (tag) => { const r = SOLM.inst[tag]; return r ? r.userData.radius : 0; };
 
@@ -1328,12 +1589,12 @@ const solModelRadius = (tag) => { const r = SOLM.inst[tag]; return r ? r.userDat
 const FREE = { on: false, yaw: 0, pitch: 0, rel: null, keys: new Set(), fly: null };
 function solPosOf(f) {   // 某個跟隨目標現在的位置(複本;找不到就是原點)
   let p = null;
-  if (f) p = f.t === 'p' ? (SOL.probes.find((x) => x.m.launch_tag === f.k) || {}).pos : f.t === 'c' ? (typeof cometPos === 'function' ? cometPos(f.k) : null) : f.k === 'Sun' ? null : f.k === 'Moon' ? SOL.moon.pos : (SOL.bodies.find((x) => x.def[2] === f.k) || {}).pos || (typeof fxMoonPos === 'function' ? fxMoonPos(f.k) : null);
+  if (f) p = f.t === 'custom' ? f.custom : f.t === 'p' ? (SOL.probes.find((x) => x.m.launch_tag === f.k) || {}).pos : f.t === 'c' ? (typeof cometPos === 'function' ? cometPos(f.k) : null) : f.k === 'Sun' ? null : f.k === 'Moon' ? SOL.moon.pos : (SOL.bodies.find((x) => x.def[2] === f.k) || {}).pos || (typeof fxMoonPos === 'function' ? fxMoonPos(f.k) : null);
   return p ? p.clone() : new THREE.Vector3();
 }
 function solFollowPos() {
   const f = SOL.view.follow; let p = null;
-  if (f) p = f.t === 'p' ? (SOL.probes.find((x) => x.m.launch_tag === f.k) || {}).pos : f.t === 'c' ? (typeof cometPos === 'function' ? cometPos(f.k) : null) : f.k === 'Sun' ? null : f.k === 'Moon' ? SOL.moon.pos : (SOL.bodies.find((x) => x.def[2] === f.k) || {}).pos || (typeof fxMoonPos === 'function' ? fxMoonPos(f.k) : null);
+  if (f) p = f.t === 'custom' ? f.custom : f.t === 'p' ? (SOL.probes.find((x) => x.m.launch_tag === f.k) || {}).pos : f.t === 'c' ? (typeof cometPos === 'function' ? cometPos(f.k) : null) : f.k === 'Sun' ? null : f.k === 'Moon' ? SOL.moon.pos : (SOL.bodies.find((x) => x.def[2] === f.k) || {}).pos || (typeof fxMoonPos === 'function' ? fxMoonPos(f.k) : null);
   return p ? p.clone() : new THREE.Vector3();
 }
 function solNearest(c) {          // 鏡頭到最近物體「表面」的距離(場景單位)

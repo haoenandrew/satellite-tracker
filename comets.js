@@ -144,11 +144,15 @@ function comTail(mesh, curve, len, wid, act, op) {
 function cometSync(jd) {
   if (!COM.ready) return;
   const sel = SOL.sel && SOL.sel.t === 'c' ? SOL.sel.k : null, log = SOL.mode === 'log', hp = [];
+  const thOn = (typeof FF !== 'undefined' && FF.on) || (typeof EV !== 'undefined' && !!EV.rp);
+  const cinOn = !!(SOL.cinema && SOL.cinema.on), TO = SOL.view.target, hideFarLines = cinOn || SOL.view.dist < 0.025;
   for (const c of COM.list) {
     const q = comXY(c, jd), r = Math.hypot(q.x, q.y, q.z); c.r = r; c.q = q; c.pos.copy(solMap(q));
-    c.vis = COM.mode === 'off' ? (c.id === sel || c.id === COM.evTarget) : c.ast ? (COM.mode === 'all' || (COM.mode === 'ast' && c.group !== 'main') || (c.id === sel || c.id === COM.evTarget)) : (COM.mode === 'all' || r < 5 || (c.id === sel || c.id === COM.evTarget));
-    c.line.visible = c.vis; c.line.material.opacity = c.id === sel ? 0.85 : 0.3;
-    if (c.vis) hp.push(c.pos.x, c.pos.y, c.pos.z);
+    if (thOn) c.vis = (c.id === COM.evTarget);
+    else c.vis = COM.mode === 'off' ? (c.id === sel || c.id === COM.evTarget) : c.ast ? (COM.mode === 'all' || (COM.mode === 'ast' && c.group !== 'main') || (c.id === sel || c.id === COM.evTarget)) : (COM.mode === 'all' || r < 5 || (c.id === sel || c.id === COM.evTarget));
+    c.line.visible = c.vis && (!hideFarLines || (c.id === sel && !cinOn));
+    c.line.material.opacity = c.id === sel ? 0.85 : 0.3;
+    if (c.vis && !cinOn) hp.push(c.pos.x - TO.x, c.pos.y - TO.y, c.pos.z - TO.z);
     c.act = c.ast || COM_INERT.has(c.id) ? 0 : comAct(r);
     const showTail = c.vis && c.act > 0.02;
     if (showTail && !c.coma) { c.coma = comSprite(COM_COL.coma); c.ion = comRibbon(COM_COL.ion); c.dust = comRibbon(COM_COL.dust); }
@@ -164,6 +168,8 @@ function cometSync(jd) {
     comTail(c.ion, mk(sun, Lion), Lion, 0.035, c.act, 0.7);
     comTail(c.dust, mk(dustDir, Ld), Ld, 0.1, c.act, 0.55);
   }
+  COM.heads.position.copy(TO);
+  COM.heads.visible = hp.length > 0;
   COM.headGeo.setAttribute('position', new THREE.Float32BufferAttribute(hp, 3));
   if (!hp.length) COM.headGeo.setDrawRange(0, 0); else COM.headGeo.setDrawRange(0, hp.length / 3);
 }

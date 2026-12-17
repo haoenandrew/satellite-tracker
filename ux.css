@@ -409,4 +409,9 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 .jrn-bar .jrn-note{font-size:11px;color:#9fb0cc;margin-top:6px;line-height:1.4}
 .jrn-labs{position:absolute;inset:0;pointer-events:none;z-index:20;overflow:hidden}
 .jrn-labs span{position:absolute;transform:translate(10px,-8px);color:#cfe3ff;font-size:12px;text-shadow:0 0 4px #000,0 0 8px #000;white-space:nowrap}
+.ff-sig{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:11px;color:#93c5fd}
+.ff-sig-line{position:relative;flex:1;height:2px;background:rgba(127,182,255,.28);border-radius:2px;overflow:hidden}
+.ff-sig-dot{position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:#60a5fa;box-shadow:0 0 8px #60a5fa;animation:ffPulse 2.4s linear infinite}
+@keyframes ffPulse{0%{left:-4%}100%{left:102%}}
+@media (prefers-reduced-motion:reduce){.ff-sig-dot{animation:none;left:48%}}
 @media (max-width:760px){.jrn-bar{bottom:max(12px,env(safe-area-inset-bottom,0px));font-size:12px}}

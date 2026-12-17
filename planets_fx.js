@@ -36,11 +36,17 @@ function fxShell(col, h, k) {
   const u = { uCol: { value: new THREE.Color(col) }, uRs: { value: 1 + h }, uK: { value: k }, uSun: { value: new THREE.Vector3(1, 0, 0) } };
   const m = new THREE.ShaderMaterial({
     uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
-    fragmentShader: 'varying vec3 vN; varying vec3 vV; uniform vec3 uCol; uniform float uRs; uniform float uK; uniform vec3 uSun;'
-      + 'void main(){ vec3 n = normalize(vN); float nv = clamp(dot(n, normalize(vV)), 0.0, 1.0); float b = sqrt(1.0 - nv * nv) * uRs;'
-      + ' float I = b >= 1.0 ? pow(clamp((uRs - b) / (uRs - 1.0), 0.0, 1.0), 2.0) : pow(clamp(b, 0.0, 1.0), 6.0);'
-      + ' float day = smoothstep(-0.3, 0.5, dot(n, uSun)); I *= uK * mix(0.10, 1.0, day); gl_FragColor = vec4(uCol, clamp(I, 0.0, 1.0)); }',
+    vertexShader: `#include <common>
+#include <logdepthbuf_pars_vertex>
+varying vec3 vN; varying vec3 vV;
+void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; #include <logdepthbuf_vertex> }`,
+    fragmentShader: `#include <common>
+#include <logdepthbuf_pars_fragment>
+varying vec3 vN; varying vec3 vV; uniform vec3 uCol; uniform float uRs; uniform float uK; uniform vec3 uSun;
+void main(){ #include <logdepthbuf_fragment>
+vec3 n = normalize(vN); float nv = clamp(dot(n, normalize(vV)), 0.0, 1.0); float b = sqrt(1.0 - nv * nv) * uRs;
+float I = b >= 1.0 ? pow(clamp((uRs - b) / (uRs - 1.0), 0.0, 1.0), 2.0) : pow(clamp(b, 0.0, 1.0), 6.0);
+float day = smoothstep(-0.3, 0.5, dot(n, uSun)); I *= uK * mix(0.10, 1.0, day); gl_FragColor = vec4(uCol, clamp(I, 0.0, 1.0)); }`,
   });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), m); mesh.renderOrder = 3; return mesh;
 }
@@ -173,7 +179,8 @@ function solFxSync(date, jd) {
   SOL.cam.updateMatrixWorld();
   for (const b of FX.shells) {
     const s = b.fxShell, R = solBodyR(b.def);
-    s.visible = !low; if (low) continue;
+    // 鏡頭極貼近行星地表(如看低空/著陸點)時自動關閉大氣外殼,避免穿越 1.016R 球殼閃爍
+    s.visible = !low && SOL.cam.position.distanceTo(b.pos) > R * 1.12; if (!s.visible) continue;
     s.scale.setScalar(R * s.material.uniforms.uRs.value);
     _fxs.copy(b.pos).negate().normalize().transformDirection(SOL.cam.matrixWorldInverse);   // 從行星指向太陽(視圖座標)
     s.material.uniforms.uSun.value.copy(_fxs);
