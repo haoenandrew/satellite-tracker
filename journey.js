@@ -11,7 +11,7 @@
  *   近距特寫事件自動切換以主角為原點的局部座標系(避免 384,400 km 遠處 Float32 抖動),並採同步耦合轉場與零黑屏策略。 */
 'use strict';
 
-const JRN = { on: false, data: null, loading: null, S: null, bar: null, env: null, softTex: null };
+const JRN = { on: false, data: null, loading: null, S: null, bar: null, env: null, softTex: null, hullTex: {} };
 const J_RE = 6371, J_RM = 1737.4, J_LM = 384400, J_LEO = J_RE + 185, J_OMEGA = 2 * Math.PI / (27.321661 * 86400);
 const J_SRC = { afj: 'https://history.nasa.gov/afj/', a1: 'https://www.nasa.gov/mission/artemis-i/', a2: 'https://www.nasa.gov/mission/artemis-ii/' };
 
@@ -637,127 +637,314 @@ function jrnLunarTerrain() {
   g.visible = false; return g;
 }
 
-/* ---------- 載具(火箭 / 阿波羅 CSM / 獵戶座四翼 / 雙段分離登月艙 / 美國國旗與降落傘) ---------- */
+/* ---------- 載具(高細緻金屬蒙皮貼圖 / 網格翼 / 雙瓣整流罩分離 / 雙段登月艙) ---------- */
+function jrnHullTex(baseHex, accentHex, style = 'std') {
+  const key = baseHex + '_' + accentHex + '_' + style;
+  if (JRN.hullTex[key]) return JRN.hullTex[key];
+  const W = 512, H = 512;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const b = document.createElement('canvas'); b.width = W; b.height = H;
+  const g = c.getContext('2d'), bg = b.getContext('2d');
+  const col = new THREE.Color(baseHex);
+  const acc = new THREE.Color(accentHex);
+  const baseCss = '#' + col.getHexString();
+  const accCss = '#' + acc.getHexString();
+  g.fillStyle = baseCss; g.fillRect(0, 0, W, H);
+  bg.fillStyle = '#808080'; bg.fillRect(0, 0, W, H);
+
+  // 金屬拉絲與柔和明暗漸變
+  const sheen = g.createLinearGradient(0, 0, W, 0);
+  sheen.addColorStop(0, 'rgba(0,0,0,0.08)');
+  sheen.addColorStop(0.28, 'rgba(255,255,255,0.10)');
+  sheen.addColorStop(0.55, 'rgba(0,0,0,0.06)');
+  sheen.addColorStop(0.82, 'rgba(255,255,255,0.09)');
+  sheen.addColorStop(1, 'rgba(0,0,0,0.08)');
+  g.fillStyle = sheen; g.fillRect(0, 0, W, H);
+
+  // 縱向加強筋 / 泡沫絕熱紋理(橙色芯級)
+  const ribN = style === 'orange' ? 64 : 32;
+  for (let i = 0; i < ribN; i++) {
+    const x = (i / ribN) * W;
+    g.fillStyle = style === 'orange' ? 'rgba(65,24,4,0.16)' : 'rgba(20,24,32,0.07)';
+    g.fillRect(x, 0, style === 'orange' ? 2.5 : 1.5, H);
+    bg.fillStyle = '#9a9a9a'; bg.fillRect(x, 0, 2, H);
+  }
+
+  // 環向焊縫與鉚釘排
+  const ringN = style === 'orange' ? 10 : 8;
+  for (let r = 1; r < ringN; r++) {
+    const y = Math.round((r / ringN) * H);
+    g.fillStyle = style === 'orange' ? 'rgba(55,20,4,0.34)' : 'rgba(22,26,34,0.22)';
+    g.fillRect(0, y - 1, W, 3);
+    g.fillStyle = 'rgba(255,255,255,0.16)';
+    g.fillRect(0, y + 2, W, 1);
+    bg.fillStyle = '#4a4a4a'; bg.fillRect(0, y - 1, W, 2);
+    bg.fillStyle = '#b8b8b8'; bg.fillRect(0, y + 1, W, 2);
+    if (style !== 'orange') {
+      for (let rx = 8; rx < W; rx += 16) {
+        g.fillStyle = 'rgba(18,22,28,0.38)';
+        g.fillRect(rx, y - 5, 2, 2); g.fillRect(rx, y + 5, 2, 2);
+        bg.fillStyle = '#383838';
+        bg.fillRect(rx, y - 5, 2, 2); bg.fillRect(rx, y + 5, 2, 2);
+      }
+    }
+  }
+
+  // 特色分色塗裝與檢修蓋板
+  if (style === 'saturn') {
+    g.fillStyle = accCss;
+    g.fillRect(0, 0, W * 0.25, H * 0.42);
+    g.fillRect(W * 0.50, 0, W * 0.25, H * 0.42);
+    g.fillRect(0, H * 0.72, W, H * 0.14);
+  } else if (style === 'falcon') {
+    // 煤煙與低溫結霜漸層(機身側面細節對比)
+    const soot = g.createLinearGradient(0, H * 0.62, 0, H);
+    soot.addColorStop(0, 'rgba(30,28,26,0)');
+    soot.addColorStop(1, 'rgba(24,22,20,0.32)');
+    g.fillStyle = soot; g.fillRect(0, H * 0.62, W, H * 0.38);
+    const frost = g.createLinearGradient(0, H * 0.18, 0, H * 0.58);
+    frost.addColorStop(0, 'rgba(255,255,255,0)');
+    frost.addColorStop(0.5, 'rgba(242,248,255,0.22)');
+    frost.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = frost; g.fillRect(0, H * 0.18, W, H * 0.40);
+  }
+
+  // 檢修口 / 排氣孔面板
+  for (let i = 0; i < 6; i++) {
+    const px = ((i * 89 + 24) % (W - 44)), py = ((i * 73 + 36) % (H - 44));
+    g.fillStyle = 'rgba(20,24,30,0.18)'; g.fillRect(px, py, 24, 18);
+    g.strokeStyle = 'rgba(10,14,20,0.45)'; g.lineWidth = 1.5; g.strokeRect(px, py, 24, 18);
+    bg.fillStyle = '#555555'; bg.fillRect(px, py, 24, 18);
+  }
+  const map = new THREE.CanvasTexture(c);
+  map.wrapS = map.wrapT = THREE.RepeatWrapping; map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; map.userData._shared = true;
+  const bumpMap = new THREE.CanvasTexture(b);
+  bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping; bumpMap.anisotropy = 4; bumpMap.userData._shared = true;
+  return (JRN.hullTex[key] = { map, bumpMap });
+}
+function jrnGridFin(m) {
+  const g = new THREE.Group();
+  const mat = jm({ color: 0x3a4048, metalness: 0.72, roughness: 0.30 });
+  const w = 1.35 * m, l = 1.65 * m, t = 0.09 * m, h = 0.32 * m;
+  // 外框 + 交叉網格條(鈦合金華夫格翼)
+  for (const sx of [-1, 1]) {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(l, h, t), mat);
+    bar.position.set(l * 0.5, 0, sx * w * 0.5); g.add(bar);
+  }
+  for (const f of [0.0, 0.25, 0.5, 0.75, 1.0]) {
+    const rib = new THREE.Mesh(new THREE.BoxGeometry(t, h, w), mat);
+    rib.position.set(l * f, 0, 0); g.add(rib);
+  }
+  for (let i = -2; i <= 2; i++) {
+    const s = new THREE.Mesh(new THREE.BoxGeometry(l * 1.12, h * 0.9, t * 0.55), mat);
+    s.position.set(l * 0.5, 0, i * w * 0.16); s.rotation.y = 0.62; g.add(s);
+    const s2 = s.clone(); s2.rotation.y = -0.62; g.add(s2);
+  }
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * m, 0.28 * m, 0.65 * m, 10), jm({ color: 0x1d2126, metalness: 0.6, roughness: 0.4 }));
+  hub.rotation.z = Math.PI / 2; hub.position.set(-0.15 * m, 0, 0); g.add(hub);
+  return g;
+}
+function jrnAddRaceways(grp, r, h0, h1, mat, m, count = 2) {
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * Math.PI * 2 + Math.PI * 0.5;
+    const pipe = new THREE.Mesh(new THREE.BoxGeometry(r * 0.12 * m, (h1 - h0) * m, r * 0.18 * m), mat);
+    pipe.position.set(Math.cos(a) * r * 1.015 * m, (h0 + (h1 - h0) * 0.5) * m, Math.sin(a) * r * 1.015 * m);
+    pipe.rotation.y = -a;
+    grp.add(pipe);
+  }
+}
 function jrnRocket(kind) {
   if (typeof kind === 'object') return jrnRocketGen(kind);
   const g = new THREE.Group(), parts = {}, m = 0.001;
-  const cyl = (rt, rb, h, mat, y, seg = 24) => { const x = new THREE.Mesh(new THREE.CylinderGeometry(rt * m, rb * m, h * m, seg), mat); x.position.y = (y + h / 2) * m; return x; };
-  const white = jm({ color: 0xf4f4f1, roughness: 0.48 }), black = jm({ color: 0x18191d, roughness: 0.6 });
-  const orange = jm({ color: 0xc96f28, roughness: 0.78 }), silver = jm({ color: 0xc4cad0, metalness: 0.45, roughness: 0.38 });
-  const darkMetal = jm({ color: 0x2e3238, metalness: 0.55, roughness: 0.4 });
+  const cyl = (rt, rb, h, mat, y, seg = 28) => { const x = new THREE.Mesh(new THREE.CylinderGeometry(rt * m, rb * m, h * m, seg), mat); x.position.y = (y + h / 2) * m; return x; };
+  const satTx = jrnHullTex(0xf2f2ef, 0x18191d, 'saturn');
+  const orgTx = jrnHullTex(0xc96f28, 0x7c3410, 'orange');
+  const stdTx = jrnHullTex(0xf2f2ee, 0x20242c, 'std');
+  const white = jm({ map: stdTx.map, bumpMap: stdTx.bumpMap, bumpScale: 0.00022, roughness: 0.40, metalness: 0.25 });
+  const satWhite = jm({ map: satTx.map, bumpMap: satTx.bumpMap, bumpScale: 0.00025, roughness: 0.38, metalness: 0.28 });
+  const black = jm({ color: 0x18191d, roughness: 0.48, metalness: 0.35 });
+  const orange = jm({ map: orgTx.map, bumpMap: orgTx.bumpMap, bumpScale: 0.00032, roughness: 0.72, metalness: 0.08 });
+  const silver = jm({ color: 0xc8ced6, metalness: 0.62, roughness: 0.30 });
+  const darkMetal = jm({ color: 0x2a2f36, metalness: 0.68, roughness: 0.36 });
   if (kind === 'saturn5') {
     const s1 = new THREE.Group();
-    s1.add(cyl(5.05, 5.05, 42, white, 0), cyl(5.07, 5.07, 6.2, black, 5.5), cyl(5.07, 5.07, 5.5, black, 25));
+    s1.add(cyl(5.05, 5.05, 42, satWhite, 0), cyl(5.07, 5.07, 6.2, black, 5.5), cyl(5.07, 5.07, 5.5, black, 25));
+    jrnAddRaceways(s1, 5.05, 3, 41, silver, m, 2);
     for (let i = 0; i < 4; i++) {
       const a = i * Math.PI / 2 + Math.PI / 4;
       const fin = new THREE.Mesh(new THREE.BoxGeometry(0.45 * m, 7.5 * m, 4.4 * m), black);
       fin.position.set(Math.cos(a) * 6.0 * m, 4.2 * m, Math.sin(a) * 6.0 * m); fin.rotation.y = -a; s1.add(fin);
-      const pod = new THREE.Mesh(new THREE.ConeGeometry(1.15 * m, 3.6 * m, 12), black);
+      const pod = new THREE.Mesh(new THREE.ConeGeometry(1.15 * m, 3.6 * m, 14), black);
       pod.position.set(Math.cos(a) * 4.5 * m, -0.5 * m, Math.sin(a) * 4.5 * m); s1.add(pod);
     }
-    const f1 = new THREE.Mesh(new THREE.ConeGeometry(1.4 * m, 3.8 * m, 14), darkMetal); f1.position.y = -0.6 * m; s1.add(f1);
+    const f1 = new THREE.Mesh(new THREE.ConeGeometry(1.4 * m, 3.8 * m, 16), darkMetal); f1.position.y = -0.6 * m; s1.add(f1);
     const s2 = new THREE.Group();
     s2.add(cyl(5.05, 5.05, 24.8, white, 42), cyl(5.07, 5.07, 3.2, black, 42));
+    jrnAddRaceways(s2, 5.05, 44, 65, silver, m, 2);
     for (let i = 0; i < 5; i++) {
       const a = i === 0 ? 0 : ((i - 1) / 4) * Math.PI * 2, r0 = i === 0 ? 0 : 2.9 * m;
-      const bell = new THREE.Mesh(new THREE.ConeGeometry(1.0 * m, 2.6 * m, 12), darkMetal);
+      const bell = new THREE.Mesh(new THREE.ConeGeometry(1.0 * m, 2.6 * m, 14), darkMetal);
       bell.position.set(Math.cos(a) * r0, 41.2 * m, Math.sin(a) * r0); s2.add(bell);
     }
     const s3 = new THREE.Group();
-    s3.add(cyl(3.3, 5.05, 4.6, black, 66.8), cyl(3.3, 3.3, 13.2, white, 71.4, 20), cyl(1.98, 3.3, 6.8, white, 84.6, 20));
+    s3.add(cyl(3.3, 5.05, 4.6, black, 66.8), cyl(3.3, 3.3, 13.2, white, 71.4, 24), cyl(1.98, 3.3, 6.8, white, 84.6, 24));
     const csm = new THREE.Group();
-    csm.add(cyl(1.95, 1.95, 4.4, silver, 91.4, 18));
-    const cm = new THREE.Mesh(new THREE.ConeGeometry(1.95 * m, 3.2 * m, 18), jm({ color: 0x8d939b, metalness: 0.45 }));
+    csm.add(cyl(1.95, 1.95, 4.4, silver, 91.4, 20));
+    const cm = new THREE.Mesh(new THREE.ConeGeometry(1.95 * m, 3.2 * m, 20), jm({ color: 0x9aa0a8, metalness: 0.58, roughness: 0.34 }));
     cm.position.y = (95.8 + 1.6) * m; csm.add(cm);
     const tower = new THREE.Group();
-    tower.add(cyl(0.32, 0.38, 7.6, black, 99.0, 8));
-    const tc = new THREE.Mesh(new THREE.ConeGeometry(0.75 * m, 2.8 * m, 12), orange); tc.position.y = 107.8 * m; tower.add(tc);
+    tower.add(cyl(0.32, 0.38, 7.6, black, 99.0, 10));
+    const tc = new THREE.Mesh(new THREE.ConeGeometry(0.75 * m, 2.8 * m, 14), orange); tc.position.y = 107.8 * m; tower.add(tc);
     g.add(s1, s2, s3, csm, tower); Object.assign(parts, { s1, s2, s3, tower });
-    return { g, parts, len: 110.6, flame: [4.6, 38], coreBase: 0, s2Base: 42, s3Base: 66.8, srbCount: 0 };
+    return { g, parts, len: 110.6, coreR: 5.05, flame: [4.6, 38], coreBase: 0, s2Base: 42, s3Base: 66.8, srbCount: 0 };
   }
   const core = new THREE.Group();
-  core.add(cyl(4.2, 4.2, 65, orange, 0, 28), cyl(4.25, 4.25, 5.5, white, 0, 24), cyl(4.25, 4.25, 4.0, black, 56, 24));
+  core.add(cyl(4.2, 4.2, 65, orange, 0, 32), cyl(4.25, 4.25, 5.5, white, 0, 28), cyl(4.25, 4.25, 4.0, black, 56, 28));
+  jrnAddRaceways(core, 4.2, 5, 58, silver, m, 2);
   for (let i = 0; i < 4; i++) {
     const a = i * Math.PI / 2 + Math.PI / 4;
-    const bell = new THREE.Mesh(new THREE.ConeGeometry(1.15 * m, 2.8 * m, 12), darkMetal);
+    const bell = new THREE.Mesh(new THREE.ConeGeometry(1.15 * m, 2.8 * m, 14), darkMetal);
     bell.position.set(Math.cos(a) * 2.2 * m, -0.7 * m, Math.sin(a) * 2.2 * m); core.add(bell);
   }
   for (const sx of [-1, 1]) {
     const b = new THREE.Group();
-    b.add(cyl(1.85, 1.85, 47, white, 0, 20), cyl(1.9, 1.9, 2.4, black, 10, 18), cyl(1.9, 1.9, 2.4, black, 36, 18));
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(1.85 * m, 7 * m, 20), white); nose.position.y = 50.5 * m; b.add(nose);
-    const skirt = new THREE.Mesh(new THREE.ConeGeometry(2.3 * m, 3.0 * m, 18), darkMetal); skirt.position.y = -0.3 * m; b.add(skirt);
+    b.add(cyl(1.85, 1.85, 47, white, 0, 22), cyl(1.9, 1.9, 2.4, black, 10, 20), cyl(1.9, 1.9, 2.4, black, 36, 20));
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(1.85 * m, 7 * m, 22), white); nose.position.y = 50.5 * m; b.add(nose);
+    const skirt = new THREE.Mesh(new THREE.ConeGeometry(2.3 * m, 3.0 * m, 20), darkMetal); skirt.position.y = -0.3 * m; b.add(skirt);
     b.position.x = sx * 6.2 * m; g.add(b); parts['srb' + (sx > 0 ? 'R' : 'L')] = b;
   }
   const icps = new THREE.Group();
-  icps.add(cyl(2.6, 4.2, 5.0, black, 65, 20), cyl(2.5, 2.5, 9.0, jm({ color: 0xebe6da }), 70, 20));
+  icps.add(cyl(2.6, 4.2, 5.0, black, 65, 22), cyl(2.5, 2.5, 9.0, white, 70, 22));
   const orion = new THREE.Group();
-  orion.add(cyl(2.4, 2.4, 4.2, silver, 79, 18));
-  const oc = new THREE.Mesh(new THREE.ConeGeometry(2.4 * m, 3.3 * m, 18), jm({ color: 0xdadce0 })); oc.position.y = (83.2 + 1.65) * m; orion.add(oc);
+  orion.add(cyl(2.4, 2.4, 4.2, silver, 79, 20));
+  const oc = new THREE.Mesh(new THREE.ConeGeometry(2.4 * m, 3.3 * m, 20), jm({ color: 0xdadce0, metalness: 0.35, roughness: 0.42 })); oc.position.y = (83.2 + 1.65) * m; orion.add(oc);
   const tower = new THREE.Group();
-  tower.add(cyl(0.35, 0.35, 8.8, white, 86.5, 8));
-  const tc = new THREE.Mesh(new THREE.ConeGeometry(0.75 * m, 3.0 * m, 12), white); tc.position.y = 96.8 * m; tower.add(tc);
+  tower.add(cyl(0.35, 0.35, 8.8, white, 86.5, 10));
+  const tc = new THREE.Mesh(new THREE.ConeGeometry(0.75 * m, 3.0 * m, 14), white); tc.position.y = 96.8 * m; tower.add(tc);
   g.add(core, icps, orion, tower); Object.assign(parts, { core, icps, tower });
-  return { g, parts, len: 98, flame: [3.8, 34], coreBase: 0, s2Base: 65, srbCount: 2, srbX: 6.2 };
+  return { g, parts, len: 98, coreR: 4.2, flame: [3.8, 34], coreBase: 0, s2Base: 65, srbCount: 2, srbX: 6.2 };
 }
 function jrnRocketGen(sp) {
   const g = new THREE.Group(), parts = {}, m = 0.001;
-  const cyl = (rt, rb, h, mat, y, seg = 20) => { const x = new THREE.Mesh(new THREE.CylinderGeometry(rt * m, rb * m, h * m, seg), mat); x.position.y = (y + h / 2) * m; return x; };
-  const body = jm({ color: sp.col[0], roughness: 0.50 }), accent = jm({ color: sp.col[1], roughness: 0.55 }), dark = jm({ color: 0x1c1e22, metalness: 0.45 });
+  const cyl = (rt, rb, h, mat, y, seg = 24) => { const x = new THREE.Mesh(new THREE.CylinderGeometry(rt * m, rb * m, h * m, seg), mat); x.position.y = (y + h / 2) * m; return x; };
+  const style = sp.falcon ? 'falcon' : (sp.col[0] === 0xc76424 || sp.shuttle ? 'orange' : 'std');
+  const hTx = jrnHullTex(sp.col[0], sp.col[1], style);
+  const bTx = jrnHullTex(sp.bCol || sp.col[1], sp.col[1], sp.col[1] === 0xc76628 ? 'orange' : 'std');
+  const body = jm({ map: hTx.map, bumpMap: hTx.bumpMap, bumpScale: 0.00024, roughness: style === 'orange' ? 0.68 : 0.38, metalness: style === 'orange' ? 0.1 : 0.34 });
+  const accent = jm({ color: sp.col[1], roughness: 0.50, metalness: 0.25 });
+  const fairMat = jm({ color: sp.col[2], roughness: 0.36, metalness: 0.22, side: THREE.DoubleSide });
+  const dark = jm({ color: 0x1e2228, metalness: 0.62, roughness: 0.38 });
+  const silver = jm({ color: 0xc2c8d0, metalness: 0.66, roughness: 0.30 });
   if (sp.shuttle) {
     // 太空梭(STS):橘色外掛燃料箱 ET + 雙固態助推器 SRB + 帶機翼與尾翼的軌道器
     const core = new THREE.Group();
-    core.add(cyl(4.2, 4.2, 39, accent, 4));
-    const etNose = new THREE.Mesh(new THREE.ConeGeometry(4.2 * m, 8.0 * m, 24), accent); etNose.position.y = 47 * m; core.add(etNose);
+    const etTx = jrnHullTex(sp.col[1], 0x7c3410, 'orange');
+    const etMat = jm({ map: etTx.map, bumpMap: etTx.bumpMap, bumpScale: 0.00032, roughness: 0.72, metalness: 0.08 });
+    core.add(cyl(4.2, 4.2, 39, etMat, 4, 28));
+    const etNose = new THREE.Mesh(new THREE.ConeGeometry(4.2 * m, 8.0 * m, 26), etMat); etNose.position.y = 47 * m; core.add(etNose);
     const L2 = new THREE.Group(), R2 = new THREE.Group(), bPos = [];
     for (const sx of [-1, 1]) {
       const b = new THREE.Group();
-      b.add(cyl(1.85, 1.85, 39, body, 0, 20), cyl(1.9, 1.9, 2.0, dark, 12, 18), cyl(1.9, 1.9, 2.0, dark, 27, 18));
-      const bn = new THREE.Mesh(new THREE.ConeGeometry(1.85 * m, 5.5 * m, 20), body); bn.position.y = 41.7 * m; b.add(bn);
+      b.add(cyl(1.85, 1.85, 39, body, 0, 22), cyl(1.9, 1.9, 2.0, dark, 12, 20), cyl(1.9, 1.9, 2.0, dark, 27, 20));
+      const bn = new THREE.Mesh(new THREE.ConeGeometry(1.85 * m, 5.5 * m, 22), body); bn.position.y = 41.7 * m; b.add(bn);
       const bx = sx * 6.25 * m; b.position.set(bx, 0, 0);
       (sx < 0 ? L2 : R2).add(b); bPos.push([bx, 0, 1.85]);
     }
     const up = new THREE.Group();
-    const fuselage = cyl(2.6, 2.8, 28, body, 6, 18); fuselage.position.z = 7.2 * m; up.add(fuselage);
-    const orbNose = new THREE.Mesh(new THREE.ConeGeometry(2.6 * m, 6.2 * m, 18), dark); orbNose.position.set(0, 37.1 * m, 7.2 * m); up.add(orbNose);
+    const fuselage = cyl(2.6, 2.8, 28, body, 6, 20); fuselage.position.z = 7.2 * m; up.add(fuselage);
+    const orbNose = new THREE.Mesh(new THREE.ConeGeometry(2.6 * m, 6.2 * m, 20), dark); orbNose.position.set(0, 37.1 * m, 7.2 * m); up.add(orbNose);
     const wing = new THREE.Mesh(new THREE.BoxGeometry(23.8 * m, 16 * m, 0.7 * m), body); wing.position.set(0, 14 * m, 8.8 * m); up.add(wing);
     const wingEdge = new THREE.Mesh(new THREE.BoxGeometry(24.0 * m, 1.4 * m, 0.9 * m), dark); wingEdge.position.set(0, 22 * m, 8.8 * m); up.add(wingEdge);
     const tailFin = new THREE.Mesh(new THREE.BoxGeometry(0.6 * m, 7.5 * m, 6.2 * m), body); tailFin.position.set(0, 10 * m, 11.8 * m); up.add(tailFin);
     const tower = new THREE.Group();
     g.add(core, up, tower, L2, R2); Object.assign(parts, { core, up, tower, srbL: L2, srbR: R2 });
-    return { g, parts, len: 56, flame: [3.2, 34], coreBase: 6, s2Base: 6, bPos };
+    return { g, parts, len: 56, coreR: 4.2, flame: [3.2, 34], coreBase: 6, s2Base: 6, bPos };
   }
   const core = new THREE.Group();
   core.add(cyl(sp.coreR, sp.coreR, sp.coreH, body, 0), cyl(sp.coreR * 1.015, sp.coreR * 1.015, 3, accent, sp.coreH * 0.55), cyl(sp.coreR * 1.02, sp.coreR * 1.02, 2.2, dark, 2));
-  const eng = new THREE.Mesh(new THREE.ConeGeometry(sp.coreR * 0.72 * m, sp.coreR * 1.6 * m, 14), dark); eng.position.y = -sp.coreR * 0.4 * m; core.add(eng);
+  jrnAddRaceways(core, sp.coreR, 3, sp.coreH - 1, silver, m, 2);
+  // 級間分離環 + 姿態推進器整流罩
+  const ring = cyl(sp.coreR * 1.025, sp.coreR * 1.025, 1.4, dark, sp.coreH - 1.2, 24); core.add(ring);
+  // 多噴嘴引擎群(依箭徑配置 3~5 具可見噴口)
+  const nEng = sp.coreR >= 2.0 || sp.falcon ? 5 : 3;
+  const engR = sp.coreR * 0.30;
+  for (let i = 0; i < nEng; i++) {
+    const isCtr = nEng === 5 && i === 0;
+    const a = isCtr ? 0 : ((i - (nEng === 5 ? 1 : 0)) / (nEng === 5 ? 4 : nEng)) * Math.PI * 2;
+    const r0 = isCtr ? 0 : sp.coreR * 0.48 * m;
+    const bell = new THREE.Mesh(new THREE.ConeGeometry(engR * m, engR * 2.4 * m, 14), dark);
+    bell.position.set(Math.cos(a) * r0, -engR * 0.65 * m, Math.sin(a) * r0);
+    core.add(bell);
+  }
+  // 獵鷹九號 / 重型:4 片鈦合金網格翼 + 4 支收折著陸腳
+  if (sp.falcon) {
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + Math.PI / 4;
+      const fin = jrnGridFin(m);
+      fin.position.set(Math.cos(a) * sp.coreR * 1.02 * m, (sp.coreH - 2.6) * m, Math.sin(a) * sp.coreR * 1.02 * m);
+      fin.rotation.y = -a;
+      core.add(fin);
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.45 * m, 9.2 * m, 1.1 * m), dark);
+      leg.position.set(Math.cos(a) * sp.coreR * 1.08 * m, 5.2 * m, Math.sin(a) * sp.coreR * 1.08 * m);
+      leg.rotation.y = -a; leg.rotation.z = -0.05;
+      core.add(leg);
+    }
+  }
   const up = new THREE.Group(), uh = sp.coreH * 0.34;
-  up.add(cyl(sp.coreR * 0.80, sp.coreR * 0.98, 2.2, dark, sp.coreH), cyl(sp.coreR * 0.80, sp.coreR * 0.80, uh - 2.2, jm({ color: sp.upCol || sp.col[0], roughness: 0.48 }), sp.coreH + 2.2));
-  const fr = sp.fairR, fh = sp.fairH, tower = new THREE.Group();
-  tower.add(cyl(fr, sp.coreR * 0.80, 2.2, jm({ color: sp.col[2], roughness: 0.45 }), sp.coreH + uh));
-  tower.add(cyl(fr, fr, fh, jm({ color: sp.col[2], roughness: 0.45 }), sp.coreH + uh + 2.2));
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(fr * m, fr * 2.2 * m, 20), jm({ color: sp.col[2], roughness: 0.45 }));
-  nose.position.y = (sp.coreH + uh + 2.2 + fh + fr * 1.1) * m; tower.add(nose);
+  const upMat = jm({ map: jrnHullTex(sp.upCol || sp.col[0], sp.col[1], 'std').map, bumpMap: hTx.bumpMap, bumpScale: 0.00018, roughness: 0.36, metalness: 0.34 });
+  up.add(cyl(sp.coreR * 0.80, sp.coreR * 0.98, 2.2, dark, sp.coreH), cyl(sp.coreR * 0.80, sp.coreR * 0.80, uh - 2.2, upMat, sp.coreH + 2.2));
+  // 第二節真空引擎噴口(藏於級間段,分離後露出!)
+  const vacBell = new THREE.Mesh(new THREE.ConeGeometry(sp.coreR * 0.42 * m, sp.coreR * 1.3 * m, 18), dark);
+  vacBell.position.y = (sp.coreH - sp.coreR * 0.35) * m; up.add(vacBell);
+  // 整流罩內的金色/銀色太空船酬載(雙瓣分離後清晰可見!)
+  const fr = sp.fairR, fh = sp.fairH;
+  const pBus = new THREE.Mesh(new THREE.BoxGeometry(fr * 0.72 * m, Math.max(2.2, fh * 0.42) * m, fr * 0.65 * m), jm({ color: 0xd4a428, emissive: 0x221602, metalness: 0.72, roughness: 0.28 }));
+  const pY = sp.coreH + uh + 2.2 + fh * 0.34;
+  pBus.position.y = pY * m; up.add(pBus);
+  for (const sx of [-1, 1]) {
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(fr * 0.10 * m, fh * 0.36 * m, fr * 0.56 * m), jm({ color: 0x1a3f78, metalness: 0.45, roughness: 0.25 }));
+    panel.position.set(sx * fr * 0.46 * m, pY * m, 0); up.add(panel);
+  }
+  // 雙瓣可分離整流罩(fairL + fairR)
+  const makeHalf = (tStart) => {
+    const hg = new THREE.Group();
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(fr * m, sp.coreR * 0.80 * m, 2.2 * m, 20, 1, false, tStart, Math.PI), fairMat);
+    tr.position.y = (sp.coreH + uh + 1.1) * m;
+    const bd = new THREE.Mesh(new THREE.CylinderGeometry(fr * m, fr * m, fh * m, 20, 1, false, tStart, Math.PI), fairMat);
+    bd.position.y = (sp.coreH + uh + 2.2 + fh * 0.5) * m;
+    const ns = new THREE.Mesh(new THREE.ConeGeometry(fr * m, fr * 2.2 * m, 20, 1, false, tStart, Math.PI), fairMat);
+    ns.position.y = (sp.coreH + uh + 2.2 + fh + fr * 1.1) * m;
+    hg.add(tr, bd, ns);
+    return hg;
+  };
+  const fairL = makeHalf(Math.PI), fairR = makeHalf(0), tower = new THREE.Group();
   const L2 = new THREE.Group(), R2 = new THREE.Group(), bPos = [];
+  const boostMat = jm({ map: bTx.map, bumpMap: bTx.bumpMap, bumpScale: 0.0002, roughness: 0.42, metalness: 0.28 });
   if (sp.triple) {
-    // 雙側並列同尺寸芯級(獵鷹重型 / 三角洲四號重型):對稱擺放 ±X
     for (const sx of [-1, 1]) {
       const b = new THREE.Group();
-      b.add(cyl(sp.bR, sp.bR, sp.bH, body, 0, 20), cyl(sp.bR * 1.02, sp.bR * 1.02, 2.2, dark, 2));
-      const bn = new THREE.Mesh(new THREE.ConeGeometry(sp.bR * m, sp.bR * 2.6 * m, 20), accent); bn.position.y = (sp.bH + sp.bR * 1.3) * m; b.add(bn);
+      b.add(cyl(sp.bR, sp.bR, sp.bH, body, 0, 22), cyl(sp.bR * 1.02, sp.bR * 1.02, 2.2, dark, 2));
+      const bn = new THREE.Mesh(new THREE.ConeGeometry(sp.bR * m, sp.bR * 2.6 * m, 22), accent); bn.position.y = (sp.bH + sp.bR * 1.3) * m; b.add(bn);
+      if (sp.falcon) {
+        const fin = jrnGridFin(m);
+        fin.position.set(sx * sp.bR * 1.02 * m, (sp.bH - 2.6) * m, 0);
+        if (sx < 0) fin.rotation.y = Math.PI;
+        b.add(fin);
+      }
       const bx = sx * (sp.coreR * 2.08) * m;
       b.position.set(bx, 0, 0); (sx < 0 ? L2 : R2).add(b); bPos.push([bx, 0, sp.bR]);
     }
   } else {
     for (let i = 0; i < sp.n; i++) {
       const a = (i / sp.n) * Math.PI * 2 + Math.PI / 4, b = new THREE.Group();
-      b.add(cyl(sp.bR, sp.bR, sp.bH, jm({ color: sp.bCol || sp.col[1], roughness: 0.48 }), 0, 16));
-      const bn = new THREE.Mesh(new THREE.ConeGeometry(sp.bR * m, sp.bR * 2.4 * m, 16), dark); bn.position.y = (sp.bH + sp.bR * 1.2) * m; b.add(bn);
+      b.add(cyl(sp.bR, sp.bR, sp.bH, boostMat, 0, 18));
+      const bn = new THREE.Mesh(new THREE.ConeGeometry(sp.bR * m, sp.bR * 2.4 * m, 18), dark); bn.position.y = (sp.bH + sp.bR * 1.2) * m; b.add(bn);
       const bx = Math.cos(a) * (sp.coreR + sp.bR * 0.98) * m, bz = Math.sin(a) * (sp.coreR + sp.bR * 0.98) * m;
       b.position.set(bx, 0, bz); (i % 2 ? R2 : L2).add(b); bPos.push([bx, bz, sp.bR]);
     }
   }
-  g.add(core, up, tower, L2, R2); Object.assign(parts, { core, up, tower, srbL: L2, srbR: R2 });
-  return { g, parts, len: sp.coreH + uh + fh + fr * 2.2, flame: [sp.coreR * 0.95, sp.coreH * 1.15], coreBase: 0, s2Base: sp.coreH, bPos };
+  g.add(core, up, fairL, fairR, tower, L2, R2); Object.assign(parts, { core, up, fairL, fairR, tower, srbL: L2, srbR: R2 });
+  return { g, parts, len: sp.coreH + uh + fh + fr * 2.2, coreR: sp.coreR, flame: [sp.coreR * 0.95, sp.coreH * 1.15], coreBase: 0, s2Base: sp.coreH, bPos };
 }
 const JRN_SITES = {
   US: [28.5729, -80.6490, '卡納維爾角(美國)', 'Cape Canaveral (USA)', 'coast'],
@@ -811,8 +998,8 @@ const JRN_VEH = {
   atlas_agena: { name: ['擎天神-愛琴娜 B', 'Atlas-Agena B'], sp: { coreR: 1.5, coreH: 21, n: 0, bR: 0, bH: 0, fairR: 1.1, fairH: 5.5, col: [0xd6dadf, 0x723828, 0xe8eaed] }, tmeco: 520 },
   titan3e: { name: ['泰坦三號 E-半人馬座', 'Titan IIIE-Centaur'], sp: { coreR: 1.52, coreH: 26, n: 2, bR: 1.52, bH: 26, fairR: 2.1, fairH: 12, col: [0xbab4a4, 0xf0efe9, 0xf4f4f1], bCol: 0xf2f2ee }, tmeco: 580 },
   titan4b: { name: ['泰坦四號 B-半人馬座', 'Titan IVB-Centaur'], sp: { coreR: 1.52, coreH: 28, n: 2, bR: 1.55, bH: 34, fairR: 2.54, fairH: 15, col: [0xb5aea0, 0xf0efe9, 0xf4f4f1], bCol: 0xf2f2ee }, tmeco: 600 },
-  falcon9: { name: ['獵鷹九號 Block 5', 'Falcon 9 Block 5'], sp: { coreR: 1.83, coreH: 41, n: 0, bR: 0, bH: 0, fairR: 2.6, fairH: 11, col: [0xf4f4f1, 0x181a1f, 0xf4f4f1] }, tmeco: 520 },
-  falcon_heavy: { name: ['獵鷹重型火箭', 'Falcon Heavy'], sp: { coreR: 1.83, coreH: 41, n: 2, bR: 1.83, bH: 41, fairR: 2.6, fairH: 11, triple: true, col: [0xf4f4f1, 0x181a1f, 0xf4f4f1] }, tmeco: 540 },
+  falcon9: { name: ['獵鷹九號 Block 5', 'Falcon 9 Block 5'], sp: { coreR: 1.83, coreH: 41, n: 0, bR: 0, bH: 0, fairR: 2.6, fairH: 11, falcon: true, col: [0xf4f4f1, 0x181a1f, 0xf4f4f1] }, tmeco: 520 },
+  falcon_heavy: { name: ['獵鷹重型火箭', 'Falcon Heavy'], sp: { coreR: 1.83, coreH: 41, n: 2, bR: 1.83, bH: 41, fairR: 2.6, fairH: 11, triple: true, falcon: true, col: [0xf4f4f1, 0x181a1f, 0xf4f4f1] }, tmeco: 540 },
   shuttle: { name: ['NASA 太空梭', 'Space Shuttle'], sp: { coreR: 4.2, coreH: 39, n: 2, bR: 1.85, bH: 42, fairR: 2.8, fairH: 12, shuttle: true, col: [0xf3f3f0, 0xc76628, 0xf3f3f0] }, tmeco: 510 },
   ariane5: { name: ['亞利安五號火箭', 'Ariane 5'], sp: { coreR: 2.7, coreH: 30, n: 2, bR: 1.5, bH: 31, fairR: 2.7, fairH: 14, col: [0xf3f3f1, 0x2b5f9e, 0xf3f3f1], bCol: 0xf4f4f1 }, tmeco: 580 },
   soyuz: { name: ['聯合號-佛蓋特', 'Soyuz-Fregat'], sp: { coreR: 1.45, coreH: 27, n: 4, bR: 1.15, bH: 19.5, fairR: 1.8, fairH: 7.5, col: [0x6e786c, 0xc86e28, 0xf1f1ee], bCol: 0x6e786c }, tmeco: 530 },
@@ -1103,9 +1290,10 @@ function jrnInit() {
   const scene = new THREE.Scene();
   const sun = new THREE.DirectionalLight(0xffffff, 3.2), amb = new THREE.AmbientLight(0x8fa4c8, 0.42);
   const rim = new THREE.DirectionalLight(0xa6c8ff, 0.65);
+  const plumeLight = new THREE.PointLight(0xffa44c, 0, 0.32);
   sun.position.set(0.25, -0.8, 0.55).multiplyScalar(1e7);
   rim.position.set(-0.6, 0.5, -0.6).multiplyScalar(1e7);
-  scene.add(sun, amb, rim);
+  scene.add(sun, amb, rim, plumeLight);
 
   const earthMat = jm({ map: jrnTex('earth_4k.jpg'), roughness: 0.95, metalness: 0.02, emissive: 0x050a14 });
   const earth = new THREE.Mesh(new THREE.SphereGeometry(J_RE, 384, 192), earthMat);
@@ -1181,7 +1369,7 @@ function jrnInit() {
   const cam = SOL.cam;
   const labs = document.createElement('div'); labs.className = 'jrn-labs jrn-ui'; SOL.el.appendChild(labs);
   JRN.S = {
-    scene, sun, amb, earth, glow, moon, patch, stars, ghost, trail,
+    scene, sun, amb, rim, plumeLight, earth, glow, moon, patch, stars, ghost, trail,
     craftApollo, craftOrion, capApollo, capOrion,
     craft: craftApollo, capOnly: capApollo,
     lmDesc: lmParts.desc, lmAsc: lmParts.asc, lmProps: lmParts.props,
@@ -1238,7 +1426,37 @@ function jrnMountLaunchProps(S, c) {
   S.stageFx = { sep1: false, sepT: false, sep2: false };
   S.sepShow = null;
 }
-/* ---------- 第 0 幕(優先):真實地球 CesiumJS 衛星影像 + 夜景燈光 + 發射場弧線動畫 ---------- */
+/* ---------- 第 0 幕(優先):真實地球 CesiumJS 衛星影像 + 疊加 3D 多節火箭特寫與機身視角 ---------- */
+function jrnCamBtnLabel(mode) {
+  if (mode === 'onboard') return L('機身視角', 'Onboard');
+  if (mode === 'chase') return L('近距跟拍', 'Chase');
+  return L('導演自動', 'Auto');
+}
+function jrnSyncCamBtn(S) {
+  const b = JRN.bar && JRN.bar.querySelector('#jrnCamBtn');
+  if (!b) return;
+  if (S && S.ce) { b.classList.remove('hidden'); b.textContent = jrnCamBtnLabel(S.ce.camMode); }
+  else b.classList.add('hidden');
+}
+function jrnCesiumSunDir(time, eX, eY, eZ, Up) {
+  try {
+    if (C.Simon1994PlanetaryPositions && C.Transforms) {
+      const sICRF = C.Simon1994PlanetaryPositions.computeSunPositionInEarthInertialFrame(time);
+      const mtx = C.Transforms.computeIcrfToFixedMatrix(time) || C.Transforms.computeTemeToPseudoFixedMatrix(time);
+      if (sICRF && mtx) {
+        const sECEF = C.Matrix3.multiplyByVector(mtx, sICRF, new C.Cartesian3());
+        C.Cartesian3.normalize(sECEF, sECEF);
+        return new THREE.Vector3(C.Cartesian3.dot(sECEF, eX), C.Cartesian3.dot(sECEF, eY), C.Cartesian3.dot(sECEF, eZ)).normalize();
+      }
+    }
+  } catch (_) {}
+  const fb = new C.Cartesian3();
+  C.Cartesian3.add(fb, C.Cartesian3.multiplyByScalar(Up, 0.55, new C.Cartesian3()), fb);
+  C.Cartesian3.add(fb, C.Cartesian3.multiplyByScalar(eX, 0.65, new C.Cartesian3()), fb);
+  C.Cartesian3.add(fb, C.Cartesian3.multiplyByScalar(eZ, 0.52, new C.Cartesian3()), fb);
+  C.Cartesian3.normalize(fb, fb);
+  return new THREE.Vector3(C.Cartesian3.dot(fb, eX), C.Cartesian3.dot(fb, eY), C.Cartesian3.dot(fb, eZ)).normalize();
+}
 function jrnEarthSetup(S, c) {
   if (typeof viewer === 'undefined' || !viewer || (viewer.isDestroyed && viewer.isDestroyed()) || typeof C === 'undefined' || typeof destPoint !== 'function' || !c.pad || c.pad[0] == null) return false;
   try {
@@ -1251,6 +1469,8 @@ function jrnEarthSetup(S, c) {
       lineShow: typeof lines !== 'undefined' && lines ? lines.show : true,
       selShow: typeof selLabel !== 'undefined' && selLabel ? selLabel.show : false,
       loop: viewer.useDefaultRenderLoop,
+      fov: viewer.camera.frustum && viewer.camera.frustum.fov,
+      enableInputs: viewer.scene.screenSpaceCameraController.enableInputs,
       camPos: viewer.camera.positionWC.clone(),
       camDir: viewer.camera.directionWC.clone(),
       camUp: viewer.camera.upWC.clone(),
@@ -1263,7 +1483,13 @@ function jrnEarthSetup(S, c) {
       for (const sd of sites) {
         if (!sd || !sd.entity || !sd.entity.show) continue;
         const dKm = typeof distKm === 'function' ? distKm(lat, lon, sd.lat, sd.lon) : (Math.hypot(lat - sd.lat, lon - sd.lon) * 111);
-        if (dKm < 90) { sd.entity.show = false; hiddenSites.push(sd.entity); }
+        if (dKm < 120) { sd.entity.show = false; hiddenSites.push(sd.entity); }
+      }
+    }
+    if (typeof PC !== 'undefined' && PC && Array.isArray(PC.padEntities)) {
+      for (const pe of PC.padEntities) {
+        if (!pe || !pe.show) continue;
+        pe.show = false; hiddenSites.push(pe);
       }
     }
     saved.hiddenSites = hiddenSites;
@@ -1280,32 +1506,36 @@ function jrnEarthSetup(S, c) {
     if (/T\d\d:\d\d/.test(lStr)) lDate = new Date(lStr);
     else {
       const baseMs = /^\d{4}-\d{2}-\d{2}/.test(lStr) ? Date.parse(lStr.slice(0, 10) + 'T00:00:00Z') : Date.now();
-      // 當地黃昏(約 19:30 地方太陽時),同時呈現清晰海岸線與 DMSP 城市夜景燈光
-      const utcH = (19.5 - lon / 15 + 48) % 24;
+      // 午後黃金時段(約 16:30 地方太陽時),海岸線與金屬箭身細節皆最立體
+      const utcH = (16.5 - lon / 15 + 48) % 24;
       lDate = new Date(baseMs + utcH * 3600e3);
     }
     if (isFinite(lDate.getTime())) viewer.clock.currentTime = C.JulianDate.fromDate(lDate);
 
     const az = lon < -115 ? 185 : (lat > 43 && lon > 50) ? 62 : (typeof launchBearing === 'function' ? launchBearing(lat, Math.max(Math.abs(lat) + 3, 28.5)) : 82);
-    const N = 120, pts = [], sts = [];
+    const N = 160, pts = [], sts = [];
     let prev = null;
     for (let i = 0; i <= N; i++) {
       const u = i / N;
-      const g = u <= 0.32
-        ? { dr: 95 * Math.pow(u / 0.32, 2.2), h: 72 * Math.pow(u / 0.32, 1.6) }
-        : { dr: 95 + 2005 * Math.pow((u - 0.32) / 0.68, 1.3), h: 72 + 128 * (1 - Math.pow(1 - (u - 0.32) / 0.68, 2.2)) };
-      const [la, lo] = destPoint(lat, lon, az, g.dr);
-      pts.push(C.Cartesian3.fromDegrees(lo, la, g.h * 1000));
+      const h = 200 * Math.pow(u, 1.85) * (1.72 - 0.72 * u);
+      const dr = 2100 * Math.pow(u, 3.4);
+      const [la, lo] = destPoint(lat, lon, az, dr);
+      pts.push(C.Cartesian3.fromDegrees(lo, la, h * 1000));
       const dtS = (S.tmeco || 560) / N;
-      const v = prev ? Math.hypot(g.dr - prev.dr, g.h - prev.h) * 1000 / dtS : 0;
-      sts.push({ h: g.h, v }); prev = g;
+      const v = prev ? Math.hypot(dr - prev.dr, h - prev.h) * 1000 / dtS : 0;
+      sts.push({ h, v }); prev = { h, dr };
     }
-    const mecoIdx = Math.round(0.32 * N), fairIdx = Math.round(0.48 * N);
-    const ce = { saved, pts, sts, az, mecoIdx, fairIdx, cur: [pts[0], pts[1]], head: pts[0], ents: [], fx: {}, camTgt: pts[0].clone(), hdg0: (az - 30) * d2r };
+    const mecoIdx = Math.round(0.30 * N), fairIdx = Math.round(0.60 * N);
+    const ce = {
+      saved, pts, sts, az, mecoIdx, fairIdx, cur: [pts[0], pts[1]], head: pts[0],
+      ents: [], fx: {}, camMode: 'auto', hide3D: false,
+      slowT: 0, burnCut: 0, ventT: 0, smokeLocal: [], camPose: null, lastShot: '',
+      hdg0: (az - 30) * d2r,
+    };
     const addE = (o) => { const e = viewer.entities.add(o); ce.ents.push(e); return e; };
-    addE({ polyline: { positions: pts, width: 2, material: new C.PolylineDashMaterialProperty({ color: C.Color.WHITE.withAlpha(0.38), dashLength: 16 }) } });
-    addE({ polyline: { positions: new C.CallbackProperty(() => ce.cur, false), width: 6, material: new C.PolylineGlowMaterialProperty({ glowPower: 0.28, color: C.Color.ORANGE }) } });
-    addE({
+    ce.dashEnt = addE({ show: false, polyline: { positions: pts, width: 2, material: new C.PolylineDashMaterialProperty({ color: C.Color.WHITE.withAlpha(0.42), dashLength: 16 }) } });
+    ce.glowEnt = addE({ show: false, polyline: { positions: new C.CallbackProperty(() => ce.cur, false), width: 6, material: new C.PolylineGlowMaterialProperty({ glowPower: 0.28, color: C.Color.ORANGE }) } });
+    ce.padEnt = addE({
       position: pts[0],
       point: { pixelSize: 12, color: C.Color.fromCssColorString('#ff9a2e'), outlineColor: C.Color.BLACK, outlineWidth: 2, disableDepthTestDistance: Number.POSITIVE_INFINITY },
       label: { text: L(c.pad[2], c.pad[3]), font: '600 13px sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.BLACK, outlineWidth: 3, style: C.LabelStyle.FILL_AND_OUTLINE, showBackground: true, backgroundColor: C.Color.fromCssColorString('rgba(11,18,34,0.88)'), backgroundPadding: new C.Cartesian2(6, 4), pixelOffset: new C.Cartesian2(-16, 24), horizontalOrigin: C.HorizontalOrigin.RIGHT, disableDepthTestDistance: Number.POSITIVE_INFINITY },
@@ -1325,18 +1555,20 @@ function jrnEarthSetup(S, c) {
       label: { text: fairText, font: '12px sans-serif', fillColor: C.Color.fromCssColorString('#bfdbfe'), outlineColor: C.Color.BLACK, outlineWidth: 3, style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(12, 12), horizontalOrigin: C.HorizontalOrigin.LEFT, disableDepthTestDistance: Number.POSITIVE_INFINITY },
     });
     ce.headEnt = addE({
+      show: false,
       position: new C.CallbackProperty(() => ce.head, false),
       point: { pixelSize: 12, color: C.Color.WHITE, outlineColor: C.Color.ORANGE, outlineWidth: 3, disableDepthTestDistance: Number.POSITIVE_INFINITY },
     });
     S.ce = ce;
-    S.dur = 9.5;
+    S.dur = 16.0;
     document.body.classList.add('jrn-earth-on');
     SOL.el.classList.add('jrn-earth');
     const cc = document.getElementById('cesiumContainer');
     if (cc) cc.style.visibility = '';
-    viewer.useDefaultRenderLoop = true;
+    viewer.scene.screenSpaceCameraController.enableInputs = false;
+    viewer.useDefaultRenderLoop = false;
+    viewer.camera.lookAtTransform(C.Matrix4.IDENTITY);
     viewer.resize();
-    viewer.camera.lookAt(pts[0], new C.HeadingPitchRange(ce.hdg0, -1.16, 260e3));
     return true;
   } catch (e) {
     console.warn('jrnEarthSetup fallback to 3D launch', e);
@@ -1356,53 +1588,354 @@ function jrnEarthCleanup(S) {
       if (typeof selLabel !== 'undefined' && selLabel) selLabel.show = ce.saved.selShow;
       if (ce.saved.hiddenSites) ce.saved.hiddenSites.forEach((en) => { try { en.show = true; } catch (_) {} });
       if (ce.saved.hiddenEls) ce.saved.hiddenEls.forEach(([el, vis]) => { try { el.style.visibility = vis; } catch (_) {} });
+      if (ce.saved.fov && viewer.camera.frustum) viewer.camera.frustum.fov = ce.saved.fov;
+      if (ce.saved.enableInputs !== undefined) viewer.scene.screenSpaceCameraController.enableInputs = ce.saved.enableInputs;
       viewer.clock.currentTime = ce.saved.time;
       viewer.clock.shouldAnimate = ce.saved.animate;
       viewer.camera.setView({ destination: ce.saved.camPos, orientation: { direction: ce.saved.camDir, up: ce.saved.camUp } });
       viewer.useDefaultRenderLoop = ce.saved.loop;
     }
   } catch (e) { console.warn('jrnEarthCleanup', e); }
+  if (SOL && SOL.r) SOL.r.setClearColor(0x000000, 1);
+  if (S) {
+    if (S.plumeLight) S.plumeLight.intensity = 0;
+    if (S.sun) S.sun.intensity = 3.2;
+    if (S.amb) S.amb.intensity = 0.42;
+    if (S.rim) S.rim.position.set(-0.6, 0.5, -0.6).multiplyScalar(1e7);
+    if (S.rocket && S.rocket.g) S.rocket.g.visible = false;
+    if (S.flame) S.flame.visible = false;
+    (S.srbFlames || []).forEach((f) => { f.visible = false; });
+    if (S.smoke) S.smoke.visible = false;
+    if (S.vent) S.vent.visible = false;
+    (S.debris || []).forEach((d) => { S.scene.remove(d.m); jrnDisposeObj(d.m); });
+    S.debris = [];
+  }
+  jrnSyncCamBtn(S);
   document.body.classList.remove('jrn-earth-on');
   if (SOL.el) SOL.el.classList.remove('jrn-earth');
   const cc = document.getElementById('cesiumContainer');
   if (cc && SOL.open) cc.style.visibility = 'hidden';
 }
+function jrnEarthCamPose(S, ce, u, R, shot, isFiring) {
+  const Lm = R.len, rC = R.coreR || 2.0, s2 = R.s2Base || Lm * 0.58;
+  const aspect = Math.max(0.35, SOL.cam.aspect || (innerWidth / Math.max(1, innerHeight)));
+  const portMul = aspect < 0.7 ? 1.42 : 1.0;
+  const vib = (isFiring && shot === 'onboard') ? Math.sin(S.tSec * 67) * 0.055 : 0;
+  const vib2 = (isFiring && shot === 'onboard') ? Math.cos(S.tSec * 53) * 0.045 : 0;
+  if (shot === 'onboard') {
+    const radOff = Math.max(rC * 2.45, 4.4) * portMul;
+    const yCam = s2 + Lm * (u < 0.44 ? 0.14 : 0.18);
+    const yTgt = u < 0.44 ? Lm * 0.04 : Math.max(0, s2 - Lm * 0.34);
+    return {
+      cam: new THREE.Vector3(-radOff * 0.95 + vib, yCam + vib2, -radOff * 0.15),
+      tgt: new THREE.Vector3(-radOff * 0.18, yTgt, -radOff * 0.65),
+      up: new THREE.Vector3(-0.45, 0.08, 0.89).normalize(),
+      fov: 64,
+      cut: true,
+    };
+  }
+  if (shot === 'chase2') {
+    const yFocus = s2 + Lm * 0.24;
+    return {
+      cam: new THREE.Vector3(Lm * 0.82 * portMul, yFocus + Lm * 0.12, Lm * 0.60 * portMul),
+      tgt: new THREE.Vector3(0, yFocus, 0),
+      up: new THREE.Vector3(0, 0.35, 0.94).normalize(),
+      fov: 48,
+      cut: false,
+    };
+  }
+  // Beat 1 close-up 3/4 tracking shot (keeps full rocket + exhaust plume clear above #jrnBar)
+  const u1 = Math.min(1, u / 0.22);
+  return {
+    cam: new THREE.Vector3(Lm * (1.42 + 0.20 * u1) * portMul, Lm * (0.28 + 0.14 * u1), Lm * (0.82 - 0.10 * u1) * portMul),
+    tgt: new THREE.Vector3(0, Lm * 0.28, 0),
+    up: new THREE.Vector3(0, 0.86, 0.50).normalize(),
+    fov: 48,
+    cut: false,
+  };
+}
 function jrnEarthFrame(S, dt) {
   const ce = S.ce; if (!ce) return;
-  if (!S.paused) S.u = Math.min(1.0001, S.u + dt / S.dur);
+  const R = S.rocket, c = S.c;
+  const sat = c.veh === 'saturn5', sls = c.veh === 'sls', shu = !!(c.vehSpec && c.vehSpec.shuttle), gen = c.veh === 'generic' && !shu;
+  S.tSec += dt;
+
+  let dtAdv = dt;
+  if (ce.slowT > 0) { ce.slowT = Math.max(0, ce.slowT - dt); dtAdv = dt * 0.45; }
+  if (ce.burnCut > 0) ce.burnCut = Math.max(0, ce.burnCut - dt);
+  if (ce.ventT > 0) ce.ventT = Math.max(0, ce.ventT - dt);
+  if (!S.paused) S.u = Math.min(1.0001, S.u + dtAdv / S.dur);
+
   const u = Math.min(1, S.u), N = ce.pts.length - 1, f = u * N, i = Math.min(N - 1, Math.floor(f));
-  ce.head = C.Cartesian3.lerp(ce.pts[i], ce.pts[i + 1], f - i, new C.Cartesian3());
-  ce.cur = ce.pts.slice(0, i + 1).concat([ce.head]);
-  if (ce.mecoEnt) ce.mecoEnt.show = u >= 0.30;
-  if (ce.fairEnt) ce.fairEnt.show = u >= 0.46;
+  const P = C.Cartesian3.lerp(ce.pts[i], ce.pts[i + 1], f - i, new C.Cartesian3());
+  ce.head = P;
+  ce.cur = ce.pts.slice(0, i + 1).concat([P]);
   const st = ce.sts[Math.min(N, Math.round(f))];
-  const vLbl = S.c.vehName ? L(S.c.vehName[0], S.c.vehName[1]) + ' · ' : '';
-  if (u >= 0.32 && !ce.fx.meco) {
-    ce.fx.meco = true;
-    jrnShow({ t: 'T+' + jrnT(S), zh: (S.c.veh === 'saturn5' ? '第一節 S-IC 分離：五具 F-1 引擎燒完，第二節接續點火加速' : '一二級分離：第一節耗盡脫離，上級引擎接續點火推進'), en: S.c.veh === 'saturn5' ? 'S-IC separation: first stage drops away as second stage ignites' : 'Stage separation: booster separates and upper stage fires toward orbit' }, false);
+  const h = st.h;
+  const vLbl = c.vehName ? L(c.vehName[0], c.vehName[1]) + ' · ' : '';
+
+  // 精確 6-DOF 火箭局部右手正交座標系 (eX=右, eY=箭頭朝前, eZ=背向地球/朝天)
+  const Up = viewer.scene.globe.ellipsoid.geodeticSurfaceNormal(P, new C.Cartesian3());
+  const pPrev = ce.pts[Math.max(0, i - 1)], pNext = ce.pts[Math.min(N, i + 2)];
+  const Tang = C.Cartesian3.normalize(C.Cartesian3.subtract(pNext, pPrev, new C.Cartesian3()), new C.Cartesian3());
+  const pitchK = J_sm(u / 0.06);
+  const eY = C.Cartesian3.normalize(C.Cartesian3.lerp(Up, Tang, pitchK, new C.Cartesian3()), new C.Cartesian3());
+  const dDot = C.Cartesian3.dot(Tang, Up);
+  let horiz = C.Cartesian3.subtract(Tang, C.Cartesian3.multiplyByScalar(Up, dDot, new C.Cartesian3()), new C.Cartesian3());
+  if (C.Cartesian3.magnitude(horiz) < 1e-4) {
+    const enu = C.Transforms.eastNorthUpToFixedFrame(P);
+    const east = C.Matrix4.getColumn(enu, 0, new C.Cartesian3());
+    const north = C.Matrix4.getColumn(enu, 1, new C.Cartesian3());
+    const ar = ce.az * Math.PI / 180;
+    horiz = C.Cartesian3.add(C.Cartesian3.multiplyByScalar(east, Math.sin(ar), new C.Cartesian3()), C.Cartesian3.multiplyByScalar(north, Math.cos(ar), new C.Cartesian3()), new C.Cartesian3());
   }
-  if (u >= 0.48 && !ce.fx.fair) {
-    ce.fx.fair = true;
-    const isCrew = S.c.veh === 'saturn5' || S.c.veh === 'sls';
-    jrnShow({ t: 'T+' + jrnT(S), zh: isCrew ? '逃生塔拋棄：已飛出濃密大氣層，準備加速入軌' : '整流罩拋棄：已飛出濃密大氣層，顯露探測器酬載', en: isCrew ? 'Launch-escape tower jettisoned above dense atmosphere' : 'Fairing jettisoned above the dense atmosphere' }, false);
+  C.Cartesian3.normalize(horiz, horiz);
+  const eX = C.Cartesian3.normalize(C.Cartesian3.cross(horiz, Up, new C.Cartesian3()), new C.Cartesian3());
+  const eZ = C.Cartesian3.normalize(C.Cartesian3.cross(eX, eY, new C.Cartesian3()), new C.Cartesian3());
+  const toECEF = (v) => {
+    const out = new C.Cartesian3();
+    C.Cartesian3.add(out, C.Cartesian3.multiplyByScalar(eX, v.x, new C.Cartesian3()), out);
+    C.Cartesian3.add(out, C.Cartesian3.multiplyByScalar(eY, v.y, new C.Cartesian3()), out);
+    C.Cartesian3.add(out, C.Cartesian3.multiplyByScalar(eZ, v.z, new C.Cartesian3()), out);
+    return out;
+  };
+
+  // 太陽方向與機身照明(真實太陽方向 + 柔和側面補光,避免白色箭身過曝)
+  if (S.sun) {
+    const sd = jrnCesiumSunDir(viewer.clock.currentTime, eX, eY, eZ, Up);
+    S.sun.position.copy(sd).multiplyScalar(100);
+    S.sun.intensity = 2.1;
+  }
+  if (S.amb) S.amb.intensity = 0.50;
+  if (S.rim) S.rim.position.set(-0.7, 0.35, -0.5).multiplyScalar(100);
+
+  // 火箭置於原點、單位四元數(完全以局部公里座標運算,零浮點抖動)
+  const sepLocal = (partKey, vx, vy, vz, spinX, spinZ) => {
+    const m = R && R.parts && R.parts[partKey]; if (!m || !m.parent) return null;
+    const wp = new THREE.Vector3(), wq = new THREE.Quaternion();
+    m.getWorldPosition(wp); m.getWorldQuaternion(wq);
+    R.g.remove(m); m.position.copy(wp); m.quaternion.copy(wq);
+    S.scene.add(m);
+    const entry = { m, relPos: wp.clone(), relV: new THREE.Vector3(vx, vy, vz), spinX: spinX || 0.35, spinZ: spinZ || 0.08, t: 0 };
+    S.debris.push(entry);
+    return entry;
+  };
+
+  if (u >= 0.30 && !ce.fx.sep1) {
+    ce.fx.sep1 = true;
+    if (sat) {
+      if (sepLocal('s1', 0, -0.014, -0.004, 0.25, 0.06)) { ce.slowT = 2.0; ce.burnCut = 0.35; ce.ventT = 1.6; }
+      jrnShow({ t: 'T+' + jrnT(S), zh: '第一節 S-IC 分離：五具 F-1 引擎熄火脫離，機身視角見證第二節點火', en: 'S-IC separation: five F-1 engines cut off — onboard view of stage drop and ignition' }, false);
+    } else if (sls || shu || (R.bPos && R.bPos.length > 0)) {
+      const eL = sepLocal('srbL', -0.011, -0.013, -0.003, 0.35, 0.38);
+      const eR = sepLocal('srbR', 0.011, -0.013, -0.003, 0.35, -0.38);
+      if (eL || eR) { ce.slowT = 2.0; ce.ventT = 1.6; }
+      jrnShow({ t: 'T+' + jrnT(S), zh: '助推器分離：兩側助推器燃盡向外脫離，核心級持續加速升空', en: 'Booster separation: spent boosters peel away as core stage keeps climbing' }, false);
+    }
+  }
+  if (u >= 0.48 && !ce.fx.sep2) {
+    ce.fx.sep2 = true;
+    if (sat || sls) {
+      sepLocal('tower', 0.012, 0.022, 0.006, 0.55, 0.25);
+      ce.ventT = 1.4;
+      jrnShow({ t: 'T+' + jrnT(S), zh: '逃生塔(LES)拋棄：已飛出濃密大氣層，準備進入軌道', en: 'Launch-escape tower jettisoned above the dense atmosphere' }, false);
+    } else if (gen) {
+      if (sepLocal('core', 0, -0.016, -0.005, 0.28, 0.08)) { ce.slowT = 2.2; ce.burnCut = 0.45; ce.ventT = 1.6; }
+      jrnShow({ t: 'T+' + jrnT(S), zh: '一二級分離(MECO)：第一節主引擎熄火脫離，上節真空引擎接續點火', en: 'Stage 1 MECO & separation: booster drops away, upper-stage vacuum engine ignites' }, false);
+    }
+  }
+  if (u >= 0.60 && !ce.fx.sep3) {
+    ce.fx.sep3 = true;
+    if (sat) {
+      sepLocal('s2', 0, -0.015, -0.004, 0.22, 0.06); ce.burnCut = 0.40; ce.ventT = 1.6;
+      jrnShow({ t: 'T+' + jrnT(S), zh: '第二節 S-II 分離，第三節 S-IVB 點火加速入軌', en: 'S-II separates; S-IVB ignites for orbital insertion' }, false);
+    } else if (sls) {
+      sepLocal('core', 0, -0.015, -0.004, 0.22, 0.06); ce.burnCut = 0.40; ce.ventT = 1.6;
+      jrnShow({ t: 'T+' + jrnT(S), zh: '核心級熄火分離，上節 ICPS 點火推進入軌', en: 'Core stage separates; ICPS ignites toward orbit' }, false);
+    } else if (shu) {
+      sepLocal('core', 0, -0.012, -0.008, 0.18, 0.04); ce.ventT = 1.4;
+      jrnShow({ t: 'T+' + jrnT(S), zh: '橘色外掛燃料箱(ET)分離，太空梭進入軌道', en: 'External Tank separates as Space Shuttle reaches orbit' }, false);
+    } else {
+      sepLocal('fairL', -0.012, -0.008, 0.004, 0.42, 0.35);
+      sepLocal('fairR', 0.012, -0.008, 0.004, 0.42, -0.35);
+      ce.ventT = 1.2;
+      jrnShow({ t: 'T+' + jrnT(S), zh: '雙瓣整流罩分離：飛出大氣層，金色酬載探測器顯露出來', en: 'Clamshell fairing separates: payload spacecraft revealed in space' }, false);
+    }
   }
   if (u >= 0.84 && !ce.fx.ins) {
     ce.fx.ins = true;
-    jrnShow({ t: 'T+' + jrnT(S), zh: S.c.after ? '即將入軌：切換至太陽系視角，回望地球出發…' : '即將進入近地軌道：切換至地月軌道視角…', en: S.c.after ? 'Approaching orbit — switching to Solar System departure view…' : 'Approaching LEO — switching to Earth-Moon view…' }, false);
+    jrnShow({ t: 'T+' + jrnT(S), zh: c.after ? '即將入軌：切換至太陽系視角，回望地球出發…' : '即將進入近地軌道：切換至地月軌道視角…', en: c.after ? 'Approaching orbit — switching to Solar System departure view…' : 'Approaching LEO — switching to Earth-Moon view…' }, false);
   }
-  // 相機平滑拉遠並沿真實海岸與弧線跟拍
-  const midPt = ce.pts[Math.round(N * 0.52)];
-  const focusGoal = u < 0.72 ? C.Cartesian3.lerp(ce.pts[0], ce.head, J_ez(Math.min(1, u / 0.52)), new C.Cartesian3()) : C.Cartesian3.lerp(ce.head, midPt, J_ez((u - 0.72) / 0.28), new C.Cartesian3());
-  const kf = 1 - Math.exp(-dt * 4.2);
-  ce.camTgt = C.Cartesian3.lerp(ce.camTgt, focusGoal, kf, new C.Cartesian3());
-  const eu = J_ez(u);
-  const range = Math.exp(Math.log(240e3) + (Math.log(2550e3) - Math.log(240e3)) * Math.pow(eu, 0.88));
-  const pitch = -1.16 + 0.56 * eu;
-  const hdg = ce.hdg0 + 0.18 * eu;
-  try { viewer.camera.lookAt(ce.camTgt, new C.HeadingPitchRange(hdg, pitch, range)); } catch (_) {}
 
+  // 判定目前鏡頭與 3D/2D 切換(Beat 4 拉遠至全景弧線)
+  let shot = 'chase1';
+  if (ce.camMode === 'onboard') shot = 'onboard';
+  else if (ce.camMode === 'chase') shot = u >= 0.56 ? 'chase2' : 'chase1';
+  else {
+    if (u < 0.20) shot = 'chase1';
+    else if (u < 0.56) shot = 'onboard';
+    else if (u < 0.68) shot = 'chase2';
+    else shot = 'arc';
+  }
+  const inArc = shot === 'arc';
+  const show3D = !inArc || u < 0.78;
+  ce.hide3D = !show3D;
+
+  // Cesium 2D 弧線與標記僅在起飛初期或 Beat 4 全景拉遠顯示
+  if (ce.dashEnt) ce.dashEnt.show = inArc;
+  if (ce.glowEnt) ce.glowEnt.show = inArc;
+  if (ce.headEnt) ce.headEnt.show = inArc && u >= 0.76;
+  if (ce.mecoEnt) ce.mecoEnt.show = inArc;
+  if (ce.fairEnt) ce.fairEnt.show = inArc && u >= 0.62;
+  if (ce.padEnt) ce.padEnt.show = u < 0.14 || inArc;
+
+  // 3D 火箭、噴焰、反光燈、起飛煙霧與級間分離氣霧
+  const isFiring = show3D && ce.burnCut <= 0 && u < 0.96;
+  R.g.visible = show3D;
+  R.g.position.set(0, 0, 0); R.g.quaternion.identity();
+  const baseOff = ((sat && ce.fx.sep3) ? (R.s3Base || 0) : ((sat && ce.fx.sep1) || (!sat && !shu && ce.fx.sep2) || (sls && ce.fx.sep3)) ? (R.s2Base || 0) : 0) * 0.001;
+  const thr = isFiring ? (u < 0.03 ? 0.55 + (u / 0.03) * 0.45 : 1) * (inArc ? Math.max(0, 1 - (u - 0.68) / 0.10) : 1) : 0;
+  if (S.flame) {
+    S.flame.visible = isFiring && thr > 0.02;
+    if (S.flame.visible) {
+      const fk = (R.flame[0] * 0.001) * (sat && ce.fx.sep3 ? 0.52 : (sat && ce.fx.sep1) || (gen && ce.fx.sep2) ? 0.72 : 1);
+      const fh = (R.flame[1] * 0.001) * (0.90 + 0.10 * Math.sin(S.tSec * 28)) * (1 + Math.min(0.65, h / 85));
+      S.flame.position.set(0, baseOff, 0);
+      S.flame.quaternion.identity();
+      S.flame.scale.set(fk, fh, fk);
+      S.flame.material.uniforms.uTime.value = S.tSec;
+      S.flame.material.uniforms.uPower.value = thr;
+      S.flame.material.uniforms.uExpand.value = 1 + Math.min(2.4, h / 35);
+    }
+  }
+  for (const sf of (S.srbFlames || [])) {
+    sf.visible = show3D && !ce.fx.sep1 && thr > 0.02;
+    if (sf.visible) {
+      const off = sf.userData.off || new THREE.Vector3();
+      sf.position.copy(off); sf.quaternion.identity();
+      const rB = sf.userData.br ? sf.userData.br * 0.001 : 0.0018;
+      sf.scale.set(rB, (R.flame[1] * 0.00072) * (0.9 + 0.1 * Math.sin(S.tSec * 31)), rB);
+      sf.material.uniforms.uTime.value = S.tSec + 1.3;
+      sf.material.uniforms.uPower.value = thr;
+      sf.material.uniforms.uExpand.value = 1 + Math.min(1.8, h / 45);
+    }
+  }
+  if (S.plumeLight) {
+    S.plumeLight.position.set(0, baseOff - 0.008, -0.004);
+    S.plumeLight.intensity = show3D ? (isFiring ? thr * 1.15 : 0.12) : 0;
+  }
+  // 脫落級段局部運動
+  for (const dd of S.debris) {
+    dd.t += dtAdv;
+    dd.m.visible = show3D;
+    dd.relPos.addScaledVector(dd.relV, dtAdv);
+    dd.m.position.copy(dd.relPos);
+    dd.m.rotation.x += dtAdv * dd.spinX;
+    dd.m.rotation.z += dtAdv * dd.spinZ;
+  }
+  // 起飛濃煙(h < 10 km)
+  if (S.smoke) {
+    const showSmk = show3D && h < 10;
+    S.smoke.visible = showSmk;
+    if (showSmk) {
+      const arr = S.smoke.geometry.attributes.position.array, sd = S.smoke.userData.seeds;
+      for (let j = 0; j < sd.length; j++) {
+        const [a0, p0, spd, sw] = sd[j], life = (p0 + S.tSec * spd * 0.8) % 1;
+        const spread = (R.coreR || 2) * 0.0022 * (1 + life * 4.5);
+        arr[j * 3] = Math.cos(a0 + sw) * spread;
+        arr[j * 3 + 1] = -life * 0.095 - 0.006;
+        arr[j * 3 + 2] = Math.sin(a0 + sw) * spread;
+      }
+      S.smoke.geometry.attributes.position.needsUpdate = true;
+      S.smoke.material.size = 0.022;
+      S.smoke.material.opacity = 0.36 * (1 - J_sm(h / 10));
+    }
+  }
+  // 級間分離冷氣白霧
+  if (S.vent) {
+    const showV = show3D && ce.ventT > 0;
+    S.vent.visible = showV;
+    if (showV) {
+      const yV = (R.s2Base || R.len * 0.55) * 0.001, kV = ce.ventT / 1.6;
+      const arr = S.vent.geometry.attributes.position.array, sd = S.vent.userData.seeds;
+      for (let j = 0; j < sd.length; j++) {
+        const [a0, p0, spd] = sd[j], life = (p0 + (1 - kV) * spd * 1.4) % 1;
+        const rad = (R.coreR || 2) * 0.001 * (1.0 + life * 3.8);
+        arr[j * 3] = Math.cos(a0) * rad;
+        arr[j * 3 + 1] = yV + (life - 0.35) * 0.016;
+        arr[j * 3 + 2] = Math.sin(a0) * rad;
+      }
+      S.vent.geometry.attributes.position.needsUpdate = true;
+      S.vent.material.size = 0.0035;
+      S.vent.material.opacity = 0.38 * kV;
+    }
+  }
+
+  // 同步更新 CesiumJS 背景相機與 Three.js 前景相機
+  const aspect = Math.max(0.35, SOL.cam.aspect || (innerWidth / Math.max(1, innerHeight)));
+  if (inArc) {
+    const u4 = J_ez(Math.min(1, (u - 0.68) / 0.32));
+    const range = Math.exp(Math.log(140) + (Math.log(1800e3) - Math.log(140)) * Math.pow(u4, 0.92));
+    const midPt = ce.pts[Math.round(N * 0.50)];
+    const tgtECEF = C.Cartesian3.lerp(P, midPt, J_ez(Math.max(0, (u4 - 0.25) / 0.75)), new C.Cartesian3());
+    const offLocal = new THREE.Vector3(range * 0.65, -range * 0.28, range * 0.72);
+    const camPosECEF = C.Cartesian3.add(tgtECEF, toECEF(offLocal), new C.Cartesian3());
+    const dirECEF = C.Cartesian3.normalize(C.Cartesian3.subtract(tgtECEF, camPosECEF, new C.Cartesian3()), new C.Cartesian3());
+    const upECEF = Up;
+    const vFov = 48 * Math.PI / 180;
+    if (viewer.camera.frustum) viewer.camera.frustum.fov = aspect >= 1 ? 2 * Math.atan(Math.tan(vFov / 2) * aspect) : vFov;
+    try { viewer.camera.setView({ destination: camPosECEF, orientation: { direction: dirECEF, up: upECEF } }); } catch (_) {}
+    if (show3D) {
+      const pRel = C.Cartesian3.subtract(camPosECEF, P, new C.Cartesian3());
+      const tRel = C.Cartesian3.subtract(tgtECEF, P, new C.Cartesian3());
+      S.camPos = new THREE.Vector3(C.Cartesian3.dot(pRel, eX), C.Cartesian3.dot(pRel, eY), C.Cartesian3.dot(pRel, eZ)).multiplyScalar(0.001);
+      const tKm = new THREE.Vector3(C.Cartesian3.dot(tRel, eX), C.Cartesian3.dot(tRel, eY), C.Cartesian3.dot(tRel, eZ)).multiplyScalar(0.001);
+      S.cam.tx = tKm.x; S.cam.ty = tKm.y; S.cam.tz = tKm.z; S.cam.dist = S.camPos.distanceTo(tKm);
+      S.camUp = new THREE.Vector3(C.Cartesian3.dot(upECEF, eX), C.Cartesian3.dot(upECEF, eY), C.Cartesian3.dot(upECEF, eZ)).normalize();
+      S.fov = 48;
+    }
+  } else {
+    const goal = jrnEarthCamPose(S, ce, u, R, shot, isFiring);
+    const shotChanged = ce.lastShot !== shot;
+    if (!ce.camPose || (shotChanged && goal.cut) || (shotChanged && ce.lastShot === 'onboard')) {
+      ce.camPose = { cam: goal.cam.clone(), tgt: goal.tgt.clone(), up: goal.up.clone(), fov: goal.fov };
+    } else {
+      const kl = 1 - Math.exp(-dt * 5.0);
+      ce.camPose.cam.lerp(goal.cam, kl);
+      ce.camPose.tgt.lerp(goal.tgt, kl);
+      ce.camPose.up.lerp(goal.up, kl).normalize();
+      ce.camPose.fov += (goal.fov - ce.camPose.fov) * kl;
+    }
+    ce.lastShot = shot;
+    const camPosECEF = C.Cartesian3.add(P, toECEF(ce.camPose.cam), new C.Cartesian3());
+    // 確保起飛時攝影機絕不低於地表
+    const carto = C.Cartographic.fromCartesian(camPosECEF);
+    if (carto && carto.height < 22) {
+      carto.height = 22;
+      C.Cartesian3.fromRadians(carto.longitude, carto.latitude, carto.height, viewer.scene.globe.ellipsoid, camPosECEF);
+    }
+    const tgtECEF = C.Cartesian3.add(P, toECEF(ce.camPose.tgt), new C.Cartesian3());
+    const dirECEF = C.Cartesian3.normalize(C.Cartesian3.subtract(tgtECEF, camPosECEF, new C.Cartesian3()), new C.Cartesian3());
+    const upECEF = C.Cartesian3.normalize(toECEF(ce.camPose.up), new C.Cartesian3());
+    const vFov = ce.camPose.fov * Math.PI / 180;
+    if (viewer.camera.frustum) viewer.camera.frustum.fov = aspect >= 1 ? 2 * Math.atan(Math.tan(vFov / 2) * aspect) : vFov;
+    try { viewer.camera.setView({ destination: camPosECEF, orientation: { direction: dirECEF, up: upECEF } }); } catch (_) {}
+    // 回填精確的三度空間火箭局部座標(km)供 jrnRender() 疊加
+    const pRel = C.Cartesian3.subtract(camPosECEF, P, new C.Cartesian3());
+    S.camPos = new THREE.Vector3(C.Cartesian3.dot(pRel, eX), C.Cartesian3.dot(pRel, eY), C.Cartesian3.dot(pRel, eZ)).multiplyScalar(0.001);
+    const tKm = ce.camPose.tgt.clone().multiplyScalar(0.001);
+    S.cam.tx = tKm.x; S.cam.ty = tKm.y; S.cam.tz = tKm.z; S.cam.dist = S.camPos.distanceTo(tKm);
+    S.camUp = ce.camPose.up.clone();
+    S.fov = ce.camPose.fov;
+  }
+
+  // 同步渲染 Cesium 地球底圖(0 影格延遲鎖定)
+  try { viewer.render(); } catch (_) {}
+
+  const shotLbl = shot === 'onboard' ? L('機身視角', 'Onboard cam') : inArc ? L('入軌全景', 'Orbital arc') : L('近距跟拍', 'Close-up');
+  const slowTag = ce.slowT > 0 ? L(' · 0.45× 慢動作分離', ' · 0.45× slow-mo sep') : '';
   const hud = JRN.bar.querySelector('#jrnHud');
-  hud.textContent = L('真實地球發射 · ', 'Real-Earth launch · ') + vLbl + 'T+' + jrnT(S) + ' · ' + L('高度 ', 'alt ') + (st.h < 10 ? st.h.toFixed(1) : Math.round(st.h)) + ' km · ' + L('速度(示意) ', 'speed (est.) ') + Math.round(st.v) + ' m/s';
+  hud.textContent = shotLbl + slowTag + ' · ' + vLbl + 'T+' + jrnT(S) + ' · ' + L('高度 ', 'alt ') + (h < 10 ? h.toFixed(1) : Math.round(h)) + ' km · ' + L('速度(示意) ', 'speed (est.) ') + Math.round(st.v) + ' m/s';
   JRN.bar.querySelector('#jrnFill').style.width = (u * 100) + '%';
 
   if (S.u >= 1.0 && !S.paused) {
@@ -1455,14 +1988,21 @@ function jrnStart(tag) {
     S.cam = { tx: S.site.x, ty: S.site.y, tz: S.site.z, dist: 0.22 };
     S.dur = c.dur || (c.veh === 'sls' ? 16 : 18); S.tmeco = c.tmeco || (c.veh === 'sls' ? 498 : 700);
     if (S.ce) jrnEarthCleanup(S); S.ce = null;
+    jrnMountLaunchProps(S, c);
     const useEarth = jrnEarthSetup(S, c);
-    if (!useEarth) jrnMountLaunchProps(S, c);
+    if (useEarth) {
+      [S.pad, S.earth, S.glow, S.moon, S.stars, S.ghost, S.trail, S.clouds,
+        S.craftApollo, S.craftOrion, S.capApollo, S.capOrion,
+        S.lmDesc, S.lmAsc, S.lmProps, S.patch, S.burn, S.reentryPlasma,
+        S.chutes, S.ocean, S.dust, S.sparks, S.steam, S.craftDot, S.lmDot].forEach((o) => { if (o) o.visible = false; });
+      S.scene.background = null;
+    }
     JRN.on = true; SOL.el.classList.add('jrn-on'); SOL.scene.visible = false;
     if (typeof solTheatreSync === 'function') solTheatreSync();
     SOL.cam.up.set(0, 0, 1); SOL.cam.fov = 50; SOL.cam.updateProjectionMatrix();
-    jrnBar(); jrnBarUpdate(true); jrnHooks(true);
+    jrnBar(); jrnBarUpdate(true); jrnSyncCamBtn(S); jrnHooks(true);
     const vLbl = c.vehName ? L(c.vehName[0], c.vehName[1]) + ' · ' : '';
-    jrnShow({ t: 'T+0:00', zh: useEarth ? ('點火升空:' + vLbl + c.pad[2] + (c.padCoords ? ' (' + c.padCoords + ')' : '') + '。真實地球衛星影像與發射場背景，沿發光上升弧線入軌。') : ('點火升空:' + vLbl + c.pad[2] + (c.padCoords ? ' (' + c.padCoords + ')' : '') + '。水冷抑噪系統噴出濃密白霧、塔架擺臂退開。'), en: useEarth ? ('Liftoff: ' + vLbl + c.pad[3] + (c.padCoords ? ' (' + c.padCoords + ')' : '') + ' on real Earth imagery with glowing ascent trajectory.') : ('Liftoff: ' + vLbl + c.pad[3] + (c.padCoords ? ' (' + c.padCoords + ')' : '') + '. Deluge steam billows and umbilical arms swing clear.') }, false);
+    jrnShow({ t: 'T+0:00', zh: useEarth ? ('點火升空:' + vLbl + c.pad[2] + (c.padCoords ? ' (' + c.padCoords + ')' : '') + '。真實地球衛星影像疊加 3D 多節火箭，升空途中自動切換機身視角。') : ('點火升空:' + vLbl + c.pad[2] + (c.padCoords ? ' (' + c.padCoords + ')' : '') + '。水冷抑噪系統噴出濃密白霧、塔架擺臂退開。'), en: useEarth ? ('Liftoff: ' + vLbl + c.pad[3] + (c.padCoords ? ' (' + c.padCoords + ')' : '') + ' — 3D rocket composited over real Earth with onboard cam cuts.') : ('Liftoff: ' + vLbl + c.pad[3] + (c.padCoords ? ' (' + c.padCoords + ')' : '') + '. Deluge steam billows and umbilical arms swing clear.') }, false);
     setStatus(L('▶ 旅程劇場:自動運鏡導覽;⏭ 跳至下一階段,✕ 離開', '▶ Journey theatre — auto-directed camera; ⏭ skips, ✕ exits'), 7000);
   });
 }
@@ -1481,7 +2021,8 @@ function jrnStop(silent) {
     SOL.cam.up.copy(S.cam0.up); SOL.cam.fov = S.cam0.fov;
   }
   SOL.cam.near = 1e-9; SOL.cam.far = 1e5; SOL.cam.updateProjectionMatrix();
-  if (JRN.bar) JRN.bar.classList.add('hidden'); jrnHooks(false); SOL.view.snap = true;
+  if (JRN.bar) JRN.bar.classList.add('hidden'); jrnSyncCamBtn(null); jrnHooks(false); SOL.view.snap = true;
+  if (SOL && SOL.r) SOL.r.setClearColor(0x000000, 1);
   if (!silent) { if (typeof solTheatreSync === 'function') solTheatreSync(); if (SOL.sel) solInfoRender(); }
 }
 function jrnHooks(on) {
@@ -1504,10 +2045,16 @@ function jrnInput(e) {
 function jrnBar() {
   if (JRN.bar) { JRN.bar.classList.remove('hidden'); return JRN.bar; }
   const d = document.createElement('div'); d.className = 'jrn-bar jrn-ui'; d.id = 'jrnBar';
-  d.innerHTML = `<div class="ev-top"><b id="jrnTitle"></b><span class="ev-ctl"><button id="jrnRe" title="${esc(L('從頭重播', 'Restart'))}">⟲</button><button id="jrnPause" title="${esc(L('暫停 / 繼續', 'Pause / resume'))}">⏸</button><button id="jrnNext" title="${esc(L('下一個事件', 'Next event'))}">⏭</button><button id="jrnX" title="${esc(L('離開旅程劇場', 'Leave'))}">✕</button></span></div>`
+  d.innerHTML = `<div class="ev-top"><b id="jrnTitle"></b><button id="jrnCamBtn" class="jrn-cam-btn hidden" title="${esc(L('切換發射視角', 'Switch launch camera'))}"></button><span class="ev-ctl"><button id="jrnRe" title="${esc(L('從頭重播', 'Restart'))}">⟲</button><button id="jrnPause" title="${esc(L('暫停 / 繼續', 'Pause / resume'))}">⏸</button><button id="jrnNext" title="${esc(L('下一個事件', 'Next event'))}">⏭</button><button id="jrnX" title="${esc(L('離開旅程劇場', 'Leave'))}">✕</button></span></div>`
     + `<div class="ev-now" id="jrnNow"></div><div class="ev-hud" id="jrnHud"></div><div class="ev-prog" id="jrnProg"><i id="jrnFill"></i></div>`
     + `<details class="th-note"><summary>ⓘ ${esc(L('示意說明', 'About'))}</summary><div class="jrn-note" id="jrnNote"></div></details>`;
   SOL.el.appendChild(d); JRN.bar = d;
+  d.querySelector('#jrnCamBtn').onclick = () => {
+    const S = JRN.S; if (!S || !S.ce) return;
+    const order = ['auto', 'onboard', 'chase'];
+    S.ce.camMode = order[(order.indexOf(S.ce.camMode) + 1) % order.length];
+    jrnSyncCamBtn(S);
+  };
   d.querySelector('#jrnX').onclick = () => { if (typeof solTheatreCancel === 'function') solTheatreCancel(); jrnStop(false); };
   d.querySelector('#jrnPause').onclick = () => { const S = JRN.S; S.paused = !S.paused; d.querySelector('#jrnPause').textContent = S.paused ? '▶' : '⏸'; };
   d.querySelector('#jrnNext').onclick = jrnSkip;
@@ -2376,10 +2923,18 @@ function jrnLabels(S) {
   [...labs.children].forEach((el) => { if (!items.some((it) => it[3] === el.dataset.k)) el.style.display = 'none'; });
 }
 function jrnRender() {
-  const S = JRN.S, cam = SOL.cam; if (!S || S.ce || !S.camPos) return;
+  const S = JRN.S, cam = SOL.cam; if (!S || !S.camPos) return;
+  if (S.ce) {
+    SOL.r.setClearColor(0x000000, 0);
+    if (S.ce.hide3D) { SOL.r.clear(); return; }
+  } else {
+    SOL.r.setClearColor(0x000000, 1);
+  }
   const t = new THREE.Vector3(S.cam.tx, S.cam.ty, S.cam.tz), D = S.camPos.distanceTo(t);
   cam.position.copy(S.camPos); cam.up.copy(S.camUp || new THREE.Vector3(0, 0, 1));
-  cam.near = Math.max(0.0002, Math.min(D * 0.02, 5)); cam.far = 2e8; cam.fov = S.fov || 50;
+  if (S.ce) { cam.near = 0.0003; cam.far = 200; }
+  else { cam.near = Math.max(0.0002, Math.min(D * 0.02, 5)); cam.far = 2e8; }
+  cam.fov = S.fov || 50;
   cam.updateProjectionMatrix(); cam.lookAt(t); cam.updateMatrixWorld(true);
   SOL.r.render(S.scene, cam);
 }

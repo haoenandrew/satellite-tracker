@@ -405,8 +405,11 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 #solar.jrn-on > *:not(canvas):not(.jrn-ui){display:none!important}
 body.jrn-earth-on #left,body.jrn-earth-on #panel,body.jrn-earth-on #info,body.jrn-earth-on #timebar,body.jrn-earth-on #status,body.jrn-earth-on #toSolar,body.jrn-earth-on #uxTools,body.jrn-earth-on #uxOpenLeft,body.jrn-earth-on .ux-fab,body.jrn-earth-on #uxTlToggle{visibility:hidden!important;pointer-events:none!important}
 #solar.jrn-earth{background:transparent!important;pointer-events:none!important}
-#solar.jrn-earth > canvas{opacity:0!important;pointer-events:none!important}
+#solar.jrn-earth > canvas{opacity:1!important;background:transparent!important;pointer-events:none!important}
 #solar.jrn-earth .jrn-bar{pointer-events:auto!important}
+.jrn-cam-btn{margin-left:auto;margin-right:6px;padding:3px 10px;border-radius:999px;border:1px solid #7fb6ff66;background:rgba(19,31,56,.78);color:#cfe3ff;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.jrn-cam-btn:hover{background:rgba(48,86,150,.85);border-color:#93c5fd;color:#fff}
+.jrn-cam-btn.hidden{display:none!important}
 .jrn-bar{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);width:min(720px,calc(100% - 24px));background:#0b1222ee;border:1px solid #7fb6ff66;border-radius:12px;padding:8px 12px;z-index:30;color:#e8eefc;font-size:13px}
 .jrn-bar.hidden{display:none}
 .jrn-bar .ev-now{margin:6px 0 4px;min-height:2.6em;line-height:1.45}
@@ -418,4 +421,4 @@ body.jrn-earth-on #left,body.jrn-earth-on #panel,body.jrn-earth-on #info,body.jr
 .ff-sig-dot{position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:#60a5fa;box-shadow:0 0 8px #60a5fa;animation:ffPulse 2.4s linear infinite}
 @keyframes ffPulse{0%{left:-4%}100%{left:102%}}
 @media (prefers-reduced-motion:reduce){.ff-sig-dot{animation:none;left:48%}}
-@media (max-width:760px){.jrn-bar{bottom:max(12px,env(safe-area-inset-bottom,0px));font-size:12px}}
+@media (max-width:760px){.jrn-bar{bottom:max(12px,env(safe-area-inset-bottom,0px));font-size:12px}.jrn-cam-btn{padding:3px 8px;font-size:11px;margin-right:4px}}

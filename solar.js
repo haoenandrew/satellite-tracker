@@ -192,8 +192,9 @@ function solBuild(missions, eph, orbits) {
     <button class="m-listbtn" id="solListBtn"></button>`;
   mobileListBtn(el, '.sol-list');
   const cv = el.querySelector('#solCv');
-  const R = (SOL.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, logarithmicDepthBuffer: true }));
+  const R = (SOL.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, logarithmicDepthBuffer: true }));
   R.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  R.setClearColor(0x000000, 1);
   SOL.scene = new THREE.Scene();
   SOL.cam = new THREE.PerspectiveCamera(45, 1, 1e-6, 1e5);
   SOL.view = { az: 0.6, el: 0.55, dist: 110, target: new THREE.Vector3(), follow: null };
