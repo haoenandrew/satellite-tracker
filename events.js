@@ -178,22 +178,22 @@ function evShow(x, last) {
 }
 let _evV;
 /* HUD:離目標表面高度、相對速度、光時(只在真實距離模式有意義;對數模式下座標被壓縮,不顯示) */
-function evHud(r, next, pr) {
+function evHud(r, next, pr, inEnc) {
   const now = performance.now(), tg = evBodyPos(next.e.body);
   if (tg && pr.on && SOL.mode === 'real') {
     const rel = pr.pos.clone().sub(tg);
     if (r.prev && SOL.t !== r.prev.t && Math.abs(SOL.t - r.prev.t) < 6 * 3600e3) { const inst = rel.distanceTo(r.prev.rel) * AU_KM / SOL_UNIT / (Math.abs(SOL.t - r.prev.t) / 1000); if (inst < 250) r.v = r.v == null ? inst : r.v * 0.8 + inst * 0.2; }
     r.prev = { t: SOL.t, rel };
   } else { r.prev = null; r.v = null; }
-  if (now - r.hudAt < 300) return;
+  if (now - r.hudAt < 250) return;
   r.hudAt = now; const hud = EV.bar.querySelector('#evHud'), def = solDef(next.e.body), bLabel = evBody(next.e.body);
-  let txt = L('下一個事件:', 'Next: ') + L(EV_NAME[next.e.type][0], EV_NAME[next.e.type][1]) + (bLabel ? ' (' + bLabel + ')' : '');
+  let txt = (inEnc ? L('正在過境:', 'Passing: ') : L('下一個事件:', 'Next: ')) + L(EV_NAME[next.e.type][0], EV_NAME[next.e.type][1]) + (bLabel ? ' (' + bLabel + ')' : '');
   if (tg && pr.on && SOL.mode === 'real') {
     const d = pr.pos.distanceTo(tg) * AU_KM / SOL_UNIT, alt = def ? d - def[4] : null;
-    txt += ' · ' + L('距中心 ', 'center ') + fmt(Math.round(d)) + ' km' + (alt != null && def[4] > 100 ? ' · ' + L('離表面 ', 'altitude ') + fmt(Math.round(alt)) + ' km' : '') + (r.v != null && !r.paused && SOL.speed > 0 ? ' · ' + L('相對速度 ', 'speed ') + r.v.toFixed(r.v < 100 ? 2 : 0) + ' km/s' : '');
+    txt += ' · ' + L('距中心 ', 'center ') + fmt(Math.round(d)) + ' km' + (alt != null && def[4] > 100 ? ' · ' + L('離表面 ', 'altitude ') + fmt(Math.round(alt)) + ' km' : '') + (r.v != null && !r.paused && (SOL.speed > 0 || inEnc) ? ' · ' + L('相對速度 ', 'speed ') + r.v.toFixed(r.v < 100 ? 2 : 0) + ' km/s' : '');
   }
   hud.textContent = txt + ' · ' + new Date(SOL.t).toISOString().slice(0, 10);
-  if (!r.paused && !r.finished && r.hold <= 0) {
+  if (!inEnc && !r.paused && !r.finished && r.hold <= 0) {
     const remMs = next.ms - SOL.t;
     const remStr = remMs >= 2 * 86400e3 ? Math.round(remMs / 86400e3) + L(' 天', ' d') : remMs > 0 ? Math.max(1, Math.round(remMs / 3600e3)) + L(' 小時', ' h') : L('即將抵達', 'arriving');
     const en = L(EV_NAME[next.e.type][0], EV_NAME[next.e.type][1]);
@@ -301,6 +301,17 @@ function evHideLocalStage() {
   for (const k of ['local', 'impactor', 'ejecta', 'tagArm', 'pebbles']) if (EV[k]) EV[k].visible = false;
   EV.localPos = null;
 }
+function evConeTex() {
+  if (EV._ctex) return EV._ctex;
+  const c = document.createElement('canvas'); c.width = 64; c.height = 128;
+  const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 128);
+  gr.addColorStop(0, 'rgba(255,248,236,0.95)');
+  gr.addColorStop(0.32, 'rgba(255,232,196,0.45)');
+  gr.addColorStop(0.68, 'rgba(255,220,180,0.12)');
+  gr.addColorStop(1, 'rgba(255,220,180,0.0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 128);
+  return (EV._ctex = new THREE.CanvasTexture(c));
+}
 function evUpdateLocalStage(tag, prPos, bName, evType, pPhase, rm) {
   if (!prPos || !bName) { evHideLocalStage(); return null; }
   const inst = SOLM.inst && SOLM.inst[tag], rUse = Math.max(rm || (inst && inst.userData && inst.userData.radius) || 6e-11, 4e-11);
@@ -323,14 +334,15 @@ function evUpdateLocalStage(tag, prPos, bName, evType, pPhase, rm) {
       imp.scale.setScalar(rUse * 0.35);
       imp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), toB);
     } else imp.visible = false;
-    const ej = evFxMesh('ejecta', () => new THREE.Mesh(new THREE.ConeGeometry(1, 1, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe4b8, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })));
+    const ej = evFxMesh('ejecta', () => new THREE.Mesh(new THREE.ConeGeometry(1, 1, 24, 1, true), new THREE.MeshBasicMaterial({ map: evConeTex(), color: 0xffeed6, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })));
     if (p >= 0.42) {
       const ek = Math.min(1, (p - 0.42) / 0.55);
       ej.visible = true;
-      ej.position.copy(surfPos).addScaledVector(toB, -R * (0.35 + ek * 0.9));
-      ej.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), toB);
-      ej.scale.set(R * (0.28 + ek * 1.15), R * (0.4 + ek * 2.1), R * (0.28 + ek * 1.15));
-      ej.material.opacity = Math.max(0, (1 - ek * 0.72) * 0.58);
+      const hEj = R * (0.22 + ek * 0.85), wEj = R * (0.18 + ek * 0.42);
+      ej.position.copy(surfPos).addScaledVector(toB, -(hEj * 0.5 - R * 0.04));
+      ej.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), toB);
+      ej.scale.set(wEj, hEj, wEj);
+      ej.material.opacity = Math.max(0, (1 - ek * 0.65) * 0.58);
     } else ej.visible = false;
     if (EV.tagArm) EV.tagArm.visible = false;
     if (EV.pebbles) EV.pebbles.visible = false;
@@ -391,7 +403,7 @@ function evGlowTex() {
 function evBurst(r, type) {
   if (!type) { if (EV.burst) EV.burst.visible = false; return; }
   if (!EV.burst) { EV.burst = new THREE.Sprite(new THREE.SpriteMaterial({ map: evGlowTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); EV.burst.frustumCulled = false; SOL.scene.add(EV.burst); }
-  const m = EV.burst, p = Math.min(1, Math.max(0, (4.8 - r.hold) / 4.8)), imp = type === 'impact';
+  const m = EV.burst, dur = r.encDur || 4.8, p = Math.min(1, Math.max(0, (dur - r.hold) / dur)), imp = type === 'impact';
   const inst = SOLM.inst && SOLM.inst[r.tag], R = (inst && inst.userData && inst.userData.radius) || 6e-11;
   m.visible = true;
   if (EV.localPos && EV.local && EV.local.visible) {
@@ -476,7 +488,7 @@ function evFrame(dt) {
   const next = r.evs[Math.min(r.i, r.evs.length - 1)];
   const focusEv = ((r.hold > 0 || r.finished) && r.evs[r.i - 1]) ? r.evs[r.i - 1] : next;
   if (typeof COM !== 'undefined') { const cc = evCom(focusEv.e.body); COM.evTarget = cc ? cc.id : null; }   // 小天體目標即使在「只看彗星」模式下也要顯示
-  // 鏡頭:重要事件 / 貼身模式採用與 ffwd 一致的對數平滑雙主體電影構圖;否則依距離平滑推拉
+  // 鏡頭:重要事件 / 貼身模式採用與 ffwd 一致的動態連續過境構圖(不死停格)
   const pr = r.p, shown = r.evs[r.i - 1], plumeOn = !!(shown && (shown.e.type === 'orbit' || shown.e.type === 'arrival') && (r.hold > 0 || r.finished) && SOL.mode === 'real');
   const hasLndStage = typeof LND_CFG !== 'undefined' && !!LND_CFG[r.tag];
   const isLandingNext = focusEv.e.type === 'landing' && hasLndStage;
@@ -497,7 +509,8 @@ function evFrame(dt) {
     let tp, rb;
     if (useLocal) {
       if (typeof COM !== 'undefined') COM.evTarget = null;
-      const pPhase = r.hold > 0 ? Math.min(1, Math.max(0, (4.8 - r.hold) / 4.8)) : (r.finished ? 1 : 0.15);
+      const eDur = r.encDur || 6.0;
+      const pPhase = r.hold > 0 ? Math.min(1, Math.max(0, (eDur - r.hold) / eDur)) : (r.finished ? 1 : 0.15);
       const stg = evUpdateLocalStage(r.tag, pr.pos, bName, focusEv.e.type, pPhase, rm);
       tp = stg.lPos; rb = stg.R;
     } else {
@@ -517,16 +530,16 @@ function evFrame(dt) {
       };
     }
     r.cinT += dt;
-    const inDur = 1.10, uIn = Math.min(1, r.cinT / inDur);
-    const mode = isParker ? 'parker' : useLocal ? 'smallbody' : (isPbd || isInter) ? 'lookback' : 'twoshot';
+    const inDur = 1.0, uIn = Math.min(1, r.cinT / inDur);
+    const mode = isParker ? 'parker' : useLocal ? 'smallbody' : (isPbd || isInter) ? 'lookback' : 'flyby';
     const fovOpt = isPbd ? 26 : isInter ? 32 : isParker ? 46 : isL2 ? 40 : (useLocal ? 44 : 0);
     const shot = solCinemaCompute(pr.pos, tp, rb, rm, { mode, fov: fovOpt, driftT: Math.max(0, r.cinT - inDur), showOrbits: isPbd || isInter });
     let cur = shot;
     if (uIn < 1 && typeof ffBlendToShot === 'function') {
       cur = ffBlendToShot(r.cinStart.fromPos, r.cinStart.fromLook, r.cinStart.fromDist, r.cinStart.fromFov, shot, shot.anchor, uIn, false);
     }
-    if (uIn > 0.35 || uIn >= 1) {
-      SOL.cinema = { on: true, tag: r.tag, camPos: cur.camPos, lookAt: cur.lookAt, fov: cur.fov, anchor: cur.anchor, showOrbits: isPbd || isInter, highlightBodies: isPbd ? ['Sun', 'Earth', 'Jupiter', 'Saturn'] : isInter ? ['Sun', 'Earth', 'Jupiter', 'Saturn', 'Neptune'] : null, earthTag: isPbd, hideProbeLabel: true };
+    if (uIn > 0.30 || uIn >= 1) {
+      SOL.cinema = { on: true, tag: r.tag, camPos: cur.camPos, lookAt: cur.lookAt, fov: cur.fov, anchor: cur.anchor, showOrbits: isPbd || isInter, showSelTrail: mode === 'flyby', highlightBodies: isPbd ? ['Sun', 'Earth', 'Jupiter', 'Saturn'] : isInter ? ['Sun', 'Earth', 'Jupiter', 'Saturn', 'Neptune'] : null, targetBody: bName || null, earthTag: isPbd, hideProbeLabel: true };
     } else {
       SOL.cinema = null;
       SOL.cam.position.copy(cur.camPos); SOL.view.target.copy(cur.anchor); SOL.view.dist = cur.dist;
@@ -557,18 +570,43 @@ function evFrame(dt) {
   evCorona(r);
   evPlume(r, plumeOn); evBurst(r, shown && (shown.e.type === 'impact' || shown.e.type === 'sample') && (r.hold > 0 || r.finished) ? shown.e.type : null);
   if (r.paused) { SOL.speed = 0; return; }
-  if (r.hold > 0) { r.hold -= dt; SOL.speed = 0; if (r.hold <= 0 && r.i >= r.evs.length) { if (typeof solTheatreAdvance === 'function' && solTheatreAdvance(r.tag)) return; evShow(r.evs[r.evs.length - 1], true); r.finished = true; r.paused = true; SOL.speed = 0; EV.bar.querySelector('#evPause').textContent = '▶'; } return; }
+  if (r.hold > 0) {
+    r.hold -= dt;
+    if (r.encMs && r.encHalfMs && r.encDur > 2) {
+      // 動態連續過境: 時間沿 [encMs - half, encMs + half] 慢中段連續流動, 不再死停格
+      const u = Math.min(1, Math.max(0, 1 - r.hold / r.encDur));
+      const f = typeof ffEncFrac === 'function' ? ffEncFrac(u) : u;
+      SOL.t = r.encMs - r.encHalfMs + 2 * r.encHalfMs * f;
+      SOL.speed = 0;
+      if (shown) evHud(r, shown, pr, true);
+    } else SOL.speed = 0;
+    if (r.hold <= 0) {
+      r.encMs = 0; r.encHalfMs = 0; r.encDur = 0;
+      if (r.i >= r.evs.length) { if (typeof solTheatreAdvance === 'function' && solTheatreAdvance(r.tag)) return; evShow(r.evs[r.evs.length - 1], true); r.finished = true; r.paused = true; SOL.speed = 0; EV.bar.querySelector('#evPause').textContent = '▶'; }
+    }
+    return;
+  }
   if (r.i >= r.evs.length) return;
   const delta = (next.ms - SOL.t) / 1000;
-  if (delta <= 300) {
-    SOL.t = next.ms;
-    solRebuildOrbits(); solSync(true); if (typeof solModelsFrame === 'function') solModelsFrame();
+  const isOuter = /^(Jupiter|Saturn|Uranus|Neptune|Pluto)$/.test(next.e.body || '');
+  const halfH = isOuter ? 24 : 12;
+  if (delta <= (halfH * 3600) || delta <= 300) {
     const isLndHand = next.e.type === 'landing' && typeof SOL.theatre !== 'undefined' && SOL.theatre && SOL.theatre.tag === r.tag && SOL.theatre.q[0] === 'lnd';
     if (isLndHand) {
+      SOL.t = next.ms;
+      solRebuildOrbits(); solSync(true); if (typeof solModelsFrame === 'function') solModelsFrame();
       evBarEl().querySelector('#evNow').innerHTML = `<i class="ev-landing">⤓</i><b>${esc(evDate(next.e))}</b> <span>${esc(L('即將進入著陸階段…', 'Entering landing sequence…'))}</span>`;
-      r.i++; r.hold = 1.4; SOL.speed = 0; return;
+      r.i++; r.hold = 1.4; r.encDur = 1.4; r.encMs = 0; SOL.speed = 0; return;
     }
-    evShow(next, false); r.i++; r.hold = 4.8; SOL.speed = 0; return;
+    evShow(next, false);
+    r.i++;
+    r.encDur = isOuter ? 7.0 : 6.0;
+    r.encMs = next.ms;
+    r.encHalfMs = halfH * 3600e3;
+    r.hold = r.encDur;
+    SOL.t = r.encMs - r.encHalfMs;
+    solRebuildOrbits(); solSync(true); if (typeof solModelsFrame === 'function') solModelsFrame();
+    SOL.speed = 0; return;
   }
   SOL.speed = Math.min(Math.max(900, delta / 1.5), delta / Math.max(dt, 1 / 120) * 0.8);   // 至少 15 分鐘/秒,避免尾端指數趨近永遠到不了
   // 進度條與距離 HUD

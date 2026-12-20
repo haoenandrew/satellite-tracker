@@ -403,6 +403,10 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 
 /* ---- 太空旅程劇場(journey.js)---- */
 #solar.jrn-on > *:not(canvas):not(.jrn-ui){display:none!important}
+body.jrn-earth-on #left,body.jrn-earth-on #panel,body.jrn-earth-on #info,body.jrn-earth-on #timebar,body.jrn-earth-on #status,body.jrn-earth-on #toSolar,body.jrn-earth-on #uxTools,body.jrn-earth-on #uxOpenLeft,body.jrn-earth-on .ux-fab,body.jrn-earth-on #uxTlToggle{visibility:hidden!important;pointer-events:none!important}
+#solar.jrn-earth{background:transparent!important;pointer-events:none!important}
+#solar.jrn-earth > canvas{opacity:0!important;pointer-events:none!important}
+#solar.jrn-earth .jrn-bar{pointer-events:auto!important}
 .jrn-bar{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);width:min(720px,calc(100% - 24px));background:#0b1222ee;border:1px solid #7fb6ff66;border-radius:12px;padding:8px 12px;z-index:30;color:#e8eefc;font-size:13px}
 .jrn-bar.hidden{display:none}
 .jrn-bar .ev-now{margin:6px 0 4px;min-height:2.6em;line-height:1.45}

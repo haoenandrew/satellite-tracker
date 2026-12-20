@@ -514,6 +514,18 @@ function solCinemaCompute(pp, tp, rb, rm, opts) {
     const lookAt = mid.clone().addScaledVector(up, -dSb * vTan * (aspect < 0.85 ? 0.20 : 0.14));
     return { camPos, lookAt, fov, anchor: mid, dist: camPos.distanceTo(mid) };
   }
+  if (opts.mode === 'flyby') {
+    const fovF = opts.fov || (angDeg >= 48 ? 50 : angDeg >= 16 ? 44 : angDeg >= 3 ? Math.min(44, Math.max(26, angDeg * 2.4)) : 32);
+    const vTanF = Math.tan(THREE.MathUtils.degToRad(fovF) * 0.5), effTanF = Math.min(vTanF, vTanF * aspect * 1.15);
+    let dF = Math.max(rSafe / (effTanF * 0.17), rSafe * 4.2);
+    if (Dpb > 1e-10 && Dpb * 0.45 > rSafe * 4.2) dF = Math.min(dF, Dpb * 0.45);
+    const lat = side * (aspect < 0.85 ? 0.22 : 0.34) + sway * 0.45;
+    const kLookF = aspect < 0.85 ? 0.10 : 0.16;
+    const camPos = pp.clone().addScaledVector(u, -dF).addScaledVector(right, dF * effTanF * lat).addScaledVector(up, dF * vTanF * 0.08);
+    const lookDir = u.clone().addScaledVector(right, -side * effTanF * kLookF).addScaledVector(up, -vTanF * 0.10).normalize();
+    const lookAt = camPos.clone().addScaledVector(lookDir, dF);
+    return { camPos, lookAt, fov: fovF, anchor: pp.clone(), dist: camPos.distanceTo(pp) };
+  }
   const sideLat = side * (aspect < 0.85 ? 0.24 : 0.40) + sway;
   const kLook = (opts.mode === 'lookback') ? 0.14 : (angDeg > 50 ? 0.12 : (aspect < 0.85 ? 0.14 : 0.22));
   const camPos = pp.clone().addScaledVector(u, -dCam).addScaledVector(right, dCam * effTan * sideLat).addScaledVector(up, dCam * vTan * 0.08);
@@ -552,9 +564,10 @@ function solSelRebase() {
 function solLineMix() { const sp = SOL.selSpacing; return sp ? Math.min(1, Math.max(0, Math.log(SOL.view.dist / (sp * 0.3)) / Math.log(8))) : 1; }   // 1 = 只畫整條遠景軌跡,0 = 只畫近距離軌跡
 function solFadeLines() {   // 每個畫面更新選取探測器的軌跡線透明度(暫停時也會動)
   const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k);
-  const cin = !!(SOL.cinema && SOL.cinema.on), a = cin ? 0 : (p ? solModelFade(p) : 1);
+  const cin = !!(SOL.cinema && SOL.cinema.on), showSel = cin && !!SOL.cinema.showSelTrail;
+  const a = showSel ? 0.55 : (cin ? 0 : (p ? solModelFade(p) : 1));
   for (const l of [SOL.selPast, SOL.selFuture, SOL.nearPast, SOL.nearFut]) { const m = l.material, base = l === SOL.selFuture ? 0.8 : l === SOL.nearFut ? 0.85 : 1; m.transparent = true; m.depthWrite = false; m.opacity = base * a * ((l === SOL.nearPast || l === SOL.nearFut) ? 0 : 1); }   // 整條軌跡只依「靠近 3D 模型」淡出(800~32000 倍模型半徑)
-  SOL._selHide = cin || a < 0.02;
+  SOL._selHide = !showSel && (cin || a < 0.02);
   if (!SOL._selHide) solSelRebase();
   if (SOL.selV) { SOL.selPast.visible = !SOL._selHide && SOL.selV[0].length > 1; SOL.selFuture.visible = !SOL._selHide && SOL.selV[1].length > 1; }
   // 行星軌道與小行星帶:高倍率或電影特寫時平滑淡出(回望太陽系時保留軌道環以利辨識)
@@ -1058,14 +1071,13 @@ function solSync(force) {
         p.on = true; p.mode = 'land';
       }
     }
-    if (p.on && !cinHide && (!thTag || p.m.launch_tag === thTag) && !solModelNear(p)) { pp.push(p.pos.x, p.pos.y, p.pos.z); pc.push(...probeColor(p), solModelFade(p)); }   // 靠近模型/電影特寫/他艦時隱藏小點
+    if (p.on && !cinHide && !solModelNear(p)) { pp.push(p.pos.x, p.pos.y, p.pos.z); pc.push(...probeColor(p), solModelFade(p)); }   // 保留其他探測器;靠近模型或電影特寫時隱藏小點
   }
-  // 尾跡(日心星曆內插;被選取或劇場中僅聚焦主角且電影特寫全隱)
+  // 尾跡(日心星曆內插;電影特寫時全隱)
   {
     const TP = SOL.trPos, TC = SOL.trCol, tmp2 = [0, 0, 0]; let o = 0; SOL.trails.position.copy(TO);
     if (!cinHide) {
       for (const p of SOL.probes) {
-        if (thTag && p.m.launch_tag !== thTag) continue;
         const TN = Math.max(12, Math.min(SOL_TRAIL_N, Math.ceil((SOL_TRAIL_DAYS / p.dt) * 2)));
         if (SOL.sel && SOL.sel.t === 'p' && SOL.sel.k === p.m.launch_tag) continue;
         if (solModelNear(p)) continue;
@@ -1191,6 +1203,7 @@ function solFrame(now) {
   solS5Frame();
   solModelsFrame();
   if (typeof evFrame === 'function') evFrame(dt);
+  if (typeof ffCamFrame === 'function' && typeof FF !== 'undefined' && FF.on) ffCamFrame(dt);
   { // 「小點 / 軌跡線 ↔ 3D 模型」的切換狀態一變(含時間暫停時鏡頭拉近拉遠),就立刻重算一次
     let key = ''; for (const p of SOL.probes) { const a = solModelFade(p); if (p.on && a < 1) key += p.m.launch_tag + ':' + Math.round(a * 12) + ','; }
     solFadeLines();
@@ -1258,19 +1271,21 @@ function solFrame(now) {
     if (on) { el.style.transform = `translate(${x}px,${y}px)`; placed.push([x, y]); }
   };
   const cinOn = !!(SOL.cinema && SOL.cinema.on), cinHl = cinOn && SOL.cinema.highlightBodies ? new Set(SOL.cinema.highlightBodies) : null;
+  const cinTgt = cinOn && SOL.cinema.targetBody ? SOL.cinema.targetBody : null;
   for (const b of SOL_LAB_ORDER.map((k) => SOL.bodies.find((x) => x.def[2] === k))) {
-    const isSel = (!!sel && sel.t === 'b' && sel.k === b.def[2]) || (cinHl ? cinHl.has(b.def[2]) : false);
-    if (cinOn && !cinHl) { b.lab.style.display = 'none'; continue; }
-    if (cinHl && !cinHl.has(b.def[2])) { b.lab.style.display = 'none'; continue; }
+    const isHl = !!(cinHl && cinHl.has(b.def[2]));
+    const isSel = (!!sel && sel.t === 'b' && sel.k === b.def[2]) || isHl || (cinTgt === b.def[2]);
+    if (cinOn && SOL.cinema.onlyHighlight && !isHl && cinTgt !== b.def[2]) { b.lab.style.display = 'none'; continue; }
     put(b.lab, b.pos, isSel, b.def[2]); b.lab.classList.toggle('sel', isSel);
   }
   if (SOL.mode === 'real') {
-    if (cinOn && (!cinHl || !cinHl.has('Moon'))) SOL.moon.lab.style.display = 'none';
-    else { put(SOL.moon.lab, SOL.moon.pos, false, 'Moon'); SOL.moon.lab.classList.toggle('sel', !!sel && sel.k === 'Moon'); }
+    const moonMust = cinOn && (SOL.cinema.showMoon || (cinHl && cinHl.has('Moon')) || cinTgt === 'Moon');
+    put(SOL.moon.lab, SOL.moon.pos, !!moonMust, 'Moon');
+    SOL.moon.lab.classList.toggle('sel', (!!sel && sel.k === 'Moon') || !!moonMust);
   }
   for (const p of SOL.probes) {
     const isSel = !!sel && sel.t === 'p' && sel.k === p.m.launch_tag;
-    if (!p.on || (thTag && p.m.launch_tag !== thTag) || (cinOn && SOL.cinema.hideProbeLabel && p.m.launch_tag === thTag)) { p.lab.style.display = 'none'; continue; }
+    if (!p.on || (cinOn && SOL.cinema.hideProbeLabel && p.m.launch_tag === thTag)) { p.lab.style.display = 'none'; continue; }
     p.lab.textContent = L(p.m.name_zh || p.m.name, p.m.name);
     p.lab.classList.toggle('sel', isSel);
     put(p.lab, p.pos, isSel);

@@ -69,7 +69,7 @@ const LND_TPL = {
     { zh: '主降落傘張開(約 9~10 公里),隨後拋棄燒蝕後的隔熱罩', en: 'Main parachute opens (~9-10 km), followed by heat shield release', d: 4.5, h: [10000, 3000], v: [400, 70], el: 0.16, az: 0.4, fill: 0.44, show: 'back,chute,hs,lander0', chute: 1, hsSep: true },
     { zh: '著陸器沿 Zylon 繩索垂降到後殼下方,24 瓣防護氣囊在約 300 公尺充氣包覆', en: 'Lander reels down a 20 m bridle below the backshell while 24-lobe airbags inflate at ~300 m', d: 4.2, h: [3000, 300], v: [70, 60], el: 0.14, az: 0.35, fill: 0.44, show: 'back,chute,lander,bag', chute: 1, bagIn: true },
     { zh: '約 100 公尺高處後殼點燃 3 具 RAD 制動火箭減速至近乎懸停,在 20 公尺切斷繩索讓氣囊自由墜落', en: 'At ~100 m, 3 RAD retro-rockets fire to halt descent; at ~20 m the bridle cuts and the airbag ball drops', d: 4.0, h: [300, 20], v: [60, 14], el: 0.16, az: 0.25, fill: 0.44, show: 'back,lander,bag,flames', chute: 0, cut: true },
-    { zh: '氣囊球觸地後沿著地形彈跳翻滾數百公尺,每次撞擊激起大片火星紅塵', en: 'The airbag sphere bounces and rolls across the Martian crater floor, kicking up red dust plumes on each impact', d: 6.8, h: [20, 0], v: [14, 0], el: 0.22, az: 0.1, fill: 0.32, show: 'lander,bag', bounce: true },
+    { zh: '氣囊球觸地後沿著地形彈跳翻滾數百公尺,每次撞擊激起大片火星紅塵', en: 'The airbag sphere bounces and rolls across the Martian crater floor, kicking up red dust plumes on each impact', d: 6.8, h: [20, 0], v: [14, 0], el: 0.22, az: 0.1, fill: 0.25, show: 'lander,bag', bounce: true },
     { zh: '氣囊洩氣收回,3 片太陽能花瓣緩緩攤平,探測車直立啟動準備下坡探索', en: 'Airbags deflate and retract, 3 solar petals open flat onto Mars, and the rover stands up ready to explore', d: 5.5, h: [0, 0], v: [0, 0], el: 0.28, az: 0.3, fill: 0.36, show: 'lander,petals,done', petals: true },
   ],
   retro: [
@@ -96,8 +96,8 @@ const LND_TPL = {
   philae: [
     { zh: '與羅塞塔號母船分離(離彗核約 22.5 公里):菲萊展開三腳起落架自由飄向雙葉 67P 彗核(動畫壓縮)', en: 'Releasing from Rosetta (~22.5 km): Philae glides in microgravity toward the bilobed 67P nucleus (compressed)', d: 6.2, h: [22500, 600], v: [1.0, 1.0], el: 0.26, az: 0.45, fill: 0.38, show: 'philae', big: true },
     { zh: '第一次觸及阿吉爾基亞著陸點(約 1 公尺/秒):固定魚叉與冷氣推力器失靈未擊發', en: 'First touchdown at Agilkia (~1 m/s): neither anchoring harpoons nor top cold-gas thruster fired', d: 4.2, h: [600, 0], v: [1.0, 0.2], el: 0.22, az: 0.3, fill: 0.34, show: 'philae,dust', touch1: true },
-    { zh: '在僅地球十萬分之一的重力下彈高約 100 公尺,緩慢翻滾飛越崎嶇彗核峽谷近 2 小時', en: 'Rebounding ~100 m in microgravity, tumbling slowly across rugged comet ridges for nearly two hours', d: 6.2, h: [0, 100], v: [0.4, 0.4], el: 0.40, az: 0.15, fill: 0.36, show: 'philae', bounce1: true },
-    { zh: '第二次觸地後再小跳 20 公尺,最終以大角度傾斜停在阿比多斯懸崖壁陰影內', en: 'A second contact and ~20 m hop leaves Philae tilted steeply in the deep shadow of Abydos cliffs', d: 5.5, h: [0, 0], v: [0.1, 0], el: 0.26, az: 0.35, fill: 0.36, show: 'philae,done', bounce2: true },
+    { zh: '在僅地球十萬分之一的重力下彈高約 100 公尺,緩慢翻滾飛越崎嶇彗核峽谷近 2 小時', en: 'Rebounding ~100 m in microgravity, tumbling slowly across rugged comet ridges for nearly two hours', d: 6.2, h: [0, 100], v: [0.4, 0.4], el: 0.40, az: 0.15, fill: 0.26, show: 'philae', bounce1: true },
+    { zh: '第二次觸地後再小跳 20 公尺,最終以大角度傾斜停在阿比多斯懸崖壁陰影內', en: 'A second contact and ~20 m hop leaves Philae tilted steeply in the deep shadow of Abydos cliffs', d: 5.5, h: [0, 0], v: [0.1, 0], el: 0.26, az: 0.35, fill: 0.26, show: 'philae,done', bounce2: true },
   ],
 };
 

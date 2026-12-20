@@ -3,7 +3,7 @@
  * → 3D 環形山月面動力降落與登月艙上升段分離起飛 → 地球再入電漿火球與三主傘太平洋濺落。
  * 資料與誠實原則:
  *   - 事件時刻(MET)取自 NASA SP-4029《Apollo by the Numbers》、Apollo Flight Journal 與 NASA Artemis 公開時間表;
- *     阿提米絲 2 號為「計畫/推估時程」。
+ *     阿提米絲 2 號依公開任務時程重構(標示 approx,細部時刻為約略值)。
  *   - 軌跡:scripts/journey/build_trajectories.py 以平面受限三體問題(CR3BP,旋轉座標系)數值積分求得的「自由返回」8 字形軌道
  *     (月球近點 111 km、回地球再入 50 km)與 DRO,再依事件時刻拉伸時間;不是任務實際星曆。環月圈數、LM 下降軌跡、DRO 進出銜接皆為示意。
  *   - 發射上升、太空船分離、3D 月面降落/起飛、再入電漿與濺落畫面皆為依公開資料重構的示意動畫。
@@ -864,11 +864,12 @@ function jrnProStart(m, after) {
   JRN_CFG[tag] = {
     name: [(m.name_zh || m.name) + ' · ' + ps.vehName[0], m.name + ' · ' + ps.vehName[1]],
     veh: 'generic', vehName: ps.vehName, vehSpec: ps.sp, pad: ps.site, padCoords: latS,
+    launch: m.launch,
     base: '1969-059', splash: base.splash, tli: base.tli, ev: [],
     mode: 'prologue', dur: 13.5, tmeco: ps.tmeco, after, src: null,
     note: ps.exact
-      ? [`${m.launch} · 使用「${ps.vehName[0]}」自真實發射台「${ps.site[2]} (${latS})」升空;3D 幾何造型與上升時間已依公開資料簡化壓縮。`, `${m.launch} · Liftoff on "${ps.vehName[1]}" from real site "${ps.site[3]} (${latS})"; 3D geometry & ascent pacing are illustrative.`]
-      : ['示意動畫:' + m.launch + ' 發射。火箭外形與發射場依國家與年代挑選,上升時間已壓縮。', 'Illustrative: ' + m.launch + ' launch. Vehicle and pad are representative picks by country and era; ascent time is compressed.'],
+      ? [`${m.launch} · 使用真實地球衛星影像與發射場「${ps.site[2]} (${latS})」；${ps.vehName[0]}上升弧線與分離時刻為公開資料簡化示意。`, `${m.launch} · Real Earth imagery & pad "${ps.site[3]} (${latS})"; ${ps.vehName[1]} ascent curve & staging times are illustrative.`]
+      : ['示意動畫:' + m.launch + ' 發射。使用真實地球衛星影像;火箭、發射場與上升弧線為依國家與年代挑選的代表示意。', 'Illustrative: ' + m.launch + ' launch on real Earth imagery; vehicle, pad, and ascent curve are representative picks by country and era.'],
   };
   jrnStart(tag);
 }
@@ -1237,6 +1238,189 @@ function jrnMountLaunchProps(S, c) {
   S.stageFx = { sep1: false, sepT: false, sep2: false };
   S.sepShow = null;
 }
+/* ---------- 第 0 幕(優先):真實地球 CesiumJS 衛星影像 + 夜景燈光 + 發射場弧線動畫 ---------- */
+function jrnEarthSetup(S, c) {
+  if (typeof viewer === 'undefined' || !viewer || (viewer.isDestroyed && viewer.isDestroyed()) || typeof C === 'undefined' || typeof destPoint !== 'function' || !c.pad || c.pad[0] == null) return false;
+  try {
+    const lat = +c.pad[0], lon = +c.pad[1];
+    const d2r = Math.PI / 180;
+    const saved = {
+      time: viewer.clock.currentTime.clone(),
+      animate: viewer.clock.shouldAnimate,
+      satShow: typeof satPoints !== 'undefined' && satPoints ? satPoints.show : true,
+      lineShow: typeof lines !== 'undefined' && lines ? lines.show : true,
+      selShow: typeof selLabel !== 'undefined' && selLabel ? selLabel.show : false,
+      loop: viewer.useDefaultRenderLoop,
+      camPos: viewer.camera.positionWC.clone(),
+      camDir: viewer.camera.directionWC.clone(),
+      camUp: viewer.camera.upWC.clone(),
+    };
+    if (typeof satPoints !== 'undefined' && satPoints) satPoints.show = false;
+    if (typeof lines !== 'undefined' && lines) lines.show = false;
+    if (typeof selLabel !== 'undefined' && selLabel) selLabel.show = false;
+    const hiddenSites = [];
+    if (typeof sites !== 'undefined' && Array.isArray(sites)) {
+      for (const sd of sites) {
+        if (!sd || !sd.entity || !sd.entity.show) continue;
+        const dKm = typeof distKm === 'function' ? distKm(lat, lon, sd.lat, sd.lon) : (Math.hypot(lat - sd.lat, lon - sd.lon) * 111);
+        if (dKm < 90) { sd.entity.show = false; hiddenSites.push(sd.entity); }
+      }
+    }
+    saved.hiddenSites = hiddenSites;
+    const hiddenEls = [];
+    for (const id of ['left', 'info', 'timebar', 'status', 'toSolar', 'uxTools', 'uxOpenLeft', 'uxTlToggle']) {
+      const el = document.getElementById(id);
+      if (el) { hiddenEls.push([el, el.style.visibility]); el.style.visibility = 'hidden'; }
+    }
+    saved.hiddenEls = hiddenEls;
+    viewer.clock.shouldAnimate = false;
+
+    const lStr = String(c.launch || '');
+    let lDate;
+    if (/T\d\d:\d\d/.test(lStr)) lDate = new Date(lStr);
+    else {
+      const baseMs = /^\d{4}-\d{2}-\d{2}/.test(lStr) ? Date.parse(lStr.slice(0, 10) + 'T00:00:00Z') : Date.now();
+      // 當地黃昏(約 19:30 地方太陽時),同時呈現清晰海岸線與 DMSP 城市夜景燈光
+      const utcH = (19.5 - lon / 15 + 48) % 24;
+      lDate = new Date(baseMs + utcH * 3600e3);
+    }
+    if (isFinite(lDate.getTime())) viewer.clock.currentTime = C.JulianDate.fromDate(lDate);
+
+    const az = lon < -115 ? 185 : (lat > 43 && lon > 50) ? 62 : (typeof launchBearing === 'function' ? launchBearing(lat, Math.max(Math.abs(lat) + 3, 28.5)) : 82);
+    const N = 120, pts = [], sts = [];
+    let prev = null;
+    for (let i = 0; i <= N; i++) {
+      const u = i / N;
+      const g = u <= 0.32
+        ? { dr: 95 * Math.pow(u / 0.32, 2.2), h: 72 * Math.pow(u / 0.32, 1.6) }
+        : { dr: 95 + 2005 * Math.pow((u - 0.32) / 0.68, 1.3), h: 72 + 128 * (1 - Math.pow(1 - (u - 0.32) / 0.68, 2.2)) };
+      const [la, lo] = destPoint(lat, lon, az, g.dr);
+      pts.push(C.Cartesian3.fromDegrees(lo, la, g.h * 1000));
+      const dtS = (S.tmeco || 560) / N;
+      const v = prev ? Math.hypot(g.dr - prev.dr, g.h - prev.h) * 1000 / dtS : 0;
+      sts.push({ h: g.h, v }); prev = g;
+    }
+    const mecoIdx = Math.round(0.32 * N), fairIdx = Math.round(0.48 * N);
+    const ce = { saved, pts, sts, az, mecoIdx, fairIdx, cur: [pts[0], pts[1]], head: pts[0], ents: [], fx: {}, camTgt: pts[0].clone(), hdg0: (az - 30) * d2r };
+    const addE = (o) => { const e = viewer.entities.add(o); ce.ents.push(e); return e; };
+    addE({ polyline: { positions: pts, width: 2, material: new C.PolylineDashMaterialProperty({ color: C.Color.WHITE.withAlpha(0.38), dashLength: 16 }) } });
+    addE({ polyline: { positions: new C.CallbackProperty(() => ce.cur, false), width: 6, material: new C.PolylineGlowMaterialProperty({ glowPower: 0.28, color: C.Color.ORANGE }) } });
+    addE({
+      position: pts[0],
+      point: { pixelSize: 12, color: C.Color.fromCssColorString('#ff9a2e'), outlineColor: C.Color.BLACK, outlineWidth: 2, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+      label: { text: L(c.pad[2], c.pad[3]), font: '600 13px sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.BLACK, outlineWidth: 3, style: C.LabelStyle.FILL_AND_OUTLINE, showBackground: true, backgroundColor: C.Color.fromCssColorString('rgba(11,18,34,0.88)'), backgroundPadding: new C.Cartesian2(6, 4), pixelOffset: new C.Cartesian2(-16, 24), horizontalOrigin: C.HorizontalOrigin.RIGHT, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+    });
+    const mecoLabel = c.veh === 'saturn5' ? L('S-IC 一二級分離', 'S-IC separation') : L('一二級分離', 'Stage separation');
+    ce.mecoEnt = addE({
+      position: pts[mecoIdx],
+      show: false,
+      point: { pixelSize: 8, color: C.Color.YELLOW, outlineColor: C.Color.BLACK, outlineWidth: 2 },
+      label: { text: mecoLabel, font: '600 12px sans-serif', fillColor: C.Color.YELLOW, outlineColor: C.Color.BLACK, outlineWidth: 3, style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(12, -10), horizontalOrigin: C.HorizontalOrigin.LEFT, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+    });
+    const fairText = (c.veh === 'saturn5' || c.veh === 'sls') ? L('逃生塔拋棄', 'LES jettison') : L('整流罩拋棄', 'Fairing jettison');
+    ce.fairEnt = addE({
+      position: pts[fairIdx],
+      show: false,
+      point: { pixelSize: 7, color: C.Color.fromCssColorString('#93c5fd'), outlineColor: C.Color.BLACK, outlineWidth: 2 },
+      label: { text: fairText, font: '12px sans-serif', fillColor: C.Color.fromCssColorString('#bfdbfe'), outlineColor: C.Color.BLACK, outlineWidth: 3, style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(12, 12), horizontalOrigin: C.HorizontalOrigin.LEFT, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+    });
+    ce.headEnt = addE({
+      position: new C.CallbackProperty(() => ce.head, false),
+      point: { pixelSize: 12, color: C.Color.WHITE, outlineColor: C.Color.ORANGE, outlineWidth: 3, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+    });
+    S.ce = ce;
+    S.dur = 9.5;
+    document.body.classList.add('jrn-earth-on');
+    SOL.el.classList.add('jrn-earth');
+    const cc = document.getElementById('cesiumContainer');
+    if (cc) cc.style.visibility = '';
+    viewer.useDefaultRenderLoop = true;
+    viewer.resize();
+    viewer.camera.lookAt(pts[0], new C.HeadingPitchRange(ce.hdg0, -1.16, 260e3));
+    return true;
+  } catch (e) {
+    console.warn('jrnEarthSetup fallback to 3D launch', e);
+    jrnEarthCleanup(S);
+    return false;
+  }
+}
+function jrnEarthCleanup(S) {
+  const ce = S && S.ce; if (!ce) return;
+  S.ce = null;
+  try {
+    if (typeof viewer !== 'undefined' && viewer && !(viewer.isDestroyed && viewer.isDestroyed())) {
+      viewer.camera.lookAtTransform(C.Matrix4.IDENTITY);
+      ce.ents.forEach((e) => viewer.entities.remove(e));
+      if (typeof satPoints !== 'undefined' && satPoints) satPoints.show = ce.saved.satShow;
+      if (typeof lines !== 'undefined' && lines) lines.show = ce.saved.lineShow;
+      if (typeof selLabel !== 'undefined' && selLabel) selLabel.show = ce.saved.selShow;
+      if (ce.saved.hiddenSites) ce.saved.hiddenSites.forEach((en) => { try { en.show = true; } catch (_) {} });
+      if (ce.saved.hiddenEls) ce.saved.hiddenEls.forEach(([el, vis]) => { try { el.style.visibility = vis; } catch (_) {} });
+      viewer.clock.currentTime = ce.saved.time;
+      viewer.clock.shouldAnimate = ce.saved.animate;
+      viewer.camera.setView({ destination: ce.saved.camPos, orientation: { direction: ce.saved.camDir, up: ce.saved.camUp } });
+      viewer.useDefaultRenderLoop = ce.saved.loop;
+    }
+  } catch (e) { console.warn('jrnEarthCleanup', e); }
+  document.body.classList.remove('jrn-earth-on');
+  if (SOL.el) SOL.el.classList.remove('jrn-earth');
+  const cc = document.getElementById('cesiumContainer');
+  if (cc && SOL.open) cc.style.visibility = 'hidden';
+}
+function jrnEarthFrame(S, dt) {
+  const ce = S.ce; if (!ce) return;
+  if (!S.paused) S.u = Math.min(1.0001, S.u + dt / S.dur);
+  const u = Math.min(1, S.u), N = ce.pts.length - 1, f = u * N, i = Math.min(N - 1, Math.floor(f));
+  ce.head = C.Cartesian3.lerp(ce.pts[i], ce.pts[i + 1], f - i, new C.Cartesian3());
+  ce.cur = ce.pts.slice(0, i + 1).concat([ce.head]);
+  if (ce.mecoEnt) ce.mecoEnt.show = u >= 0.30;
+  if (ce.fairEnt) ce.fairEnt.show = u >= 0.46;
+  const st = ce.sts[Math.min(N, Math.round(f))];
+  const vLbl = S.c.vehName ? L(S.c.vehName[0], S.c.vehName[1]) + ' · ' : '';
+  if (u >= 0.32 && !ce.fx.meco) {
+    ce.fx.meco = true;
+    jrnShow({ t: 'T+' + jrnT(S), zh: (S.c.veh === 'saturn5' ? '第一節 S-IC 分離：五具 F-1 引擎燒完，第二節接續點火加速' : '一二級分離：第一節耗盡脫離，上級引擎接續點火推進'), en: S.c.veh === 'saturn5' ? 'S-IC separation: first stage drops away as second stage ignites' : 'Stage separation: booster separates and upper stage fires toward orbit' }, false);
+  }
+  if (u >= 0.48 && !ce.fx.fair) {
+    ce.fx.fair = true;
+    const isCrew = S.c.veh === 'saturn5' || S.c.veh === 'sls';
+    jrnShow({ t: 'T+' + jrnT(S), zh: isCrew ? '逃生塔拋棄：已飛出濃密大氣層，準備加速入軌' : '整流罩拋棄：已飛出濃密大氣層，顯露探測器酬載', en: isCrew ? 'Launch-escape tower jettisoned above dense atmosphere' : 'Fairing jettisoned above the dense atmosphere' }, false);
+  }
+  if (u >= 0.84 && !ce.fx.ins) {
+    ce.fx.ins = true;
+    jrnShow({ t: 'T+' + jrnT(S), zh: S.c.after ? '即將入軌：切換至太陽系視角，回望地球出發…' : '即將進入近地軌道：切換至地月軌道視角…', en: S.c.after ? 'Approaching orbit — switching to Solar System departure view…' : 'Approaching LEO — switching to Earth-Moon view…' }, false);
+  }
+  // 相機平滑拉遠並沿真實海岸與弧線跟拍
+  const midPt = ce.pts[Math.round(N * 0.52)];
+  const focusGoal = u < 0.72 ? C.Cartesian3.lerp(ce.pts[0], ce.head, J_ez(Math.min(1, u / 0.52)), new C.Cartesian3()) : C.Cartesian3.lerp(ce.head, midPt, J_ez((u - 0.72) / 0.28), new C.Cartesian3());
+  const kf = 1 - Math.exp(-dt * 4.2);
+  ce.camTgt = C.Cartesian3.lerp(ce.camTgt, focusGoal, kf, new C.Cartesian3());
+  const eu = J_ez(u);
+  const range = Math.exp(Math.log(240e3) + (Math.log(2550e3) - Math.log(240e3)) * Math.pow(eu, 0.88));
+  const pitch = -1.16 + 0.56 * eu;
+  const hdg = ce.hdg0 + 0.18 * eu;
+  try { viewer.camera.lookAt(ce.camTgt, new C.HeadingPitchRange(hdg, pitch, range)); } catch (_) {}
+
+  const hud = JRN.bar.querySelector('#jrnHud');
+  hud.textContent = L('真實地球發射 · ', 'Real-Earth launch · ') + vLbl + 'T+' + jrnT(S) + ' · ' + L('高度 ', 'alt ') + (st.h < 10 ? st.h.toFixed(1) : Math.round(st.h)) + ' km · ' + L('速度(示意) ', 'speed (est.) ') + Math.round(st.v) + ' m/s';
+  JRN.bar.querySelector('#jrnFill').style.width = (u * 100) + '%';
+
+  if (S.u >= 1.0 && !S.paused) {
+    const after = S.c.after;
+    if (typeof modeFade === 'function') modeFade();
+    jrnEarthCleanup(S);
+    if (after) { jrnStop(true); after(); return; }
+    S.stage = 'flight'; S.met = S.B.tIns; S.sepShow = null; S.launchCam = null; S.justLeftClose = false;
+    S.origin.set(0, 0, 0);
+    jrnSyncWorld(S, S.origin);
+    S.cam.tx = 0; S.cam.ty = 0; S.cam.tz = 0; S.cam.dist = 24000; S.dirV = null; S.trans = null; S.lastViewKey = 'earth';
+    if (S.flame) S.flame.visible = false; (S.srbFlames || []).forEach((fl) => { fl.visible = false; }); if (S.smoke) S.smoke.visible = false; if (S.steam) S.steam.visible = false; if (S.clouds) S.clouds.visible = false;
+    (S.debris || []).forEach((x) => { S.scene.remove(x.m); jrnDisposeObj(x.m); }); S.debris = [];
+    if (S.rocket && S.rocket.g) S.rocket.g.visible = false; if (S.pad) S.pad.visible = false;
+    JRN.bar.querySelector('#jrnNow').innerHTML = `<b>${esc(jrnMetStr(S.B.tIns))}</b> ${esc(L('入軌(約 185 公里圓軌道):環繞地球檢查系統,再點火奔月', 'In orbit (~185 km circular): checkout orbit before the lunar-transfer burn'))}`;
+  }
+}
+
 function jrnStart(tag) {
   const c = JRN_CFG[tag]; if (!c || typeof THREE === 'undefined' || !SOL.ready) return;
   jrnLoad().then(() => {
@@ -1270,18 +1454,21 @@ function jrnStart(tag) {
     S.launchCam = null; S.closeCam = null; S.craftQ = null; S.justLeftClose = false; S.splashBeat2 = false;
     S.cam = { tx: S.site.x, ty: S.site.y, tz: S.site.z, dist: 0.22 };
     S.dur = c.dur || (c.veh === 'sls' ? 16 : 18); S.tmeco = c.tmeco || (c.veh === 'sls' ? 498 : 700);
-    jrnMountLaunchProps(S, c);
+    if (S.ce) jrnEarthCleanup(S); S.ce = null;
+    const useEarth = jrnEarthSetup(S, c);
+    if (!useEarth) jrnMountLaunchProps(S, c);
     JRN.on = true; SOL.el.classList.add('jrn-on'); SOL.scene.visible = false;
     if (typeof solTheatreSync === 'function') solTheatreSync();
     SOL.cam.up.set(0, 0, 1); SOL.cam.fov = 50; SOL.cam.updateProjectionMatrix();
     jrnBar(); jrnBarUpdate(true); jrnHooks(true);
     const vLbl = c.vehName ? L(c.vehName[0], c.vehName[1]) + ' · ' : '';
-    jrnShow({ t: 'T+0:00', zh: '點火升空:' + vLbl + c.pad[2] + (c.padCoords ? ' (' + c.padCoords + ')' : '') + '。水冷抑噪系統噴出濃密白霧、塔架擺臂退開。', en: 'Liftoff: ' + vLbl + c.pad[3] + (c.padCoords ? ' (' + c.padCoords + ')' : '') + '. Deluge steam billows and umbilical arms swing clear.' }, false);
-    setStatus(L('▶ 旅程劇場:自動運鏡導覽;拖曳可微調視角,⏭ 跳至下一事件,✕ 離開', '▶ Journey theatre — auto-directed camera; drag to orbit, ⏭ skips to next event, ✕ exits'), 7000);
+    jrnShow({ t: 'T+0:00', zh: useEarth ? ('點火升空:' + vLbl + c.pad[2] + (c.padCoords ? ' (' + c.padCoords + ')' : '') + '。真實地球衛星影像與發射場背景，沿發光上升弧線入軌。') : ('點火升空:' + vLbl + c.pad[2] + (c.padCoords ? ' (' + c.padCoords + ')' : '') + '。水冷抑噪系統噴出濃密白霧、塔架擺臂退開。'), en: useEarth ? ('Liftoff: ' + vLbl + c.pad[3] + (c.padCoords ? ' (' + c.padCoords + ')' : '') + ' on real Earth imagery with glowing ascent trajectory.') : ('Liftoff: ' + vLbl + c.pad[3] + (c.padCoords ? ' (' + c.padCoords + ')' : '') + '. Deluge steam billows and umbilical arms swing clear.') }, false);
+    setStatus(L('▶ 旅程劇場:自動運鏡導覽;⏭ 跳至下一階段,✕ 離開', '▶ Journey theatre — auto-directed camera; ⏭ skips, ✕ exits'), 7000);
   });
 }
 function jrnStop(silent) {
   if (!JRN.on) return; JRN.on = false; const S = JRN.S;
+  if (S && S.ce) jrnEarthCleanup(S);
   SOL.el.classList.remove('jrn-on'); SOL.scene.visible = true;
   if (S) {
     S.scene.background = null;
@@ -1351,7 +1538,7 @@ function jrnShow(e, big) {
 }
 function jrnSkip(abs) {
   const S = JRN.S; if (!S) return;
-  if (S.stage === 'launch') { S.u = 1; S.sepShow = null; S.paused = false; JRN.bar.querySelector('#jrnPause').textContent = '⏸'; return; }
+  if (S.stage === 'launch') { S.u = 1; S.sepShow = null; S.paused = false; JRN.bar.querySelector('#jrnPause').textContent = '⏸'; if (S.ce) jrnEarthFrame(S, 0); return; }
   const c = S.c; let i = typeof abs === 'number' ? abs : S.i; if (i >= c.ev.length) return;
   if (typeof abs !== 'number' && S.hold > 0) i = S.i;
   if (typeof modeFade === 'function') modeFade();
@@ -1395,6 +1582,7 @@ function jrnSetBg(S, h) {
   S.glow.visible = k > 0.18;
 }
 function jrnLaunchFrame(S, dt) {
+  if (S.ce) { jrnEarthFrame(S, dt); return; }
   const c = S.c, R = S.rocket, sat = c.veh === 'saturn5', sls = c.veh === 'sls', gen = c.veh === 'generic';
   S.tSec += dt;
 
@@ -1724,7 +1912,7 @@ function jrnFlightFrame(S, dt) {
 
   // 預設先關全部特寫與特效,再依目前幕次/事件開啟
   S.scene.background = null; jrnSetBg(S, 999);
-  S.pad.visible = false; S.rocket.g.visible = false; S.flame.visible = false; S.clouds.visible = false;
+  if (S.pad) S.pad.visible = false; if (S.rocket && S.rocket.g) S.rocket.g.visible = false; if (S.flame) S.flame.visible = false; if (S.clouds) S.clouds.visible = false;
   (S.srbFlames || []).forEach((f) => { f.visible = false; });
   S.smoke.visible = S.steam.visible = S.dust.visible = S.vent.visible = S.sparks.visible = false;
   S.earth.visible = true; S.glow.visible = true; S.moon.visible = true;
@@ -2156,13 +2344,13 @@ function jrnFrame(dt) {
   const S = JRN.S; if (!S || !JRN.on) return;
   dt = Math.min(dt, 0.08);
   if (S.stage === 'launch') jrnLaunchFrame(S, dt); else jrnFlightFrame(S, dt);
-  if (S.stars.visible) S.stars.position.copy(S.camPos);
+  if (S.stars.visible && S.camPos) S.stars.position.copy(S.camPos);
   jrnLabels(S);
 }
 function jrnLabels(S) {
   const labs = S.labs;
   const evk = (S.hold > 0 && S.holdEv) ? S.holdEv.k : null;
-  const hideAll = S.stage === 'launch' || (evk && evk !== 'droin' && evk !== 'droout' && evk !== 'earthrise');
+  const hideAll = S.stage === 'launch' || !S.camPos || (evk && evk !== 'droin' && evk !== 'droout' && evk !== 'earthrise');
   if (hideAll) {
     if (labs.children.length) [...labs.children].forEach((el) => { el.style.display = 'none'; });
     return;
@@ -2188,7 +2376,7 @@ function jrnLabels(S) {
   [...labs.children].forEach((el) => { if (!items.some((it) => it[3] === el.dataset.k)) el.style.display = 'none'; });
 }
 function jrnRender() {
-  const S = JRN.S, cam = SOL.cam; if (!S || !S.camPos) return;
+  const S = JRN.S, cam = SOL.cam; if (!S || S.ce || !S.camPos) return;
   const t = new THREE.Vector3(S.cam.tx, S.cam.ty, S.cam.tz), D = S.camPos.distanceTo(t);
   cam.position.copy(S.camPos); cam.up.copy(S.camUp || new THREE.Vector3(0, 0, 1));
   cam.near = Math.max(0.0002, Math.min(D * 0.02, 5)); cam.far = 2e8; cam.fov = S.fov || 50;
