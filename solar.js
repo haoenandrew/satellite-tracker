@@ -1222,7 +1222,8 @@ function solFrame(now) {
   }
   if (labWrap && labWrap.style.display === 'none') { labWrap.style.display = ''; labWrap.style.visibility = ''; }
   if (labWrap) labWrap.classList.toggle('off', !!(voy && SOL.cinema && SOL.cinema.noLab));
-  if (voy) { filmFrame(dt); if (typeof voyOn === 'function' && FILM.on) solRender(); if (!voyOn()) return; } else {
+  if (voy) { SOL.fpsN = (SOL.fpsN || 0) + 1; SOL.fpsT = (SOL.fpsT || 0) + dt; if (SOL.fpsT > 2) { const fps = SOL.fpsN / SOL.fpsT; SOL.fpsN = SOL.fpsT = 0; if (fps < 24 && SOL.r.getPixelRatio() > 1 && !document.hidden) { SOL.r.setPixelRatio(1); solResize(); } }   // 跟不上才把高 DPI 降回 1 倍,和太陽系模式同一套規則
+    filmFrame(dt); if (typeof voyOn === 'function' && FILM.on) solRender(); if (!voyOn()) return; } else {
   if (typeof FF !== 'undefined' && FF.on) ffFrame(dt);
   // 效能:2 秒平均低於 30 fps 就把解析度降到 1 倍(高 DPI 螢幕最吃力),之後不再升回,避免來回跳
   if (dt > 0 && !solIdle) { SOL.fpsN = (SOL.fpsN || 0) + 1; SOL.fpsT = (SOL.fpsT || 0) + dt;

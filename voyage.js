@@ -94,7 +94,7 @@ function voyShots(tag, plan) {
   /* 飛掠時的「上」可以是軌道面法線的任一側:選拉近、拉遠時轉動較少的那一側 */
   L0.forEach((s, i) => { if (s.k !== 'fly') return; const near = L0.slice(0, i).reverse().find((x) => x.W), far = L0.slice(i + 1).find((x) => x.W), cost = () => Math.max(near ? voyClose(s.E, s.t0, -1).Q.angleTo(voyWide(near.W, s.t0 - 3e9).Q) : 0, far ? voyClose(s.E, s.t1, 1).Q.angleTo(voyWide(far.W, s.t1 + 3e9).Q) : 0), a = cost(); s.E.up.negate(); s.E.sg *= -1; if (cost() > a) { s.E.up.negate(); s.E.sg *= -1; } });
   voyTracks(L0);
-  return L0.map((s) => { if (!s.k) return s; const sh = { set: 'solar', d: s.d, via: s.via || 'cut', vd: s.vd, tm: s.tm, m: [s.tm(0), s.tm(s.d)], caps: s.caps, ch: s.ch, at: s.at, title: s.title, endcard: s.endcard, mus: s.mus, snd: s.snd, exp: s.exp ?? 1.25, tint: s.tint, bloom: s.bloom ?? 0.55, voy: s, body: s.body }; return sh; });
+  return L0.map((s) => { if (!s.k) return s; const sh = { set: 'solar', d: s.d, via: s.via || 'cut', vd: s.vd, tm: s.tm, m: [s.tm(0), s.tm(s.d)], caps: s.caps, ch: s.ch, at: s.at, title: s.title, endcard: s.endcard, mus: s.mus, snd: s.snd, voy: s, body: s.body }; return sh; });
 }
 /* 某一幕第 x 秒的鏡頭 */
 const voyNear = (s, ms, sd) => (s.k === 'rec' ? voyRec(s, ms, sd < 0 ? 0 : s.d) : voyClose(s.E, ms, sd));
@@ -122,8 +122,8 @@ function voyRec(s, ms, x) {
 function voyLine(P, w) {
   const n = P.length - 1, G = new THREE.InstancedBufferGeometry(), a = new Float32Array(n * 3), b = new Float32Array(n * 3), m = new Float32Array(n * 2), m0 = P[0][0], m1 = P[n][0] - m0; for (let i = 0; i < n; i++) { a.set(P[i].slice(1), i * 3); b.set(P[i + 1].slice(1), i * 3); m[i * 2] = (P[i][0] - m0) / m1; m[i * 2 + 1] = (P[i + 1][0] - m0) / m1; }
   G.setAttribute('position', new THREE.Float32BufferAttribute([0, -1, 0, 1, -1, 0, 0, 1, 0, 1, 1, 0], 3)); G.setIndex([0, 1, 2, 1, 3, 2]); G.setAttribute('a', new THREE.InstancedBufferAttribute(a, 3)); G.setAttribute('b', new THREE.InstancedBufferAttribute(b, 3)); G.setAttribute('mm', new THREE.InstancedBufferAttribute(m, 2)); G.instanceCount = n;
-  const u = { w: { value: w }, res: { value: new THREE.Vector2(1, 1) }, m: { value: 0 }, op: { value: 1 }, nr: { value: 1e-6 }, pc: { value: V3(0, 0, 0) }, oc: { value: new THREE.Vector4() }, c0: { value: new THREE.Color(1.5, 0.86, 0.26) }, c1: { value: new THREE.Color(0.10, 0.17, 0.36) } };
-  const M = new THREE.Mesh(G, new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: F_LD.vp + 'attribute vec3 a,b;attribute vec2 mm;uniform float w,nr;uniform vec2 res;varying float vm;varying vec3 vp;void main(){vec4 A=modelViewMatrix*vec4(a,1.),B=modelViewMatrix*vec4(b,1.);vec2 t=mm;if(A.z>-nr&&B.z>-nr){gl_Position=vec4(2.,2.,2.,1.);return;}if(A.z>-nr){float k=(-nr-A.z)/(B.z-A.z);A=mix(A,B,k);t.x=mix(t.x,t.y,k);}else if(B.z>-nr){float k=(-nr-B.z)/(A.z-B.z);B=mix(B,A,k);t.y=mix(t.y,t.x,k);}vec4 p=projectionMatrix*A,q=projectionMatrix*B;vec2 d=(q.xy/q.w-p.xy/p.w)*res;d=length(d)>1e-5?normalize(d):vec2(1.,0.);vec4 g=mix(p,q,position.x);g.xy+=(vec2(-d.y,d.x)*position.y+d*(position.x*2.-1.)*.5)*w/res*g.w;gl_Position=g;vm=mix(t.x,t.y,position.x);vp=mix(A.xyz,B.xyz,position.x);' + F_LD.v + '}', fragmentShader: F_LD.fp + 'uniform float m,op;uniform vec4 oc;uniform vec3 c0,c1,pc;varying float vm;varying vec3 vp;void main(){' + F_LD.f + 'if(oc.w>0.){vec3 d=normalize(vp);float b=dot(d,oc.xyz);if(dot(oc.xyz,oc.xyz)-b*b<oc.w*oc.w&&length(vp)>b)discard;}float p=step(vm,m),h=smoothstep(pc.z*.7,pc.z*1.2+.001,distance(gl_FragCoord.xy,pc.xy));gl_FragColor=vec4(mix(c1,c0,p),mix(.75,1.,p)*op*h);}' }));
+  const u = { w: { value: w }, res: { value: new THREE.Vector2(1, 1) }, m: { value: 0 }, op: { value: 1 }, nr: { value: 1e-6 }, pc: { value: V3(0, 0, 0) }, oc: { value: new THREE.Vector4(0, 0, 0, 0) }, c0: { value: new THREE.Color(1.5, 0.86, 0.26) }, c1: { value: new THREE.Color(0.10, 0.17, 0.36) } };
+  const M = new THREE.Mesh(G, new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: F_LD.vp + 'attribute vec3 a,b;attribute vec2 mm;uniform float w,nr;uniform vec2 res;varying float vm;varying vec3 vp;void main(){vec4 A=modelViewMatrix*vec4(a,1.),B=modelViewMatrix*vec4(b,1.);vec2 t=mm;if(A.z>-nr&&B.z>-nr){gl_Position=vec4(2.,2.,2.,1.);return;}if(A.z>-nr){float k=(-nr-A.z)/(B.z-A.z);A=mix(A,B,k);t.x=mix(t.x,t.y,k);}else if(B.z>-nr){float k=(-nr-B.z)/(A.z-B.z);B=mix(B,A,k);t.y=mix(t.y,t.x,k);}vec4 p=projectionMatrix*A,q=projectionMatrix*B;vec2 d=(q.xy/q.w-p.xy/p.w)*res;d=length(d)>1e-5?normalize(d):vec2(1.,0.);vec4 g=mix(p,q,position.x);g.xy+=(vec2(-d.y,d.x)*position.y+d*(position.x*2.-1.)*.5)*w/res*g.w;gl_Position=g;vm=mix(t.x,t.y,position.x);vp=mix(A.xyz,B.xyz,position.x);' + F_LD.v + '}', fragmentShader: F_LD.fp + 'uniform float m,op;uniform vec4 oc;uniform vec3 c0,c1,pc;varying float vm;varying vec3 vp;void main(){' + F_LD.f + 'if(oc.w>0.){vec3 d=normalize(vp);float b=dot(d,oc.xyz);if(dot(oc.xyz,oc.xyz)-b*b<oc.w*oc.w&&length(vp)>b)discard;}float p=step(vm,m),h=smoothstep(pc.z*.7,pc.z*1.2+.001,distance(gl_FragCoord.xy,pc.xy));gl_FragColor=vec4(mix(c1,c0,p),mix(.75,1.,p)*op*h);gl_FragColor=linearToOutputTexel(gl_FragColor);}' }));
   M.frustumCulled = false; M.renderOrder = 3; M.u = u; M.at = (x) => { u.m.value = (x - m0) / m1; u.res.value.set(innerWidth, innerHeight); }; return M;
 }
 function voyTracks(L0) {
@@ -135,8 +135,8 @@ function voyClear() { for (const t of [VOY.big, ...Object.values(VOY.arcs).map((
 
 /* ---------- 畫一格 ---------- */
 FILM.defs.solar = () => ({ scene: SOL.scene, solar: true, noEnv: true, reset() {}, all: [], M: {} });
-function voyDraw(sh, x, target) {
-  const S = FILM.S, s = sh.voy, c = SOL.cam, v = SOL.view, X = F_cl(x, 0, s.d), ms = Math.round(s.tm(X)), P = voyPose(s, X), W = target ? target.width : innerWidth, H = target ? target.height : innerHeight, L1 = s.k === 'lv', T = L1 ? (ms - VOY.lv.t0) / 1000 : 0;
+function voyDraw(sh, x) {
+  const S = FILM.S, s = sh.voy, c = SOL.cam, v = SOL.view, X = F_cl(x, 0, s.d), ms = Math.round(s.tm(X)), P = voyPose(s, X), W = SOL.r.domElement.width, H = SOL.r.domElement.height, L1 = s.k === 'lv', T = L1 ? (ms - VOY.lv.t0) / 1000 : 0;
   /* nat = 1:和太陽系模式原本的畫面完全相同(開頭從使用者的畫面接手、結尾交還) */
   const nat = s.dive ? 1 - F_st(0.1, 1.8, x) : s.k === 'now' ? F_st(s.d - 3.4, s.d - 0.5, x) : 0; S.nat = nat;
   /* 使用者的旋轉與縮放:繞著焦點 */
@@ -150,21 +150,22 @@ function voyDraw(sh, x, target) {
   /* 遠景:太陽要是最亮的點,探測器用光點標出 */
   if (wide > 0.01) SOL.glow.scale.setScalar(Math.max(SOL.glow.scale.x, c.position.length() * ty * 0.1 * wide * (1 - nat)));
   if (!VOY.pip) { VOY.pip = fGlow(0xffd9a0, 1, 2.4); VOY.pip.renderOrder = 5; SOL.scene.add(VOY.pip); } VOY.pip.visible = wide > 0.02 && nat < 1 && VOY.p.on; VOY.pip.material.opacity = wide * (1 - nat); VOY.pip.position.copy(VOY.p.pos); VOY.pip.scale.setScalar(c.position.distanceTo(VOY.p.pos) * ty * 0.05);
+  if (wide < 0.03 && nat < 0.5) SOL.trails.visible = false;   // 近景不畫任何探測器的軌跡線
   /* 自己的軌跡只在拉遠時畫 */
   const pr = VOY.p.pos.clone().project(c), pc = V3((pr.x * 0.5 + 0.5) * W, (pr.y * 0.5 + 0.5) * H, H * 0.008), kz = P.dist < 1e-2 ? 1 / P.dist : 1; vLineSet(VOY.big, wide * (1 - nat), pc, P.dist * kz * 0.01); VOY.big.at(ms);
   if (VOY.lv && VOY.lv.G) lvUpdate(ms, c, kz);
   /* 近距離時整個場景放大再畫(理由見 solRender) */
   const k = kz, A = P.A, pos = c.position.clone(); if (k !== 1) { SOL.scene.position.copy(A).multiplyScalar(-k); SOL.scene.scale.setScalar(k); c.position.sub(A).multiplyScalar(k); c.near *= k; c.far *= k; c.updateProjectionMatrix(); c.updateMatrixWorld(true); } SOL.scene.updateMatrixWorld(true);
-  /* 算圖緩衝的解析度和螢幕不同:點的大小跟著換算,星星與光點才和太陽系模式一樣大 */
-  const pz = [SOL.stars, SOL.marks, SOL.pPts].map((o) => [o.material, o.material.size]), pf = target ? target.width / innerWidth / SOL.r.getPixelRatio() : 1; for (const [m, z] of pz) m.size = z * pf;
-  /* 半透明的線在線性緩衝裡會比直接畫到螢幕亮:和原畫面交接時換算回來 */
-  const po = nat > 0 && target ? [...SOL.bodies.map((b) => b.line), SOL.selPast, SOL.selFuture, SOL.belt, SOL.stars, SOL.marks].filter(Boolean).map((o) => [o.material, o.material.opacity]) : []; for (const [m, z] of po) m.opacity = Math.pow(z, 1 + 1.2 * nat);
-  SOL.r.setRenderTarget(target); SOL.r.setClearColor(0, 1); SOL.r.clear(); SOL.r.render(SOL.scene, c); for (const [m, z] of pz) m.size = z; for (const [m, z] of po) m.opacity = z;
+  const am = VOY.amb || (VOY.amb = SOL.scene.children.find((o) => o.isAmbientLight)), a0 = am.intensity; if (s.k === 'rec') am.intensity = a0 + 0.9 * F_sm(x / 1.5) * F_sm((s.d - x) / 1.5);   // 金唱片特寫:補一點光才看得清刻紋
+  SOL.r.setRenderTarget(null); SOL.r.setClearColor(0, 1); SOL.r.render(SOL.scene, c); am.intensity = a0;
   if (k !== 1) { SOL.scene.position.set(0, 0, 0); SOL.scene.scale.setScalar(1); SOL.scene.updateMatrixWorld(true); c.position.copy(pos); c.near = P.dist * 0.002; c.far = 1e5; c.updateProjectionMatrix(); c.updateMatrixWorld(true); }
-  return typeof sh.exp === 'function' ? sh.exp(x / s.d, x) : sh.exp;
 }
-/* 背後先試畫一格(編譯 shader),畫完把太陽系模式的狀態放回去 */
-function voyWarm(i, target) { const S = FILM.S, v = SOL.view, c = SOL.cam, k = { t: SOL.t, d: v.dist, g: v.target.clone(), p: c.position.clone(), q: c.quaternion.clone(), f: c.fov, n: c.near, r: c.far, nat: S.nat }; filmDraw(i, S.shots[i].d * 0.55, target); SOL.t = k.t; v.dist = k.d; v.target.copy(k.g); c.position.copy(k.p); c.quaternion.copy(k.q); c.fov = k.f; c.near = k.n; c.far = k.r; c.updateProjectionMatrix(); c.updateMatrixWorld(true); S.nat = k.nat; VOY.lastT = null; if (S.wait) voyIdle(); }
+/* 預先試畫一格(編譯 shader、上傳貼圖):只畫左下角一小塊,畫完放回原狀態並立刻重畫眼前的畫面,使用者看不到 */
+function voyWarm(i) {
+  const S = FILM.S, v = SOL.view, c = SOL.cam, r = SOL.r, k = { t: SOL.t, d: v.dist, g: v.target.clone(), p: c.position.clone(), q: c.quaternion.clone(), f: c.fov, n: c.near, r: c.far };
+  r.setScissorTest(true); r.setScissor(0, 0, 48, 32); voyDraw(S.shots[i], S.shots[i].d * 0.55); r.setScissorTest(false);
+  SOL.t = k.t; v.dist = k.d; v.target.copy(k.g); c.position.copy(k.p); c.quaternion.copy(k.q); c.fov = k.f; c.near = k.n; c.far = k.r; c.updateProjectionMatrix(); c.updateMatrixWorld(true); VOY.lastT = null; if (S.wait) voyIdle(); solRender();
+}
 /* 等待載入時:太陽系模式照常運作 */
 function voyIdle() { SOL.cinema = null; SOL.voyMix = null; for (const x of [VOY.big, VOY.pip, ...((VOY.lv && VOY.lv.G && VOY.lv.G.all) || [])]) if (x) x.visible = false; if (typeof COM !== 'undefined' && COM.root) COM.root.visible = true; if (VOY.lv && VOY.lv.G) lvRest(); solSync(true); }
 /* 目前是不是在太陽系裡(solFrame 用來決定要不要排標籤) */
@@ -217,7 +218,7 @@ voyFilm('1977-076', '旅行者 2 號', 'Voyager 2', ['f_t3_srb', 'f_t3_s1', 'f_t
   { k: 'cruise', d: 12, mus: 'lone', caps: [[0.36, 0.72, ['離太陽越來越遠,陽光只剩地球上的千分之一。', 'So far out, sunlight is a thousandth of what it is on Earth.']]] },
   { k: 'fly', body: 'Neptune', d: 18, H: 17, ch: ['海王星', 'Neptune'], at: ['1989 年 8 月', 'August 1989'], mus: 'awe', caps: [[0.08, 0.4, ['海王星。飛了十二年,最後一顆行星。', 'Neptune. Twelve years out, the last planet.']], [0.48, 0.92, ['它從北極上空不到 5,000 公里掠過,一生中最近的一次。', 'It skims less than 5,000 kilometres above the north pole, the closest pass of its life.']]] },
   { k: 'leave', d: 17, dIn: 6, ch: ['離開太陽系', 'Leaving the solar system'], mus: 'lone', caps: [[0.4, 0.72, ['前面沒有行星了。它往南邊飛,離開所有行星的軌道面。', 'There are no more planets ahead. It heads south, out of the plane they all share.']]] },
-  { k: 'rec', date: '2006-01-01', d: 8, exp: 2.1, mus: 'calm', caps: [[0.05, 0.95, ['船身上固定著一張金唱片:55 種語言的問候、90 分鐘的音樂,還有一張回家的地圖。', 'Bolted to its side is a golden record: greetings in 55 languages, 90 minutes of music, and a map to where we live.']]] },
+  { k: 'rec', date: '2006-01-01', d: 8, mus: 'calm', caps: [[0.05, 0.95, ['船身上固定著一張金唱片:55 種語言的問候、90 分鐘的音樂,還有一張回家的地圖。', 'Bolted to its side is a golden record: greetings in 55 languages, 90 minutes of music, and a map to where we live.']]] },
   { k: 'leave', d: 17, dIn: 6.5, mus: 'lone', caps: [[0.34, 0.66, ['2018 年 11 月,它飛出太陽風的邊界,進入星際空間。', 'In November 2018 it crosses the edge of the solar wind and enters interstellar space.']]] },
   { k: 'now', d: 12, ch: ['現在', 'Right now'], mus: 'calm', caps: [[0.06, 0.46, ['這是它此刻的位置。遠處那一小撮光點,就是太陽、地球和所有行星。', 'This is where it is at this moment. That small cluster of lights is the Sun, the Earth and all the planets.']], [0.52, 0.94, ['四十多年了,它還在往外飛。', 'After more than forty years, it is still going.']]] },
 ]);

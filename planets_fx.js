@@ -201,7 +201,7 @@ function solFxSync(date, jd) {
     const p = m.parent, dcam = SOL.cam.position.distanceTo(p.pos), maxA = m.aU;
     const want = m.d[1] === selK || m.d[1] === folK;
     const near = !log && (want || dcam < Math.max(maxA * 30, 1e-5));
-    m.on = near; m.mesh.visible = near; m.line.visible = near && SOL.voyMix == null; if (!near) continue;   // 航程導覽的近景不畫軌道線
+    m.on = near; m.mesh.visible = near; m.line.visible = near; if (!near) continue;
     fxLoadMoonTex(m);
     let q; try { q = solOrient(p.def[2], date, false); } catch (e) { q = _fxq.identity(); }
     const acc = fxAccurate(m, jd, date);
