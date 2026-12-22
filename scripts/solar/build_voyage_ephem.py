@@ -7,7 +7,9 @@ import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 import build_event_ephem as B
 
 OUT = os.path.join(B.ROOT, 'data', 'voyage')
-START = {'1977-076': 2443376.5 - 0.35}      # Horizons 最早有資料的時刻,1977-08-20 15:36 起
+START = {'1977-076': 2443376.5 - 0.35, '1977-084': 2443391.5 + 0.5835}      # Horizons 最早有資料的時刻(1977-08-20 15:36、1977-09-05 13:59:24 起)
+# 近距離飛掠的衛星:名稱、Horizons 編號、母行星、最近時刻(UTC,腳本會再找一次)。寫到 moons:探測器相對該衛星的位置,前後 1.5 天 10 分鐘一點、前後 0.2 天 1 分鐘一點
+MOONS = {'1977-084': [('Io', 501, 'Jupiter', '1979-03-05T15:14Z'), ('Titan', 606, 'Saturn', '1980-11-12T05:41Z')]}
 BODY = {'Earth': 399, 'Mercury': 199, 'Venus': 299, 'Mars': 499, 'Jupiter': 599, 'Saturn': 699, 'Uranus': 799, 'Neptune': 899, 'Pluto': 999}
 
 def hz(cmd, a, b, step, center):
@@ -30,4 +32,8 @@ for tag in sys.argv[1:] or list(START):
     for x in EV[tag]:
         if x['type'] in ('flyby', 'arrival', 'orbit') and x['body'] in BODY: c = B.jd_of(x['t']); W.append((x['body'], c - 6, c + 6, 30, c - 0.4, c + 0.4, 3))
     S = [hz(e['naif'], w[1], w[2], w[3], 10) for w in W]; R = [[hz(e['naif'], w[1], w[2], w[3], BODY[w[0]]), hz(e['naif'], w[4], w[5], w[6], BODY[w[0]])] for w in W]
-    json.dump({'src': 'JPL Horizons', 'segs': S, 'rel': [{'body': w[0], 'a': r[0], 'b': r[1]} for w, r in zip(W, R)]}, open(os.path.join(OUT, tag + '.json'), 'w'), separators=(',', ':'))
+    M = []
+    for name, num, par, t in MOONS.get(tag, []):
+        c = B.jd_of(t); far = hz(e['naif'], c - 1.5, c + 1.5, 10, num); near = hz(e['naif'], c - 0.2, c + 0.2, 1, num); n = near['P']; D = [sum(x * x for x in n[i:i + 3]) ** .5 for i in range(0, len(n), 3)]; k = D.index(min(D))
+        print(name, 'closest', round(min(D) * 149597870.7), 'km  JD', near['j0'] + k * near['dt']); M.append({'body': name, 'parent': par, 'tc': near['j0'] + k * near['dt'], 'a': far, 'b': near})
+    json.dump({'src': 'JPL Horizons', 'segs': S, 'rel': [{'body': w[0], 'a': r[0], 'b': r[1]} for w, r in zip(W, R)], 'moons': M}, open(os.path.join(OUT, tag + '.json'), 'w'), separators=(',', ':'))

@@ -30,13 +30,19 @@ function voyHelio(p, jd, out) {
   const h = K[b][0] - K[a][0], u = (jd - K[a][0]) / h, u2 = u * u, u3 = u2 * u, h00 = 2 * u3 - 3 * u2 + 1, h10 = (u3 - 2 * u2 + u) * h, h01 = 3 * u2 - 2 * u3, h11 = (u3 - u2) * h; for (let q = 0; q < 3; q++) out[q] = h00 * K[a][q + 1] + h10 * V[a][q] + h01 * K[b][q + 1] + h11 * V[b][q]; return out;
 }
 async function voyLoad(tag) {
-  const ent = SOL.byTag.get(tag), p = ent.p; if (!p.pre) { const j = await fetch(`data/voyage/${tag}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }); p.rel = j.rel; p.pre = voyKnots(p, j.segs); p.preSegs = j.segs.map((s) => [vMs(s.j0), vMs(s.j0 + s.dt * (s.P.length / 3 - 1))]); }
+  const ent = SOL.byTag.get(tag), p = ent.p; if (!p.pre) { const j = await fetch(`data/voyage/${tag}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }); p.rel = j.rel; p.moons = j.moons || []; p.pre = voyKnots(p, j.segs); p.preSegs = j.segs.map((s) => [vMs(s.j0), vMs(s.j0 + s.dt * (s.P.length / 3 - 1))]); }
   if (!SOL.sel || SOL.sel.k !== tag) solSelectMission(tag); solEnsureModel(tag); for (let i = 0; i < 120 && !SOLM.inst[tag]; i++) await new Promise((r) => setTimeout(r, 100));
   VOY.tag = tag; VOY.p = p; VOY.lv = null; const o = VOY.site[tag], e = p.rel.find((r) => r.body === 'Earth'); if (o && e) lvBuild(o, e);
 }
 const vProbe = (ms) => { const q = solProbeAt(VOY.p, solJD(ms), [0, 0, 0]); return q ? V3(q[0] * VU, q[1] * VU, q[2] * VU) : V3(0, 0, 0); };
+/* 衛星相對母行星的位置(場景單位)。有近距離飛掠資料的時段:探測器對行星 − 探測器對衛星,飛掠距離才正確;時段邊緣平順接回一般位置 */
+function voyMoon(k, ms, out) {
+  const p = VOY.p, m = p && p.moons && p.moons.find((x) => x.body === k); if (!m) return out; const jd = solJD(ms), a = m.a, end = a.j0 + a.dt * (a.P.length / 3 - 1); if (jd <= a.j0 || jd >= end) return out;
+  const r = p.rel.find((x) => x.body === m.parent && jd >= x.a.j0 && jd <= x.a.j0 + x.a.dt * (x.a.P.length / 3 - 1)); if (!r) return out; const c = [0, 0, 0], q = [0, 0, 0]; if (!voyRel(r.b, jd, c)) voyRel(r.a, jd, c); if (!voyRel(m.b, jd, q)) voyRel(a, jd, q);
+  return out.lerp(V3((c[0] - q[0]) * VU, (c[1] - q[1]) * VU, (c[2] - q[2]) * VU), F_sm(Math.min(jd - a.j0, end - jd) / 0.3));
+}
 const vLight = () => (vProbe(Date.now()).distanceTo(vBody('Earth', Date.now())) / VU * AU_KM / 299792.458 / 3600).toFixed(0);   // 訊號單程幾小時
-const vBody = (k, ms) => { if (k === 'Sun') return V3(0, 0, 0); const q = solPos(k, new Date(ms)); return V3(q.x * VU, q.y * VU, q.z * VU); };
+const vBody = (k, ms) => { if (k === 'Sun') return V3(0, 0, 0); const mo = FX.byKey && FX.byKey.get(k); if (mo) { const d = new Date(ms), a = fxAccurate(mo, solJD(ms), d), r = a ? a.v.clone() : V3(0, 0, 0); return voyMoon(k, ms, r).add(vBody(mo.d[2], ms)); } const q = solPos(k, new Date(ms)); return V3(q.x * VU, q.y * VU, q.z * VU); };
 
 /* ---------- 每次遭遇的固定參數 ---------- */
 function voyEnc(k, tc) {
@@ -80,31 +86,34 @@ function voyRamp(t0, t1, d, r0, r1, a = 0.14, b = 0.2) {
   for (let i = 0; i < n; i++) { const u = (i + 0.5) / n; F.push(F[i] + (base(u) + P * g(u)) * d / n); } const k = (t1 - t0) / F[n]; return (t) => { const x = F_cl(t / d) * n, i = Math.min(n - 1, Math.floor(x)); return t0 + F_mix(F[i], F[i + 1], x - i) * k; };
 }
 function voyShots(tag, plan) {
-  VOY.E = {}; const ev = evList(tag), find = (k) => { const e = ev.find((x) => x.body === k && x.type === 'flyby'), t0 = evMs(e); let b = t0, bd = 1e9; for (let h = -240; h <= 240; h += 4) { const t = t0 + h * 6e4, d = vBody(k, t).distanceTo(vProbe(t)); if (d < bd) { bd = d; b = t; } } return b; };
+  VOY.E = {}; const ev = evList(tag), find = (k, near) => { const e = ev.find((x) => x.body === k && x.type === 'flyby'), t0 = near ? Date.parse(near) : evMs(e); let b = t0, bd = 1e9; for (let h = -240; h <= 240; h += 4) { const t = t0 + h * 6e4, d = vBody(k, t).distanceTo(vProbe(t)); if (d < bd) { bd = d; b = t; } } return b; };
   const L0 = plan.map((s) => (s.k ? voyPace(s) : s)), start = VOY.lv ? VOY.lv.t0 + (LV_T.pmj + 90) * 1000 : VOY.p.preSegs[0][0] + 24e5, now = Date.now(); let t = start;
   /* 先決定每段的起訖時間 */
-  for (const s of L0) { if (!s.k) continue; if (s.k === 'out') { s.E = voyEnc(s.body, 0); s.t0 = t; s.t1 = t = start + s.days * 864e5; s.E.lim = [s.t0, s.t1]; } else if (s.k === 'fly') { s.tc = find(s.body); s.E = voyEnc(s.body, s.tc); s.t0 = s.tc - s.H * 36e5; s.t1 = t = s.tc + s.H * 36e5; s.E.lim = [s.t0, s.t1]; } else if (s.k === 'rec') { s.E = voyEnc('Sun', 0); s.t0 = t = Date.parse(s.date); s.t1 = s.t0 + s.d * 1000; } else if (s.k === 'now') { s.E = voyEnc('Sun', 0); s.t0 = s.t1 = now; } }
-  L0.forEach((s, i) => { if (s.k !== 'cruise' && s.k !== 'leave') return; const a = L0.slice(0, i).reverse().find((x) => x.k), b = L0.slice(i + 1).find((x) => x.k); s.A = a; s.B = b; s.t0 = s.from ? Date.parse(s.from) : a.t1; s.t1 = s.to ? Date.parse(s.to) : b.t0; });
+  for (const s of L0) { if (!s.k) continue; if (s.k === 'out') { s.E = voyEnc(s.body, 0); s.t0 = t; s.t1 = t = start + s.days * 864e5; s.E.lim = [s.t0, s.t1]; } else if (s.k === 'fly') { s.tc = find(s.body, s.near); s.E = voyEnc(s.body, s.tc); const [h0, h1] = [].concat(s.H, s.H); s.t0 = s.tc - h0 * 36e5; s.t1 = t = s.tc + h1 * 36e5; s.E.lim = [s.t0, s.t1]; } else if (s.k === 'rec' || s.k === 'look') { s.E = voyEnc(s.k === 'look' ? 'Earth' : 'Sun', 0); s.t0 = t = Date.parse(s.date); s.t1 = s.t0 + s.d * 1000; } else if (s.k === 'now') { s.E = voyEnc('Sun', 0); s.t0 = s.t1 = s.date ? Date.parse(s.date) : now; } }
+  L0.forEach((s, i) => { if (s.k !== 'cruise' && s.k !== 'leave' && s.k !== 'hop') return; const a = L0.slice(0, i).reverse().find((x) => x.k), b = L0.slice(i + 1).find((x) => x.k); s.A = a; s.B = b; s.t0 = s.from ? Date.parse(s.from) : a.t1; s.t1 = s.to ? Date.parse(s.to) : b.t0; });
   /* 時間曲線 */
-  for (const s of L0) { if (!s.k) continue; const d = s.d; if (s.k === 'out') { const a = s.lead * 36e5, k = Math.log((s.t1 - s.t0 + a) / a) / d; s.tm = (x) => s.t0 - a + a * Math.exp(k * F_cl(x, 0, d)); s.r1 = k * (s.t1 - s.t0 + a); } else if (s.k === 'fly') { const rel = vProbe(s.tc + 6e5).sub(vBody(s.body, s.tc + 6e5)).normalize(), rel0 = vProbe(s.tc - 6e5).sub(vBody(s.body, s.tc - 6e5)).normalize(), wmax = rel.angleTo(rel0) / 20 * 60, c = F_cl(0.42 / (wmax * 2 * s.H / d) * 1.0, 0.07, 0.42), H = s.H * 36e5;   // 最近點時行星方向每秒最多轉約 24 度
-     s.tm = (x) => { const q = F_cl(x / d) * 2 - 1; return s.tc + H * (c * q + (1 - c) * q * q * q); }; s.r0 = s.r1 = H * (3 - 2 * c) * 2 / d; } else if (s.k === 'rec') { s.r0 = s.r1 = 1000; s.tm = (x) => s.t0 + x * 1000; } else if (s.k === 'now') { s.r0 = 1000; s.tm = () => Date.now(); } else if (s.k === 'lv') lvTime(s, L0); }
-  for (const s of L0) if (s.k === 'cruise' || s.k === 'leave') { const r0 = s.from ? s.rate : s.A.k === 'rec' ? 864e5 : s.A.r1, r1 = s.to ? s.rate : s.B.k === 'now' || s.B.k === 'rec' ? 864e5 : s.B.r0; s.tm = voyRamp(s.t0, s.t1, s.d, r0, r1, s.from ? 0 : 0.14, s.to ? 0 : 0.2); }
+  for (const s of L0) { if (!s.k) continue; const d = s.d; if (s.k === 'out') { const a = s.lead * 36e5, k = Math.log((s.t1 - s.t0 + a) / a) / d; s.tm = (x) => s.t0 - a + a * Math.exp(k * F_cl(x, 0, d)); s.r1 = k * (s.t1 - s.t0 + a); } else if (s.k === 'fly' && Array.isArray(s.H)) {   // 前後不等長:時間 = 最近時刻 + τ·sinh(κx),天體方向的轉速全程差不多,最近點自然變慢
+      const rl = (t) => vProbe(t).sub(vBody(s.body, t)), dm = rl(s.tc).length(), ta = dm / (rl(s.tc + 3e4).sub(rl(s.tc - 3e4)).length() / 6e4), a0 = Math.asinh((s.tc - s.t0) / ta), a1 = Math.asinh((s.t1 - s.tc) / ta), kp = (a0 + a1) / d, am = Math.max(a0, a1); s.tm = (x) => s.tc + ta * Math.sinh(kp * F_cl(x, 0, d) - a0); s.r0 = kp * Math.hypot(s.tc - s.t0, ta); s.r1 = kp * Math.hypot(s.t1 - s.tc, ta); s.q = (x) => (kp * F_cl(x, 0, d) - a0) / am;
+    } else if (s.k === 'fly') { const rel = vProbe(s.tc + 6e5).sub(vBody(s.body, s.tc + 6e5)).normalize(), rel0 = vProbe(s.tc - 6e5).sub(vBody(s.body, s.tc - 6e5)).normalize(), wmax = rel.angleTo(rel0) / 20 * 60, c = F_cl(0.42 / (wmax * 2 * s.H / d) * 1.0, 0.07, 0.42), H = s.H * 36e5;   // 最近點時行星方向每秒最多轉約 24 度
+     s.tm = (x) => { const q = F_cl(x / d) * 2 - 1; return s.tc + H * (c * q + (1 - c) * q * q * q); }; s.r0 = s.r1 = H * (3 - 2 * c) * 2 / d; } else if (s.k === 'rec' || s.k === 'look') { s.r0 = s.r1 = 1000; s.tm = (x) => s.t0 + x * 1000; } else if (s.k === 'now') { s.r0 = 1000; s.tm = s.date ? (x) => s.t0 + x * 1000 : () => Date.now(); } else if (s.k === 'lv') lvTime(s, L0); }
+  const still = (x) => x.k === 'now' || x.k === 'rec' || x.k === 'look'; for (const s of L0) if (s.k === 'hop') s.tm = voyRamp(s.t0, s.t1, s.d, s.A.r1, s.B.r0, 0, 0);
+  for (const s of L0) if (s.k === 'cruise' || s.k === 'leave') { const r0 = s.from ? s.rate : still(s.A) ? 864e5 : s.A.r1, r1 = s.to ? s.rate : still(s.B) ? 864e5 : s.B.r0; s.tm = voyRamp(s.t0, s.t1, s.d, r0, r1, s.from ? 0 : 0.14, s.to ? 0 : 0.2); }
   /* 遠景取景:看得到太陽、探測器、下一站 */
   const out = (p) => { const v = p.clone(); v.y = 0; return v.normalize(); };
   for (const s of L0) if (s.k === 'cruise' || s.k === 'leave') {
     if (s.k === 'cruise') { const P0 = vProbe(s.t0), P1 = vProbe(s.t1), mid = out(P0.clone().normalize().add(P1.clone().normalize())), R0 = P0.length(), R1 = P1.length(), el = s.el ?? 0.62; s.W = { R: (ms) => Math.max(R0, R1, 0) * 1.0 + 0.6, D: (ms) => { const a = ((ms - s.t0) / (s.t1 - s.t0) - 0.5) * 0.5, v = mid.clone().applyAxisAngle(V3(0, 1, 0), a); return V3(v.x * Math.cos(el), Math.sin(el), v.z * Math.cos(el)); }, z: s.z || 1.7 }; }
-    else { const P1 = vProbe(now).normalize(), side = V3(0, 1, 0).cross(P1).normalize(); s.W = { R: (ms, pp) => pp.length() * 1.02 + 2, a: 0.46, D: (ms) => { const u = F_cl((ms - s.t0) / (now - s.t0)); return P1.clone().multiplyScalar(0.62).addScaledVector(side, 0.95 - 0.25 * u).addScaledVector(V3(0, 1, 0), 0.62).normalize(); }, z: 1.55 }; }
+    else { const P1 = vProbe(Math.min(now, L0[L0.length - 1].t1 || now)).normalize(), side = V3(0, 1, 0).cross(P1).normalize(); s.W = { R: (ms, pp) => pp.length() * 1.02 + 2, a: 0.46, D: (ms) => { const u = F_cl((ms - s.t0) / (L0[L0.length - 1].t1 - s.t0)); return P1.clone().multiplyScalar(0.62).addScaledVector(side, 0.95 - 0.25 * u).addScaledVector(V3(0, 1, 0), 0.62).normalize(); }, z: 1.55 }; }
   }
   /* 飛掠時的「上」可以是軌道面法線的任一側:選拉近、拉遠時轉動較少的那一側 */
-  L0.forEach((s, i) => { if (s.k !== 'fly') return; const near = L0.slice(0, i).reverse().find((x) => x.W), far = L0.slice(i + 1).find((x) => x.W), cost = () => Math.max(near ? voyClose(s.E, s.t0, -1).Q.angleTo(voyWide(near.W, s.t0 - 3e9).Q) : 0, far ? voyClose(s.E, s.t1, 1).Q.angleTo(voyWide(far.W, s.t1 + 3e9).Q) : 0), a = cost(); s.E.up.negate(); s.E.sg *= -1; if (cost() > a) { s.E.up.negate(); s.E.sg *= -1; } });
+  L0.forEach((s, i) => { if (s.k !== 'fly') return; const a0 = L0[i - 1], b0 = L0[i + 1], near = a0 && a0.k === 'hop' ? null : L0.slice(0, i).reverse().find((x) => x.W), far = b0 && b0.k === 'hop' ? null : L0.slice(i + 1).find((x) => x.W), pv = a0 && a0.k === 'hop' ? voyNear(a0.A, s.t0, 1).Q : near ? voyWide(near.W, s.t0 - 3e9).Q : null, cost = () => Math.max(pv ? voyNear(s, s.t0, -1).Q.angleTo(pv) : 0, far ? voyNear(s, s.t1, 1).Q.angleTo(voyWide(far.W, s.t1 + 3e9).Q) : 0), a = cost(); s.E.up.negate(); s.E.sg *= -1; if (cost() > a) { s.E.up.negate(); s.E.sg *= -1; } });
   voyTracks(L0);
   return L0.map((s) => { if (!s.k) return s; const sh = { set: 'solar', d: s.d, via: s.via || 'cut', vd: s.vd, tm: s.tm, m: [s.tm(0), s.tm(s.d)], caps: s.caps, ch: s.ch, at: s.at, title: s.title, endcard: s.endcard, mus: s.mus, snd: s.snd, voy: s, body: s.body }; return sh; });
 }
 /* 某一幕第 x 秒的鏡頭 */
-const voyNear = (s, ms, sd) => (s.k === 'rec' ? voyRec(s, ms, sd < 0 ? 0 : s.d) : voyClose(s.E, ms, sd));
+const voyNear = (s, ms, sd) => (s.k === 'rec' ? voyRec(s, ms, sd < 0 ? 0 : s.d) : voyClose(s.E, ms, s.q ? s.q(sd < 0 ? 0 : s.d) : sd));
 function voyPose(s, x, ms = Math.round(s.tm(x))) {   // ms 由 voyDraw 傳入:一格之內只能讀一次時間,「現在」那幕讀兩次會差 1 毫秒 = 探測器跳 15 公尺
   if (s.k === 'lv') return lvPose(s, x, ms);
-  if (s.k === 'fly') return voyClose(s.E, ms, F_cl(x / s.d) * 2 - 1); if (s.k === 'out') return voyClose(s.E, ms, 1); if (s.k === 'rec') return voyRec(s, ms, x);
+  if (s.k === 'fly') return voyClose(s.E, ms, s.q ? s.q(x) : F_cl(x / s.d) * 2 - 1); if (s.k === 'hop') return voyBlend(voyNear(s.A, ms, 1), voyNear(s.B, ms, -1), F_sm(x / s.d)); if (s.k === 'look') return voyLook(s, ms, x); if (s.k === 'out') return voyClose(s.E, ms, 1); if (s.k === 'rec') return voyRec(s, ms, x);
   if (s.k === 'now') { const P = voyClose(s.E, ms, -1), k = F_sm((x - s.d * 0.42) / (s.d * 0.5)); return k ? voyBlend(P, voyNative(P), k) : P; }
   const W = voyWide(s.W, ms), a = s.dOut ?? 5.6, b = s.dIn ?? 6.4, near = (k) => vBody(k, ms).distanceTo(vProbe(ms));
   if (!s.from && x < a) return voyMix(voyNear(s.A, ms, 1), W, F_sm(x / a), near(s.A.E.k));
@@ -113,6 +122,11 @@ function voyPose(s, x, ms = Math.round(s.tm(x))) {   // ms 由 voyDraw 傳入:�
 }
 /* 兩個遠近差不多的姿態之間直接內插 */
 const voyBlend = (a, b, k) => ({ A: a.A.clone().lerp(b.A, k), Q: a.Q.clone().slerp(b.Q, k), q: [F_mix(a.q[0], b.q[0], k), F_mix(a.q[1], b.q[1], k)], dist: Math.exp(F_mix(Math.log(a.dist), Math.log(b.dist), k)), fov: F_mix(a.fov, b.fov, k) });
+/* 回頭看:先看到探測器,再像望遠鏡一樣慢慢放大到地球,最後退回來(z = 放大後的視角) */
+function voyLook(s, ms, x) {
+  const u = x / s.d, P = voyClose(s.E, ms, 1), k = F_st(0.16, 0.5, u) * (1 - F_st(0.84, 1, u)); if (!k) return P; const f = Math.exp(F_mix(Math.log(P.fov), Math.log(s.z || 3), k)), g = Math.tan(P.fov * Math.PI / 360) / Math.tan(f * Math.PI / 360), up = V3(0, 1, 0).applyQuaternion(P.Q), Q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(vProbe(ms), vBody('Earth', ms), up));
+  return { A: P.A, Q: P.Q.clone().slerp(Q, k), q: P.q.map((z) => z * g), dist: P.dist, fov: f };
+}
 /* 太陽系模式自己的取景(目標置中、上方 = 黃道北、45 度視角):結尾停在這個姿態,交還控制時畫面完全一樣 */
 function voyNative(P) { const f = V3(0, 0, -1).applyQuaternion(P.Q), el = Math.asin(F_cl(-f.y, -1, 1)), az = Math.atan2(-f.z, -f.x), e = F_cl(el, -1.2, 1.2), d = V3(Math.cos(e) * Math.cos(az), Math.sin(e), Math.cos(e) * Math.sin(az)); return { A: P.A, Q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(d, V3(0, 0, 0), V3(0, 1, 0))), q: [0, 0], dist: P.dist * Math.tan(P.fov * Math.PI / 360) / Math.tan(Math.PI / 8) * 1.15, fov: 45 }; }
 /* 靠近探測器側面的金唱片:R = 模型上唱片的位置與朝向(模型座標,公尺) */
@@ -180,17 +194,17 @@ function voyFrom() { const c = SOL.cam, v = SOL.view; Object.assign(VOY.keep, { 
 /* 離開:stay = 停在現在這個時間與角度,交還給使用者 */
 function voyLeave(stay) {
   const v = SOL.view, k = VOY.keep, c = SOL.cam; voyClear(); lvClear(); SOL.cinema = null; SOL.voyMix = null; VOY.lastT = null; if (typeof COM !== 'undefined' && COM.root) COM.root.visible = true; if (!k) return; VOY.keep = null; c.up.set(0, 1, 0);
-  if (stay) { const near = v.dist < 1e-3, p = near ? VOY.p.pos : v.target, d = c.position.clone().sub(p), r = d.length(); v.follow = near ? { t: 'p', k: VOY.tag } : { t: 'custom', custom: v.target.clone() }; v.target.copy(p); v.dist = r; v.el = Math.asin(F_cl(d.y / r, -1, 1)); v.az = Math.atan2(d.z, d.x); v.prevKey = ''; v.zGoal = null; v.fly = null; v.spin = false; v.snap = near; SOL.playing = true; SOL.speed = Math.abs(SOL.t - Date.now()) < 864e5 ? 1 : near ? 3600 : 864000; }
+  if (stay) { const near = v.dist < 1e-3, p = near ? VOY.p.pos : v.target, d = c.position.clone().sub(p), r = d.length(); v.follow = near ? { t: 'p', k: VOY.tag } : { t: 'custom', custom: v.target.clone() }; v.target.copy(p); v.dist = r; v.el = Math.asin(F_cl(d.y / r, -1, 1)); v.az = Math.atan2(d.z, d.x); v.prevKey = ''; v.zGoal = null; v.fly = null; v.spin = false; v.snap = near; SOL.playing = true; SOL.speed = stay === 'end' || Math.abs(SOL.t - Date.now()) < 864e5 ? 1 : near ? 3600 : 864000; }
   else { SOL.t = Date.now(); SOL.playing = true; SOL.speed = 1; Object.assign(v, { az: k.az, el: k.el, dist: k.dist, follow: k.follow, fly: null, spin: false, zGoal: null }); v.target.copy(k.target); v.snap = true; }
   SOL.last = 0; solRebuildOrbits(); solUi(); solSync(true);
 }
 /* 停在這裡(按鈕、播完、或使用者去點別的東西):不回劇場、不還原畫面 */
-function voyQuit(silent) { const S = FILM.S; if (!S || !S.def.solar) return; if (typeof TH !== 'undefined') { clearInterval(TH.watch); TH.sol = false; } solTheatreCancel(); if (S.wait || (S.shots[S.i].voy || {}).k === 'lv') { filmStop(silent); return; } S.stay = true; filmStop(silent); }
+function voyQuit(silent) { const S = FILM.S; if (!S || !S.def.solar) return; if (typeof TH !== 'undefined') { clearInterval(TH.watch); TH.sol = false; } solTheatreCancel(); if (S.wait || (S.shots[S.i].voy || {}).k === 'lv') { filmStop(silent); return; } S.stay = (S.shots[S.i].voy || {}).k === 'now' ? 'end' : true; filmStop(silent); }   // 已結束的任務停在結束那一刻,時間照 1 倍速走
 /* 播放列上的文字:日期與時間流速 */
 function voyNow() {
-  const S = FILM.S, s = S.shots[S.i].voy; if (!s) return ''; const ms = s.tm(F_cl(S.t, 0, s.d)), d = new Date(ms), r = s.k === 'now' ? 1 : Math.abs(s.tm(Math.min(s.d, S.t + 0.2)) - s.tm(Math.max(0, S.t - 0.2))) / (Math.min(s.d, S.t + 0.2) - Math.max(0, S.t - 0.2)) / 1000, z = (n) => String(n).padStart(2, '0');
+  const S = FILM.S, s = S.shots[S.i].voy; if (!s) return ''; const ms = s.tm(F_cl(S.t, 0, s.d)), d = new Date(ms), r = s.k === 'now' && !s.date ? 1 : Math.abs(s.tm(Math.min(s.d, S.t + 0.2)) - s.tm(Math.max(0, S.t - 0.2))) / (Math.min(s.d, S.t + 0.2) - Math.max(0, S.t - 0.2)) / 1000, z = (n) => String(n).padStart(2, '0');
   const day = `${d.getUTCFullYear()}-${z(d.getUTCMonth() + 1)}-${z(d.getUTCDate())}`, hm = r < 40000 ? ` ${z(d.getUTCHours())}:${z(d.getUTCMinutes())}` + (r < 400 ? ':' + z(d.getUTCSeconds()) : '') + ' UTC' : '';
-  const sp = s.k === 'now' ? L('即時', 'Live') : r < 1.5 ? L('實際速度', 'Real time') : r < 90 ? L(`${Math.round(r)} 倍速`, `${Math.round(r)}× speed`) : r < 5400 ? L(`每秒 ${Math.round(r / 60)} 分鐘`, `${Math.round(r / 60)} min per second`) : r < 1.3e5 ? L(`每秒 ${(r / 3600).toFixed(r < 36000 ? 1 : 0)} 小時`, `${(r / 3600).toFixed(r < 36000 ? 1 : 0)} h per second`) : r < 86400 * 400 ? L(`每秒 ${Math.round(r / 86400)} 天`, `${Math.round(r / 86400)} days per second`) : L(`每秒 ${(r / 31557600).toFixed(1)} 年`, `${(r / 31557600).toFixed(1)} years per second`); return `${day}${hm} · ${sp}`;
+  const sp = s.k === 'now' && !s.date ? L('即時', 'Live') : r < 1.5 ? L('實際速度', 'Real time') : r < 90 ? L(`${Math.round(r)} 倍速`, `${Math.round(r)}× speed`) : r < 5400 ? L(`每秒 ${Math.round(r / 60)} 分鐘`, `${Math.round(r / 60)} min per second`) : r < 1.3e5 ? L(`每秒 ${(r / 3600).toFixed(r < 36000 ? 1 : 0)} 小時`, `${(r / 3600).toFixed(r < 36000 ? 1 : 0)} h per second`) : r < 86400 * 400 ? L(`每秒 ${Math.round(r / 86400)} 天`, `${Math.round(r / 86400)} days per second`) : L(`每秒 ${(r / 31557600).toFixed(1)} 年`, `${(r / 31557600).toFixed(1)} years per second`); return `${day}${hm} · ${sp}`;
 }
 const voyFilm = (tag, zh, en, need, plan) => { FILM.films[tag] = { name: [zh, en], solar: true, need, pre: () => voyLoad(tag), make: () => voyShots(tag, plan()), ready: () => (VOY.site[tag] ? lvStage(VOY.site[tag]) : null) }; };
 

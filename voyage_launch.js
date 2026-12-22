@@ -4,7 +4,8 @@
  * 近處一切以「公尺 × VLM」畫在 SOL.scene 裡;所有位置都和同一毫秒的地球位置相加,才不會抖。
  * 影像:Esri World Imagery(近年拍攝),以發射台為中心分 7 層貼在地表,越外圈越粗,邊緣淡入地球原本的貼圖。 */
 const VLM = SOL_UNIT / (AU_KM * 1000), VKM = VLM * 1000, V_RE = 6371.0;
-const LV_T = { s1on: 111, srb: 122, s1: 261, shr: 271, s2off: 471, s2: 477, mes1: 488, meco1: 590, mes2: 3072, meco2: 3415, sep: 3600, pm: 3615, inj: 3660, rtg: 3722, pmj: 4337 };   // 秒
+/* 泰坦 3E-半人馬座的時序(秒)。各任務用 VOY.site[標籤].T 覆寫;auto:true = 上面級時刻依 JPL 星曆反推的近地點平移 */
+const LV_T0 = { s1on: 111, srb: 122, s1: 261, shr: 271, s2off: 471, s2: 477, mes1: 488, meco1: 590, mes2: 3072, meco2: 3415, sep: 3600, pm: 3615, inj: 3660, rtg: 3722, pmj: 4337 }; let LV_T = LV_T0;
 const LV_KEY = [[0, 0, 0], [10, 0.25, 0], [20, 1.1, 0.05], [40, 5.2, 1], [60, 12.5, 5], [80, 22.5, 14], [100, 34, 28], [122, 48, 51], [160, 70, 125], [200, 90, 230], [261, 113, 415], [340, 137, 740], [400, 150, 1040], [471, 161, 1440], [488, 163, 1545], [540, 166, 1880], [590, 167, 2215]];   // 秒、高度 km、航程 km(典型上升剖面)
 const lvMono = (K, c, x) => { let i = 0; while (i < K.length - 2 && x > K[i + 1][0]) i++; const s = (j) => (K[j + 1][c] - K[j][c]) / (K[j + 1][0] - K[j][0]), m = (j) => (j <= 0 ? s(0) * (j < 0 ? 1 : 0) : j >= K.length - 1 ? s(K.length - 2) : s(j - 1) * s(j) <= 0 ? 0 : 2 * s(j - 1) * s(j) / (s(j - 1) + s(j))), h = K[i + 1][0] - K[i][0], u = F_cl((x - K[i][0]) / h), u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * K[i][c] + (u3 - 2 * u2 + u) * h * m(i) + (3 * u2 - 2 * u3) * K[i + 1][c] + (u3 - u2) * h * m(i + 1); };
 
@@ -14,6 +15,7 @@ const lvLL = (lat, lon) => { const a = lat * D2R, o = lon * D2R; return V3(Math.
 function lvBuild(o, rel) {
   const L0 = (VOY.lv = { t0: Date.parse(o.launch), pad: lvLL(o.lat, o.lon), lat: o.lat, lon: o.lon }), mu = 398600.44, s = rel.b, i = 2, g = (k) => { const q = voyRel(s, s.j0 + k * s.dt, [0, 0, 0]); return V3(q[0], q[1], q[2]).multiplyScalar(AU_KM); }, h = s.dt * 86400, r = g(i), v = g(i - 2).sub(g(i + 2)).add(g(i + 1).sub(g(i - 1)).multiplyScalar(8)).multiplyScalar(1 / (12 * h));
   const H = r.clone().cross(v), a = -mu / (v.lengthSq() - 2 * mu / r.length()), ev = v.clone().cross(H).multiplyScalar(1 / mu).sub(r.clone().normalize()), e = ev.length(), th = Math.acos(F_cl(ev.dot(r) / e / r.length(), -1, 1)), F = 2 * Math.atanh(Math.sqrt((e - 1) / (e + 1)) * Math.tan(th / 2)), n = Math.sqrt(mu / Math.pow(-a, 3)), tp = vMs(s.j0 + i * s.dt) - (e * Math.sinh(F) - F) / n * 1000;
+  LV_T = { ...LV_T0, ...(o.T || {}) }; if (o.auto) { const d = Math.round((tp - L0.t0) / 1000 + 119 - LV_T.inj); for (const k of ['mes2', 'meco2', 'sep', 'pm', 'inj', 'rtg', 'pmj']) LV_T[k] += d; }
   const N = H.normalize(), P = ev.normalize(), W = N.clone().cross(P), polar = (r0, t) => P.clone().multiplyScalar(r0 * Math.cos(t)).addScaledVector(W, r0 * Math.sin(t));
   /* 入射後的雙曲線:T 秒 → [半徑, 角度] */
   const hyp = (T) => { const M = n * (L0.t0 + T * 1000 - tp) / 1000; let E = Math.asinh(M / e); for (let k = 0; k < 20; k++) E -= (e * Math.sinh(E) - E - M) / (e * Math.cosh(E) - 1); return [-a * (e * Math.cosh(E) - 1), 2 * Math.atan(Math.sqrt((e + 1) / (e - 1)) * Math.tanh(E / 2))]; };
@@ -106,9 +108,9 @@ const LVS = {
   /* 從使用者現在的畫面飛向地球;時間同時倒轉回發射前 */
   dive: (o) => ({ k: 'lv', d: 10, dive: true, pose: lvDive, ...o }),
   /* 地面望遠鏡頭 */
-  pad: (o) => ({ k: 'lv', T: [-7, 10], d: 15, cam: (T, u) => { const P = lvPad(Math.round(VOY.lv.t0 + T * 1000)), h = T > 0 && T < 600 ? VOY.lv.alt(T) * 1000 : 0; return lvLook(P.at(F_mix(138, 122, u), F_mix(5, 9, u), F_mix(150, 160, u)), P.at(0, 16 + h * 0.96 + 8 * F_st(20, 140, h), 0), P.up, F_mix(35, 32, u)); }, shake: (T) => 0.8 * F_st(0, 2, T), ...o }),
+  pad: (o) => ({ k: 'lv', mic: 'pad', T: [-7, 10], d: 15, cam: (T, u) => { const P = lvPad(Math.round(VOY.lv.t0 + T * 1000)), h = T > 0 && T < 600 ? VOY.lv.alt(T) * 1000 : 0; return lvLook(P.at(F_mix(138, 122, u), F_mix(5, 9, u), F_mix(150, 160, u)), P.at(0, 16 + h * 0.96 + 8 * F_st(20, 140, h), 0), P.up, F_mix(35, 32, u)); }, shake: (T) => 0.8 * F_st(0, 2, T), ...o }),
   /* 箭身鏡頭:裝在箭身外側,朝噴口方向看,看得到箭身、助推器和下方的地球。y = 高度(公尺)。一律裝在背向地球那側(−Z):火箭放平後地球在下、太空在上,畫面不會顛倒 */
-  body: (o) => ({ k: 'lv', cam: (T, u) => { const F = lvFrame(T), z = -1, y = o.y || 29, r = o.r || 2.5; return lvLook(F.at(o.x || 0.9, y, z * r), F.at((o.x || 0.9) * 0.5 + (o.lx || 0), y - 30, z * (r + (o.out ?? 4.2))), F.Z.clone().multiplyScalar(z), o.fov || 74, 12 * VLM); }, shake: () => o.sh ?? 0.35, ...o }),
+  body: (o) => ({ k: 'lv', mic: 'body', cam: (T, u) => { const F = lvFrame(T), z = -1, y = o.y || 29, r = o.r || 2.5; return lvLook(F.at(o.x || 0.9, y, z * r), F.at((o.x || 0.9) * 0.5 + (o.lx || 0), y - 30, z * (r + (o.out ?? 4.2))), F.Z.clone().multiplyScalar(z), o.fov || 74, 12 * VLM); }, shake: () => o.sh ?? 0.35, ...o }),
   /* 停泊軌道:從箭身旁拉遠到看見整顆地球與軌道,再回來 */
   coast: (o) => ({ k: 'lv', coast: true, rates: [9000, 12000], ...o, pose: (T, x, s) => { const u = x / s.d, F = lvFrame(T), a = LVS.chase({ az: 1.9, el: 0.2, r: 62, y: 36 }).cam(T, 0.5), sun = F.E.clone().negate().normalize(), n = VOY.lv.N.clone().multiplyScalar(VOY.lv.N.y < 0 ? -1 : 1), d = n.multiplyScalar(0.75).add(sun.multiplyScalar(0.8)).normalize(), b = lvLook(F.E.clone().addScaledVector(d, 34000 * VKM), F.E, V3(0, 1, 0), 40); b.q = [0, 0.08]; return voyMix(a, b, F_sm(u / 0.34) * (1 - F_sm((u - 0.68) / 0.32)), 3000 * VKM); } }),
   /* 離開:從跟拍慢慢轉成「探測器在前、地球在後」 */
@@ -132,10 +134,47 @@ function lvDive(T, x, s, ms) {
 }
 const l0 = Math.log;
 /* ---------- 數據條(速度、高度、T+、目前這一節) ---------- */
-const LV_STG = [[LV_T.srb, ['助推器', 'Boosters']], [LV_T.s1, ['第一節', 'Stage 1']], [LV_T.s2, ['第二節', 'Stage 2']], [LV_T.sep, ['半人馬座', 'Centaur']], [LV_T.pmj, ['推進艙', 'Kick motor']]];
-const LV_BURN = [[-0.2, 109], [111, 260], [261, 471], [488, 590], [3072, 3415], [3615, 3660]];
+const lvStg = () => [[LV_T.srb, ['助推器', 'Boosters']], [LV_T.s1, ['第一節', 'Stage 1']], [LV_T.s2, ['第二節', 'Stage 2']], [LV_T.sep, ['半人馬座', 'Centaur']], [LV_T.pmj, ['推進艙', 'Kick motor']]];
+const lvBurn = () => [[-0.2, 109], [LV_T.s1on, LV_T.s1 - 1], [LV_T.s1, LV_T.s2off], [LV_T.mes1, LV_T.meco1], [LV_T.mes2, LV_T.meco2], [LV_T.pm, LV_T.inj]];
 function lvHud(on, ms) {
-  let el = document.getElementById('lvHud'); if (!on) { if (el) el.classList.add('hidden'); return; } if (!el) { el = document.createElement('div'); el.id = 'lvHud'; FILM.el.appendChild(el); } el.classList.remove('hidden'); const L0 = VOY.lv, T = (ms - L0.t0) / 1000, a = Math.abs(T), c = [a / 3600, (a / 60) % 60, a % 60].map((x) => String(Math.floor(x)).padStart(2, '0')).join(':'), i = Math.max(0, LV_STG.findIndex((s) => T < s[0])), fire = LV_BURN.some(([p, q]) => T >= p && T < q), v = L0.vel(T), h = Math.max(0, L0.alt(T));
+  let el = document.getElementById('lvHud'); if (!on) { if (el) el.classList.add('hidden'); return; } if (!el) { el = document.createElement('div'); el.id = 'lvHud'; FILM.el.appendChild(el); } el.classList.remove('hidden'); const L0 = VOY.lv, T = (ms - L0.t0) / 1000, a = Math.abs(T), c = [a / 3600, (a / 60) % 60, a % 60].map((x) => String(Math.floor(x)).padStart(2, '0')).join(':'), i = Math.max(0, lvStg().findIndex((s) => T < s[0])), fire = lvBurn().some(([p, q]) => T >= p && T < q), v = L0.vel(T), h = Math.max(0, L0.alt(T));
   const k = `${Math.floor(T)}|${i}|${fire}|${Math.round(v * 20)}`; if (el.dataset.k === k) return; el.dataset.k = k;
-  el.innerHTML = `<div class="r"><div><small>${L('速度', 'Speed')}</small><b>${fmt(Math.round(v * 3600))}</b><i>km/h</i></div><b class="t">T${T < 0 ? '−' : '+'}${c}</b><div><small>${L('高度', 'Altitude')}</small><b>${h < 10 ? h.toFixed(1) : fmt(Math.round(h))}</b><i>km</i></div></div><ol>${LV_STG.map((s, q) => `<li class="${q < i ? 'x' : q === i ? 'o' + (fire ? ' f' : '') : ''}">${esc(L(...s[1]))}</li>`).join('')}<li class="n">${L('速度、高度、路徑為推算 · 地面影像為近年 Esri 衛星圖', 'Speed, altitude and path are estimates · recent Esri imagery')}</li></ol>`;
+  el.innerHTML = `<div class="r"><div><small>${L('速度', 'Speed')}</small><b>${fmt(Math.round(v * 3600))}</b><i>km/h</i></div><b class="t">T${T < 0 ? '−' : '+'}${c}</b><div><small>${L('高度', 'Altitude')}</small><b>${h < 10 ? h.toFixed(1) : fmt(Math.round(h))}</b><i>km</i></div></div><ol>${lvStg().map((s, q) => `<li class="${q < i ? 'x' : q === i ? 'o' + (fire ? ' f' : '') : ''}">${esc(L(...s[1]))}</li>`).join('')}<li class="n">${L('速度、高度、路徑為推算 · 地面影像為近年 Esri 衛星圖', 'Speed, altitude and path are estimates · recent Esri imagery')}</li></ol>`;
+}
+
+/* ---------- 火箭音效(即時合成,沒有音檔) ---------- */
+/* 四層雜訊:低頻轟鳴(加諧波,小喇叭也聽得到)、中頻咆哮、劈啪爆裂聲(隨機的短促震波,大型火箭的特徵)、高頻氣流;另加高速氣流聲與分離的悶響。
+ * 音量與悶不悶由引擎狀態、鏡頭位置(mic)和空氣密度決定:lvSndState 只算數字,lvSndMake 只接線,方便離線檢查。 */
+function lvSndMake(c, out) {
+  const sr = c.sampleRate, buf = (sec, fill) => { const n = Math.floor(sr * sec), x = Math.floor(sr * 0.06), t = new Float32Array(n + x); fill(t, n + x); const b = c.createBuffer(1, n, sr), d = b.getChannelData(0); let pk = 0; for (let i = 0; i < n; i++) { d[i] = i < x ? t[i] * (i / x) + t[n + i] * (1 - i / x) : t[i]; pk += d[i] * d[i]; } pk = Math.sqrt(pk / n) || 1; for (let i = 0; i < n; i++) d[i] *= 0.25 / pk; return b; };
+  const brown = (d, n) => { let b = 0; for (let i = 0; i < n; i++) { b = b * 0.985 + (Math.random() * 2 - 1) * 0.15; d[i] = b; } }, white = (d, n) => { for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; };
+  const crack = (d, n) => { const m = Math.floor(n / sr * 95); for (let k = 0; k < m; k++) { const p = Math.floor(Math.random() * n), a = 0.15 + Math.pow(Math.random(), 4) * 2.6, w = sr * (0.0012 + Math.random() * 0.005), L1 = Math.floor(w * 5); for (let i = 0; i < L1 && p + i < n; i++) d[p + i] += a * Math.exp(-i / w) * (1 - i / (w * 1.6)); } };
+  const src = (b, r = 1) => { const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.playbackRate.value = r; s.start(0, Math.random() * b.duration); return s; }, fl = (type, f, q = 0.6) => { const x = c.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; return x; }, gn = (v = 0) => { const g = c.createGain(); g.gain.value = v; return g; };
+  const master = gn(0), air = fl('lowpass', 9000, 0.4), flut = gn(1), N = { c, master, air, low: gn(), mid: gn(), crk: gn(), hi: gn(), wind: gn(), nodes: [] }; const lm = c.createDynamicsCompressor(), lo = gn(0.8); lm.threshold.value = -9; lm.knee.value = 6; lm.ratio.value = 12; lm.attack.value = 0.001; lm.release.value = 0.12; flut.connect(air).connect(master).connect(lm).connect(lo).connect(out);   // 自己先壓一次,最大聲時也不破音
+  const sh = c.createWaveShaper(), cv = new Float32Array(513); for (let i = 0; i < 513; i++) { const x = i / 256 - 1; cv[i] = Math.tanh(x * 2.6); } sh.curve = cv; const B = buf(5.3, brown), W1 = buf(4.1, white), W2 = buf(3.7, white), K1 = buf(4.7, crack), K2 = buf(5.9, crack);
+  const chain = (b, r, nodes, g, pan) => { let x = src(b, r); N.nodes.push(x); for (const n of nodes) x = x.connect(n); if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; x = x.connect(p); } x.connect(g); };
+  chain(B, 0.8, [fl('lowpass', 170, 0.7), gn(3.2), sh, fl('highpass', 45, 0.5)], N.low); for (const [b, p] of [[W1, -0.6], [W2, 0.6]]) { chain(b, 1, [fl('bandpass', 340, 0.45)], N.mid, p); chain(b, 0.9, [fl('bandpass', 2600, 0.5)], N.hi, p); chain(b, 1.1, [fl('bandpass', 750, 0.7)], N.wind, p); } chain(K1, 1, [fl('highpass', 260, 0.5)], N.crk, -0.45); chain(K2, 0.86, [fl('highpass', 220, 0.5)], N.crk, 0.45);
+  for (const k of ['low', 'mid', 'crk', 'hi']) N[k].connect(flut); N.wind.connect(air);
+  /* 噴流的不規則起伏 */
+  const lf = src(buf(6.1, (d, n) => { let v = 0, t = 0; for (let i = 0; i < n; i++) { if (i % 1800 === 0) t = Math.random() * 2 - 1; v += (t - v) * 0.0009; d[i] = v; } })), lg = gn(0.55); N.nodes.push(lf); lf.connect(lg).connect(flut.gain); return N;
+}
+/* 引擎出力 0–1:助推器最大,越上面的節越小 */
+const lvPower = (T) => { const u = (a, b, w) => w * F_st(a, a + 0.9, T) * (1 - F_st(b - 0.6, b + 0.3, T)); return Math.max(u(-0.3, 111, 1), u(LV_T.s1on, LV_T.s1, 0.7), u(LV_T.s1 + 0.6, LV_T.s2off, 0.55), u(LV_T.mes1, LV_T.meco1, 0.38), u(LV_T.mes2, LV_T.meco2, 0.38), u(LV_T.pm, LV_T.inj, 0.42)); };
+function lvSndState(mic, T, dist) {
+  const L0 = VOY.lv, h = Math.max(0, L0.alt(T)), rho = Math.exp(-h / 8), v = T > 0 ? L0.vel(T) : 0, far = mic === 'pad' ? dist : 0, p = lvPower(T - far / 340), q = F_cl(rho * v * v / 0.055), at = mic === 'pad' ? 1 / (1 + far / 1500) : 1;   // 發射台旁:聲音晚一點才到,越遠越小
+  const lv = p * (mic === 'pad' ? at : mic === 'body' ? 0.5 + 0.4 * rho : 0.34 + 0.6 * rho), cut = mic === 'pad' ? 9000 / (1 + far / 500) + 500 : mic === 'body' ? F_mix(800, 6500, rho) : F_mix(620, 9000, rho);   // 真空中只剩結構傳來的悶響
+  return { master: 0.9, cut, low: lv * 0.2, mid: lv * 1.25, crk: lv * (mic === 'body' ? 0.8 : 1.5) * (0.35 + 0.65 * rho), hi: lv * 0.5 * rho, wind: q * (mic === 'body' ? 0.55 : 0.18), duck: F_cl(lv * 1.1) };
+}
+/* 分離:爆炸螺栓的脆響 + 低沉的一震 */
+function lvThud(c, out, t, rho, big = 1) {
+  const o = c.createOscillator(), g = c.createGain(), n = c.createBufferSource(), f = c.createBiquadFilter(), g2 = c.createGain(), b = c.createBuffer(1, Math.floor(c.sampleRate * 0.5), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (c.sampleRate * 0.05));
+  o.type = 'triangle'; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.5); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.8 * big, t + 0.008); g.gain.exponentialRampToValueAtTime(0.001, t + 0.8); n.buffer = b; f.type = 'lowpass'; f.frequency.value = F_mix(900, 5000, rho); g2.gain.value = 0.75 * big; o.connect(g).connect(out); n.connect(f).connect(g2).connect(out); o.start(t); o.stop(t + 0.85); n.start(t);
+}
+const lvSndEv = () => [[LV_T.srb, 1.1], [LV_T.s1, 1], [LV_T.shr, 0.7], [LV_T.s2, 0.8], [LV_T.sep, 0.6], [LV_T.pmj, 0.5]];
+/* 每格呼叫(filmSndTick):把狀態送進混音 */
+function lvSnd() {
+  const s = FILM.snd, S = FILM.S, v = S.shots[S.i].voy, on = v && v.k === 'lv' && VOY.lv && VOY.lv.G, now = s.c.currentTime; if (!on) { if (s.lv) { s.lv.master.gain.setTargetAtTime(0, now, 0.25); s.mus.gain.setTargetAtTime(0.55, now, 0.8); s.lvT = null; } return; }
+  const T = (SOL.t - VOY.lv.t0) / 1000; if (T < -30 || (v.dive && S.t < v.d * 0.9)) return; if (!s.lv) s.lv = lvSndMake(s.c, s.out); const N = s.lv, d = v.mic === 'pad' ? SOL.cam.position.distanceTo(lvFrame(T).O) / VLM : 0, st = lvSndState(v.mic, T, d), set = (p, x, k = 0.07) => p.setTargetAtTime(x, now, k);
+  set(N.master.gain, st.master); set(N.air.frequency, st.cut); for (const k of ['low', 'mid', 'crk', 'hi', 'wind']) set(N[k].gain, st[k]); set(s.mus.gain, 0.55 * (1 - 0.65 * st.duck), 0.4);
+  if (s.lvT != null && T > s.lvT && T - s.lvT < 60) for (const [t, b] of lvSndEv()) if (s.lvT < t && T >= t) lvThud(s.c, s.out, now + 0.01, Math.exp(-VOY.lv.alt(T) / 8), b); s.lvT = T;
 }

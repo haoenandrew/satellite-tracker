@@ -94,7 +94,7 @@ function solFxInit() {
   FX_MOONS.forEach((d, i) => {
     const parent = SOL.bodies.find((b) => b.def[2] === d[2]); if (!parent) return;
     const mat = new THREE.MeshStandardMaterial({ map: solTexture('rock', d[6]), roughness: 0.95, metalness: 0 });
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20), mat);
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48), mat);
     const inc = (d[7] * Math.PI) / 180, node = (i * 1.7 + 0.4) % 6.2832, e = d[8], pts = [];
     const orient = (v) => rotY(rotX(v, inc), node);
     for (let k = 0; k < 360; k++) { const E = (k / 360) * 6.2832; pts.push(...orient([Math.cos(E) - e, 0, Math.sqrt(1 - e * e) * Math.sin(E)])); }
@@ -211,6 +211,7 @@ function solFxSync(date, jd) {
       m.acc = null; M = (jd / m.d[5]) * 6.2832 + m.ph; const E = comSolveE(M, m.e);
       _fxv.set(...m.orient([a * (Math.cos(E) - m.e), 0, a * Math.sqrt(1 - m.e * m.e) * Math.sin(E)])).applyQuaternion(q);
     }
+    if (typeof voyMoon === 'function') voyMoon(m.d[1], date.getTime(), _fxv);   // 航程導覽:近距離飛掠的衛星改用 JPL 相對位置
     m.pos.copy(p.pos).add(_fxv); m.mesh.position.copy(m.pos);
     m.mesh.scale.setScalar(fxKm(m.d[3])); m.mesh.rotation.set(0, -M, 0);
     if (m.haze) { m.haze.visible = !low; m.haze.scale.setScalar(m.haze.material.uniforms.uRs.value); _fxs.copy(m.pos).negate().normalize().transformDirection(SOL.cam.matrixWorldInverse); m.haze.material.uniforms.uSun.value.copy(_fxs); }
