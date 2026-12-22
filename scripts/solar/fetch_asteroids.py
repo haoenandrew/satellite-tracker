@@ -69,8 +69,11 @@ A = [
     ('2010 TK7', '2010 TK7', 'neo', [], '第一顆被發現的地球特洛伊小行星,與地球共用軌道。', 'The first known Earth Trojan.'),
     ('163693', '阿提拉', 'neo', [], '第一顆被發現的完全在地球軌道內側的小行星。', 'First asteroid found entirely inside Earth orbit.'),
     ('29075', '1950 DA', 'neo', [], '2880 年有微小撞擊機率的近地小行星,自轉快到快要解體。', 'A near-Earth asteroid spinning near its breakup limit.'),
+    ('486958', '阿羅科斯', 'mission', ['Arrokoth'], '古柏帶天體,新視野號 2019 年元旦飛掠,是人類近距離看過最遠的天體。兩塊壓扁的天體輕輕黏在一起,45 億年來幾乎沒變過。', 'A Kuiper Belt object flown past by New Horizons on New Year\'s Day 2019, the most distant object ever seen up close: two flattened bodies gently joined, almost unchanged for 4.5 billion years.'),
     ('90377', '賽德娜', 'famous', [], '遠在柯伊伯帶之外的偏遠天體,軌道週期約一萬一千年。', 'A distant object with a ~11,000-year orbit.'),
 ]
+
+DIAM = {'486958': 18.3}      # SBDB 沒有直徑的:阿羅科斯等體積直徑(新視野號量測,全長約 36 公里)
 
 
 def get(url, q):
@@ -112,7 +115,7 @@ def main():
             'cls': (o.get('orbit_class') or {}).get('name'),
             'orbit': {'epoch': num(j['orbit']['epoch']), 'q': el['q'], 'e': el['e'], 'i': el['i'], 'om': el['om'], 'w': el['w'], 'tp': el['tp']},
             'mag': {'H': ph.get('H'), 'G': ph.get('G')},
-            'diam_km': ph.get('diameter'), 'rot_h': ph.get('rot_per'), 'albedo': ph.get('albedo'), 'spec': phs.get('spec_T') or phs.get('spec_B'),
+            'diam_km': ph.get('diameter') or DIAM.get(sstr), 'rot_h': ph.get('rot_per'), 'albedo': ph.get('albedo'), 'spec': phs.get('spec_T') or phs.get('spec_B'),
             'moid_au': num(j['orbit'].get('moid')), 'period_yr': round(el['per'] / 365.25, 2) if el.get('per') else None,
             'alias': alias, 'missions': tags, 'desc_zh': dz, 'desc_en': de,
         })

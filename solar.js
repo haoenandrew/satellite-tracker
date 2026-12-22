@@ -94,7 +94,7 @@ async function solLoad() {
  * 載入前先顯示程式產生的花紋,載入失敗就維持花紋。 */
 const SOL_TEX = {
   Mercury: 'mercury_4k.webp', Venus: 'venusmap.webp', Earth: 'earth_4k.webp', Mars: 'mars_4k.webp', Jupiter: 'jupitermap.webp',
-  Saturn: 'saturnmap.webp', Uranus: 'uranusmap.webp', Neptune: 'neptunemap.webp', Pluto: 'plutomap1k.webp', Moon: 'moon_4k.webp',
+  Saturn: 'saturnmap.webp', Uranus: 'uranusmap.webp', Neptune: 'neptunemap.webp', Pluto: 'plutomap_nh.webp', Moon: 'moon_4k.webp',
 };
 function solTexProgress(done) {
   SOL.texD = (SOL.texD || 0) + (done ? 1 : 0);
@@ -1154,7 +1154,7 @@ function solUi() {
   el.querySelector('#solScaleNote').textContent = SOL.mode === 'log'
     ? L('示意比例:距離經過壓縮、天體也被放大,不是真實比例', 'Schematic: distances compressed and bodies enlarged — not to scale')
     : L('真實距離與真實大小(行星在這個尺度下小到看不見,以小點標示;選取後可放大看)', 'True distances and sizes (planets are tiny at this scale; marked by dots — select one to zoom in)');
-  el.querySelector('#solCredit').textContent = L('貼圖:地球 NASA GIBS Blue Marble · 月球/火星/水星 NASA Trek · 太陽與其餘行星 threex.planets(J. Hastings-Trew)· 雲層 matteason(即時衛星合成)· 夜景 DMSP 城市燈光(NASA,公有領域)· 衛星 NASA/JPL/USGS(經 Wikimedia Commons)· 軌道 astronomy-engine · 探測器 JPL Horizons · 3D 模型 NASA 3D Resources', 'Textures: Earth NASA GIBS Blue Marble · Moon/Mars/Mercury NASA Trek · Sun and other planets threex.planets (J. Hastings-Trew) · clouds matteason (live satellite composite) · night lights DMSP (NASA, public domain) · moons NASA/JPL/USGS via Wikimedia Commons · orbits astronomy-engine · spacecraft JPL Horizons · 3D models NASA 3D Resources');
+  el.querySelector('#solCredit').textContent = L('貼圖:地球 NASA GIBS Blue Marble · 月球/火星/水星 NASA Trek · 冥王星與冥衛一 NASA/JHUAPL/SwRI/USGS(新視野號實拍,依亮度上色;沒拍到的南半球為填補)· 太陽與其餘行星 threex.planets(J. Hastings-Trew)· 雲層 matteason(即時衛星合成)· 夜景 DMSP 城市燈光(NASA,公有領域)· 衛星 NASA/JPL/USGS(經 Wikimedia Commons)· 軌道 astronomy-engine · 探測器 JPL Horizons · 3D 模型 NASA 3D Resources', 'Textures: Earth NASA GIBS Blue Marble · Moon/Mars/Mercury NASA Trek · Pluto and Charon NASA/JHUAPL/SwRI/USGS (New Horizons images, tinted by brightness; the unseen southern part is filled in) · Sun and other planets threex.planets (J. Hastings-Trew) · clouds matteason (live satellite composite) · night lights DMSP (NASA, public domain) · moons NASA/JPL/USGS via Wikimedia Commons · orbits astronomy-engine · spacecraft JPL Horizons · 3D models NASA 3D Resources');
   el.querySelector('#solPlay').innerHTML = ic(SOL.playing ? 'pause' : 'play');
   const plLbl = L(SOL.playing ? '暫停' : '播放', SOL.playing ? 'Pause' : 'Play');
   el.querySelector('#solPlay').title = plLbl; el.querySelector('#solPlay').setAttribute('aria-label', plLbl);

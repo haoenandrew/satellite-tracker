@@ -20,7 +20,7 @@ const FX_MOONS = [
   ['土衛五', 'Rhea', 'Saturn', 763.8, 527108, 4.5175, 0xbcb7af, 0.35, 0.001, 'rhea.webp', 'NASA/JPL-Caltech/SSI(Cassini)', '土星第二大衛星,表面佈滿隕石坑。', 'Saturn second-largest moon, heavily cratered.'],
   ['天衛三', 'Titania', 'Uranus', 788.4, 435910, 8.705872, 0xa59c93, 0.08, 0.0011, 'titania.webp', 'NASA/JPL/USGS(Voyager 2,只拍到約一半表面,其餘以平均色填補)', '天王星最大的衛星;1986 年航海家 2 號飛掠時只有朝陽的半邊被拍到。', 'Uranus largest moon; Voyager 2 imaged only the sunlit half in 1986.'],
   ['海衛一', 'Triton', 'Neptune', 1353.4, 354759, 5.876854, 0xcfc2b4, 157.3, 0.00002, 'triton.webp', 'NASA/JPL/LPI(Voyager 2,Paul Schenk 製圖;無影像區以平均色填補)', '海王星最大的衛星,逆著海王星自轉方向繞行(可能是被捕獲的柯伊伯帶天體),有氮冰噴泉。', 'Neptune largest moon orbits backwards — likely a captured Kuiper-belt object — and has nitrogen geysers.'],
-  ['冥衛一', 'Charon', 'Pluto', 606, 19596, 6.38723, 0x8d8379, 0, 0.0002, '', '', '冥王星最大的衛星,直徑約冥王星的一半;兩者互相潮汐鎖定,永遠以同一面相對。', 'Pluto largest moon, about half its diameter; the two are mutually tidally locked.'],
+  ['冥衛一', 'Charon', 'Pluto', 606, 19596, 6.38723, 0x8d8379, 0, 0.0002, 'charon.webp', 'NASA/JHUAPL/SwRI/USGS(New Horizons;無日照的南半球以平均色填補)', '冥王星最大的衛星,直徑約冥王星的一半;兩者互相潮汐鎖定,永遠以同一面相對。', 'Pluto largest moon, about half its diameter; the two are mutually tidally locked.'],
   ['火衛一', 'Phobos', 'Mars', 11.1, 9376, 0.31891, 0x7f7469, 1.08, 0.0151, '', '', '火星較大的衛星,離火星只有約 6000 公里,正慢慢靠近,幾千萬年後會被潮汐力撕碎。', 'The larger Martian moon, orbiting just ~6,000 km above the surface and slowly spiralling in; tides will tear it apart in tens of millions of years.'],
   ['火衛二', 'Deimos', 'Mars', 6.2, 23463, 1.26244, 0x8e8377, 1.79, 0.0002, '', '', '火星較小的衛星,形狀不規則。', 'The smaller, irregular Martian moon.'],
 ];
@@ -215,6 +215,7 @@ function solFxSync(date, jd) {
     m.pos.copy(p.pos).add(_fxv); m.mesh.position.copy(m.pos);
     if (m.d[1] === 'Titan') { const fog = SOL.voyMix != null && date.getTime() < 1.0886e12; if (!m.fog) { m.clear = m.mesh.material; m.fog = new THREE.MeshStandardMaterial({ color: 0xd98f3c, roughness: 1, metalness: 0 }); } m.mesh.material = fog ? m.fog : m.clear; }   // 航程導覽:2004 年卡西尼號抵達之前,沒有人看過土衛六的地表,只畫霧
     m.mesh.scale.setScalar(fxKm(m.d[3])); m.mesh.rotation.set(0, -M, 0);
+    if (m.d[1] === 'Charon') { const x = _fxv.clone().negate().normalize(), y = new THREE.Vector3(0, 1, 0).applyQuaternion(solOrient('Pluto', date, false)); y.addScaledVector(x, -x.dot(y)).normalize(); m.mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y))); }   // 潮汐鎖定:經度 0 一直面向冥王星
     if (m.haze) { m.haze.visible = !low; m.haze.scale.setScalar(m.haze.material.uniforms.uRs.value); _fxs.copy(m.pos).negate().normalize().transformDirection(SOL.cam.matrixWorldInverse); m.haze.material.uniforms.uSun.value.copy(_fxs); }
     m.line.position.copy(p.pos);
     if (acc && acc.kind === 'elem') { fxEllipse(m, acc.row); m.line.quaternion.identity(); m.line.scale.setScalar(1); }

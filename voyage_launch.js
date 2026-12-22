@@ -4,27 +4,80 @@
  * 近處一切以「公尺 × VLM」畫在 SOL.scene 裡;所有位置都和同一毫秒的地球位置相加,才不會抖。
  * 影像:Esri World Imagery(近年拍攝),以發射台為中心分 7 層貼在地表,越外圈越粗,邊緣淡入地球原本的貼圖。 */
 const VLM = SOL_UNIT / (AU_KM * 1000), VKM = VLM * 1000, V_RE = 6371.0;
-/* 泰坦 3E-半人馬座的時序(秒)。各任務用 VOY.site[標籤].T 覆寫;auto:true = 上面級時刻依 JPL 星曆反推的近地點平移 */
-const LV_T0 = { s1on: 111, srb: 122, s1: 261, shr: 271, s2off: 471, s2: 477, mes1: 488, meco1: 590, mes2: 3072, meco2: 3415, sep: 3600, pm: 3615, inj: 3660, rtg: 3722, pmj: 4337 }; let LV_T = LV_T0;
-const LV_KEY = [[0, 0, 0], [10, 0.25, 0], [20, 1.1, 0.05], [40, 5.2, 1], [60, 12.5, 5], [80, 22.5, 14], [100, 34, 28], [122, 48, 51], [160, 70, 125], [200, 90, 230], [261, 113, 415], [340, 137, 740], [400, 150, 1040], [471, 161, 1440], [488, 163, 1545], [540, 166, 1880], [590, 167, 2215]];   // 秒、高度 km、航程 km(典型上升剖面)
+let LV_T = {}, LV_C = null;   // 目前這支的時序(秒)與火箭設定
 const lvMono = (K, c, x) => { let i = 0; while (i < K.length - 2 && x > K[i + 1][0]) i++; const s = (j) => (K[j + 1][c] - K[j][c]) / (K[j + 1][0] - K[j][0]), m = (j) => (j <= 0 ? s(0) * (j < 0 ? 1 : 0) : j >= K.length - 1 ? s(K.length - 2) : s(j - 1) * s(j) <= 0 ? 0 : 2 * s(j - 1) * s(j) / (s(j - 1) + s(j))), h = K[i + 1][0] - K[i][0], u = F_cl((x - K[i][0]) / h), u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * K[i][c] + (u3 - 2 * u2 + u) * h * m(i) + (3 * u2 - 2 * u3) * K[i + 1][c] + (u3 - u2) * h * m(i + 1); };
+
+/* ---------- 火箭設定 ---------- */
+/* T:典型時序(秒);key:[秒, 高度 km, 航程 km] 的典型上升剖面;rp:停泊軌道高度;scY:太空船中心在箭身座標的高度;hs:噴口離地高度;padY:發射台鏡頭看向的高度。
+ * 各任務用 VOY.site[標籤] = { veh, launch, lat, lon, T:{覆寫}, auto:true(上面級時刻依 JPL 反推的近地點平移), post(近地點後幾秒入射完成) }。
+ * 新火箭:在 LV_CFG 加一筆 build(組裝與噴口)、anim(每格的分離與火焰)、stg/burn/power/ev(數據條、燃燒區間、音量、分離時刻與位置)。 */
+const LV_SHR = (G, off, t) => { for (const [g, s] of [[G.shL, 1], [G.shR, -1]]) off(g, t, 26, (x, d) => { const w = Math.min(1.5, 0.22 * d + 0.05 * d * d); x.position.set(s * (2.6 * d + 0.4 * d * d), -1.0 * d - 2.6 * d * d, 0); x.rotation.z = -s * w; }); };
+const lvU = (a, b, w, T) => w * F_st(a, a + 0.9, T) * (1 - F_st(b - 0.6, b + 0.3, T));
+const LV_CFG = {
+  titan3e: {
+    name: ['泰坦 3E · 半人馬座', 'Titan IIIE · Centaur'], rp: 167, scY: 43.1, hs: 1.5, padY: 16, trail: [1.5, 112, -22, 3.6], pad: 'tower',
+    T: { s1on: 111, srb: 122, s1: 261, shr: 271, s2off: 471, s2: 477, mes1: 488, meco1: 590, mes2: 3072, meco2: 3415, sep: 3600, pm: 3615, inj: 3660, rtg: 3722, pmj: 4337 },
+    key: [[0, 0, 0], [10, 0.25, 0], [20, 1.1, 0.05], [40, 5.2, 1], [60, 12.5, 5], [80, 22.5, 14], [100, 34, 28], [122, 48, 51], [160, 70, 125], [200, 90, 230], [261, 113, 415], [340, 137, 740], [400, 150, 1040], [471, 161, 1440], [488, 163, 1545], [540, 166, 1880], [590, 167, 2215]],
+    build(G, part, fire, veh) {
+      part('srbL', [['f_t3_srb', 0]]); part('srbR', [['f_t3_srb', Math.PI]]); part('s1', [['f_t3_s1', 0]]); part('s2', [['f_t3_s2', 0]]); part('shL', [['f_t3_shr', 0]]); part('shR', [['f_t3_shr', Math.PI]]); part('cen', [['f_t3_cen', 0]]); part('pm', [['f_t3_pm', 0]]);
+      for (const x of [3.3, -3.3]) veh.add(fire('fB', 1.3, 34, x, 0.2, 0, { ex: 1.9, k: 2.6, a: 0xfff4da, b: 0xff9a3a })); for (const z of [0.74, -0.74]) G.s1.add(fire('f1', 0.62, 17, 0, 1.3, z, { ex: 2.2, k: 2.2, vac: true, a: 0xffffff, b: 0xffc080 })); G.s2.add(fire('f2', 0.85, 20, 0, 19.1, 0, { ex: 2.6, k: 1.7, vac: true, a: 0xffffff, b: 0xffcf9a })); for (const z of [0.62, -0.62]) G.cen.add(fire('fC', 0.5, 15, 0, 30.6, z, { ex: 2.4, k: 1.6, vac: true, a: 0xffffff, b: 0x9cc0ff })); G.pm.add(fire('fP', 0.36, 13, 0, 41.1, 0, { ex: 2.6, k: 2.2, vac: true, a: 0xffffff, b: 0xffb46a }));
+    },
+    anim(T, { G, F, E, off, pl, up, thin }) {
+      for (const [g, s] of [[G.srbL, 1], [G.srbR, -1]]) off(g, LV_T.srb, 40, (x, d) => { x.position.set(s * (3.2 * d + 0.9 * d * d), -2.2 * d - 3.6 * d * d, 0.4 * d); x.rotation.set(0.02 * d * d, 0, -s * (0.055 * d + 0.012 * d * d)); });
+      off(G.s1, LV_T.s1, 60, (x, d) => { x.position.y = -3.2 * d - 2.1 * d * d; x.rotation.set(0.012 * d * d, 0, 0.004 * d * d); }); off(G.s2, LV_T.s2, 60, (x, d) => { x.position.y = -2.6 * d - (d > 11 ? 3.4 * (d - 11) ** 2 : 0); x.rotation.set(0.004 * d * d, 0, 0.002 * d * d); }); LV_SHR(G, off, LV_T.shr);
+      G.cen.visible = T < LV_T.sep + 400; G.cen.position.set(0, 0, 0); G.cen.rotation.set(0, 0, 0); if (T > LV_T.sep) { const d = T - LV_T.sep, b = Math.max(0, T - LV_T.pm); G.cen.position.y = -0.7 * d - 16 * b * b; }
+      G.pm.visible = T < LV_T.pmj; G.pm.position.set(0, 0, 0); G.pm.rotation.set(0, 0, 0); if (T > LV_T.inj + 12) { const ea = E.clone().sub(F.at(0, 43.1, 0)).normalize().applyQuaternion(F.Q.clone().invert()), q = new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), ea), F_st(LV_T.inj + 12, LV_T.inj + 120, T)); G.pm.quaternion.copy(q); G.pm.position.set(0, 43.1, 0).sub(V3(0, 43.1, 0).applyQuaternion(q)); }   // 入射後轉身,天線對準地球
+      pl(G.fB, T < LV_T.srb ? up(-0.3, 111, T) : 0); G.fB.forEach((q) => { q.u.ex.value = F_mix(1.9, 6, thin); q.u.k.value = F_mix(2.6, 1.7, thin); }); pl(G.f1, up(LV_T.s1on, LV_T.s1, T)); pl(G.f2, up(LV_T.s1 + 0.6, LV_T.s2off, T)); pl(G.fC, Math.max(up(LV_T.mes1, LV_T.meco1, T), up(LV_T.mes2, LV_T.meco2, T))); pl(G.fP, up(LV_T.pm, LV_T.inj, T));
+    },
+    stg: () => [[LV_T.srb, ['助推器', 'Boosters']], [LV_T.s1, ['第一節', 'Stage 1']], [LV_T.s2, ['第二節', 'Stage 2']], [LV_T.sep, ['半人馬座', 'Centaur']], [LV_T.pmj, ['推進艙', 'Kick motor']]],
+    cur: (T, i) => (T >= LV_T.s1on && T < LV_T.srb ? 1 : i),
+    burn: () => [[-0.2, 109], [LV_T.s1on, LV_T.s1 - 1], [LV_T.s1, LV_T.s2off], [LV_T.mes1, LV_T.meco1], [LV_T.mes2, LV_T.meco2], [LV_T.pm, LV_T.inj]],
+    power: (T) => Math.max(lvU(-0.3, 111, 1, T), lvU(LV_T.s1on, LV_T.s1, 0.7, T), lvU(LV_T.s1 + 0.6, LV_T.s2off, 0.55, T), lvU(LV_T.mes1, LV_T.meco1, 0.38, T), lvU(LV_T.mes2, LV_T.meco2, 0.38, T), lvU(LV_T.pm, LV_T.inj, 0.42, T)),
+    ev: () => [[LV_T.srb, 1.1, 12], [LV_T.s1, 1, 20.4], [LV_T.shr, 0.7, 38], [LV_T.s2, 0.8, 30.5], [LV_T.sep, 0.6, 41], [LV_T.pmj, 0.5, 41]],
+  },
+  /* 擎天神 5 號 551 型 + STAR 48B 第三節。時序:NASA《New Horizons Launch Press Kit》(2005-12)第 27–28 頁 */
+  atlas551: {
+    name: ['擎天神 5 號 551 型', 'Atlas V 551'], rp: 185, scY: 51.98, hs: 9.5, padY: 27, trail: [1.5, 98, -20, 4.2], pad: 'f_a5_pad', inst: true,
+    T: { srb1: 105, srb: 107, shr: 203, s1off: 267, s1: 273, mes1: 283, meco1: 608, mes2: 1920, meco2: 2505, sep: 2520, pm: 2557, inj: 2645, pmj: 2852 },
+    key: [[0, 0, 0], [10, 0.25, 0], [20, 1.2, 0.04], [40, 6, 0.9], [60, 14.5, 4.6], [80, 27, 14], [107, 48, 40], [150, 82, 125], [203, 119, 290], [267, 153, 590], [283, 159, 680], [400, 181, 1420], [500, 185, 2090], [608, 185, 2840]],
+    ang: [[-45, 'srb'], [0, 'srb'], [45, 'srb'], [157, 'srb1'], [203, 'srb1']],
+    build(G, part, fire, veh) {
+      G.srb = this.ang.map(([a], i) => part('b' + i, [['f_a5_srb', a * D2R]])); part('s1', [['f_a5_s1', 0]]); part('shL', [['f_a5_shr', 0]]); part('shR', [['f_a5_shr', Math.PI]]); part('cen', [['f_a5_cen', 0]]); part('s3', [['f_a5_s48', 0]]);
+      this.ang.forEach(([a]) => veh.add(fire('fB', 0.62, 27, 2.82 * Math.cos(a * D2R), 0.1, -2.82 * Math.sin(a * D2R), { ex: 1.9, k: 2.4, a: 0xfff4da, b: 0xff9a3a }))); for (const z of [0.78, -0.78]) G.s1.add(fire('f1', 0.7, 24, 0, 0.25, z, { ex: 1.7, k: 2.0, a: 0xfff0d0, b: 0xffa04a })); G.cen.add(fire('fC', 0.66, 17, 0, 35.5, 0, { ex: 2.4, k: 1.7, vac: true, a: 0xffffff, b: 0x9cc0ff })); G.s3.add(fire('fP', 0.36, 14, 0, 49.25, 0, { ex: 2.6, k: 2.2, vac: true, a: 0xffffff, b: 0xffb46a }));
+    },
+    anim(T, { G, F, off, pl, up, thin, inst }) {
+      this.ang.forEach(([a, t], i) => off(G.srb[i], LV_T[t], 40, (x, d) => { const o = V3(Math.cos(a * D2R), 0, -Math.sin(a * D2R)); x.position.copy(o).multiplyScalar(3.0 * d + 0.9 * d * d).setY(-2.0 * d - 3.4 * d * d); x.quaternion.setFromAxisAngle(V3(0, 1, 0).cross(o), 0.055 * d + 0.012 * d * d); }));
+      off(G.s1, LV_T.s1, 60, (x, d) => { x.position.y = -2.4 * d - (d > 10 ? 2.6 * (d - 10) ** 2 : 0); x.rotation.set(0.006 * d * d, 0, 0.003 * d * d); }); LV_SHR(G, off, LV_T.shr);
+      G.cen.visible = T < LV_T.sep + 400; G.cen.position.set(0, 0, 0); if (T > LV_T.sep) { const d = T - LV_T.sep, b = Math.max(0, T - LV_T.pm); G.cen.position.y = -0.55 * d - 14 * b * b; }
+      /* 第三節自旋穩定(每分鐘約 60 轉);燒完後停轉,太空船再脫離 */
+      const w = 6.4, sp = (t) => (t < 0 ? 0 : t < 8 ? w * t * t / 16 : w * (t - 4)), t1 = LV_T.sep + 4, t2 = LV_T.pmj - 14, a = T < t2 ? sp(T - t1) : sp(t2 - t1) + w * (Math.min(T - t2, 10) - Math.min(T - t2, 10) ** 2 / 20), dj = T - LV_T.pmj; G.s3.visible = dj < 60; G.s3.rotation.set(0, a, 0); G.s3.position.set(0, dj > 0 ? -0.8 * dj : 0, 0);
+      if (inst && T < LV_T.pmj + 100) { const q = F.Q.clone().multiply(new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), a)).multiply(new THREE.Quaternion().setFromUnitVectors(inst.userData.axis, V3(0, 1, 0))); inst.visible = true; inst.position.copy(F.at(0, this.scY, 0)); inst.quaternion.copy(q.slerp(inst.quaternion, F_st(LV_T.pmj + 8, LV_T.pmj + 95, T))); }   // 太空船就是網站原本的模型:一路裝在頂端,脫離後慢慢轉向地球
+      pl(G.fB, up(0, 92, T)); G.fB.forEach((q) => { q.u.ex.value = F_mix(1.9, 6, thin); q.u.k.value = F_mix(2.4, 1.6, thin); }); pl(G.f1, up(-2.7, LV_T.s1off, T)); G.f1.forEach((q) => { q.u.ex.value = F_mix(1.7, 7, thin); q.u.k.value = F_mix(2.0, 1.1, thin); }); pl(G.fC, Math.max(up(LV_T.mes1, LV_T.meco1, T), up(LV_T.mes2, LV_T.meco2, T))); pl(G.fP, up(LV_T.pm, LV_T.inj, T));
+    },
+    stg: () => [[LV_T.srb, ['助推器 ×5', '5 boosters']], [LV_T.s1, ['第一節', 'Stage 1']], [LV_T.sep, ['半人馬座', 'Centaur']], [LV_T.pmj, ['第三節', 'Stage 3']]], cur: (T, i) => i,
+    burn: () => [[-0.2, 92], [-2.5, LV_T.s1off], [LV_T.mes1, LV_T.meco1], [LV_T.mes2, LV_T.meco2], [LV_T.pm, LV_T.inj]],
+    power: (T) => Math.max(lvU(0, 94, 1, T), lvU(-2.7, LV_T.s1off, 0.72, T), lvU(LV_T.mes1, LV_T.meco1, 0.36, T), lvU(LV_T.mes2, LV_T.meco2, 0.36, T), lvU(LV_T.pm, LV_T.inj, 0.46, T)),
+    ev: () => [[LV_T.srb1, 0.9, 10], [LV_T.srb, 1.1, 10], [LV_T.shr, 0.8, 48], [LV_T.s1, 1, 37.5], [LV_T.sep, 0.7, 49.4], [LV_T.pmj, 0.5, 51.5]],
+  },
+};
 
 /* ---------- 幾何:地球自轉、軌道 ---------- */
 const lvSpin = (ms) => { const b = SOL.bodies[2]; return new THREE.Quaternion().setFromEuler(new THREE.Euler(-b.def[7] * Math.PI / 180, 0, 0)).multiply(new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), Astronomy.SiderealTime(new Date(ms)) * 15 * Math.PI / 180)); };
 const lvLL = (lat, lon) => { const a = lat * D2R, o = lon * D2R; return V3(Math.cos(a) * Math.cos(o), Math.sin(a), -Math.cos(a) * Math.sin(o)); };
 function lvBuild(o, rel) {
-  const L0 = (VOY.lv = { t0: Date.parse(o.launch), pad: lvLL(o.lat, o.lon), lat: o.lat, lon: o.lon }), mu = 398600.44, s = rel.b, i = Math.max(2, Math.ceil((Date.parse(o.launch) + (LV_T0.pmj + 130) * 1000 - vMs(s.j0)) / (s.dt * 864e5))), g = (k) => { const q = voyRel(s, s.j0 + k * s.dt, [0, 0, 0]); return V3(q[0], q[1], q[2]).multiplyScalar(AU_KM); }, h = s.dt * 86400, r = g(i), v = g(i - 2).sub(g(i + 2)).add(g(i + 1).sub(g(i - 1)).multiplyScalar(8)).multiplyScalar(1 / (12 * h));
+  const C = (LV_C = LV_CFG[o.veh || 'titan3e']), key = C.key, kN = key[key.length - 1];
+  const L0 = (VOY.lv = { C, t0: Date.parse(o.launch), pad: lvLL(o.lat, o.lon), lat: o.lat, lon: o.lon }), mu = 398600.44, s = rel.b, i = Math.max(2, Math.ceil((Date.parse(o.launch) + ({ ...C.T, ...(o.T || {}) }.pmj + (o.pad2 ?? 130)) * 1000 - vMs(s.j0)) / (s.dt * 864e5))), g = (k) => { const q = voyRel(s, s.j0 + k * s.dt, [0, 0, 0]); return V3(q[0], q[1], q[2]).multiplyScalar(AU_KM); }, h = s.dt * 86400, r = g(i), v = g(i - 2).sub(g(i + 2)).add(g(i + 1).sub(g(i - 1)).multiplyScalar(8)).multiplyScalar(1 / (12 * h));
   const H = r.clone().cross(v), a = -mu / (v.lengthSq() - 2 * mu / r.length()), ev = v.clone().cross(H).multiplyScalar(1 / mu).sub(r.clone().normalize()), e = ev.length(), th = Math.acos(F_cl(ev.dot(r) / e / r.length(), -1, 1)), F = 2 * Math.atanh(Math.sqrt((e - 1) / (e + 1)) * Math.tan(th / 2)), n = Math.sqrt(mu / Math.pow(-a, 3)), tp = vMs(s.j0 + i * s.dt) - (e * Math.sinh(F) - F) / n * 1000;
-  LV_T = { ...LV_T0, ...(o.T || {}) }; if (o.auto) { const d = Math.round((tp - L0.t0) / 1000 + 119 - LV_T.inj); for (const k of ['mes2', 'meco2', 'sep', 'pm', 'inj', 'rtg', 'pmj']) LV_T[k] += d; }
+  LV_T = { ...C.T, ...(o.T || {}) }; if (o.auto) { const d = Math.round((tp - L0.t0) / 1000 + (o.post ?? 119) - LV_T.inj); for (const k of ['mes2', 'meco2', 'sep', 'pm', 'inj', 'rtg', 'pmj']) if (LV_T[k]) LV_T[k] += d; }
   const N = H.normalize(), P = ev.normalize(), W = N.clone().cross(P), polar = (r0, t) => P.clone().multiplyScalar(r0 * Math.cos(t)).addScaledVector(W, r0 * Math.sin(t));
   /* 入射後的雙曲線:T 秒 → [半徑, 角度] */
   const hyp = (T) => { const M = n * (L0.t0 + T * 1000 - tp) / 1000; let E = Math.asinh(M / e); for (let k = 0; k < 20; k++) E -= (e * Math.sinh(E) - E - M) / (e * Math.cosh(E) - 1); return [-a * (e * Math.cosh(E) - 1), 2 * Math.atan(Math.sqrt((e + 1) / (e - 1)) * Math.tanh(E / 2))]; };
-  const rp = V_RE + 167, padAt = (T) => L0.pad.clone().applyQuaternion(lvSpin(L0.t0 + T * 1000)), p0 = padAt(0); let tpad = Math.atan2(p0.dot(W), p0.dot(P)); if (tpad > 0) tpad -= 2 * Math.PI;
+  const rp = V_RE + C.rp, padAt = (T) => L0.pad.clone().applyQuaternion(lvSpin(L0.t0 + T * 1000)), p0 = padAt(0); let tpad = Math.atan2(p0.dot(W), p0.dot(P)); if (tpad > 0) tpad -= 2 * Math.PI;
   /* 滑行與上面級點火:角速度從停泊軌道平順加到入射後的值,半徑單調上升 */
-  const th1 = tpad + 2215 / V_RE + 0.03, A = LV_T.mes2, B = LV_T.inj, D = B - A, hB = hyp(B), hd = hyp(B + 1), rB = hd[1] - hB[1], wc = (hB[1] - th1 - 0.5 * rB * D) / (A - LV_T.meco1 + 0.5 * D), thC = (T) => th1 + wc * (T - LV_T.meco1), pw = Math.max(1.5, (hd[0] - hB[0]) * D / (hB[0] - rp)), burn = (T) => { const x = (T - A) / D; return [rp + (hB[0] - rp) * Math.pow(x, pw), thC(A) + D * (wc * x + (rB - wc) * x * x / 2)]; };
+  const th1 = tpad + kN[2] / V_RE + 0.03, A = LV_T.mes2, B = LV_T.inj, D = B - A, hB = hyp(B), hd = hyp(B + 1), rB = hd[1] - hB[1], wc = (hB[1] - th1 - 0.5 * rB * D) / (A - LV_T.meco1 + 0.5 * D), thC = (T) => th1 + wc * (T - LV_T.meco1), pw = Math.max(1.5, (hd[0] - hB[0]) * D / (hB[0] - rp)), burn = (T) => { const x = (T - A) / D; return [rp + (hB[0] - rp) * Math.pow(x, pw), thC(A) + D * (wc * x + (rB - wc) * x * x / 2)]; };
   /* 上升段:固定在地球上的大圓,從發射台走到入軌點 */
-  const end = polar(1, th1).applyQuaternion(lvSpin(L0.t0 + LV_T.meco1 * 1000).invert()), ax = L0.pad.clone().cross(end).normalize(), arc = L0.pad.angleTo(end), smax = lvMono(LV_KEY, 2, 590);
-  L0.pos = (T) => { if (T <= LV_T.meco1) { const u = Math.max(0, T); return L0.pad.clone().applyAxisAngle(ax, arc * lvMono(LV_KEY, 2, u) / smax).applyQuaternion(lvSpin(L0.t0 + T * 1000)).multiplyScalar(V_RE + Math.max(0, lvMono(LV_KEY, 1, u))); } const q = T < A ? [rp, thC(T)] : T < B ? burn(T) : hyp(T); return polar(q[0], q[1]); };   // 地心,km,場景軸向
+  const end = polar(1, th1).applyQuaternion(lvSpin(L0.t0 + LV_T.meco1 * 1000).invert()), ax = L0.pad.clone().cross(end).normalize(), arc = L0.pad.angleTo(end), smax = kN[2];
+  L0.pos = (T) => { if (T <= LV_T.meco1) { const u = Math.max(0, T); return L0.pad.clone().applyAxisAngle(ax, arc * lvMono(key, 2, u) / smax).applyQuaternion(lvSpin(L0.t0 + T * 1000)).multiplyScalar(V_RE + Math.max(0, lvMono(key, 1, u))); } const q = T < A ? [rp, thC(T)] : T < B ? burn(T) : hyp(T); return polar(q[0], q[1]); };   // 地心,km,場景軸向
   L0.join = vMs(s.j0 + i * s.dt);   // 從這一點起改用 JPL 星曆(兩邊在此完全相同;選在推進艙脫離那一幕之後)
   L0.N = N; L0.info = { off: Math.asin(p0.dot(N)) / D2R, rp: -a * (e - 1) - V_RE, tp: (tp - L0.t0) / 60000, wc: wc / D2R * 60, pw, arc: arc / D2R };
   L0.alt = (T) => L0.pos(T).length() - V_RE;
@@ -35,7 +88,7 @@ function lvBuild(o, rel) {
 }
 /* 火箭座標系:O 底部(世界座標)、Y 箭頭方向、X 助推器方向(軌道面法線)、Z 背向地球那側 */
 function lvFrame(T) {
-  const L0 = VOY.lv, ms = Math.round(L0.t0 + T * 1000), E = vBody('Earth', ms), p = L0.pos(T), up = p.clone().normalize(), hs = 1.5 * (1 - F_st(4, 30, T)), sh = 43.1 * F_st(620, 2400, T), d = T < 590 ? 1.2 : 4, vel = L0.pos(T + d).sub(L0.pos(T - d)); if (T < 590) { const q = lvSpin(ms), q1 = lvSpin(ms + d * 1000), q0 = lvSpin(ms - d * 1000); vel.copy(L0.pos(T + d).applyQuaternion(q1.invert()).sub(L0.pos(T - d).applyQuaternion(q0.invert())).applyQuaternion(q)); }
+  const L0 = VOY.lv, ms = Math.round(L0.t0 + T * 1000), E = vBody('Earth', ms), p = L0.pos(T), up = p.clone().normalize(), hs = LV_C.hs * (1 - F_st(4, 30, T)), sh = LV_C.scY * F_st(LV_T.meco1 + 30, LV_T.mes2 - 300, T), d = T < LV_T.meco1 ? 1.2 : 4, vel = L0.pos(T + d).sub(L0.pos(T - d)); if (T < LV_T.meco1) { const q = lvSpin(ms), q1 = lvSpin(ms + d * 1000), q0 = lvSpin(ms - d * 1000); vel.copy(L0.pos(T + d).applyQuaternion(q1.invert()).sub(L0.pos(T - d).applyQuaternion(q0.invert())).applyQuaternion(q)); }
   const k = F_st(8, 34, T), Y = up.clone().lerp(vel.normalize(), k).normalize(), X = L0.N.clone().addScaledVector(Y, -L0.N.dot(Y)).normalize(), Z = X.clone().cross(Y), O = E.clone().addScaledVector(p, VKM).addScaledVector(up, hs * VLM).addScaledVector(Y, -sh * VLM);   // 起飛時底部在發射台面;滑行後改以太空船為基準,和星曆裡的探測器位置一致
   return { ms, E, O, X, Y, Z, up, T, at: (x, y, z) => O.clone().addScaledVector(X, x * VLM).addScaledVector(Y, y * VLM).addScaledVector(Z, z * VLM), Q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z)) };
 }
@@ -62,14 +115,14 @@ async function lvStage(o) {
   /* 地球本體換成細一點的球(原本的面離真實球面有 3 公里) */
   const eb = SOL.bodies[2]; G.eg = eb.mesh.geometry; eb.mesh.geometry = new THREE.SphereGeometry(1, 360, 180); G.ro = eb.mesh.renderOrder; eb.mesh.renderOrder = -25;
   /* 發射台 */
+  const C = L0.C; if (C.pad !== 'tower') { G.pad = add(fProp(C.pad, 0.3, false)); G.padS = VLM; } else {
   const pc = (G.pad = add(jrnPadComplex({}, null))); pc.children.slice(0, 2).concat(pc.children.slice(-4)).forEach((x) => (x.visible = false));   // 只留發射台、導流槽、勤務塔;地面用衛星影像
-  pc.traverse((x) => { if (x.isMesh) { x.frustumCulled = false; if (x.material.metalness > 0.3) { x.material.metalness = 0.1; x.material.roughness = 0.8; x.material.color.set(0x7d4a34); } if (x.material.envMapIntensity != null) x.material.envMapIntensity = 0.25; } });
+  pc.traverse((x) => { if (x.isMesh) { x.frustumCulled = false; if (x.material.metalness > 0.3) { x.material.metalness = 0.1; x.material.roughness = 0.8; x.material.color.set(0x7d4a34); } if (x.material.envMapIntensity != null) x.material.envMapIntensity = 0.25; } }); G.padS = VKM; }
   /* 火箭:每節一個群組,原點都在底部中心 */
   const veh = (G.veh = add(new THREE.Group())), part = (n, f) => { const g = new THREE.Group(); for (const [k, r] of f) { const q = fProp(k, 0.55, false); q.rotation.y = r; q.traverse((x) => { if (x.isMesh) { x.material.envMap = JRN.env; } }); g.add(q); } veh.add(g); return (G[n] = g); };
-  part('srbL', [['f_t3_srb', 0]]); part('srbR', [['f_t3_srb', Math.PI]]); part('s1', [['f_t3_s1', 0]]); part('s2', [['f_t3_s2', 0]]); part('shL', [['f_t3_shr', 0]]); part('shR', [['f_t3_shr', Math.PI]]); part('cen', [['f_t3_cen', 0]]); part('pm', [['f_t3_pm', 0]]);
   const fire = (n, r, l, x, y, z, op) => { const p = fPlume(r, l, op); p.position.set(x, y, z); const w = fGlow(op.b, r * (op.vac ? 7 : 11), op.vac ? 0.5 : 0.75); w.position.y = op.vac ? -r : -r * 2.4; w.renderOrder = 7; p.add(w); (G[n] = G[n] || []).push(p); return p; };   // 噴口的光暈:直接出圖沒有後製光暈,用一片柔光代替
-  for (const x of [3.3, -3.3]) veh.add(fire('fB', 1.3, 34, x, 0.2, 0, { ex: 1.9, k: 2.6, a: 0xfff4da, b: 0xff9a3a })); for (const z of [0.74, -0.74]) G.s1.add(fire('f1', 0.62, 17, 0, 1.3, z, { ex: 2.2, k: 2.2, vac: true, a: 0xffffff, b: 0xffc080 })); G.s2.add(fire('f2', 0.85, 20, 0, 19.1, 0, { ex: 2.6, k: 1.7, vac: true, a: 0xffffff, b: 0xffcf9a })); for (const z of [0.62, -0.62]) G.cen.add(fire('fC', 0.5, 15, 0, 30.6, z, { ex: 2.4, k: 1.6, vac: true, a: 0xffffff, b: 0x9cc0ff })); G.pm.add(fire('fP', 0.36, 13, 0, 41.1, 0, { ex: 2.6, k: 2.2, vac: true, a: 0xffffff, b: 0xffb46a }));
-  G.tr = fPuff({ tex: true, n: 210, mode: 'cone', axis: [0, -1, 0], life: 3.4, v: 190, spread: 0.05, drag: 0.25, s0: 5, s1: 30, c0: 0xffe2bd, c1: 0xdedbd6, a: 0.7, k0: 1.1, rad: 3.6 }); G.tr.position.y = -22; veh.add(G.tr);
+  C.build(G, part, fire, veh);
+  G.tr = fPuff({ tex: true, n: 210, mode: 'cone', axis: [0, -1, 0], life: 3.4, v: 190, spread: 0.05, drag: 0.25, s0: 5, s1: 30, c0: 0xffe2bd, c1: 0xdedbd6, a: 0.7, k0: 1.1, rad: C.trail[3] }); G.tr.position.y = C.trail[2]; veh.add(G.tr);
   G.sm = add(fPuff({ tex: true, n: 480, mode: 'ring', life: 11, v: 34, spread: 0.24, drag: 0.36, g: 0.9, s0: 8, s1: 36, c0: 0xfff3e2, c1: 0xd9d4cd, a: 0.95, grow: true, gnd: true, k0: 1.05, rad: 8 })); G.cl = add(fPuff({ tex: true, n: 120, mode: 'cone', axis: [0, 1, 0], life: 16, v: 7, spread: 0.7, drag: 0.1, s0: 10, s1: 40, c0: 0xffffff, c1: 0xd8d4ce, a: 0.28, grow: true, rad: 22 }));
   G.mats = []; veh.traverse((x) => { if (x.isMesh) for (const m of [].concat(x.material)) if (m.isMeshStandardMaterial) G.mats.push([m, m.color.clone()]); });
   G.bit = fPuff({ tex: true, n: 150, mode: 'ball', dur: 0.12, life: 2.6, v: 15, drag: 0.3, s0: 0.3, s1: 1.6, c0: 0xffffff, c1: 0xb9c0c8, a: 0.55, rad: 1.7 }); G.bit.position.y = 20; veh.add(G.bit);
@@ -81,27 +134,22 @@ function lvRest() { const eb = SOL.bodies[2]; if (eb.clouds) { eb.clouds.visible
 
 /* 每格:把各節、火焰、煙、天空擺到位。k = 鏡頭縮放倍率(voyDraw 的 1/距離) */
 function lvUpdate(ms, cam, k) {
-  const L0 = VOY.lv, G = L0 && L0.G; if (!G || !G.sky) return; const T = (ms - L0.t0) / 1000, inst = SOLM.inst[VOY.tag]; if (inst && T < LV_T.pmj) inst.visible = false; const on = T > -3600 && T < LV_T.pmj + 1500, E = vBody('Earth', ms), eb = SOL.bodies[2]; for (const x of G.all) x.visible = false; const cd = cam.position.clone().sub(E), h = cd.length() / VKM - V_RE;
+  const L0 = VOY.lv, G = L0 && L0.G; if (!G || !G.sky) return; const T = (ms - L0.t0) / 1000, inst = SOLM.inst[VOY.tag]; const C = L0.C; if (inst && T < LV_T.pmj) inst.visible = false; const on = T > -3600 && T < LV_T.pmj + 1500, E = vBody('Earth', ms), eb = SOL.bodies[2]; for (const x of G.all) x.visible = false; const cd = cam.position.clone().sub(E), h = cd.length() / VKM - V_RE;
   /* 地球附近:影像、天空、雲(只在鏡頭高度適合時) */
   const near = h < 6000 && Math.abs(T) < 40 * 86400, P = lvPad(ms), sun = E.clone().negate().normalize(), el = P.up.dot(sun), air = Math.exp(-Math.max(0, h) / 11); if (eb.clouds) { const c = near ? F_st(170, 700, h) : 1; eb.clouds.visible = c > 0.01; eb.clouds.material.opacity = 0.72 * c; } if (eb.fxShell) eb.fxShell.visible = h > 2600; if (eb.atm) eb.atm.visible = h > 2600; SOL.stars.material.opacity = 0.7 * (1 - (near ? air * 0.97 : 0));
   if (near) { G.gnd.visible = true; G.gnd.position.copy(P.O); G.gnd.quaternion.copy(P.Q); G.gnd.scale.setScalar(VLM); G.day.value = F_st(-0.05, 0.3, el) * 1.35 + 0.03; G.hk.value = 1 / F_mix(42000, 900000, F_st(0, 40, h)) * (0.35 + 0.65 * air); G.ms.value = VLM * k; for (const m of G.gnd.children) m.material.uniforms.op.value = 1 - F_st(1500, 5000, h);
     { const lm = F_st(6, 26, h) * (1 - F_st(1800, 3600, h)); G.sky.visible = air > 0.004 || lm > 0; G.sky.u.lim.value = lm; G.sky.u.rr.value = 1 + h / V_RE; G.sky.position.copy(cam.position); G.sky.scale.setScalar(cam.position.distanceTo(E) * 0.02 + 1e-6); G.sky.u.up.value.copy(cd).normalize(); G.sky.u.sd.value.copy(sun); G.sky.u.k.value = Math.min(1, Math.pow(air, 0.6) * 1.05) * F_st(-0.08, 0.2, el); G.sky.u.hz.value = -Math.sqrt(2 * Math.max(0, h) / V_RE); } }
-  if (h < 80 && Math.abs(T) < 3 * 3600) { G.pad.visible = true; G.pad.position.copy(P.O); G.pad.quaternion.copy(P.Q); G.pad.scale.setScalar(VKM); G.pad.userData.arms && G.pad.userData.arms.forEach((a) => { a.rotation.y = F_st(-2, 0.4, T) * 1.3; }); }
+  if (h < (G.padS === VLM ? 25 : 80) && Math.abs(T) < 3 * 3600) { G.pad.visible = true; G.pad.position.copy(P.O); G.pad.quaternion.copy(P.Q); G.pad.scale.setScalar(G.padS); G.pad.userData.arms && G.pad.userData.arms.forEach((a) => { a.rotation.y = F_st(-2, 0.4, T) * 1.3; }); }
   if (!on || cam.position.distanceTo(E) / VKM > 60000) return; const F = lvFrame(T), t = Math.max(0, T); G.veh.visible = T < LV_T.pmj + 60; G.veh.position.copy(F.O); G.veh.quaternion.copy(F.Q); G.veh.scale.setScalar(VLM); { const s = E.clone().negate().normalize(), p = F.O.clone().sub(E), b = p.dot(s), dk = b < 0 ? 1 - F_st(V_RE * VKM * 0.985, V_RE * VKM * 1.02, Math.sqrt(p.lengthSq() - b * b)) : 0, q = 1 - 0.68 * dk; if (G.dk !== q) { G.dk = q; for (const [m, c] of G.mats) m.color.copy(c).multiplyScalar(q); } }   // 進入地球影子時變暗(實際上會全黑,留一點亮度才看得到)
  
   /* 分離:d 秒前脫離,沿箭身往後落並翻滾 */
   const off = (g, t0, max, fn) => { const d = T - t0; g.visible = d < max; g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); if (d > 0) fn(g, d); };
-  for (const [g, s] of [[G.srbL, 1], [G.srbR, -1]]) off(g, LV_T.srb, 40, (x, d) => { x.position.set(s * (3.2 * d + 0.9 * d * d), -2.2 * d - 3.6 * d * d, 0.4 * d); x.rotation.set(0.02 * d * d, 0, -s * (0.055 * d + 0.012 * d * d)); });
-  off(G.s1, LV_T.s1, 60, (x, d) => { x.position.y = -3.2 * d - 2.1 * d * d; x.rotation.set(0.012 * d * d, 0, 0.004 * d * d); }); off(G.s2, LV_T.s2, 60, (x, d) => { x.position.y = -2.6 * d - (d > 11 ? 3.4 * (d - 11) ** 2 : 0); x.rotation.set(0.004 * d * d, 0, 0.002 * d * d); });
-  for (const [g, s] of [[G.shL, 1], [G.shR, -1]]) off(g, LV_T.shr, 26, (x, d) => { const w = Math.min(1.5, 0.22 * d + 0.05 * d * d); x.position.set(s * (2.6 * d + 0.4 * d * d), -1.0 * d - 2.6 * d * d + 0, 0); x.rotation.z = -s * w; });
-  G.cen.visible = T < LV_T.sep + 400; G.cen.position.set(0, 0, 0); G.cen.rotation.set(0, 0, 0); if (T > LV_T.sep) { const d = T - LV_T.sep, b = Math.max(0, T - LV_T.pm); G.cen.position.y = -0.7 * d - 16 * b * b; } G.pm.visible = T < LV_T.pmj; G.pm.position.set(0, 0, 0); G.pm.rotation.set(0, 0, 0); if (T > LV_T.inj + 12) { const ea = E.clone().sub(F.at(0, 43.1, 0)).normalize().applyQuaternion(F.Q.clone().invert()), q = new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), ea), F_st(LV_T.inj + 12, LV_T.inj + 120, T)); G.pm.quaternion.copy(q); G.pm.position.set(0, 43.1, 0).sub(V3(0, 43.1, 0).applyQuaternion(q)); }   // 入射後轉身,天線對準地球
-  /* 火焰 */
-  const wt = performance.now() / 1000, pl = (a, p) => a.forEach((q) => q.at(wt, p)), up = (a, b, x) => F_st(a, a + 1.1, x) * (1 - F_st(b - 0.8, b, x)), thin = F_st(15, 60, L0.alt(t)); pl(G.fB, T < LV_T.srb ? up(-0.3, 111, T) : 0); G.fB.forEach((q) => { q.u.ex.value = F_mix(1.9, 6, thin); q.u.k.value = F_mix(2.6, 1.7, thin); }); pl(G.f1, up(LV_T.s1on, LV_T.s1, T)); pl(G.f2, up(LV_T.s1 + 0.6, LV_T.s2off, T)); pl(G.fC, Math.max(up(LV_T.mes1, LV_T.meco1, T), up(LV_T.mes2, LV_T.meco2, T))); pl(G.fP, up(LV_T.pm, LV_T.inj, T));
-  G.tr.visible = T > 1.5 && T < 112; if (G.tr.visible) { G.tr.at(wt, F_st(1.5, 6, T) * (1 - F_st(85, 110, T))); G.tr.u.a.value = 0.7 * (1 - 0.6 * thin); }
+  const wt = performance.now() / 1000, pl = (a, p) => a.forEach((q) => q.at(wt, p)), up = (a, b, x) => F_st(a, a + 1.1, x) * (1 - F_st(b - 0.8, b, x)), thin = F_st(15, 60, L0.alt(t)); C.anim(T, { G, F, E, off, pl, up, thin, inst });
+  G.tr.visible = T > C.trail[0] && T < C.trail[1]; if (G.tr.visible) { G.tr.at(wt, F_st(1.5, 6, T) * (1 - F_st(C.trail[1] - 27, C.trail[1] - 2, T))); G.tr.u.a.value = 0.7 * (1 - 0.6 * thin); }
   if (T > -0.3 && T < 60) { for (const [g, y] of [[G.sm, 1.5], [G.cl, 4]]) { g.visible = true; g.position.copy(P.O).addScaledVector(P.up, y * VLM); g.quaternion.copy(P.Q); g.scale.setScalar(VLM); } G.sm.u.dur.value = 0; G.sm.at(Math.max(0, T + 0.3), F_st(-0.3, 1.2, T) * (1 - F_st(14, 30, T))); G.cl.at(Math.max(0, T - 1), F_st(1, 5, T) * (1 - F_st(25, 55, T))); }
-  const ev = [LV_T.srb, LV_T.s1, LV_T.shr, LV_T.s2, LV_T.sep, LV_T.pmj].find((q) => T > q && T < q + 2.8); G.bit.visible = !!ev; if (ev) { G.bit.position.y = ev === LV_T.srb ? 12 : ev === LV_T.s1 ? 20.4 : ev === LV_T.shr ? 38 : ev === LV_T.s2 ? 30.5 : 41; G.bit.at(T - ev); }
+  const ev = C.ev().find(([q]) => T > q && T < q + 2.8); G.bit.visible = !!ev; if (ev) { G.bit.position.y = ev[2]; G.bit.at(T - ev[0]); }
   /* 停泊軌道:拉遠看時畫出繞地球的路 */
-  const far = F_st(300, 2500, cam.position.distanceTo(F.O) / VKM); G.line.visible = far > 0.01 && T > 480; if (G.line.visible) { G.line.position.copy(E); G.line.u.op.value = far; G.line.u.pc.value.set(0, 0, 0); G.line.u.nr.value = SOL.view.dist * k * 0.01; { const o = E.clone().sub(SOL.view.target).multiplyScalar(k), c = cam.position.clone().sub(SOL.view.target).multiplyScalar(k), q = o.sub(c).applyQuaternion(cam.quaternion.clone().invert()); G.line.u.oc.value.set(q.x, q.y, q.z, V_RE * VKM * k); } G.line.at(ms); }
+  const far = F_st(300, 2500, cam.position.distanceTo(F.O) / VKM); G.line.visible = far > 0.01 && T > LV_T.mes1 - 8; if (G.line.visible) { G.line.position.copy(E); G.line.u.op.value = far; G.line.u.pc.value.set(0, 0, 0); G.line.u.nr.value = SOL.view.dist * k * 0.01; { const o = E.clone().sub(SOL.view.target).multiplyScalar(k), c = cam.position.clone().sub(SOL.view.target).multiplyScalar(k), q = o.sub(c).applyQuaternion(cam.quaternion.clone().invert()); G.line.u.oc.value.set(q.x, q.y, q.z, V_RE * VKM * k); } G.line.at(ms); }
 }
 
 /* ---------- 發射段的鏡頭 ---------- */
@@ -111,13 +159,13 @@ const LVS = {
   /* 從使用者現在的畫面飛向地球;時間同時倒轉回發射前 */
   dive: (o) => ({ k: 'lv', d: 10, dive: true, pose: lvDive, ...o }),
   /* 地面望遠鏡頭 */
-  pad: (o) => ({ k: 'lv', mic: 'pad', T: [-7, 10], d: 15, cam: (T, u) => { const P = lvPad(Math.round(VOY.lv.t0 + T * 1000)), h = T > 0 && T < 600 ? VOY.lv.alt(T) * 1000 : 0; return lvLook(P.at(...[0, 1, 2].map((i) => F_mix((o.pos || LV_PAD)[0][i], (o.pos || LV_PAD)[1][i], u))), P.at(0, 16 + h * 0.96 + 8 * F_st(20, 140, h), 0), P.up, F_mix(35, 32, u)); }, shake: (T) => 0.8 * F_st(0, 2, T), ...o }),
+  pad: (o) => ({ k: 'lv', mic: 'pad', T: [-7, 10], d: 15, cam: (T, u) => { const P = lvPad(Math.round(VOY.lv.t0 + T * 1000)), h = T > 0 && T < 600 ? VOY.lv.alt(T) * 1000 : 0; return lvLook(P.at(...[0, 1, 2].map((i) => F_mix((o.pos || LV_PAD)[0][i], (o.pos || LV_PAD)[1][i], u))), P.at(0, LV_C.padY + h * 0.96 + 8 * F_st(20, 140, h), 0), P.up, ...[o.fov || [35, 32]].map(([p, q]) => F_mix(p, q, u))); }, shake: (T) => 0.8 * F_st(0, 2, T), ...o }),
   /* 箭身鏡頭:裝在箭身外側,朝噴口方向看,看得到箭身、助推器和下方的地球。y = 高度(公尺)。一律裝在背向地球那側(−Z):火箭放平後地球在下、太空在上,畫面不會顛倒 */
   body: (o) => ({ k: 'lv', mic: 'body', cam: (T, u) => { const F = lvFrame(T), z = -1, y = o.y || 29, r = o.r || 2.5; return lvLook(F.at(o.x || 0.9, y, z * r), F.at((o.x || 0.9) * 0.5 + (o.lx || 0), y - 30, z * (r + (o.out ?? 4.2))), F.Z.clone().multiplyScalar(z), o.fov || 74, 12 * VLM); }, shake: () => o.sh ?? 0.35, ...o }),
   /* 停泊軌道:從箭身旁拉遠到看見整顆地球與軌道,再回來 */
-  coast: (o) => ({ k: 'lv', coast: true, rates: [9000, 12000], ...o, pose: (T, x, s) => { const u = x / s.d, F = lvFrame(T), a = LVS.chase({ az: 1.9, el: 0.2, r: 62, y: 36 }).cam(T, 0.5), sun = F.E.clone().negate().normalize(), n = VOY.lv.N.clone().multiplyScalar(VOY.lv.N.y < 0 ? -1 : 1), d = n.multiplyScalar(0.75).add(sun.multiplyScalar(0.8)).normalize(), b = lvLook(F.E.clone().addScaledVector(d, 34000 * VKM), F.E, V3(0, 1, 0), 40); b.q = [0, 0.08]; return voyMix(a, b, F_sm(u / 0.34) * (1 - F_sm((u - 0.68) / 0.32)), 3000 * VKM); } }),
+  coast: (o) => ({ k: 'lv', coast: true, rates: [9000, 12000], ...o, pose: (T, x, s) => { const u = x / s.d, F = lvFrame(T), a = LVS.chase({ az: 1.9, el: 0.2, r: 62, y: LV_C.scY - 7 }).cam(T, 0.5), sun = F.E.clone().negate().normalize(), n = VOY.lv.N.clone().multiplyScalar(VOY.lv.N.y < 0 ? -1 : 1), d = n.multiplyScalar(0.75).add(sun.multiplyScalar(0.8)).normalize(), b = lvLook(F.E.clone().addScaledVector(d, 34000 * VKM), F.E, V3(0, 1, 0), 40); b.q = [0, 0.08]; return voyMix(a, b, F_sm(u / 0.34) * (1 - F_sm((u - 0.68) / 0.32)), 3000 * VKM); } }),
   /* 離開:從跟拍慢慢轉成「探測器在前、地球在後」 */
-  free: (o) => ({ k: 'lv', rates: [2500, 90000], ...o, pose: (T, x, s, ms) => { const a = LVS.chase({ az: [0.8, 0.5], el: [0.1, 0.25], r: [34, 26], y: 42.6 }).cam(T, x / s.d); return voyBlend(a, voyClose(s.nx.E, ms, 1), F_st(0.3, 0.95, x / s.d)); } }),
+  free: (o) => ({ k: 'lv', rates: [2500, 90000], ...o, pose: (T, x, s, ms) => { const a = LVS.chase({ az: [0.8, 0.5], el: [0.1, 0.25], r: [34, 26], y: LV_C.scY - 0.4 }).cam(T, x / s.d); return voyBlend(a, voyClose(s.nx.E, ms, 1), F_st(0.3, 0.95, x / s.d)); } }),
   /* 並肩跟拍:az 繞箭身的角度、el 仰角、r 距離(公尺)、y 看向的高度 */
   chase: (o) => ({ k: 'lv', cam: (T, u) => { const F = lvFrame(T), g = (v) => (Array.isArray(v) ? F_mix(v[0], v[1], F_sm(u)) : v), az = g(o.az), el = g(o.el ?? 0.1), r = Math.exp(Array.isArray(o.r) ? F_mix(Math.log(o.r[0]), Math.log(o.r[1]), F_sm(u))   : Math.log(o.r)) * (vAsp() < 1 ? 1.6 : 1), l = F.at(0, g(o.y ?? 24), 0), side = F.up.clone().cross(F.Y); if (side.lengthSq() < 1e-4) side.copy(F.X); side.normalize(); const fw = side.clone().cross(F.up).negate().normalize(), d = side.multiplyScalar(Math.cos(az) * Math.cos(el)).addScaledVector(fw, Math.sin(az) * Math.cos(el)).addScaledVector(F.up, Math.sin(el)); return lvLook(l.clone().addScaledVector(d, r * VLM), l, F.up, o.fov || 40, r * VLM); }, shake: () => o.sh ?? 0.12, ...o }),
 };
@@ -132,17 +180,15 @@ function lvPose(s, x, ms) { const T = (ms - VOY.lv.t0) / 1000; return s.pose ? s
 function lvDive(T, x, s, ms) {
   const u = x / s.d, z = VOY.lv.t0, up0 = VOY.lv.pad.clone().applyQuaternion(lvSpin(z)), D = up0.clone().multiplyScalar(0.55).add(V3(0, 0.8, 0)).normalize(), R = 36, W = { A: V3(0, 0, 0), Q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(D, V3(0, 0, 0), V3(0, 1, 0))), q: [0, 0.04], dist: R * (vAsp() < 1 ? 1.7 : 1), fov: 42 };
   if (u < 0.5) { const f = VOY.from; if (!f) return W; const a = { ...f }, k = F_sm(u / 0.46); if (f.dist < 1e-3 && VOY.keep && VOY.keep.follow && VOY.keep.follow.t === 'p' && VOY.keep.follow.k === VOY.tag) a.A = vProbe(Math.max(ms, z)); return a.dist < W.dist * 0.6 ? voyMix(a, W, k, 0.4) : voyBlend(a, W, k); }
-  const g = LVS.pad({}).cam(T, 0), P = lvPad(ms), km = VKM, l = lvMono([[0, Math.log(W.dist), 0], [0.1, Math.log(W.dist * 0.8), 0], [0.34, Math.log(4e5 * km), 0], [0.52, Math.log(17000 * km), 0], [0.72, Math.log(150 * km), 0], [0.88, Math.log(3 * km), 0], [1, Math.log(g.dist), 0]], 1, (u - 0.5) / 0.5), dist = Math.exp(l), f = F_cl((dist - g.dist) / (W.dist - g.dist)), Q1 = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(P.up.clone().multiplyScalar(0.86).addScaledVector(P.S, 0.5), V3(0, 0, 0), P.S.clone().negate())), k1 = F_st(l0(g.dist), l0(300 * km), l), k2 = F_st(l0(3e4 * km), l0(1e7 * km), l);
+  const g = s.nx.cam(T, 0), P = lvPad(ms), km = VKM, l = lvMono([[0, Math.log(W.dist), 0], [0.1, Math.log(W.dist * 0.8), 0], [0.34, Math.log(4e5 * km), 0], [0.52, Math.log(17000 * km), 0], [0.72, Math.log(150 * km), 0], [0.88, Math.log(3 * km), 0], [1, Math.log(g.dist), 0]], 1, (u - 0.5) / 0.5), dist = Math.exp(l), f = F_cl((dist - g.dist) / (W.dist - g.dist)), Q1 = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(P.up.clone().multiplyScalar(0.86).addScaledVector(P.S, 0.5), V3(0, 0, 0), P.S.clone().negate())), k1 = F_st(l0(g.dist), l0(300 * km), l), k2 = F_st(l0(3e4 * km), l0(1e7 * km), l);
   return { A: g.A.clone().lerp(W.A, f), Q: g.Q.clone().slerp(Q1, k1).slerp(W.Q, k2), q: [F_mix(0, W.q[0], k2), F_mix(0, W.q[1], k2)], dist, fov: F_mix(g.fov, 42, k1) };
 }
 const l0 = Math.log;
 /* ---------- 數據條(速度、高度、T+、目前這一節) ---------- */
-const lvStg = () => [[LV_T.srb, ['助推器', 'Boosters']], [LV_T.s1, ['第一節', 'Stage 1']], [LV_T.s2, ['第二節', 'Stage 2']], [LV_T.sep, ['半人馬座', 'Centaur']], [LV_T.pmj, ['推進艙', 'Kick motor']]];
-const lvBurn = () => [[-0.2, 109], [LV_T.s1on, LV_T.s1 - 1], [LV_T.s1, LV_T.s2off], [LV_T.mes1, LV_T.meco1], [LV_T.mes2, LV_T.meco2], [LV_T.pm, LV_T.inj]];
 function lvHud(on, ms) {
-  let el = document.getElementById('lvHud'); if (!on) { if (el) el.classList.add('hidden'); return; } if (!el) { el = document.createElement('div'); el.id = 'lvHud'; FILM.el.appendChild(el); } el.classList.remove('hidden'); const L0 = VOY.lv, T = (ms - L0.t0) / 1000, a = Math.abs(T), c = [a / 3600, (a / 60) % 60, a % 60].map((x) => String(Math.floor(x)).padStart(2, '0')).join(':'), i = Math.max(0, lvStg().findIndex((s) => T < s[0])), cur = T >= LV_T.s1on && T < LV_T.srb ? 1 : i, fire = lvBurn().some(([p, q]) => T >= p && T < q), v = L0.vel(T), h = Math.max(0, L0.alt(T));
+  let el = document.getElementById('lvHud'); if (!on) { if (el) el.classList.add('hidden'); return; } if (!el) { el = document.createElement('div'); el.id = 'lvHud'; FILM.el.appendChild(el); } el.classList.remove('hidden'); const L0 = VOY.lv, T = (ms - L0.t0) / 1000, a = Math.abs(T), c = [a / 3600, (a / 60) % 60, a % 60].map((x) => String(Math.floor(x)).padStart(2, '0')).join(':'), i = Math.max(0, LV_C.stg().findIndex((s) => T < s[0])), cur = LV_C.cur(T, i), fire = LV_C.burn().some(([p, q]) => T >= p && T < q), v = L0.vel(T), h = Math.max(0, L0.alt(T));
   const k = `${Math.floor(T)}|${i}|${cur}|${fire}|${Math.round(v * 20)}`; if (el.dataset.k === k) return; el.dataset.k = k;
-  el.innerHTML = `<div class="r"><div><small>${L('速度', 'Speed')}</small><b>${fmt(Math.round(v * 3600))}</b><i>km/h</i></div><b class="t">T${T < 0 ? '−' : '+'}${c}</b><div><small>${L('高度', 'Altitude')}</small><b>${h < 10 ? h.toFixed(1) : fmt(Math.round(h))}</b><i>km</i></div></div><ol>${lvStg().map((s, q) => `<li class="${q < i ? 'x' : q === cur ? 'o' + (fire ? ' f' : '') : ''}">${esc(L(...s[1]))}</li>`).join('')}<li class="n">${L('速度、高度、路徑為推算 · 地面影像為近年 Esri 衛星圖', 'Speed, altitude and path are estimates · recent Esri imagery')}</li></ol>`;
+  el.innerHTML = `<div class="r"><div><small>${L('速度', 'Speed')}</small><b>${fmt(Math.round(v * 3600))}</b><i>km/h</i></div><b class="t">T${T < 0 ? '−' : '+'}${c}</b><div><small>${L('高度', 'Altitude')}</small><b>${h < 10 ? h.toFixed(1) : fmt(Math.round(h))}</b><i>km</i></div></div><ol>${LV_C.stg().map((s, q) => `<li class="${q < i ? 'x' : q === cur ? 'o' + (fire ? ' f' : '') : ''}">${esc(L(...s[1]))}</li>`).join('')}<li class="n">${L('速度、高度、路徑為推算 · 地面影像為近年 Esri 衛星圖', 'Speed, altitude and path are estimates · recent Esri imagery')}</li></ol>`;
 }
 
 /* ---------- 火箭音效(即時合成,沒有音檔) ---------- */
@@ -162,7 +208,7 @@ function lvSndMake(c, out) {
   const lf = src(buf(6.1, (d, n) => { let v = 0, t = 0; for (let i = 0; i < n; i++) { if (i % 1800 === 0) t = Math.random() * 2 - 1; v += (t - v) * 0.0009; d[i] = v; } })), lg = gn(0.55); N.nodes.push(lf); lf.connect(lg).connect(flut.gain); return N;
 }
 /* 引擎出力 0–1:助推器最大,越上面的節越小 */
-const lvPower = (T) => { const u = (a, b, w) => w * F_st(a, a + 0.9, T) * (1 - F_st(b - 0.6, b + 0.3, T)); return Math.max(u(-0.3, 111, 1), u(LV_T.s1on, LV_T.s1, 0.7), u(LV_T.s1 + 0.6, LV_T.s2off, 0.55), u(LV_T.mes1, LV_T.meco1, 0.38), u(LV_T.mes2, LV_T.meco2, 0.38), u(LV_T.pm, LV_T.inj, 0.42)); };
+const lvPower = (T) => LV_C.power(T);
 function lvSndState(mic, T, dist) {
   const L0 = VOY.lv, h = Math.max(0, L0.alt(T)), rho = Math.exp(-h / 8), v = T > 0 ? L0.vel(T) : 0, far = mic === 'pad' ? dist : 0, p = lvPower(T - far / 340), q = F_cl(rho * v * v / 0.055), at = mic === 'pad' ? 1 / (1 + far / 1500) : 1;   // 發射台旁:聲音晚一點才到,越遠越小
   const lv = p * (mic === 'pad' ? at : mic === 'body' ? 0.5 + 0.4 * rho : 0.34 + 0.6 * rho), cut = mic === 'pad' ? 9000 / (1 + far / 500) + 500 : mic === 'body' ? F_mix(800, 6500, rho) : F_mix(620, 9000, rho);   // 真空中只剩結構傳來的悶響
@@ -173,7 +219,7 @@ function lvThud(c, out, t, rho, big = 1) {
   const o = c.createOscillator(), g = c.createGain(), n = c.createBufferSource(), f = c.createBiquadFilter(), g2 = c.createGain(), b = c.createBuffer(1, Math.floor(c.sampleRate * 0.5), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (c.sampleRate * 0.05));
   o.type = 'triangle'; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.5); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.8 * big, t + 0.008); g.gain.exponentialRampToValueAtTime(0.001, t + 0.8); n.buffer = b; f.type = 'lowpass'; f.frequency.value = F_mix(900, 5000, rho); g2.gain.value = 0.75 * big; o.connect(g).connect(out); n.connect(f).connect(g2).connect(out); o.start(t); o.stop(t + 0.85); n.start(t);
 }
-const lvSndEv = () => [[LV_T.srb, 1.1], [LV_T.s1, 1], [LV_T.shr, 0.7], [LV_T.s2, 0.8], [LV_T.sep, 0.6], [LV_T.pmj, 0.5]];
+const lvSndEv = () => LV_C.ev();
 /* 每格呼叫(filmSndTick):把狀態送進混音 */
 function lvSnd() {
   const s = FILM.snd, S = FILM.S, v = S.shots[S.i].voy, on = v && v.k === 'lv' && VOY.lv && VOY.lv.G, now = s.c.currentTime; if (!on) { if (s.lv) { s.lv.master.gain.setTargetAtTime(0, now, 0.25); s.mus.gain.setTargetAtTime(0.55, now, 0.8); s.lvT = null; } return; }
