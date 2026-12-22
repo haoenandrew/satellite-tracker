@@ -98,8 +98,8 @@ function voyShots(tag, plan) {
 }
 /* 某一幕第 x 秒的鏡頭 */
 const voyNear = (s, ms, sd) => (s.k === 'rec' ? voyRec(s, ms, sd < 0 ? 0 : s.d) : voyClose(s.E, ms, sd));
-function voyPose(s, x) {
-  const ms = Math.round(s.tm(x)); if (s.k === 'lv') return lvPose(s, x, ms);
+function voyPose(s, x, ms = Math.round(s.tm(x))) {   // ms 由 voyDraw 傳入:一格之內只能讀一次時間,「現在」那幕讀兩次會差 1 毫秒 = 探測器跳 15 公尺
+  if (s.k === 'lv') return lvPose(s, x, ms);
   if (s.k === 'fly') return voyClose(s.E, ms, F_cl(x / s.d) * 2 - 1); if (s.k === 'out') return voyClose(s.E, ms, 1); if (s.k === 'rec') return voyRec(s, ms, x);
   if (s.k === 'now') { const P = voyClose(s.E, ms, -1), k = F_sm((x - s.d * 0.42) / (s.d * 0.5)); return k ? voyBlend(P, voyNative(P), k) : P; }
   const W = voyWide(s.W, ms), a = s.dOut ?? 5.6, b = s.dIn ?? 6.4, near = (k) => vBody(k, ms).distanceTo(vProbe(ms));
@@ -136,7 +136,7 @@ function voyClear() { for (const t of [VOY.big, ...Object.values(VOY.arcs).map((
 /* ---------- 畫一格 ---------- */
 FILM.defs.solar = () => ({ scene: SOL.scene, solar: true, noEnv: true, reset() {}, all: [], M: {} });
 function voyDraw(sh, x) {
-  const S = FILM.S, s = sh.voy, c = SOL.cam, v = SOL.view, X = F_cl(x, 0, s.d), ms = Math.round(s.tm(X)), P = voyPose(s, X), W = SOL.r.domElement.width, H = SOL.r.domElement.height, L1 = s.k === 'lv', T = L1 ? (ms - VOY.lv.t0) / 1000 : 0;
+  const S = FILM.S, s = sh.voy, c = SOL.cam, v = SOL.view, X = F_cl(x, 0, s.d), ms = Math.round(s.tm(X)), P = voyPose(s, X, ms), W = SOL.r.domElement.width, H = SOL.r.domElement.height, L1 = s.k === 'lv', T = L1 ? (ms - VOY.lv.t0) / 1000 : 0;
   /* nat = 1:和太陽系模式原本的畫面完全相同(開頭從使用者的畫面接手、結尾交還) */
   const nat = s.dive ? 1 - F_st(0.1, 1.8, x) : s.k === 'now' ? F_st(s.d - 3.4, s.d - 0.5, x) : 0; S.nat = nat;
   /* 使用者的旋轉與縮放:繞著焦點 */
@@ -200,7 +200,7 @@ voyFilm('1977-076', '旅行者 2 號', 'Voyager 2', ['f_t3_srb', 'f_t3_s1', 'f_t
   LVS.chase({ T: [44, 107], d: 9, az: [0.5, 1.2], el: [-0.12, 0.1], r: [120, 170], y: [18, 10], caps: [[0.15, 0.8, ['一分多鐘後,天空已經變黑。', 'A minute or so later the sky has gone black.']]] }),
   LVS.body({ T: [108, 131], d: 11, ch: ['逐節分離', 'Staging'], y: 29.5, r: 3.2, sh: 0.6, caps: [[0.05, 0.42, ['第一節在空中點火。', 'The first stage lights in flight.']], [0.5, 0.95, ['兩支助推器燒完,往兩側脫離。', 'The spent boosters fall away to each side.']]] }),
   LVS.chase({ T: [131, 256], d: 7, az: [2.3, 1.7], el: [0.05, 0.14], r: [90, 150], y: [22, 20] }),
-  LVS.body({ T: [257, 269], d: 9, y: 29.6, r: 3.6, x: 2.1, side: -1, out: 1.5, sh: 0.4, caps: [[0.25, 0.9, ['第一節脫離,第二節接著點火。', 'The first stage drops off and the second takes over.']]] }),
+  LVS.body({ T: [257, 269], d: 9, y: 29.6, r: 3.6, x: 2.1, out: 1.5, sh: 0.4, caps: [[0.25, 0.9, ['第一節脫離,第二節接著點火。', 'The first stage drops off and the second takes over.']]] }),
   LVS.chase({ T: [269, 283], d: 9, az: [0.9, 1.35], el: [0.22, 0.16], r: [46, 40], y: [37, 39], caps: [[0.12, 0.85, ['整流罩打開。旅行者 2 號第一次見到太空。', 'The shroud opens. Voyager 2 sees space for the first time.']]] }),
   LVS.chase({ T: [283, 468], d: 6, az: [2.0, 1.4], el: [0.1, 0.3], r: [60, 260], y: [34, 34] }),
   LVS.body({ T: [469, 498], d: 10, y: 37.8, r: 2.6, sh: 0.25, caps: [[0.12, 0.85, ['第二節也用完了。換半人馬座上面級點火。', 'The second stage is spent. The Centaur upper stage lights.']]] }),

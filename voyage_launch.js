@@ -106,9 +106,9 @@ const LVS = {
   /* 從使用者現在的畫面飛向地球;時間同時倒轉回發射前 */
   dive: (o) => ({ k: 'lv', d: 10, dive: true, pose: lvDive, ...o }),
   /* 地面望遠鏡頭 */
-  pad: (o) => ({ k: 'lv', T: [-7, 10], d: 15, cam: (T, u) => { const P = lvPad(Math.round(VOY.lv.t0 + T * 1000)), h = T > 0 ? VOY.lv.alt(T) * 1000 : 0; return lvLook(P.at(F_mix(138, 122, u), F_mix(5, 9, u), F_mix(150, 160, u)), P.at(0, 16 + h * 0.96 + 8 * F_st(20, 140, h), 0), P.up, F_mix(35, 32, u)); }, shake: (T) => 0.8 * F_st(0, 2, T), ...o }),
-  /* 箭身鏡頭:裝在箭身外側,朝噴口方向看,看得到箭身、助推器和下方的地球。y = 高度(公尺) */
-  body: (o) => ({ k: 'lv', cam: (T, u) => { const F = lvFrame(T), z = o.side || 1, y = o.y || 29, r = o.r || 2.5; return lvLook(F.at(o.x || 0.9, y, z * r), F.at((o.x || 0.9) * 0.5 + (o.lx || 0), y - 30, z * (r + (o.out ?? 4.2))), F.Z.clone().multiplyScalar(z), o.fov || 74, 12 * VLM); }, shake: () => o.sh ?? 0.35, ...o }),
+  pad: (o) => ({ k: 'lv', T: [-7, 10], d: 15, cam: (T, u) => { const P = lvPad(Math.round(VOY.lv.t0 + T * 1000)), h = T > 0 && T < 600 ? VOY.lv.alt(T) * 1000 : 0; return lvLook(P.at(F_mix(138, 122, u), F_mix(5, 9, u), F_mix(150, 160, u)), P.at(0, 16 + h * 0.96 + 8 * F_st(20, 140, h), 0), P.up, F_mix(35, 32, u)); }, shake: (T) => 0.8 * F_st(0, 2, T), ...o }),
+  /* 箭身鏡頭:裝在箭身外側,朝噴口方向看,看得到箭身、助推器和下方的地球。y = 高度(公尺)。一律裝在背向地球那側(−Z):火箭放平後地球在下、太空在上,畫面不會顛倒 */
+  body: (o) => ({ k: 'lv', cam: (T, u) => { const F = lvFrame(T), z = -1, y = o.y || 29, r = o.r || 2.5; return lvLook(F.at(o.x || 0.9, y, z * r), F.at((o.x || 0.9) * 0.5 + (o.lx || 0), y - 30, z * (r + (o.out ?? 4.2))), F.Z.clone().multiplyScalar(z), o.fov || 74, 12 * VLM); }, shake: () => o.sh ?? 0.35, ...o }),
   /* 停泊軌道:從箭身旁拉遠到看見整顆地球與軌道,再回來 */
   coast: (o) => ({ k: 'lv', coast: true, rates: [9000, 12000], ...o, pose: (T, x, s) => { const u = x / s.d, F = lvFrame(T), a = LVS.chase({ az: 1.9, el: 0.2, r: 62, y: 36 }).cam(T, 0.5), sun = F.E.clone().negate().normalize(), n = VOY.lv.N.clone().multiplyScalar(VOY.lv.N.y < 0 ? -1 : 1), d = n.multiplyScalar(0.75).add(sun.multiplyScalar(0.8)).normalize(), b = lvLook(F.E.clone().addScaledVector(d, 34000 * VKM), F.E, V3(0, 1, 0), 40); b.q = [0, 0.08]; return voyMix(a, b, F_sm(u / 0.34) * (1 - F_sm((u - 0.68) / 0.32)), 3000 * VKM); } }),
   /* 離開:從跟拍慢慢轉成「探測器在前、地球在後」 */
