@@ -715,7 +715,7 @@ function solPick(x, y) {
   solSelect(best);
 }
 function solSelect(s) {
-  if (typeof FILM !== 'undefined' && FILM.on && FILM.S.def.solar && s && !(s.t === 'p' && s.k === FILM.S.key)) voyQuit(true);   // 播放中去選別的:停在這裡,接手
+  if (typeof FILM !== 'undefined' && FILM.on && FILM.S.def.solar && s && !(s.t === 'p' && s.k === FILM.S.key.split(':')[0])) voyQuit(true);   // 播放中去選別的:停在這裡,接手
   const v0 = SOL.view;
   if (s && !SOL.sel) SOL.preview = { az: v0.az, el: v0.el, dist: v0.dist };          // 第一次選取前先記住目前鏡頭
   if (!s && SOL.sel) {                                                              // 按 ✕:回到選取前的鏡頭(沒有就用初始鏡頭)
@@ -914,14 +914,15 @@ function solTheatreCaps(m, p) {
   const hasEv = !!p && typeof evPlayable === 'function' && typeof evList === 'function' && evPlayable(p, evList(tag));
   const hasLnd = typeof LND_CFG !== 'undefined' && !!LND_CFG[tag];
   const hasFf = !!p && typeof ffAvail === 'function' && ffAvail(m);
-  const fh = typeof filmHas === 'function' ? filmHas : () => false, land = fh(tag + ':land') ? tag + ':land' : null, film = fh(tag) ? tag : land;   // film.js:場景與真實軌跡同步的重播
-  return { tag, hasJrn, hasPro, hasEv, hasLnd, hasFf, film, land };
+  const fh = typeof filmHas === 'function' ? filmHas : () => false, land = fh(tag + ':land') ? tag + ':land' : null, film = fh(tag) ? tag : land, voy = !!film && !!FILM.films[film].solar;   // film.js:場景與真實軌跡同步的重播
+  return { tag, hasJrn, hasPro, hasEv, hasLnd, hasFf, film, land, voy };
 }
 function solTheatreHtml(m, p) {
   const c = solTheatreCaps(m, p);
   if (!c.film && !c.hasJrn && !c.hasEv && !c.hasLnd && !c.hasFf) return '';
   let mainLbl;
-  if (c.film) mainLbl = c.film === c.land ? L('重播降落過程(場景+高度曲線)', 'Replay the landing (scenes + altitude curve)') : L('重播這次任務(場景+軌跡)', 'Replay this mission (scenes + trajectory)');
+  if (c.voy) mainLbl = L('播放這次任務的完整旅程', 'Play the whole mission');
+  else if (c.film) mainLbl = c.film === c.land ? L('重播降落過程(場景+高度曲線)', 'Replay the landing (scenes + altitude curve)') : L('重播這次任務(場景+軌跡)', 'Replay this mission (scenes + trajectory)');
   else if (c.hasJrn) mainLbl = L('播放完整任務劇場(發射 → 月球 → 濺落)', 'Full mission theatre (pad to splashdown)');
   else if (c.hasLnd) mainLbl = L('播放完整任務劇場(發射 → 巡航 → 著陸)', 'Full mission theatre (launch → cruise → landing)');
   else if (c.hasEv) mainLbl = L('播放完整任務劇場(發射 → 巡航與飛掠)', 'Full mission theatre (launch → flybys & events)');
@@ -929,10 +930,11 @@ function solTheatreHtml(m, p) {
   const pills = [];
   if (!c.hasJrn && c.hasPro) pills.push(`<button type="button" class="th-pill" data-act="pro">${ic('rocket', 'tiny')} ${L('發射序幕', 'Launch')}</button>`);
   if (c.hasEv) pills.push(`<button type="button" class="th-pill" data-act="ev">${ic('flyby', 'tiny')} ${L('事件重播', 'Events')}</button>`);
-  if (c.hasLnd && c.film !== c.land) pills.push(`<button type="button" class="th-pill" data-act="lnd">${ic('land', 'tiny')} ${L('著陸過程', 'Landing')}</button>`);
+  if (c.hasLnd && c.film !== c.land && (!c.voy || c.land)) pills.push(`<button type="button" class="th-pill" data-act="lnd">${ic('land', 'tiny')} ${L('著陸過程', 'Landing')}</button>`);
   if (c.hasFf) pills.push(`<button type="button" class="th-pill" data-act="ff">${ic('ff', 'tiny')} ${L(m.status === 'active' ? '快轉至今' : '全程快轉', m.status === 'active' ? 'To LIVE' : 'Time-lapse')}</button>`);
   const notes = [];
-  if (c.film) notes.push(L('重播的場景依公開照片、通話紀錄與時刻重建,屬於示意;軌跡與數據另外計算,來源標在畫面右側。', 'Replay scenes are reconstructions based on published photos, transcripts and times. Trajectory and data are computed separately; the source is shown beside them.'));
+  if (c.voy) notes.push(L('直接在太陽系模式裡播放:位置與軌跡來自 JPL / NASA 資料,推算與示意的部分會在畫面上標明。', 'Plays inside solar mode. Positions and paths come from JPL and NASA data; estimates are labelled on screen.'));
+  else if (c.film) notes.push(L('重播的場景依公開照片、通話紀錄與時刻重建,屬於示意;軌跡與數據另外計算,來源標在畫面右側。', 'Replay scenes are reconstructions based on published photos, transcripts and times. Trajectory and data are computed separately; the source is shown beside them.'));
   if (c.hasJrn) notes.push(L('載人探月軌跡為物理推算示意(非實際星曆),發射與登月動作為示意動畫;部分事件時刻為公開時程約略值。', 'Crewed lunar trajectories are physics-based schematics (not real ephemerides); launch and landing visuals are illustrative and some timestamps are approximate.'));
   else {
     if (p) notes.push(L('太陽系座標與距離 / 光時來自 JPL Horizons 真實星曆。', 'Solar-system positions, distances and light time come from JPL Horizons ephemerides.'));
@@ -975,7 +977,7 @@ function solTheatrePlay(tag, act) {
   const c = solTheatreCaps(ent.m, ent.p);
   SOL.theatre = null;
   if (act === 'full' && c.film) { filmStart(c.film); return; }
-  if (act === 'lnd' && c.land) { filmStart(c.land); return; }
+  if (act === 'lnd' && (c.land || c.voy)) { filmStart(c.land || c.film); return; }
   if (act === 'full') {
     if (c.hasJrn) { jrnStart(tag); return; }
     const q = [];

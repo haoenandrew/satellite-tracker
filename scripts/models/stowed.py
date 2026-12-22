@@ -75,10 +75,27 @@ def cruise(m, R, big):
     for i in range(12 if big else 10):
         a = i * 2 * PI / (12 if big else 10); n = 12 if big else 10; w = R * 1.0 * 2 * S(PI / n) * .88; p = polar(R * .72, a, y + .37); m.box('cellk', p, (R * .5, .03, w), (0, math.degrees(a), 0)); m.box('panelback', (p[0], p[1] - .03, p[2]), (R * .5, .03, w), (0, math.degrees(a), 0))
     m.cyl('white', (0, y + .3, 0), (0, y + .55, 0), R * .16, n=28); [m.sphere('gold', polar(R * .42, a, y + .1), R * .13, 16) for a in (.6, 2.7, 4.8)]; [m.cyl('dark', polar(R * .3, a, y + .3), polar(R * .3, a, y + .62), .05, n=10) for a in (0, 2.1)]
+@reg_f('cring')
+def f(m):      # 只有巡航級(太陽能板環、推進劑槽、天線),原點和隔熱殼共用
+    R = 1.325; y = 1.25; m.cyl('alu', (0, y - .1, 0), (0, y + .28, 0), R * .5, R * .62, n=40); m.lathe('blackmli', [(R * .5, y + .02), (R * .9, y + .1), (R * .9, y + .34)], n=56)
+    for i in range(10): a = i * 2 * PI / 10; w = R * 2 * S(PI / 10) * .88; p = polar(R * .72, a, y + .37); m.box('cellk', p, (R * .5, .03, w), (0, math.degrees(a), 0)); m.box('panelback', (p[0], p[1] - .03, p[2]), (R * .5, .03, w), (0, math.degrees(a), 0))
+    m.cyl('white', (0, y + .3, 0), (0, y + .55, 0), R * .16, n=28); [m.sphere('gold', polar(R * .42, a, y + .1), R * .13, 16) for a in (.6, 2.7, 4.8)]
 @reg_f('cruise')
 def f(m): cruise(m, 1.325, False)
 @reg_f('cruise45')
 def f(m): cruise(m, 2.25, True)
+@reg_f('sc_msl')
+def f(m):
+    with m.at((0, 51.2, 0)): cruise(m, 2.25, True); m.cyl('alu', (0, -2.2, 0), (0, -.7, 0), .8, 1.5, n=36, cap=False)
+@reg_f('sc_ins')
+def f(m):
+    with m.at((0, 50.2, 0)): cruise(m, 1.325, False); m.cyl('alu', (0, -1.6, 0), (0, -.4, 0), .75, .95, n=32, cap=False)
+@reg_f('sc_tw')
+def f(m):      # 天問一號:環繞器在下、登陸艙(圓錐)在上
+    with m.at((0, 47.6, 0)):
+        m.cyl('gold', (0, -2.2, 0), (0, -.5, 0), 1.35, n=6, flat=True); m.dish('white', (1.5, -1.3, 0), (1, 0, 0), 1.2, .35, back='white', feed=.5); m.nozzle((0, -2.2, 0), (0, -1, 0), .35, .7)
+        for s_ in (1, -1): vp(m, (0, -1.3, s_ * 1.45), 2.2, 1.7, 90); m.box('panelback', (0, -1.3, s_ * 1.36), (2.2, 1.7, .05))
+        m.lathe('white', [(1.7, .3), (1.68, .45), (1.2, 1.5), (.7, 1.95), (.5, 2.0), (0, 2.02)], n=56); m.lathe('amber', [(0, -.45), (.6, -.3), (1.7, .3)], n=56)
 @reg_f('sc_phx')
 def f(m):
     with m.at((0, 33.2, 0)): cruise(m, 1.325, False); m.cyl('alu', (0, -1.35, 0), (0, -.4, 0), .47, .9, n=30, cap=False)
@@ -109,4 +126,4 @@ def f(m):      # 副鏡支架:繞下緣轉出
 if __name__ == '__main__':
     import sys, kit
     for e in REG:
-        if e['name'].startswith(tuple(sys.argv[1:] or ('f_sc_', 'f_cruise', 'f_wb_'))): m = kit.Model(e['name']); e['fn'](m); r = m.save(); print(f"{e['name']:14s} {r['size']} tris {r['tris']} {r['bytes'] // 1024}K")
+        if e['name'].startswith(tuple(sys.argv[1:] or ('f_sc_', 'f_cr', 'f_wb_'))): m = kit.Model(e['name']); e['fn'](m); r = m.save(); print(f"{e['name']:14s} {r['size']} tris {r['tris']} {r['bytes'] // 1024}K")

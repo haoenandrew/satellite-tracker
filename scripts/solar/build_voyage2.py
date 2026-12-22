@@ -3,7 +3,7 @@
 每一串是「不等距節點」:[距 t0 的秒數, x, y, z(公里), vx, vy, vz(公尺/秒)],前端用三次 Hermite 內插;節點由誤差上限自動挑選,所以繞行星十幾年也裝得下。
   helio:日心,全程;rel:相對行星 / 小天體的時段(飛掠或環繞);moons:相對衛星;extra:網站沒有的小天體(網站位置 = 探測器 − 相對位置)。
 用法:python scripts/solar/build_voyage2.py 1997-061 [...]"""
-import json, os, sys, time, urllib.error, urllib.parse, urllib.request
+import json, math, os, sys, time, urllib.error, urllib.parse, urllib.request
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); OUT = os.path.join(ROOT, 'data', 'voyage'); API = 'https://ssd.jpl.nasa.gov/api/horizons.api'; AU = 149597870.7
 B = {'Sun': 10, 'Mercury': 199, 'Venus': 299, 'Earth': 399, 'Moon': 301, 'Mars': 499, 'Jupiter': 599, 'Saturn': 699, 'Io': 501, 'Europa': 502, 'Ganymede': 503, 'Callisto': 504, 'Titan': 606, 'Enceladus': 602, 'Rhea': 605}
 # rel 的每一筆:(天體, 起, 迄, 平常幾分鐘一點, [加密時段(起, 迄, 分鐘)...]);起訖寫 'YYYY-MM-DDTHH:MM' 或 (最近時刻, 前後天數)
@@ -24,6 +24,14 @@ C = {
       extra=[('Didymos', '920065803', '2022-09-10', '2022-09-26T23:14:23', [(2459832.5, 2459849.0, 60), (2459849.0, 2459849.4, 2), (2459849.4, 2459849.46832, .2)]), ('Dimorphos', '120065803', '2022-09-10', '2022-09-26T23:14:23', [(2459832.5, 2459849.0, 60), (2459849.0, 2459849.4, 2), (2459849.4, 2459849.46832, .2)])]),
   '2014-076': dict(id=-37, start='2014-12-03T06:14:00', end='2027-03-01', rel=[('Earth', None, 12, 20, []), ('Earth', '2015-12-03T10:08', 6, 30, [(.3, 2)]), ('Earth', '2020-12-05T17:31', 6, 30, [(.3, 1)])],
       extra=[('Ryugu', '20162173', '2018-06-10', '2019-11-25', [(2458279.5, 2458535.5, 60), (2458535.5, 2458536.5, 5), (2458536.5, 2458812.5, 60)]), ('Torifune', '20098943', '2026-06-27', '2026-07-13', [(2461218.5, 2461226.4, 30), (2461226.4, 2461227.4, 1), (2461227.4, 2461234.5, 30)])]),
+  '2011-070': dict(id=-76, start='2011-11-26T15:51:12', end='2012-08-06T05:12', rel=[('Earth', None, 12, 20, []), ('Mars', '2012-08-01T00:00', '2012-08-06T05:12', 30, [('2012-08-06T00:00', '2012-08-06T05:12', 1)])]),
+  '2020-052': dict(id=-168, start='2020-07-30T12:51:40', end='2021-02-18T20:38', rel=[('Earth', None, 12, 20, []), ('Mars', '2021-02-13T00:00', '2021-02-18T20:38', 30, [('2021-02-18T00:00', '2021-02-18T20:38', 1)])]),
+  '2018-042': dict(id=-189, start='2018-05-05T12:38:24', end='2018-11-26T19:40', rel=[('Earth', None, 12, 20, []), ('Mars', '2018-11-21T00:00', '2018-11-26T19:40', 30, [('2018-11-26T00:00', '2018-11-26T19:40', 1)])]),
+  '2007-034': dict(id=-84, start='2007-08-04T10:46:06', end='2008-05-25T23:31:30', rel=[('Earth', None, 12, 20, []), ('Mars', '2008-05-20T00:00', '2008-05-25T23:31:30', 30, [('2008-05-25T00:00', '2008-05-25T23:31:30', 1)])]),
+  '2003-027': dict(id=-254, start='2003-06-10T18:35:20', end='2004-01-04T04:20:30', rel=[('Earth', None, 12, 20, []), ('Mars', '2003-12-30T00:00', '2004-01-04T04:20:30', 30, [('2004-01-03T18:00', '2004-01-04T04:20:30', 1)])]),
+  '2003-032': dict(id=-253, start='2003-07-08T04:41:30', end='2004-01-25T04:49:20', rel=[('Earth', None, 12, 20, []), ('Mars', '2004-01-20T00:00', '2004-01-25T04:49:20', 30, [('2004-01-25T00:00', '2004-01-25T04:49:20', 1)])]),
+  '2020-049': dict(id=-9901491, start='2020-07-23T05:59:10', end='2021-02-09T00:00', rel=[('Earth', None, 12, 20, []), ('Mars', '2021-02-04T00:00', '2021-02-09T00:00', 30, [])]),
+  '1996-068': dict(id=-530, start='1997-02-04T02:33', end='1997-07-04T16:50', back=dict(launch='1996-12-04T06:58:07', inj=4252.4, lat=28.4458, lon=-80.5657, rp=6590), rel=[('Mars', '1997-06-29T00:00', '1997-07-04T16:50', 30, [('1997-07-04T04:00', '1997-07-04T16:50', 1)])]),
   '1997-061h': dict(id=-150, start='2004-12-25T02:05', end='2005-01-14T09:10', helio=False, rel=[('Saturn', '2004-12-25T02:05', '2005-01-14T09:10', 30, [])], moons=[('Titan', 'Saturn', None, 0, 1)]),
 }
 
@@ -83,10 +91,33 @@ def join(L):
     return o
 def seg(R, tol): t0 = R[0][0]; K, n = knots(R, t0, tol); return {'t0': round((t0 - 2440587.5) * 864e5), 't1': round((R[-1][0] - 2440587.5) * 864e5), 'K': K}, n
 
+def back(c):
+    """沒有早期星曆的任務:由 JPL 最早的狀態倒推回發射日(只算太陽重力,微調速度讓路徑剛好從地球出發),近地段用雙曲線接回停泊軌道。回傳(日心列, 相對地球列)"""
+    import numpy as np; b = c['back']; MS, ME = 1.32712440018e11, 398600.44; t1 = jd(c['start']); tl = jd(b['launch']); te = tl + b['inj'] / 86400
+    A = hz(c['id'], t1, t1 + 1, 1440, 10)[0]; E = hz(399, te, te + 1, 1440, 10)[0]; r1, v1 = np.array(A[1]), np.array(A[2]); rE, vE = np.array(E[1]), np.array(E[2])
+    def prop(v, n=2400, keep=False):
+        f = lambda y: np.concatenate([y[3:], -MS * y[:3] / np.linalg.norm(y[:3]) ** 3]); y = np.concatenate([r1, v]); h = (te - t1) * 86400 / n; o = [(t1, y.copy())]
+        for i in range(n): k1 = f(y); k2 = f(y + h / 2 * k1); k3 = f(y + h / 2 * k2); k4 = f(y + h * k3); y = y + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4); keep and o.append((t1 + (i + 1) * h / 86400, y.copy()))
+        return o if keep else y
+    v = v1.copy()
+    for _ in range(8):
+        y = prop(v); d = y[:3] - rE
+        if np.linalg.norm(d) < 1: break
+        J = np.array([(prop(v + np.eye(3)[k] * 1e-3)[:3] - y[:3]) / 1e-3 for k in range(3)]).T; v = v - np.linalg.solve(J, d)
+    O = prop(v, keep=True)[::-1]; vi = O[0][1][3:] - vE; V = np.linalg.norm(vi); print('   倒推:速度修正', round(np.linalg.norm(v - v1) * 1000, 1), 'm/s  C3', round(V * V, 2))
+    th = math.radians(280.46061837 + 360.98564736629 * (tl - 2451545)) + math.radians(b['lon']); la = math.radians(b['lat']); e = math.radians(23.4393); q = np.array([math.cos(la) * math.cos(th), math.cos(la) * math.sin(th), math.sin(la)]); p = np.array([q[0], q[1] * math.cos(e) + q[2] * math.sin(e), -q[1] * math.sin(e) + q[2] * math.cos(e)])      # 發射台方向(黃道)
+    N = np.cross(p, vi); N /= np.linalg.norm(N); pole = np.array([0, math.sin(e), math.cos(e)]); N = N if N @ pole > 0 else -N; a = -ME / V ** 2; ec = 1 - b['rp'] / a; ti = math.acos(-1 / ec); u = vi / V; w = np.cross(N, u); P = u * math.cos(ti) - w * math.sin(ti); W = np.cross(N, P); n = math.sqrt(ME / -a ** 3); print('   傾角', round(math.degrees(math.acos(N @ pole)), 2))
+    R = []; tp = te - 45 / 86400
+    for k in range(0, 5 * 1440 + 1, 2):
+        t = te + k / 1440; M = n * (t - tp) * 86400; F = math.asinh(M / ec)
+        for _ in range(40): F -= (ec * math.sinh(F) - F - M) / (ec * math.cosh(F) - 1)
+        r = -a * (ec * math.cosh(F) - 1); x = -a * (ec - math.cosh(F)); yv = -a * math.sqrt(ec ** 2 - 1) * math.sinh(F); fd = n / (ec * math.cosh(F) - 1); R.append((t, list(P * x + W * yv), list(P * (a * math.sinh(F) * fd) + W * (-a * math.sqrt(ec ** 2 - 1) * math.cosh(F) * fd))))
+    return [(t, list(y[:3]), list(y[3:])) for t, y in O[::20]] + [], R
 if __name__ == '__main__':
     for tag in sys.argv[1:] or list(C):
         c = C[tag]; print(tag, flush=True); a, b = jd(c['start']), jd(c['end']); J = {'v': 2, 'src': 'JPL Horizons', 'rel': [], 'moons': [], 'extra': []}; near = lambda f, lo: (lambda p: max(lo, f * sum(x * x for x in p) ** .5))
-        if c.get('helio', True): R = join([hz(c['id'], a, min(b, a + 14), 20, 10)] + ([hz(c['id'], a + 14, b, c.get('hstep', 720), 10)] if b > a + 14 else [])); s, n = seg(R, near(2e-6, 50)); J['helio'] = s; print('   日心節點', n)
+        if c.get('back'): H0, G0 = back(c); g, n = seg(G0, near(3e-6, .3)); g.update(body='Earth', tc=round((G0[0][0] - 2440587.5) * 864e5)); J['rel'].append(g); print('   地球(推算)節點', n)
+        if c.get('helio', True): R = join([hz(c['id'], a, min(b, a + 14), 20, 10)] + ([hz(c['id'], a + 14, b, c.get('hstep', 720), 10)] if b > a + 14 else [])); R = (H0[:-1] + R) if c.get('back') else R; s, n = seg(R, near(2e-6, 50)); J['helio'] = s; print('   日心節點', n)
         for w in c['rel']:
             p, q = span(c, w); num = B.get(w[0]) or w[5]; R = join([hz(c['id'], x, y, m, num) for x, y, m in fine(c, w, p, q)]); s, n = seg(R, near(5e-5 if q - p > 400 else 3e-6, .02 if num > 1000 else .3)); D = [sum(x * x for x in r[1]) ** .5 for r in R]; k = D.index(min(D)); s.update(body=w[0], tc=round((R[k][0] - 2440587.5) * 864e5)); J['rel'].append(s); print('  ', w[0], '節點', n, '最近', round(D[k], 1), 'km', time.strftime('%Y-%m-%d %H:%M', time.gmtime(s['tc'] / 1000)))
         for m in c.get('moons', []):

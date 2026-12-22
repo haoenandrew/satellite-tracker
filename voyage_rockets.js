@@ -71,7 +71,7 @@ Object.assign(LV_CFG, {
     shr: { f: 'f_ar_shr47', n: 2, sep: 'shr', y: 40 }, hud: [['srb', '助推器', 'Boosters'], ['s1', '主級', 'Main stage'], ['sep', '上面級', 'Upper stage']],
   }),
   falcon9: () => lvGen({
-    name: ['獵鷹 9 號', 'Falcon 9'], rp: 190, scY: 60.2, hs: 3.4, padY: 34, pad: 'f_f9_pad',
+    name: ['獵鷹 9 號', 'Falcon 9'], rp: 190, scY: 60.2, hs: 3.4, padY: 34, smk: 0.8, pad: 'f_f9_pad',
     T: { s1off: 153, s1: 157, mes1: 164, shr: 180, meco1: 494, mes2: 1730, meco2: 1785, sep: 3330, pmj: 3340 }, kv: [[0, 0, 0], [30, 1.9, 0.13], [60, 8, 0.33], [90, 21, 0.72], [120, 41, 1.3], [153, 68, 2.25], [180, 92, 2.35], [280, 160, 3.4], [400, 192, 5.4], [494, 190, 7.5]],
     st: [{ n: 's1', f: 'f_f9_s1', sep: 's1', y: 47.6, r: 1.5, l: 38, c: 'K', fl: [[0, 0.1, 0]], b: [[-2.5, 's1off']], w: 0.8 }, { n: 'cen', f: 'f_f9_cen', sep: 'sep', y: 58, r: 1.4, l: 26, c: 'k', fl: [[0, 43.2, 0]], b: [['mes1', 'meco1'], ['mes2', 'meco2']], w: 0.45 }],
     shr: { f: 'f_f9_shr', n: 2, sep: 'shr', y: 63 }, hud: [['s1', '第一節', 'Stage 1'], ['sep', '第二節', 'Stage 2']],
@@ -86,7 +86,7 @@ Object.assign(LV_CFG, {
   cz5: () => lvGen({
     name: ['長征 5 號', 'Long March 5'], rp: 185, scY: 47.6, hs: 6, padY: 28, pad: 'f_c5_pad',
     T: { srb: 174, shr: 285, s1off: 480, s1: 490, mes1: 495, meco1: 730, mes2: 1530, meco2: 1990, sep: 2167, pmj: 2180 }, kv: [[0, 0, 0], [40, 2.6, 0.14], [80, 13, 0.46], [120, 32, 1.05], [174, 68, 2.35], [285, 130, 3.6], [480, 182, 6.0], [600, 188, 6.8], [730, 185, 7.45]],
-    side: [{ f: 'f_c5_srb', a: [45, 135, 225, 315], R: 4.25, sep: 'srb', b: [-3, (t) => t.srb - 1], fl: [1.25, 34, 'K'] }],
+    side: [{ f: 'f_c5_srb', a: [45, 135, 225, 315], R: 4.25, sep: 'srb', b: [-3, (t) => t.srb - 1], fl: [1.25, 34, 'K'], w: 0.88 }],
     st: [{ n: 's1', f: 'f_c5_s1', sep: 's1', y: 37, r: 0.8, l: 24, c: 'H', fl: [[0, 0.3, 1], [0, 0.3, -1]], b: [[-6, 's1off']], w: 0.55 }, { n: 'cen', f: 'f_c5_cen', sep: 'sep', y: 45.6, r: 0.6, l: 16, c: 'h', fl: [[0, 33.4, 0.8], [0, 33.4, -0.8]], b: [['mes1', 'meco1'], ['mes2', 'meco2']] }],
     shr: { f: 'f_c5_shr', n: 2, sep: 'shr', y: 50 }, hud: [['srb', '助推器 ×4', '4 boosters'], ['s1', '第一節', 'Stage 1'], ['sep', '第二節', 'Stage 2']],
   }),
@@ -96,16 +96,16 @@ Object.assign(LV_CFG, {
 /* 三角洲 2 號 7925:九支助推器,六支在地面點火、三支在空中點火 */
 function LV_D2(f, L1, r) {
   return lvGen({
-    name: ['三角洲 2 號', 'Delta II'], rp: 185, scY: 33.2, hs: 3.5, padY: 19, pad: 'f_d2_pad', trail: [1.5, 60, -14, 2.4], spin: 's3',
+    name: ['三角洲 2 號', 'Delta II'], rp: 185, scY: 33.2, hs: 3.5, padY: 19, smk: 0.5, pad: 'f_d2_pad', trail: [1.5, 60, -14, 2.4], spin: 's3',
     T: { goff: 63, aon: 65.5, srb: 66, srb1: 67, aoff: 129, srb2: 131.5, s1off: 263, s1: 271, mes1: 277, shr: 281, meco1: 576, mes2: 1200, meco2: 1330, sep: 1383, sp0: -3, pm: 1420, inj: 1507, pmj: 1800 }, kv: [[0, 0, 0], [20, 1.6, 0.16], [40, 7.2, 0.45], [66, 21, 1.0], [100, 42, 1.75], [131, 63, 2.75], [200, 97, 4.0], [263, 117, 5.95], [300, 130, 6.0], [450, 178, 6.7], [576, 187, 7.45]],
-    side: [{ f, a: [40, 80, 160], R: 1.75, sep: 'srb', b: [0, 'goff'], fl: [r, 17, 'S'] }, { f, a: [200, 280, 320], R: 1.75, sep: 'srb1', b: [0, 'goff'], fl: [r, 17, 'S'] }, { f, a: [0, 120, 240], R: 1.75, sep: 'srb2', b: ['aon', 'aoff'], fl: [r, 19, 'S'], w: 0.75 }],
+    side: [{ f, a: [0, 120, 240], R: 1.75, sep: 'srb', b: [0, 'goff'], fl: [r, 17, 'S'] }, { f, a: [40, 160, 280], R: 1.75, sep: 'srb1', b: [0, 'goff'], fl: [r, 17, 'S'] }, { f, a: [80, 200, 320], R: 1.75, sep: 'srb2', b: ['aon', 'aoff'], fl: [r, 19, 'S'], w: 0.75 }],
     st: [{ n: 's1', f: 'f_d2_s1', sep: 's1', y: 28.6, r: 0.72, l: 20, c: 'K', fl: [[0, 0.1, 0]], b: [[-2, 's1off']], w: 0.62 }, { n: 'cen', f: 'f_d2_s2', sep: 'sep', y: 30, r: 0.7, l: 15, c: 'n', fl: [[0, 24.4, 0]], b: [['mes1', 'meco1'], ['mes2', 'meco2']], w: 0.35 }, { n: 's3', f: 'f_d2_s3', r: 0.36, l: 13, c: 's', fl: [[0, 29.7, 0]], b: [['pm', 'inj']], w: 0.45 }],
     shr: { f: 'f_d2_shr', n: 2, sep: 'shr', y: 34 }, hud: [['srb2', '助推器 ×9', '9 boosters'], ['s1', '第一節', 'Stage 1'], ['sep', '第二節', 'Stage 2'], ['pmj', '第三節', 'Stage 3']],
   });
 }
 function LV_A5(ang, big, name, pad = 'f_a5_pad', hs = 9.5) {
   return lvGen({
-    name, rp: 185, scY: big ? 51.2 : 50.2, hs, padY: 27, pad, trail: ang.length ? [1.5, 98, -20, 4.2] : null,
+    name, rp: 185, scY: big ? 51.2 : 50.2, hs, padY: 27, smk: ang.length ? 1 : 0.7, pad, trail: ang.length ? [1.5, 98, -20, 4.2] : null,
     T: { srboff: 92, srb1: 112, srb: 114, shr: big ? 205 : 265, s1off: ang.length > 1 ? 262 : 243, s1: ang.length > 1 ? 268 : 249, mes1: ang.length > 1 ? 278 : 259, meco1: 700, mes2: 1900, meco2: 2380, sep: 2660, pmj: 2670 }, kv: ang.length > 1 ? [[0, 0, 0], [20, 1.2, 0.13], [40, 6, 0.36], [60, 14.5, 0.6], [80, 27, 1.05], [112, 50, 1.65], [150, 82, 2.4], [205, 122, 3.6], [262, 155, 5.3], [300, 168, 5.45], [450, 187, 6.3], [700, 185, 7.45]] : [[0, 0, 0], [30, 2.2, 0.13], [60, 9.6, 0.38], [90, 23, 0.8], [130, 48, 1.6], [180, 84, 2.9], [243, 128, 4.9], [280, 146, 5.0], [450, 187, 6.0], [700, 185, 7.45]],
     side: ang.length ? [{ f: 'f_a5_srb', a: ang.filter((a) => a > 90), R: 2.82, sep: 'srb1', b: [0, 'srboff'], fl: [0.62, 27, 'S'] }, { f: 'f_a5_srb', a: ang.filter((a) => a <= 90), R: 2.82, sep: 'srb', b: [0, 'srboff'], fl: [0.62, 27, 'S'] }].filter((s) => s.a.length) : [],
     st: [{ n: 's1', f: 'f_a5_s1', sep: 's1', y: 37.6, r: 0.7, l: 24, c: 'K', fl: [[0, 0.25, 0.78], [0, 0.25, -0.78]], b: [[-2.7, 's1off']], w: 0.72 }, { n: 'cen', f: big ? 'f_a5_cen' : 'f_a5_cen4', sep: 'sep', y: big ? 49.3 : 47.9, r: 0.66, l: 17, c: 'h', fl: [[0, 35.4, 0]], b: [['mes1', 'meco1'], ['mes2', 'meco2']] }],
