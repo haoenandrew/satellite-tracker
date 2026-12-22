@@ -125,6 +125,7 @@ function fxAccurate(m, jd, date) {
     if (FX.jmT !== date.getTime()) { FX.jm = Astronomy.JupiterMoons(date); FX.jmT = date.getTime(); }
     const s = FX.jm[FX_JM[k]], v = solEcl(s); return { kind: 'ephem', v: new THREE.Vector3(v.x * SOL_UNIT, v.y * SOL_UNIT, v.z * SOL_UNIT), M: Math.atan2(s.y, s.x) };
   }
+  const ab = FX.abs && FX.abs[k]; if (ab && jd > ab.j0 && jd < ab.j1) { const q = [0, 0, 0]; voyHerm(ab, jd, q); return { kind: 'ephem', v: new THREE.Vector3(q[0] * SOL_UNIT, q[1] * SOL_UNIT, q[2] * SOL_UNIT), M: Math.atan2(-q[2], q[0]) }; }   // 航程導覽補抓的 JPL 位置(例如 2005 年的土衛六)
   const t = FX.el && FX.el[k]; if (!t) return null;
   const f0 = (jd - t.j0) / t.dt, i0 = Math.floor(f0), i1 = i0 + 1; if (i0 < 0 || i1 >= t.rows.length) return null;
   const w1 = f0 - i0, r0 = t.rows[i0], r1 = t.rows[i1];

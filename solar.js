@@ -1244,7 +1244,7 @@ function solFrame(now) {
   if (Math.abs(SOL.t - SOL.orbitsAt) > 86400e3 * 3 && Math.abs(SOL.speed) >= 86400 && now - (SOL.rbAt || 0) > 400) { SOL.rbAt = now; solRebuildOrbits(); }   // 快轉時最多每 0.4 秒重算一次軌道線
   solSync(false);
   solS5Frame();
-  solModelsFrame();
+  solModelsFrame(); if (typeof voyXStay === 'function') voyXStay();
   if (typeof evFrame === 'function') evFrame(dt);
   if (typeof ffCamFrame === 'function' && typeof FF !== 'undefined' && FF.on) ffCamFrame(dt);
   { // 「小點 / 軌跡線 ↔ 3D 模型」的切換狀態一變(含時間暫停時鏡頭拉近拉遠),就立刻重算一次
@@ -1330,7 +1330,7 @@ function solFrame(now) {
   for (const p of SOL.probes) {
     const isSel = !!sel && sel.t === 'p' && sel.k === p.m.launch_tag;
     if (!p.on || (cinOn && SOL.cinema.hideProbeLabel && p.m.launch_tag === thTag)) { p.lab.style.display = 'none'; continue; }
-    p.lab.textContent = L(p.m.name_zh || p.m.name, p.m.name);
+    p.lab.textContent = p.labName ? L(...p.labName) : L(p.m.name_zh || p.m.name, p.m.name);
     p.lab.classList.toggle('sel', isSel);
     put(p.lab, p.pos, isSel);
     const fa = solLabelFade(p); p.lab.style.opacity = fa < 1 ? String(fa) : ''; if (fa < 0.03) p.lab.style.display = 'none';   // 名稱標籤和軌跡一樣,靠近模型時漸漸淡出

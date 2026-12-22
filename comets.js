@@ -130,15 +130,16 @@ function comRibbon(col) {
 let _cr, _ct, _cs, _cv;
 function comTail(mesh, curve, len, wid, act, op) {
   if (!_cr) { _cr = new THREE.Vector3(); _ct = new THREE.Vector3(); _cs = new THREE.Vector3(); _cv = new THREE.Vector3(); }
-  const pos = mesh.geometry.attributes.position, cam = SOL.cam.position;
+  const pos = mesh.geometry.attributes.position, cam = SOL.cam.position; let nr = 1e9;
   for (let i = 0; i <= COM_SEG; i++) {
     const t = i / COM_SEG, a = 1 - t;
     _cr.set(a * a * curve[0].x + 2 * a * t * curve[1].x + t * t * curve[2].x, a * a * curve[0].y + 2 * a * t * curve[1].y + t * t * curve[2].y, a * a * curve[0].z + 2 * a * t * curve[1].z + t * t * curve[2].z);
     _ct.set(2 * a * (curve[1].x - curve[0].x) + 2 * t * (curve[2].x - curve[1].x), 2 * a * (curve[1].y - curve[0].y) + 2 * t * (curve[2].y - curve[1].y), 2 * a * (curve[1].z - curve[0].z) + 2 * t * (curve[2].z - curve[1].z)).normalize();
     _cv.copy(cam).sub(_cr); _cs.crossVectors(_ct, _cv).normalize();
     const w = Math.max(0.003, len * wid * (0.12 + 0.88 * Math.pow(t, 0.7)));
-    pos.setXYZ(i * 2, _cr.x - _cs.x * w, _cr.y - _cs.y * w, _cr.z - _cs.z * w); pos.setXYZ(i * 2 + 1, _cr.x + _cs.x * w, _cr.y + _cs.y * w, _cr.z + _cs.z * w);
+    nr = Math.min(nr, _cv.length() / w); pos.setXYZ(i * 2, _cr.x - _cs.x * w, _cr.y - _cs.y * w, _cr.z - _cs.z * w); pos.setXYZ(i * 2 + 1, _cr.x + _cs.x * w, _cr.y + _cs.y * w, _cr.z + _cs.z * w);
   }
+  op *= Math.max(0, Math.min(1, (nr - 1.5) / 5));   // 鏡頭在彗尾裡面時,彗尾稀薄到看不見
   pos.needsUpdate = true; mesh.material.uniforms.op.value = op * Math.min(1, act * 1.4); mesh.visible = mesh.material.uniforms.op.value > 0.01;
 }
 function cometSync(jd) {
@@ -163,7 +164,7 @@ function cometSync(jd) {
     const sun = c.pos.clone().normalize(), vel = new THREE.Vector3(q2.x - q1.x, q2.y - q1.y, q2.z - q1.z).normalize();
     const dustDir = sun.clone().sub(vel.clone().multiplyScalar(0.45)).normalize();
     const Lion = (0.25 + 0.75 * b) * 0.9 * c.act * SOL_UNIT * (log ? 0.35 : 1), Ld = Lion * 0.62;
-    c.coma.position.copy(c.pos); const cs = (0.006 + 0.03 * c.act * (0.4 + b)) * (log ? 0.5 : 1); c.coma.scale.set(cs, cs, 1); c.coma.material.opacity = 0.75 * Math.min(1, c.act * 1.6);
+    c.coma.position.copy(c.pos); const cs = (0.006 + 0.03 * c.act * (0.4 + b)) * (log ? 0.5 : 1); c.coma.scale.set(cs, cs, 1); c.coma.material.opacity = 0.75 * Math.min(1, c.act * 1.6) * Math.max(0, Math.min(1, (SOL.cam.position.distanceTo(c.pos) / cs - 0.6) / 2));
     const mk = (dir, len, bend) => { const p0 = c.pos.clone(), p1 = c.pos.clone().addScaledVector(sun, len * 0.5), p2 = c.pos.clone().addScaledVector(dir, len); return [p0, p1, p2]; };
     comTail(c.ion, mk(sun, Lion), Lion, 0.035, c.act, 0.7);
     comTail(c.dust, mk(dustDir, Ld), Ld, 0.1, c.act, 0.55);

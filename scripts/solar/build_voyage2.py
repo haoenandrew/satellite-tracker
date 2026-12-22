@@ -23,7 +23,7 @@ C = {
   '2021-110': dict(id=-135, start='2021-11-24T07:17:00', end='2022-09-26T23:14:23', rel=[('Earth', None, 12, 20, [])],
       extra=[('Didymos', '920065803', '2022-09-10', '2022-09-26T23:14:23', [(2459832.5, 2459849.0, 60), (2459849.0, 2459849.4, 2), (2459849.4, 2459849.46832, .2)]), ('Dimorphos', '120065803', '2022-09-10', '2022-09-26T23:14:23', [(2459832.5, 2459849.0, 60), (2459849.0, 2459849.4, 2), (2459849.4, 2459849.46832, .2)])]),
   '2014-076': dict(id=-37, start='2014-12-03T06:14:00', end='2027-03-01', rel=[('Earth', None, 12, 20, []), ('Earth', '2015-12-03T10:08', 6, 30, [(.3, 2)]), ('Earth', '2020-12-05T17:31', 6, 30, [(.3, 1)])],
-      extra=[('Ryugu', '20162173', '2018-06-10', '2019-11-25', [(2458279.5, 2458535.5, 60), (2458535.5, 2458536.5, 5), (2458536.5, 2458812.5, 60)]), ('Torifune', '20098943', '2026-06-27', '2026-07-13', [(2461218.5, 2461226.4, 30), (2461226.4, 2461227.4, 1), (2461227.4, 2461234.5, 30)])]),
+      hover=dict(body='Ryugu', keys=[('2018-06-10T00:00', 2100), ('2018-06-18T00:00', 220), ('2018-06-27T00:35', 20.45), ('2019-02-20T23:00', 20.45), ('2019-02-21T21:40', .56), ('2019-02-21T22:08', .492), ('2019-02-21T22:27:20', .4555), ('2019-02-21T22:29:10', .447), ('2019-02-21T22:29:16', .447), ('2019-02-21T22:30:10', .477), ('2019-02-21T22:45', 1.0), ('2019-02-22T06:00', 20.45), ('2019-07-10T02:00', 20.45), ('2019-07-11T00:20', .56), ('2019-07-11T00:45', .478), ('2019-07-11T01:04:28', .4555), ('2019-07-11T01:06:18', .447), ('2019-07-11T01:06:24', .447), ('2019-07-11T01:07:20', .477), ('2019-07-11T01:22', 1.0), ('2019-07-11T09:00', 20.45), ('2019-11-13T01:05', 20.45), ('2019-11-25T00:00', 115)]), pass_=dict(body='Torifune', des='98943', tc='2026-07-05T09:30:00', miss=.744)),
   '2011-070': dict(id=-76, start='2011-11-26T15:51:12', end='2012-08-06T05:12', rel=[('Earth', None, 12, 20, []), ('Mars', '2012-08-01T00:00', '2012-08-06T05:12', 30, [('2012-08-06T00:00', '2012-08-06T05:12', 1)])]),
   '2020-052': dict(id=-168, start='2020-07-30T12:51:40', end='2021-02-18T20:38', rel=[('Earth', None, 12, 20, []), ('Mars', '2021-02-13T00:00', '2021-02-18T20:38', 30, [('2021-02-18T00:00', '2021-02-18T20:38', 1)])]),
   '2018-042': dict(id=-189, start='2018-05-05T12:38:24', end='2018-11-26T19:40', rel=[('Earth', None, 12, 20, []), ('Mars', '2018-11-21T00:00', '2018-11-26T19:40', 30, [('2018-11-26T00:00', '2018-11-26T19:40', 1)])]),
@@ -31,8 +31,12 @@ C = {
   '2003-027': dict(id=-254, start='2003-06-10T18:35:20', end='2004-01-04T04:20:30', rel=[('Earth', None, 12, 20, []), ('Mars', '2003-12-30T00:00', '2004-01-04T04:20:30', 30, [('2004-01-03T18:00', '2004-01-04T04:20:30', 1)])]),
   '2003-032': dict(id=-253, start='2003-07-08T04:41:30', end='2004-01-25T04:49:20', rel=[('Earth', None, 12, 20, []), ('Mars', '2004-01-20T00:00', '2004-01-25T04:49:20', 30, [('2004-01-25T00:00', '2004-01-25T04:49:20', 1)])]),
   '2020-049': dict(id=-9901491, start='2020-07-23T05:59:10', end='2021-02-09T00:00', rel=[('Earth', None, 12, 20, []), ('Mars', '2021-02-04T00:00', '2021-02-09T00:00', 30, [])]),
+  '1996-008': dict(id=-93, start='1996-02-19T02:05', end='2001-02-12T19:44:15', rel=[('Earth', None, 10, 30, []), ('Earth', '1998-01-23T07:23', 6, 30, [(.3, 2)])],
+      extra=[('Eros', '2000433', '1998-12-22', '2001-02-12T19:44:15', [(2451169.5, 2451586.5, 60), (2451586.5, 2451952.8, 30), (2451952.8, 2451953.322396, 1)])], xh=[('Eros', '2000433', '2001-02-12T12:00', '2001-03-03T00:00')]),
+  '2004-006': dict(id=-226, start='2004-03-02T09:33:10', end='2016-09-30T10:39:20', rel=[('Earth', None, 12, 20, []), ('Earth', '2005-03-04T22:09', 6, 30, [(.3, 2)]), ('Mars', '2007-02-25T01:54', 6, 30, [(.3, 1)]), ('Earth', '2007-11-13T20:57', 6, 30, [(.3, 2)]), ('Earth', '2009-11-13T07:45', 6, 30, [(.3, 2)])],
+      extra=[('C67P', '1000012', '2014-07-20', '2016-09-30T10:39:20', [(2456858.5, 2456973.7, 60), (2456973.7, 2456974.5, 5), (2456974.5, 2457661.3, 60), (2457661.3, 2457661.943981, 2)])]),
   '1996-068': dict(id=-530, start='1997-02-04T02:33', end='1997-07-04T16:50', back=dict(launch='1996-12-04T06:58:07', inj=4252.4, lat=28.4458, lon=-80.5657, rp=6590), rel=[('Mars', '1997-06-29T00:00', '1997-07-04T16:50', 30, [('1997-07-04T04:00', '1997-07-04T16:50', 1)])]),
-  '1997-061h': dict(id=-150, start='2004-12-25T02:05', end='2005-01-14T09:10', helio=False, rel=[('Saturn', '2004-12-25T02:05', '2005-01-14T09:10', 30, [])], moons=[('Titan', 'Saturn', None, 0, 1)]),
+  '1997-061h': dict(id=-150, start='2004-12-25T02:05', end='2005-01-14T09:10', helio=False, rel=[('Saturn', '2004-12-25T02:05', '2005-01-14T09:10', 30, [])], abs=[('Titan', 606, 699, '2004-12-20', '2005-02-01')]),
 }
 
 def jd(s):
@@ -91,6 +95,16 @@ def join(L):
     return o
 def seg(R, tol): t0 = R[0][0]; K, n = knots(R, t0, tol); return {'t0': round((t0 - 2440587.5) * 864e5), 't1': round((R[-1][0] - 2440587.5) * 864e5), 'K': K}, n
 
+def lerp(T, K):
+    """單調三次內插(對數距離)"""
+    import numpy as np; from scipy.interpolate import PchipInterpolator; return np.exp(PchipInterpolator([k[0] for k in K], [math.log(k[1]) for k in K])(T))
+def hover(c):
+    """沒有公開相對星曆的龍宮:依 JAXA 公布的高度時程,沿「龍宮 → 地球」方向(實際的停留位置)推算"""
+    import numpy as np; h = c['hover']; K = [(jd(a), b) for a, b in h['keys']]; G = hz(c['id'], K[0][0], K[-1][0], 720, 399); tg = np.array([g[0] for g in G]); D = -np.array([g[1] for g in G]); D /= np.linalg.norm(D, axis=1)[:, None]
+    ts = set(np.arange(K[0][0], K[-1][0], 1 / 24)); [ts.update(np.arange(K[i][0], K[i + 1][0], max(5 / 86400, min(1 / 48, (K[i + 1][0] - K[i][0]) / 24)))) for i in range(len(K) - 1)]; ts = np.array(sorted(ts)); f = lambda t: np.stack([np.interp(t, tg, D[:, k]) for k in range(3)], 1) * lerp(np.clip(t, K[0][0], K[-1][0]), K)[:, None]; P = f(ts); e = 1 / 86400; V = (f(ts + e) - f(ts - e)) / 2; return [(t, list(p), list(v)) for t, p, v in zip(ts, P, V)]
+def flypast(c):
+    """近距離掠過:相對速度由兩者的 JPL 軌道算,最近距離用官方公布值"""
+    import numpy as np; q = c['pass_']; t = jd(q['tc']); a = hz(c['id'], t, t + .01, 14.4, 10)[0]; b = hz(f"{q['des']};", t, t + .01, 14.4, 10)[0]; v = np.array(a[2]) - np.array(b[2]); n = np.cross(v, [0, 0, 1.]); n = n / np.linalg.norm(n) * q['miss']; print('   相對速度', round(np.linalg.norm(v), 2), 'km/s'); return [(t + d, list(n + v * d * 86400), list(v)) for d in np.linspace(-5, 5, 41)]
 def back(c):
     """沒有早期星曆的任務:由 JPL 最早的狀態倒推回發射日(只算太陽重力,微調速度讓路徑剛好從地球出發),近地段用雙曲線接回停泊軌道。回傳(日心列, 相對地球列)"""
     import numpy as np; b = c['back']; MS, ME = 1.32712440018e11, 398600.44; t1 = jd(c['start']); tl = jd(b['launch']); te = tl + b['inj'] / 86400
@@ -122,6 +136,10 @@ if __name__ == '__main__':
             p, q = span(c, w); num = B.get(w[0]) or w[5]; R = join([hz(c['id'], x, y, m, num) for x, y, m in fine(c, w, p, q)]); s, n = seg(R, near(5e-5 if q - p > 400 else 3e-6, .02 if num > 1000 else .3)); D = [sum(x * x for x in r[1]) ** .5 for r in R]; k = D.index(min(D)); s.update(body=w[0], tc=round((R[k][0] - 2440587.5) * 864e5)); J['rel'].append(s); print('  ', w[0], '節點', n, '最近', round(D[k], 1), 'km', time.strftime('%Y-%m-%d %H:%M', time.gmtime(s['tc'] / 1000)))
         for m in c.get('moons', []):
             p, q = (a, b) if m[2] is None else (jd(m[2]) - m[3], jd(m[2]) + m[3]); R = join([hz(c['id'], p, max(p, jd(m[2]) - .12), 10, B[m[0]]), hz(c['id'], jd(m[2]) - .12, jd(m[2]) + .12, m[4], B[m[0]]), hz(c['id'], jd(m[2]) + .12, q, 10, B[m[0]])]) if m[2] else join([hz(c['id'], p, q - .2, 15, B[m[0]]), hz(c['id'], q - .2, q, m[4], B[m[0]])]); s, n = seg(R, near(3e-6, .05)); D = [sum(x * x for x in r[1]) ** .5 for r in R]; k = D.index(min(D)); s.update(body=m[0], parent=m[1], tc=round((R[k][0] - 2440587.5) * 864e5)); J['moons'].append(s); print('  ', m[0], '節點', n, '最近', round(D[k], 1), 'km', time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime(s['tc'] / 1000)))
+        for g, nm in ((hover, 'hover'), (flypast, 'pass_')):
+            if c.get(nm): R = g(c); s, n = seg(R, near(3e-6, .002)); s.update(body=c[nm]['body'], tc=round(((jd(c[nm]['tc']) if 'tc' in c[nm] else R[0][0]) - 2440587.5) * 864e5)); J['extra'].append(s); print('  ', c[nm]['body'], '(推算)節點', n)
+        for k, num, ce, a1, b1 in c.get('abs', []): s, n = seg(hz(num, jd(a1), jd(b1), 60, ce), near(2e-8, .05)); s.update(body=k); J.setdefault('abs', []).append(s); print('  ', k, '對母行星節點', n)   # 衛星本身相對母行星的位置
+        for k, num, a1, b1 in c.get('xh', []): s, n = seg(hz(num, jd(a1), jd(b1), 60, 10), near(2e-8, 1)); s.update(body=k); J.setdefault('xh', []).append(s)
         for x in c.get('extra', []):
             p, q = jd(x[2]), jd(x[3]); R = join([hz(c['id'], u, v, m, x[1]) for u, v, m in x[4]]) if len(x) > 4 else hz(c['id'], p, q, 30, x[1]); s, n = seg(R, near(3e-6, .003)); D = [sum(y * y for y in r[1]) ** .5 for r in R]; k = D.index(min(D)); s.update(body=x[0], tc=round((R[k][0] - 2440587.5) * 864e5)); J['extra'].append(s); print('  ', x[0], '節點', n, '最近', round(D[k], 3), 'km')
         os.makedirs(OUT, exist_ok=True); f = os.path.join(OUT, tag + '.json'); json.dump(J, open(f, 'w'), separators=(',', ':')); print('  寫入', os.path.getsize(f) // 1024, 'KB', flush=True)
