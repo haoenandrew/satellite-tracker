@@ -33,6 +33,7 @@
 | `phased.js` / `body.js` / `earthmodels.js` / `models.js` | 月球火星近距離、3D 模型 |
 | `solar.js` / `solar5.js` | 太陽系模式、DSN 畫面 |
 | `perf.js` / `sw.js` | 效能自適應、`perfHiDpi`(高 DPI 清晰度);`lateLoad()` 晚載 `LATE` 清單(journey/landing/ffwd/rockets/exo,**不在 `index.html`**,用到其函式前先 `await lateLoad()`);`sw.js` 本機快取帶 `?v=` 的程式、CDN 固定版本與 `assets/`(本機要加 `?sw=1` 才啟用) |
+| `scripts/models/` / `assets/models/gen/` | 自製 3D 模型(43 個探測器、70 種地球衛星 / 火箭殘骸):`kit.py` 幾何工具、`parts.py` 常見零件、`probes_a/b.py`、`sats_a/b.py` 每艘一個函式(公尺;探測器 +Y 朝 target,地球衛星 +Y 天頂、+X 飛行方向);`python scripts/models/build_models.py` 產生 GLB 並登錄到 `data/models.json`(`tags`)、`data/earth_models.json`(`norad` 或名稱規則 `match`),這些項目有 `gen:true`,前端自動讀朝向與尺寸說明。**重跑 `scripts/solar/fetch_*models.py` 後要再跑一次**;改完把 js 內 `models.json?m=` 加 1。檢查外形:本機開 `scripts/models/preview.html?m=名稱,名稱`。外形依公開照片與尺寸,細節為近似,介面有標示;新增時不要做通用外形 |
 | `scripts/assets/` | `shrink_textures.py` 星球貼圖 → WebP(4K + 手機用 2K)、`shrink_glb.py` 重壓模型內嵌貼圖;新增貼圖或 NASA 模型後要跑 |
 | `ux.js` / `ux.css` / `style.css` / `theme-pro.css` | 版面、手機版、新手引導;`ux.js` 的初始化函式依序呼叫 `presetsInit → funInit → toursInit` |
 | `comets.js` / `data/comets.json` | 太陽系模式彗星(JPL SBDB 軌道要素、圓錐曲線求解、彗尾、從地球仰望、搜尋);`scripts/solar/fetch_comets.py` 每週更新 |
@@ -52,7 +53,7 @@
 | `back.js` | 返回鍵關閉最上層:輪詢 `LAYERS`(由下到上的開啟狀態)同步瀏覽紀錄 `history.state.lay`,popstate 時關最上層;新增全螢幕頁面要在 `LAYERS` 加一筆,任何 `replaceState` 都要傳 `history.state` |
 | `icons.js` | 內嵌 SVG 圖示 `ic('name')` |
 
-腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 297)。
+腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 304)。
 
 ## 資料管線(GitHub Actions,`.github/workflows/`)
 - `prefetch.yml`:每小時抓即將發射(Launch Library 2)與太空人;每日抓發射場與統計 → 寫入 `data/*.json`。

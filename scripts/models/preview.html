@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>模型預覽</title><style>body{margin:0;background:#11151c;color:#fd6;font:12px sans-serif;overflow:hidden}b{position:absolute;padding:2px 5px}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.min.js"}}</script>
+<script type="module">
+/* 開發用:http://localhost:8123/scripts/models/preview.html?m=ace,juice&az=35&el=20&cols=3 */
+import * as THREE from 'three'; import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/loaders/GLTFLoader.js'; import {RoomEnvironment} from 'https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/environments/RoomEnvironment.js';
+const q=new URLSearchParams(location.search), ms=q.get('m').split(','), cols=+(q.get('cols')||3), rows=Math.ceil(ms.length/cols), az=(+(q.get('az')||35))*Math.PI/180, el=(+(q.get('el')||20))*Math.PI/180, zoom=+(q.get('z')||1);
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); R.setSize(innerWidth,innerHeight); document.body.appendChild(R.domElement); R.setScissorTest(true); R.toneMapping=THREE.ACESFilmicToneMapping;
+const env=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture, L=new GLTFLoader(), w=innerWidth/cols, h=innerHeight/rows; window.done=0;
+ms.forEach(async(n,i)=>{const g=(await L.loadAsync('../../assets/models/gen/'+n+'.glb?'+Date.now())).scene, S=new THREE.Scene(); S.environment=env; S.background=new THREE.Color(0x1a2230); const s=new THREE.DirectionalLight(0xffffff,2.4); s.position.set(3,6,4); S.add(s,g);
+ const b=new THREE.Box3().setFromObject(g), c=b.getCenter(new THREE.Vector3()), r=b.getSize(new THREE.Vector3()).length()/2, cam=new THREE.PerspectiveCamera(30,w/h,r/100,r*50), d=r/Math.sin(15*Math.PI/180)*.88/zoom; cam.position.set(c.x+d*Math.cos(el)*Math.sin(az),c.y+d*Math.sin(el),c.z+d*Math.cos(el)*Math.cos(az)); cam.lookAt(c);
+ const x=(i%cols)*w,y=Math.floor(i/cols)*h; R.setViewport(x,innerHeight-y-h,w,h); R.setScissor(x,innerHeight-y-h,w-2,h-2); R.render(S,cam); const t=document.createElement('b'); t.textContent=n; t.style.left=x+'px'; t.style.top=y+'px'; document.body.appendChild(t); window.done++; document.title='done '+window.done;});
+</script>

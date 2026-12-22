@@ -29,14 +29,28 @@ const EM_POSE = {
   'cygnss.glb': ['lvlh', [0, 0, 1], [0, 1, 0], 1, '1.59/0.51/0.24 m(公開 1.635/0.521/0.229 m);天底天線朝 +Z'],
 };
 function emLoad() {
-  return (EM.p = EM.p || fetch('data/earth_models.json').then((r) => r.json()).then((j) => {
-    EM.byId = {}; EM.size = {};
+  return (EM.p = EM.p || fetch('data/earth_models.json?m=5').then((r) => r.json()).then((j) => {
+    EM.byId = {}; EM.size = {}; EM.rules = []; EM.meta = j.models || {};
+    for (const [fn, m] of Object.entries(EM.meta)) if (m.gen) { EM_POSE[fn] = [...m.pose, 1, '']; if (m.match) EM.rules.push([new RegExp(m.match), fn]); }   // 自製模型:朝向寫在資料檔、單位是公尺
     for (const [fn, m] of Object.entries(j.models || {})) EM.size[fn] = Math.max(...m.size) * (EM_POSE[fn] ? EM_POSE[fn][3] : 1);
     for (const [fn, m] of Object.entries(j.models || {})) if (EM_POSE[fn]) for (const id of m.norad || []) EM.byId[id] = fn;
     return EM.byId;
   }).catch(() => ({})));
 }
-const emModelFor = (s) => (EM.byId && s && EM.byId[s.id]) || null;
+/* 編號優先,其次依名稱規則(GPS、星鏈、火箭殘骸這類一整批的);結果記在衛星物件上 */
+function emModelFor(s) {
+  if (!EM.byId || !s) return null;
+  if (s._em === undefined) s._em = EM.byId[s.id] || (EM.rules.find(([re]) => re.test(s.name || '')) || [])[1] || null;
+  return s._em;
+}
+/* 衛星卡片上的模型來源說明 */
+function emNoteHtml(s) {
+  const fn = emModelFor(s), m = fn && EM.meta[fn];
+  const txt = m && m.gen ? modelGenText(m) : m ? tx('3D 模型來自 NASA 3D Resources(依公開尺寸縮放)。', 'The 3D model comes from NASA 3D Resources (scaled from published dimensions).')
+    : tx('這顆還沒有專屬模型,畫面上的 3D 外形只是示意圖示。', 'No dedicated model yet; the 3D shape on screen is only a generic icon.');
+  return `<div class="srcnote">${ic('info', 'tiny')} ${esc(txt)}</div>`;
+}
+const emUrl = (fn) => (fn.startsWith('gen/') ? 'assets/models/' : 'assets/models/earth/') + fn;
 const emRx = (v) => [v[2], v[0], v[1]];   // Cesium 載入 glTF 的軸修正(Y 朝上→Z 朝上,再把前方 Z→X),實測 axisCorrectionMatrix:(x,y,z) → (z,x,y)
 function emOrient(s, pos, vel, date, out) {
   const [mode, a, b] = EM_POSE[emModelFor(s)];
@@ -66,25 +80,32 @@ function emOrientAxes(pos, vel, date, a, b, mode, out) {
 /* 模型檔只在用得到時下載:被選取,或鏡頭在「看得見距離」的 4 倍以內。以前是一打開網站就全部下載(約 3.8 MB) */
 function emNear(s) {
   if (typeof selected !== 'undefined' && selected === s) return true;
-  if (!s.ok) return false; const r = Math.max(5000, ((EM.size || {})[EM.byId[s.id]] || 10) * 3000) * (EM.ents.has(s.id) ? 6 : 4);
+  if (!s.ok) return false; const r = Math.max(5000, ((EM.size || {})[emModelFor(s)] || 10) * 3000) * (EM.ents.has(s.id) ? 6 : 4);
   return C.Cartesian3.distanceSquared(viewer.camera.positionWC, s.cart) < r * r;
+}
+/* 補光:太空裡沒有環境光,背對太陽的那面會全黑、什麼都看不到,所以加一點從鏡頭方向來的弱光 */
+function emFill() {
+  return (EM.fill = EM.fill || new C.CustomShader({ fragmentShaderText: `void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material) {
+    float f = abs(dot(normalize(material.normalEC), normalize(-fsInput.attributes.positionEC)));
+    material.emissive += (material.diffuse + material.specular * 0.7) * (0.12 + 0.42 * f);
+  }` }));
 }
 /* 依目前載入的衛星建立 / 移除模型實體 */
 function emSync() {
   if (!EM.byId || typeof viewer === 'undefined') return;
   const want = new Set();
   const on = !$('#optModel') || $('#optModel').checked;
-  if (on) for (const s of active) if (EM.byId[s.id] && emNear(s)) want.add(s.id);
-  for (const [id, e] of EM.ents) if (!want.has(id)) { viewer.entities.remove(e.ent); EM.ents.delete(id); }
+  if (on) for (const s of active) if ((s === selected || EM.byId[s.id] || active.length < 1500) && emModelFor(s) && emNear(s)) want.add(s.id);
+  for (const [id, e] of EM.ents) if (!want.has(id) || (e.gen && e.sel !== (selected === e.s))) { viewer.entities.remove(e.ent); EM.ents.delete(id); }
   for (const id of want) {
     if (EM.ents.has(id)) continue;
-    const s = satMap.get(id), fn = EM.byId[id], pose = EM_POSE[fn], meta = EM.meta && EM.meta[fn];
-    const st = { s, pos: new C.Cartesian3(), q: new C.Quaternion(), t: -1, range: Math.max(5000, (EM.size[fn] || 10) * 3000) };
+    const s = satMap.get(id), fn = emModelFor(s), pose = EM_POSE[fn], gen = fn.startsWith('gen/'), big = gen && s === selected;
+    const st = { s, gen, sel: s === selected, pos: new C.Cartesian3(), q: new C.Quaternion(), t: -1, range: Math.max(5000, (EM.size[fn] || 10) * 3000) };
     const calc = (time) => {
       const ms = C.JulianDate.toDate(time).getTime();
       if (ms === st.t) return;
       // 效能:鏡頭離很遠(模型本來就不會畫)時,位置每 2 秒才重算一次
-      if (st.t > 0 && Math.abs(ms - st.t) < 2000 && C.Cartesian3.distance(viewer.camera.positionWC, st.pos) > st.range * 1.5) return;
+      if (st.t > 0 && Math.abs(ms - st.t) < 2000 && !st.sel && C.Cartesian3.distance(viewer.camera.positionWC, st.pos) > st.range * 1.5) return;
       st.t = ms;
       const d = new Date(ms), pv = satellite.propagate(s.rec, d);
       if (!pv.position || !pv.velocity) return;
@@ -96,9 +117,10 @@ function emSync() {
     st.ent = viewer.entities.add({
       position: new C.CallbackProperty((t) => { calc(t); return st.pos; }, false),
       orientation: new C.CallbackProperty((t) => { calc(t); return st.q; }, false),
-      model: { uri: 'assets/models/earth/' + fn, scale: pose[3], runAnimations: false,
+      model: { uri: emUrl(fn), scale: pose[3], runAnimations: false, customShader: emFill(),
+        ...(big ? { minimumPixelSize: 72, maximumScale: 2e5 } : {}),      // 選取時,遠看也至少畫 72 像素(放大示意);拉近就是真實大小
         // 真實大小:只有拉近到「模型大小 × 3000」以內才畫(例如 ISS 約 300 公里內,小衛星約 5 公里內)
-        distanceDisplayCondition: new C.DistanceDisplayCondition(0, Math.max(5000, (EM.size[fn] || 10) * 3000)) },
+        distanceDisplayCondition: big ? undefined : new C.DistanceDisplayCondition(0, Math.max(5000, (EM.size[fn] || 10) * 3000)) },
     });
     st.ent.emSat = s;
     EM.ents.set(id, st);

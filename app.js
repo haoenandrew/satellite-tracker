@@ -649,6 +649,7 @@ function showSatPanel(s) {
       ${row('p_tle', s.epoch.toISOString().slice(0, 10))}
     </dl>
     </details>
+    ${typeof emNoteHtml === 'function' ? emNoteHtml(s) : ''}
     ${near.length ? `<div class="sec"><h3>${t('colocated', { n: near.length })}</h3><div class="chips">${near.map((o) => `<button class="chip" data-id="${esc(o.id)}">${esc(o.name)}</button>`).join('')}</div><small class="muted">${t('colocated_hint')}</small></div>` : ''}
     <button class="btn" id="cmpBtn">${t('cmp_add')}</button>
     <div class="links">

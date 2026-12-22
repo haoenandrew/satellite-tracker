@@ -995,7 +995,8 @@ function lndStart(tag) {
 
   // 在 LND.S 與 LND.on 建立完成後才啟動 GLB 替換(確保快取命中時仍同步生效)
   if (tpl === 'skycrane') {
-    lndLoadGlb('perseverance.glb', { scale: 1.15, rotY: Math.PI * 0.5, keepY: true, yOff: 0 }, runId, (grp) => {
+    const cur = tag === '2011-070';      // 好奇號用本站自製的好奇號模型,毅力號用 NASA 模型
+    lndLoadGlb(cur ? 'gen/curiosity.glb' : 'perseverance.glb', cur ? { scale: 1.15 } : { scale: 1.15, rotY: Math.PI * 0.5, keepY: true, yOff: 0 }, runId, (grp) => {
       grp.position.copy(P.rover.position); grp.rotation.copy(P.rover.rotation); grp.visible = P.rover.visible;
       P.rover.visible = false; V.remove(P.rover); V.add(grp); P.rover = grp;
     });

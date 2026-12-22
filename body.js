@@ -174,8 +174,8 @@ function bodyOpen(body) {
   mdlLoadList().then(() => {
     if (BV.viewer !== v) return;
     for (const e of BV.list) {
-      const m = e.bv.m, fn = m && modelFor(m.launch_tag); if (!fn) continue;
-      e.model = new C.ModelGraphics({ uri: modelUrl(fn), scale: modelScale(fn), minimumPixelSize: e.bv.kind === 'site' ? 56 : 44, maximumScale: 5e4,
+      const m = e.bv.m, fn = m && (e.bv.kind === 'site' ? modelSiteFor : modelFor)(m.launch_tag); if (!fn) continue;
+      e.model = new C.ModelGraphics({ uri: modelUrl(fn), scale: modelScale(fn), customShader: emFill(), minimumPixelSize: e.bv.kind === 'site' ? 56 : 44, maximumScale: 5e4,
         distanceDisplayCondition: new C.DistanceDisplayCondition(0, D.radius * (e.bv.kind === 'site' ? 0.9 : 2.2)) });
     }
   });
@@ -216,7 +216,7 @@ function bodyUi() {
   bk.innerHTML = ic('planet') + `<span>${esc(bkTxt)}</span>`; bk.title = bkTxt; bk.setAttribute('aria-label', bkTxt);
   el.querySelector('#bvNow').textContent = bL('現在', 'Now');
   const mlb = el.querySelector('#bvListBtn span'); if (mlb) mlb.textContent = bL('清單', 'List');
-  el.querySelector('#bvCredit').textContent = bL(`底圖:${D.credit}(NASA,公有領域)· 3D 模型:NASA 3D Resources`, `Imagery: ${D.credit} (NASA, public domain) · 3D models: NASA 3D Resources`);
+  el.querySelector('#bvCredit').textContent = bL(`底圖:${D.credit}(NASA,公有領域)· 3D 模型:NASA 3D Resources,部分由本站自製`, `Imagery: ${D.credit} (NASA, public domain) · 3D models: NASA 3D Resources, some built by us`);
   const sites = BV.list.filter((e) => e.bv.kind === 'site'), orbs = BV.list.filter((e) => e.bv.kind === 'orbiter');
   el.querySelector('#bvN').textContent = bL(`${orbs.length} 個軌道器 · ${sites.length} 個著陸點`, `${orbs.length} orbiters · ${sites.length} landing sites`);
   const item = (e, i) => {
@@ -253,8 +253,8 @@ function bodyInfo(e) {
     rows = row(bL('機構', 'Agency'), esc(m.agency || '–')) + row(bL('發射', 'Launched'), esc(m.launch)) + row(bL('狀態', 'Status'), st + (m.end_date ? ` · ${esc(m.end_date)}` : '')) + rows;
     const sum = lang === 'zh' ? m.summary_zh || m.summary_en : m.summary_en || m.summary_zh, Lk = m.links || {};
     const wl = (lang === 'zh' ? Lk.wikipedia_zh : Lk.wikipedia_en) || Lk.wikipedia_en || Lk.official;
-    const mfn = modelFor(m.launch_tag);
-    extra = (mfn && !modelVerified(mfn) ? `<div class="sol-src">${bL('場景中的 3D 模型比例未核對(NASA 原始檔沒有可靠單位)', 'The 3D model in the scene is not to verified scale (NASA source file has no reliable units)')}</div>` : '') + (sum ? `<p class="sol-sum">${esc(sum)}</p>` : '') + (wl ? `<a class="sol-link" target="_blank" rel="noopener" href="${esc(wl)}">${bL('延伸閱讀 ↗', 'Read more ↗')}</a>` : '');
+    const mfn = (e.bv.kind === 'site' ? modelSiteFor : modelFor)(m.launch_tag);
+    extra = (mfn && (MDL.list[mfn] || {}).gen ? `<div class="sol-src">${esc(modelGenText(MDL.list[mfn]))}</div>` : mfn && !modelVerified(mfn) ? `<div class="sol-src">${bL('場景中的 3D 模型比例未核對(NASA 原始檔沒有可靠單位)', 'The 3D model in the scene is not to verified scale (NASA source file has no reliable units)')}</div>` : '') + (sum ? `<p class="sol-sum">${esc(sum)}</p>` : '') + (wl ? `<a class="sol-link" target="_blank" rel="noopener" href="${esc(wl)}">${bL('延伸閱讀 ↗', 'Read more ↗')}</a>` : '');
   }
   const syncMin = () => {
     const mb = box.querySelector('#bvMin'); if (!mb) return;

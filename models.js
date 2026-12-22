@@ -18,19 +18,29 @@ const MDL_REAL = {
 // 原始檔不是公尺、但能用公開尺寸校正的:縮放倍率(MER:模型三邊 12.71/8.69/7.31 對上 2.3/1.6/1.5 公尺 → ×0.181,三邊誤差 < 12%)
 const MDL_SCALE = { 'mer.glb': 0.181 };
 const modelScale = (fn) => MDL_SCALE[fn] || 1;
-const modelVerified = (fn) => !!MDL_REAL[fn];
+const modelVerified = (fn) => !!MDL_REAL[fn] || !!((MDL.list || {})[fn] || {}).gen;
 const MDL_BASE = 'https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/';
 
 function mdlLoadList() {
-  return (MDL.p = MDL.p || fetch('data/models.json').then((r) => r.json()).then((j) => {
+  return (MDL.p = MDL.p || fetch('data/models.json?m=5').then((r) => r.json()).then((j) => {
     MDL.list = j.models || {};
-    for (const [fn, m] of Object.entries(MDL.list)) for (const t of m.tags || []) MDL.byTag[t] = fn;
+    // 自製模型(m.gen)優先於比例核對不了的 NASA 檔
+    for (const [fn, m] of Object.entries(MDL.list).sort((a, b) => !!a[1].gen - !!b[1].gen)) for (const t of m.tags || []) MDL.byTag[t] = fn;
     return MDL.list;
   }).catch(() => ({})));
 }
 mdlLoadList();
 const modelFor = (tag) => MDL.byTag[tag] || null;
+const modelSiteFor = (tag) => { const fn = modelFor(tag); return (fn && (MDL.list[fn] || {}).site) || fn; };   // 著陸點用的模型(天問一號 → 祝融號)
 const modelUrl = (fn) => 'assets/models/' + fn;
+/* 自製模型(scripts/models/ 依公開照片、官方渲染圖與公開尺寸拼出,assets/models/gen/):卡片與檢視器的說明文字 */
+const MDL_DIM = { open: ['展開寬', 'unfolded width'], bus: ['本體', 'body'], span: ['太陽能板翼展', 'solar array span'], hga: ['主天線直徑', 'main dish'], height: ['高', 'height'], length: ['長', 'length'], size: ['尺寸', 'size'], dia: ['直徑', 'diameter'], boom: ['長臂', 'boom'], shield: ['遮陽罩', 'sunshield'], mirror: ['主鏡', 'mirror'], rover: ['探測車', 'rover'], deck: ['甲板', 'deck'], depth: ['縱深', 'depth'], car: ['跑車', 'car'], stage: ['火箭二節', 'rocket stage'], antenna: ['雷達天線', 'radar antenna'], dish: ['天線直徑', 'dish'], module: ['艙段', 'module'] };
+function modelGenText(meta) {
+  const zh = lang === 'zh', i = zh ? 0 : 1, d = Object.entries(meta.dims || {}).map(([k, v]) => `${(MDL_DIM[k] || [k, k])[i]} ${v} m`).join(zh ? '、' : ', ');
+  return (zh ? '3D 模型由本站依公開照片與公開尺寸製作,細節為近似,不是官方檔案。' : 'This 3D model was built by us from public photos and published dimensions. Details are approximate; it is not an official file.')
+    + (d ? (zh ? `參考尺寸:${d}。` : ` Reference dimensions: ${d}.`) : (zh ? '查不到完整的公開尺寸,大小是依照片比例估計。' : ' Full dimensions are not published; size is estimated from photos.'))
+    + (meta.omit ? (zh ? `未包含或注意:${meta.omit[0]}。` : ` Not included / note: ${meta.omit[1]}.`) : '');
+}
 
 async function mdlLibs() {
   if (MDL.libs) return MDL.libs;
@@ -52,8 +62,8 @@ async function openModelViewer(tag, title) {
   const el = document.createElement('div'); el.id = 'mv';
   el.innerHTML = `<div class="mv-box"><div class="mv-head"><b>🛰 ${esc(title)}</b><a id="mvX">✕</a></div>
     <div class="mv-stage"><canvas id="mvCv"></canvas><div class="mv-load" id="mvLoad">${T('載入模型中…', 'Loading model…')}</div></div>
-    <div class="mv-foot"><span>${MDL_REAL[fn] ? '📏 ' + esc(T(MDL_REAL[fn][0], MDL_REAL[fn][1])) + ' · ' : T('📏 原始檔未標示單位,尺寸未核對 · ', '📏 Source file has no reliable units; size not verified · ')}${T('拖曳旋轉、滾輪縮放', 'Drag to rotate, scroll to zoom')}</span>
-      <a href="${esc(meta.source || 'https://github.com/nasa/NASA-3D-Resources')}" target="_blank" rel="noopener">${T('模型:NASA 3D Resources(無著作權)↗', 'Model: NASA 3D Resources (no copyright) ↗')}</a></div></div>`;
+    <div class="mv-foot"><span>${meta.gen ? esc(modelGenText(meta)) + ' · ' : MDL_REAL[fn] ? '📏 ' + esc(T(MDL_REAL[fn][0], MDL_REAL[fn][1])) + ' · ' : T('📏 原始檔未標示單位,尺寸未核對 · ', '📏 Source file has no reliable units; size not verified · ')}${T('拖曳旋轉、滾輪縮放', 'Drag to rotate, scroll to zoom')}</span>
+      <a href="${esc(meta.source || 'https://github.com/nasa/NASA-3D-Resources')}" target="_blank" rel="noopener">${meta.gen ? T('參考資料 ↗', 'Reference ↗') : T('模型:NASA 3D Resources(無著作權)↗', 'Model: NASA 3D Resources (no copyright) ↗')}</a></div></div>`;
   document.body.appendChild(el);
   el.onclick = (e) => { if (e.target === el) closeModelViewer(); };
   el.querySelector('#mvX').onclick = closeModelViewer;

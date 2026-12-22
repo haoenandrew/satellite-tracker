@@ -483,7 +483,7 @@ function solEnsureModel(tag) {
   const ent = SOL.byTag && SOL.byTag.get(tag); if (!ent || !ent.p) return null;
   if (SOLM.inst[tag]) return SOLM.inst[tag];
   const fn = modelFor(tag);
-  if (fn && MDL_POSE[fn] && !MDL_NOT_SCENE.has(fn)) solModelLoad(ent.p, fn);
+  if (solPose(fn)) solModelLoad(ent.p, fn);
   else if (!ent.p.land) solGenericModel(tag);
   return SOLM.inst[tag] || null;
 }
@@ -774,7 +774,9 @@ function solSelect(s) {
       v0.fly = { t: 0, d0: v0.dist, d1, goal: d1, T0: v0.target.clone(), from: oldFollow || null, sep, lastD: v0.dist, arch: arch ? Math.log(dm) : 0, dir0, u: uu, r2s,
         dur: Math.min(5.5, 1.8 + 0.25 * Math.log10(Math.max(10, v0.dist / d1))) };
     } else if (SOL.mode === 'real' && !FREE.on) {   // 點選軌道/深空探測器:鏡頭滑行至模型特寫
-      const asp = SOL.cam.aspect || 1.6, goal = 50 / (2 * Math.tan(SOL.cam.fov * Math.PI / 360) * asp * M_PER_UNIT);
+      // 停在剛好裝得下這艘探測器的距離(依模型實際大小與畫面長寬;以前一律停在「畫面寬 50 公尺」,小探測器只剩一個點)
+      const asp = SOL.cam.aspect || 1.6, hv = SOL.cam.fov * Math.PI / 360, half = Math.min(hv, Math.atan(Math.tan(hv) * asp));
+      const goal = (solModelR(s.k) || 8 / M_PER_UNIT) * (asp < 1 ? 1.1 : 1.35) / Math.sin(half);
       const d1 = Math.max(goal, solMinDist());
       v0.zGoal = null; v0.zFly = 0; v0.spin = false;
       // 從「已貼近另一個探測器」的視角換到下一個:先拉遠、再平移、再拉近(以前距離不變直接平移,畫面等於以 50 公尺寬的視野高速掃過整個太陽系)
@@ -804,6 +806,7 @@ function solPhotoHtml(m) {
   const archZh = arch === 'rtg' ? '（深空核能型・無太陽能板）' : arch === 'spin' ? '（早期自旋圓筒型）' : arch === 'solar' ? '（雙翼太陽能板型）' : '';
   const archEn = arch === 'rtg' ? ' (deep-space RTG · no solar arrays)' : arch === 'spin' ? ' (spin-stabilized drum)' : arch === 'solar' ? ' (dual solar wings)' : '';
   if (gen) h += `<div class="sol-src">${L('畫面中的 3D 外形是示意用的通用模型' + archZh + '，並非這艘探測器的真實外形與尺寸。', 'The 3D shape in the scene is a generic schematic model' + archEn + ' — not this spacecraft\'s real shape or size.')}</div>`;
+  else if (inst && (MDL.list[modelFor(m.launch_tag)] || {}).gen) h += `<div class="sol-src">${esc(modelGenText(MDL.list[modelFor(m.launch_tag)]))}</div>`;
   else if (inst) h += `<div class="sol-src">${L('畫面中的 3D 模型來自 NASA 3D Resources(依公開資料縮放)。', 'The 3D model in the scene comes from NASA 3D Resources (scaled from public data).')}</div>`;
   return h;
 }
@@ -1425,6 +1428,8 @@ const MDL_POSE = {
 };
 const MDL_NOT_SCENE = new Set(['stereo.glb', 'roman.glb', 'dscovr.glb']);
 const SOLM = { inst: {}, loading: {}, env: null };
+/* 自製模型的朝向寫在 data/models.json(單位就是公尺,主軸朝向 target) */
+const solPose = (fn) => { if (!fn || MDL_NOT_SCENE.has(fn)) return null; if (MDL_POSE[fn]) return MDL_POSE[fn]; const m = MDL.list && MDL.list[fn]; return m && m.gen ? (MDL_POSE[fn] = { axis: m.axis, target: m.target, scale: 1 }) : null; };
 const M_PER_UNIT = AU_KM * 1000 / SOL_UNIT;          // 1 場景單位 = 多少公尺(AU_KM、SOL_UNIT 在本檔前面定義)
 
 async function solModelLoad(p, fn) {
@@ -1434,7 +1439,7 @@ async function solModelLoad(p, fn) {
     const { loader, RoomEnvironment } = await mdlLibs();
     if (!SOLM.env) { const pm = new THREE.PMREMGenerator(SOL.r); SOLM.env = pm.fromScene(new RoomEnvironment(), 0.04).texture; }
     const g = await loader.loadAsync(modelUrl(fn));
-    const pose = MDL_POSE[fn], root = new THREE.Group(), inner = g.scene;
+    const pose = solPose(fn), root = new THREE.Group(), inner = g.scene;
     const box = new THREE.Box3().setFromObject(inner), c = box.getCenter(new THREE.Vector3());
     inner.position.sub(c);                                  // 以模型中心為原點
     inner.traverse((o) => { if (o.isMesh) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => { m.envMap = SOLM.env; m.envMapIntensity = 0.78; m.needsUpdate = true; }); } });
@@ -1453,13 +1458,13 @@ function solModelsFrame() {
   const cam = SOL.cam.position;
   for (const p of SOL.probes) {
     const fn = modelFor(p.m.launch_tag), gen = !fn && !p.land;   // 沒有真實模型的探測器(非著陸器)改用示意的通用模型
-    if (!gen && (!fn || !MDL_POSE[fn] || MDL_NOT_SCENE.has(fn))) continue;
+    if (!gen && !solPose(fn)) continue;
     const tag = p.m.launch_tag; let root = SOLM.inst[tag];
     const cinHit = !!(SOL.cinema && SOL.cinema.on && SOL.cinema.tag === tag);
     if (cinHit && !root) root = solEnsureModel(tag);
     if (!root && gen) { if (p.on && ((SOL.sel && SOL.sel.k === tag) || cinHit)) solGenericModel(tag); continue; }
-    if (!root) {   // 鏡頭靠近(< 約 75 萬公里)或被選取時才下載模型
-      if (p.on && (cam.distanceTo(p.pos) < 0.01 || (SOL.sel && SOL.sel.k === tag))) solModelLoad(p, fn);
+    if (!root) {   // 鏡頭靠近(< 約 1500 公里)或被選取時才下載模型
+      if (p.on && (cam.distanceTo(p.pos) < 2e-5 || (SOL.sel && SOL.sel.k === tag))) solModelLoad(p, fn);
       continue;
     }
     root.visible = p.on || cinHit;
@@ -1657,6 +1662,11 @@ function solFreeToggle(on) {
   }
   solUi();
 }
+/* 模型半徑(場景單位);模型還沒載入時用 models.json 的尺寸估 */
+function solModelR(tag) {
+  const fn = modelFor(tag), pose = solPose(fn), meta = pose && MDL.list && MDL.list[fn];
+  return solModelRadius(tag) || (meta ? Math.hypot(...meta.size) / 2 * pose.scale / M_PER_UNIT : 0);
+}
 /* 自由模式下選取東西:鏡頭不跳,先換錨點,再花 1.5 秒飛到它前面、面向它 */
 function solFreeReanchor(s) {
   const cam = SOL.cam.position.clone(), anchor = solFollowPos();
@@ -1664,9 +1674,7 @@ function solFreeReanchor(s) {
   if (!s) { FREE.fly = null; return; }
   let d;
   if (s.t === 'p') {                       // 有 3D 模型就飛到模型旁邊(模型還沒載入時用 models.json 的尺寸估半徑)
-    const fn = modelFor(s.k), pose = fn && MDL_POSE[fn], meta = fn && MDL.list && MDL.list[fn];
-    const est = pose && meta && !MDL_NOT_SCENE.has(fn) ? Math.hypot(...meta.size) / 2 * pose.scale / M_PER_UNIT : 0;
-    d = (solModelRadius(s.k) || est) * 3 || 3e-7;
+    d = solModelR(s.k) * 3 || 3e-7;
   }
   else if (s.t === 'c') d = 1.5;
   else { const k = s.t === 'b' ? s.k : null, b = solDef(k || (SOL.view.follow && SOL.view.follow.k)); d = b ? solBodyR(b) * 4 : FREE.rel.length(); }
