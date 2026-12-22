@@ -16,6 +16,16 @@
   --u-card:linear-gradient(180deg,rgba(255,255,255,.96),rgba(246,248,252,.94));
   --u-shadow:0 22px 50px rgba(20,32,60,.18),0 2px 8px rgba(20,32,60,.08); --u-sub:#5b6577; --u-text:#141923;
 }
+/* 太陽系與月球/火星近距離的背景永遠是深色太空:不論網站主題,面板一律用深色這一組 */
+#solar,#bodyView{
+  --u-hair:rgba(255,255,255,.075); --u-hair2:rgba(255,255,255,.15); --u-fill:rgba(255,255,255,.04); --u-fill2:rgba(255,255,255,.08);
+  --u-acc:#58a6ff; --u-acc-bg:rgba(88,166,255,.14); --u-acc-line:rgba(88,166,255,.42);
+  --u-card:linear-gradient(180deg,rgba(24,29,42,.9),rgba(11,14,22,.9));
+  --u-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 22px 56px rgba(0,0,0,.5),0 2px 10px rgba(0,0,0,.3);
+  --u-sub:#8d97aa; --u-text:#e6ebf5;
+  --fg:#e9ecf3; --mute:#8b94a7; --acc:#58a6ff; --amber:#f0a94a; --live:#3ddc84; --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.16);
+  color-scheme:dark;
+}
 
 /* ============ 1. 地球模式:左欄標題區重排 ============
  * 做法:把 .head / .hbtns / .quick 的容器拆掉(display:contents),讓所有按鈕成為 .lhead 的直接子項,
@@ -154,6 +164,8 @@ html[lang=en] #left .lhead .head h1{letter-spacing:.04em;font-size:12px}
 #info #flyBtn{background:linear-gradient(180deg,rgba(88,166,255,.3),rgba(60,120,220,.18));border-color:rgba(88,166,255,.5);color:#eaf3ff}
 #info #flyBtn:hover{filter:brightness(1.15);transform:translateY(-1px)}
 #info .btn.on{background:rgba(62,207,142,.14);border-color:rgba(62,207,142,.5);color:#b9f3d5}
+:root[data-theme=light] #info #flyBtn{background:#1d6fe5;border-color:#1d6fe5;color:#fff}
+:root[data-theme=light] #info .btn.on{color:#0b6644}
 #info #cmpBtn{margin-top:8px;height:36px;font-weight:500;color:var(--u-sub)}
 #info #cmpBtn:hover{color:var(--fg)}
 #info .links{display:flex;gap:14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--u-hair)}
@@ -196,3 +208,11 @@ html[lang=en] #left .lhead .head h1{letter-spacing:.04em;font-size:12px}
   .ev-ctl button{width:38px;height:38px;min-width:38px}
   .ev-ctl button[id$="Pause"]{width:42px;height:42px}
 }
+
+/* ============ 6. 鍵盤操作 ============
+ * [data-uikb] 由 ui2.js 加在可點但不是 <button> 的元素上。捲動清單會裁掉外框,所以往內畫。 */
+[data-uikb]:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.ev-prog u[data-uikb]:focus-visible,.sol-lab[data-uikb]:focus-visible{outline-offset:3px}
+/* 時間滑桿:不加方框,只在鍵盤操作時讓圓點出現光環 */
+#timebar #tlSlider:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 60%,transparent)}
+#timebar #tlSlider:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 60%,transparent)}

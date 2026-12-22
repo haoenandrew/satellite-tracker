@@ -1023,7 +1023,7 @@ function lndStart(tag) {
   prog.querySelectorAll('u').forEach((u) => u.remove());
   phases.forEach((p) => {
     const u = document.createElement('u'); u.style.left = (p.t0 / total) * 100 + '%';
-    u.className = 'ev-special'; u.onclick = () => lndSeek(p.t0 + 0.01);
+    u.className = 'ev-special'; u.title = L(p.zh, p.en); u.onclick = () => lndSeek(p.t0 + 0.01);
     prog.appendChild(u);
   });
   LND.bar.querySelector('#lndNote').textContent = L(

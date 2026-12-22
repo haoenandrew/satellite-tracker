@@ -2070,7 +2070,7 @@ function jrnBarUpdate(full) {
     d.querySelector('#jrnProg').querySelectorAll('u').forEach((u) => u.remove());
     c.ev.forEach((e, i) => {
       const u = document.createElement('u'); u.style.left = (e.d / c.splash) * 100 + '%';
-      u.className = 'ev-special'; u.onclick = () => jrnSkip(i); d.querySelector('#jrnProg').appendChild(u);
+      u.className = 'ev-special'; u.title = L(e.zh, e.en); u.onclick = () => jrnSkip(i); d.querySelector('#jrnProg').appendChild(u);
     });
     d.querySelector('#jrnNote').textContent = c.note
       ? L(c.note[0], c.note[1])

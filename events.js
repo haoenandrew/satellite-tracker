@@ -143,7 +143,7 @@ function evStart(tag) {
   bar.querySelector('#evPause').textContent = '⏸';
   bar.querySelector('#evProg').querySelectorAll('u').forEach((u) => u.remove());
   const single = evs.length === 1, pStart = (p.j0 - 2440587.5) * 864e5 + 3600e3, a = single ? Math.max(evs[0].ms - 5 * 864e5, pStart) : evs[0].ms, b = evs[evs.length - 1].ms, t0 = single ? a : Math.max(a - 3 * 864e5, pStart);
-  evs.forEach((x, i) => { const u = document.createElement('u'); u.style.left = (b > a ? (x.ms - a) / (b - a) : 1) * 100 + '%'; u.className = 'ev-' + x.e.type; u.onclick = () => evSkip(0, i); bar.querySelector('#evProg').appendChild(u); });
+  evs.forEach((x, i) => { const u = document.createElement('u'); u.style.left = (b > a ? (x.ms - a) / (b - a) : 1) * 100 + '%'; u.className = 'ev-' + x.e.type; u.title = evDate(x.e) + ' ' + L(EV_NAME[x.e.type][0], EV_NAME[x.e.type][1]); u.onclick = () => evSkip(0, i); bar.querySelector('#evProg').appendChild(u); });
   EV.rp = { tag, p, evs, i: 0, hold: 0, paused: false, finished: false, t0: a, t1: b, hudAt: 0, userUntil: 0, cinT: 0, cinStart: null };
   if (typeof solTheatreSync === 'function') solTheatreSync();
   SOL.view.follow = { t: 'p', k: tag }; SOL.view.snap = true;
