@@ -171,6 +171,7 @@ function lookStop(restore) {
   $('#lookHud')?.remove();
   if (typeof cometLookClear === 'function') cometLookClear();
   if (restore && typeof restoreView === 'function') restoreView();
+  if (LOOK.after) { const f = LOOK.after; LOOK.after = null; f(); }
 }
 (function initLookControls() {
   const getCv = () => typeof viewer !== 'undefined' && viewer && viewer.canvas;

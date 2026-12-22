@@ -212,6 +212,7 @@ function clearObserver() {
 }
 
 function renderObserver() {
+  if (typeof tonightRefresh === 'function') tonightRefresh();
   const has = !!obs;
   $('#sky').classList.toggle('hidden', !has);
   $('#obsClear').classList.toggle('hidden', !has);

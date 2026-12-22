@@ -164,6 +164,7 @@ function uxInit() {
   if (typeof presetsInit === 'function') presetsInit();
   if (typeof funInit === 'function') funInit();
   if (typeof toursInit === 'function') toursInit();
+  if (typeof tonightInit === 'function') tonightInit();      // 最後做:要排在首頁分頁最上面
   uxOnboard(false);
 }
 function uxSyncMin(info) {
