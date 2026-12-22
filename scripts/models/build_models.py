@@ -9,7 +9,7 @@ def load(n):
     try: return __import__(n)
     except ModuleNotFoundError as e:
         if e.name != n: raise
-load('probes_a'); np_ = len(parts.REG); load('probes_b'); nprobe = len(parts.REG); load('sats_a'); load('sats_b'); nearth = len(parts.REG); load('film_models')      # f_*:電影道具,不登錄
+load('probes_a'); np_ = len(parts.REG); load('probes_b'); nprobe = len(parts.REG); load('sats_a'); load('sats_b'); nearth = len(parts.REG); load('film_models'); load('rockets'); load('stowed')      # f_*:電影道具,不登錄
 want = set(sys.argv[1:]); probes, earth, total = {}, {}, 0
 if not os.path.exists(os.path.join(kit.OUT, 'tex', 'mli.png')): kit.textures()
 for i, e in enumerate(parts.REG):

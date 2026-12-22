@@ -58,7 +58,7 @@ const solJson = (n) => { const k = 'js_' + n; return (SOL[k] = SOL[k] || fetch(`
 const solTexUrl = (f) => 'assets/planets/' + (SOL.lowTex ? f.replace('_4k', '_2k') : f);
 function solWarm(low) {
   if (SOL.warm) return; SOL.lowTex = innerWidth <= 760 || (navigator.deviceMemory || 8) < 4;      // 手機先用 2K,靠近那顆星球時再換 4K
-  SOL.warm = [...Object.values(SOL_TEX), 'sunmap.webp', 'earthcloudmap.webp', 'earthcloudmaptrans.webp', 'saturnringcolor.webp'].map((f) => { const i = new Image(); if (low) i.fetchPriority = 'low'; i.crossOrigin = 'anonymous'; i.src = solTexUrl(f); return i; });
+  SOL.warm = [...Object.values(SOL_TEX), 'sunmap.webp', 'earthcloudmap.webp', 'earthcloudmaptrans.webp', 'saturn_ring.png'].map((f) => { const i = new Image(); if (low) i.fetchPriority = 'low'; i.crossOrigin = 'anonymous'; i.src = solTexUrl(f); return i; });
 }
 /* 手機:選到或靠近大貼圖的星球時,換成 4K */
 function solTexHi(k) {
@@ -90,11 +90,14 @@ async function solLoad() {
 
 /* 貼圖都放在 assets/planets/(來源與授權見頁面右下角「貼圖來源」):
  * 地球 = NASA GIBS Blue Marble;月球 / 火星 / 水星 = NASA Trek(公有領域);
- * 金星 / 木星 / 土星 / 天王星 / 海王星 / 冥王星 = threex.planets(James Hastings-Trew,非商用須標示出處)。
+ * 金星(雲層)/ 木星 / 土星與環 / 天王星 / 海王星 = Solar System Scope(CC BY 4.0,依 NASA 資料製作;木星顏色經調整);冥王星 = 新視野號(NASA/JHUAPL/SwRI/USGS)。
+ * 土星環貼圖:橫向 = 離土星中心 70,100 到 140,960 公里(真實的透明度與縫隙)。
  * 載入前先顯示程式產生的花紋,載入失敗就維持花紋。 */
+/* 自轉造成的扁平:[赤道, 兩極] 半徑 ÷ 平均半徑 */
+const SOL_OB = { Jupiter: [1.0226, 0.9563], Saturn: [1.0350, 0.9336], Uranus: [1.0077, 0.9846], Neptune: [1.0058, 0.9886] };
 const SOL_TEX = {
-  Mercury: 'mercury_4k.webp', Venus: 'venusmap.webp', Earth: 'earth_4k.webp', Mars: 'mars_4k.webp', Jupiter: 'jupitermap.webp',
-  Saturn: 'saturnmap.webp', Uranus: 'uranusmap.webp', Neptune: 'neptunemap.webp', Pluto: 'plutomap_nh.webp', Moon: 'moon_4k.webp',
+  Mercury: 'mercury_4k.webp', Venus: 'venus_2k.webp', Earth: 'earth_4k.webp', Mars: 'mars_4k.webp', Jupiter: 'jupiter_4k.webp',
+  Saturn: 'saturn_4k.webp', Uranus: 'uranus_2k.webp', Neptune: 'neptune_2k.webp', Pluto: 'plutomap_nh.webp', Moon: 'moon_4k.webp',
 };
 function solTexProgress(done) {
   SOL.texD = (SOL.texD || 0) + (done ? 1 : 0);
@@ -121,10 +124,10 @@ function solApplyTextures() {
     im.onload = () => { const tx = new THREE.Texture(im); tx.needsUpdate = true; tx.wrapS = THREE.RepeatWrapping; tx.anisotropy = 8; if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace; cm.userData.live = true; cm.map = tx; cm.alphaMap = null; cm.needsUpdate = true; fin(); };
     im.src = CLOUD_URL; }));
   }
-  load('saturnringcolor.webp', (tx) => {
+  load('saturn_ring.png', (tx) => {
     const m = SOL.ring.material, pos = SOL.ring.geometry.attributes.position, uv = SOL.ring.geometry.attributes.uv;
-    for (let i = 0; i < pos.count; i++) uv.setXY(i, (Math.hypot(pos.getX(i), pos.getY(i)) - 1.28) / (2.41 - 1.28), 0.5);
-    uv.needsUpdate = true; m.map = tx; m.alphaMap = tx; m.color.set(0xffffff); m.opacity = 0.95; m.needsUpdate = true;
+    for (let i = 0; i < pos.count; i++) uv.setXY(i, (Math.hypot(pos.getX(i), pos.getY(i)) - 1.2038) / (2.4207 - 1.2038), 0.5);
+    uv.needsUpdate = true; tx.anisotropy = 16; m.map = tx; m.alphaMap = null; m.color.set(0xffffff); m.opacity = 1; m.depthWrite = false; m.needsUpdate = true;
   });
   SOL.texPromise = Promise.all(all);
   solTexProgress(false);
@@ -264,7 +267,7 @@ function solBuild(missions, eph, orbits) {
   eb.clouds = new THREE.Mesh(new THREE.SphereGeometry(1.006, 64, 32), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.72, roughness: 1, metalness: 0, depthWrite: false }));
   eb.tilt.add(eb.clouds);
   solApplyTextures();
-  const ring = new THREE.Mesh(new THREE.RingGeometry(1.28, 2.41, 96), new THREE.MeshBasicMaterial({ color: 0xd9c690, side: THREE.DoubleSide, transparent: true, opacity: 0.55 }));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.2038, 2.4207, 180, 2), new THREE.MeshBasicMaterial({ color: 0xd9c690, side: THREE.DoubleSide, transparent: true, opacity: 0.55 }));
   SOL.bodies[5].grp.add(ring); SOL.ring = ring;
   // 固定像素大小的標記點(真實比例下行星小到看不見,靠這個找得到)
   SOL.markGeo = new THREE.BufferGeometry();
@@ -1059,7 +1062,7 @@ function solSync(force) {
     const p = solPos(b.def[2], date);
     b.au = Math.hypot(p.x, p.y, p.z);
     b.pos.copy(solMap(p)); b.grp.position.copy(b.pos);
-    b.mesh.scale.setScalar(solBodyR(b.def));
+    { const r = solBodyR(b.def), o = SOL_OB[b.def[2]]; if (o) b.mesh.scale.set(r * o[0], r * o[1], r * o[0]); else b.mesh.scale.setScalar(r); }
     if (b.def[2] === 'Earth') b.mesh.rotation.y = solRot(b.def);
     else { try { b.tilt.quaternion.copy(solOrient(b.def[2], date, true)); b.mesh.rotation.set(0, 0, 0); } catch (e) { b.mesh.rotation.y = solRot(b.def); } }
     if (b.def[2] === 'Saturn') { try { SOL.ring.quaternion.copy(solOrient('Saturn', date, false)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2)); } catch (e) { SOL.ring.rotation.x = Math.PI / 2; } }
@@ -1154,7 +1157,7 @@ function solUi() {
   el.querySelector('#solScaleNote').textContent = SOL.mode === 'log'
     ? L('示意比例:距離經過壓縮、天體也被放大,不是真實比例', 'Schematic: distances compressed and bodies enlarged — not to scale')
     : L('真實距離與真實大小(行星在這個尺度下小到看不見,以小點標示;選取後可放大看)', 'True distances and sizes (planets are tiny at this scale; marked by dots — select one to zoom in)');
-  el.querySelector('#solCredit').textContent = L('貼圖:地球 NASA GIBS Blue Marble · 月球/火星/水星 NASA Trek · 冥王星與冥衛一 NASA/JHUAPL/SwRI/USGS(新視野號實拍,依亮度上色;沒拍到的南半球為填補)· 太陽與其餘行星 threex.planets(J. Hastings-Trew)· 雲層 matteason(即時衛星合成)· 夜景 DMSP 城市燈光(NASA,公有領域)· 衛星 NASA/JPL/USGS(經 Wikimedia Commons)· 軌道 astronomy-engine · 探測器 JPL Horizons · 3D 模型 NASA 3D Resources', 'Textures: Earth NASA GIBS Blue Marble · Moon/Mars/Mercury NASA Trek · Pluto and Charon NASA/JHUAPL/SwRI/USGS (New Horizons images, tinted by brightness; the unseen southern part is filled in) · Sun and other planets threex.planets (J. Hastings-Trew) · clouds matteason (live satellite composite) · night lights DMSP (NASA, public domain) · moons NASA/JPL/USGS via Wikimedia Commons · orbits astronomy-engine · spacecraft JPL Horizons · 3D models NASA 3D Resources');
+  el.querySelector('#solCredit').textContent = L('貼圖:地球 NASA GIBS Blue Marble · 月球/火星/水星 NASA Trek · 冥王星與冥衛一 NASA/JHUAPL/SwRI/USGS(新視野號實拍,依亮度上色;沒拍到的南半球為填補)· 金星、木星、土星、天王星、海王星 Solar System Scope(CC BY 4.0)· 太陽 threex.planets(J. Hastings-Trew)· 雲層 matteason(即時衛星合成)· 夜景 DMSP 城市燈光(NASA,公有領域)· 衛星 NASA/JPL/USGS(經 Wikimedia Commons)· 軌道 astronomy-engine · 探測器 JPL Horizons · 3D 模型 NASA 3D Resources', 'Textures: Earth NASA GIBS Blue Marble · Moon/Mars/Mercury NASA Trek · Pluto and Charon NASA/JHUAPL/SwRI/USGS (New Horizons images, tinted by brightness; the unseen southern part is filled in) · Venus, Jupiter, Saturn, Uranus and Neptune: Solar System Scope (CC BY 4.0) · Sun threex.planets (J. Hastings-Trew) · clouds matteason (live satellite composite) · night lights DMSP (NASA, public domain) · moons NASA/JPL/USGS via Wikimedia Commons · orbits astronomy-engine · spacecraft JPL Horizons · 3D models NASA 3D Resources');
   el.querySelector('#solPlay').innerHTML = ic(SOL.playing ? 'pause' : 'play');
   const plLbl = L(SOL.playing ? '暫停' : '播放', SOL.playing ? 'Pause' : 'Play');
   el.querySelector('#solPlay').title = plLbl; el.querySelector('#solPlay').setAttribute('aria-label', plLbl);

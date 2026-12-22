@@ -13,7 +13,7 @@ const FX = { ready: false, moons: [], shells: [], ringU: null, byKey: new Map(),
 const FX_MOONS = [
   ['木衛一', 'Io', 'Jupiter', 1821.6, 421800, 1.769138, 0xe3cf6a, 0.04, 0.0041, 'io_usgs.webp', 'NASA/JPL/USGS(Galileo + Voyager)', '太陽系火山活動最劇烈的天體,有上百座活火山;木星的潮汐力把它內部揉得發熱。', 'The most volcanically active body in the solar system, with hundreds of active volcanoes heated by Jupiter tides.'],
   ['木衛二', 'Europa', 'Jupiter', 1560.8, 671100, 3.551181, 0xd9d0c2, 0.47, 0.0094, 'europa.webp', 'USGS(Voyager + Galileo)', '冰殼下可能藏著液態海洋,是尋找外星生命的熱門目標;歐羅巴快艇預計 2030 年抵達木星系。', 'A subsurface ocean may lie under its ice shell — a prime target in the search for life. Europa Clipper is due at Jupiter in 2030.'],
-  ['木衛三', 'Ganymede', 'Jupiter', 2634.1, 1070400, 7.154553, 0x9d9384, 0.2, 0.0011, '', '', '太陽系最大的衛星,比水星還大,也是唯一有自己磁場的衛星。', 'The largest moon in the solar system — bigger than Mercury — and the only moon with its own magnetic field.'],
+  ['木衛三', 'Ganymede', 'Jupiter', 2634.1, 1070400, 7.154553, 0x9d9384, 0.2, 0.0011, 'ganymede.webp', 'USGS(Voyager + Galileo 彩色鑲嵌圖)', '太陽系最大的衛星,比水星還大,也是唯一有自己磁場的衛星。', 'The largest moon in the solar system — bigger than Mercury — and the only moon with its own magnetic field.'],
   ['木衛四', 'Callisto', 'Jupiter', 2410.3, 1882700, 16.689017, 0x625a52, 0.19, 0.0074, 'callisto.webp', 'USGS(Voyager + Galileo,緯度 ±70° 以外以平均色填補)', '表面是太陽系中隕石坑最密集、最古老的地方之一。', 'One of the most heavily cratered and oldest surfaces in the solar system.'],
   ['土衛六', 'Titan', 'Saturn', 2574.7, 1221870, 15.945421, 0xdba84e, 0.33, 0.0288, 'titan.webp', 'NASA/JPL(Cassini ISS 全球鑲嵌圖;實際從太空看被橙色霧霾遮住)', '唯一有濃厚大氣與液態甲烷湖的衛星;2005 年惠更斯號著陸,蜻蜓號預計 2034 年抵達。', 'The only moon with a thick atmosphere and methane lakes; Huygens landed in 2005 and Dragonfly is due in 2034.'],
   ['土衛二', 'Enceladus', 'Saturn', 252.1, 238020, 1.370218, 0xf1f4f7, 0.02, 0.0047, 'enceladus.webp', 'NASA/JPL-Caltech/SSI(Cassini)', '南極的裂縫噴出冰粒水柱,地底有海洋;卡西尼號曾穿過它的噴流。', 'Geysers at its south pole vent ice from a subsurface ocean; Cassini flew through the plumes.'],
@@ -184,14 +184,14 @@ function solFxSync(date, jd) {
     const s = b.fxShell, R = solBodyR(b.def);
     // 鏡頭極貼近行星地表(如看低空/著陸點)時自動關閉大氣外殼,避免穿越 1.016R 球殼閃爍
     s.visible = !low && SOL.cam.position.distanceTo(b.pos) > R * 1.12; if (!s.visible) continue;
-    s.scale.setScalar(R * s.material.uniforms.uRs.value);
+    s.scale.setScalar(R * s.material.uniforms.uRs.value); { const o = SOL_OB[b.def[2]]; if (o) { s.scale.x *= o[0]; s.scale.y *= o[1]; s.scale.z *= o[0]; } }
     _fxs.copy(b.pos).negate().normalize().transformDirection(SOL.cam.matrixWorldInverse);   // 從行星指向太陽(視圖座標)
     s.material.uniforms.uSun.value.copy(_fxs);
   }
   // 土星環投影
   if (FX.saturn) {
     const R = solBodyR(FX.saturn.def), U = FX.ringU;
-    U.uR.value = R; U.uRin.value = R * 1.28; U.uRout.value = R * 2.41; U.uOn.value = low ? 0 : 1;
+    U.uR.value = R; U.uRin.value = R * 1.28; U.uRout.value = R * 2.349; U.uOn.value = low ? 0 : 1;
     U.uL.value.copy(FX.saturn.pos).negate().normalize();
     SOL.ring.updateWorldMatrix(true, false); SOL.ring.getWorldDirection(U.uN.value);
   }
@@ -241,7 +241,7 @@ function solFxFrame(put) {
 function fxInitEarthNight() {
   const e = SOL.bodies[2], mat = e.mesh.material;
   FX.nightU = { uNight: { value: null }, uSunV: { value: new THREE.Vector3(1, 0, 0) }, uOn: { value: 1 } };
-  new THREE.TextureLoader().load('assets/planets/earth_night.webp', (tx) => {
+  new THREE.TextureLoader().load('assets/planets/earth_night_4k.webp', (tx) => {
     tx.anisotropy = 4; tx.wrapS = THREE.RepeatWrapping; if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace;
     FX.nightU.uNight.value = tx; mat.needsUpdate = true;
   }, undefined, () => console.warn('夜景貼圖載入失敗'));
