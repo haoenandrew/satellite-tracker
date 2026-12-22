@@ -134,7 +134,7 @@ function filmFrame(dt) {
   if (!S.paused) { S.t += dt; S.T += dt; }
   const sh = S.shots[S.i];
   if (S.t >= sh.d) { if (S.i < S.shots.length - 1) { const o = S.t - sh.d; S.cutIn = false; filmEnter(S.i + 1); S.t = o; } else if (S.def.solar) { S.t = sh.d; S.look = [0, 0]; S.zoom = 1; filmRender(); voyQuit(false); return; } else if (!S.end) { S.end = true; S.t = sh.d; filmPause(true); FILM.el.classList.add('fin'); if (S.after) { const f = S.after; filmStop(true); f(); return; } } }
-  if (sh.caps) { const u = S.t / sh.d, c = S.end ? S.cap : sh.caps.find((x) => u >= x[0] && u < x[1]) || null; if (c !== S.cap) { S.cap = c; filmCaption({ cap: c && c[2], who: c && c[3], at: sh.at }); } }   // 一幕裡的多段旁白
+  if (sh.caps) { const u = S.t / sh.d, c = S.end ? S.cap : sh.caps.find((x) => u >= x[0] && u < x[1]) || null; if (c !== S.cap) { S.cap = c; filmCaption({ cap: c && c[2], who: c && c[3], more: c && c[4], at: sh.at }); } }   // 一幕裡的多段旁白
   if (S.end) FILM.el.classList.add('fin'); else FILM.el.classList.remove('fin');
   S.touch += dt; if (!S.dragging && !S.paused && S.touch > 3) { const k = Math.exp(-dt * 1.4); S.look[0] *= k; S.look[1] *= k; S.zoom = Math.exp(Math.log(S.zoom) * k); if (Math.abs(S.look[0]) + Math.abs(S.look[1]) + Math.abs(S.zoom - 1) < 1e-3) { S.look = [0, 0]; S.zoom = 1; } }   // 放手 3 秒後慢慢回到導演鏡頭;暫停時不動
   S.vx += (S.vt - S.vx) * (1 - Math.exp(-dt * 6)); if (Math.abs(S.vt - S.vx) < 0.004) S.vx = S.vt;
@@ -203,7 +203,7 @@ function filmHud(dt) {
 }
 function filmCaption(sh) {
   const c = FILM.el.querySelector('#cineCap'), a = FILM.el.querySelector('#fAt'), cp = sh && sh.cap ? L(...sh.cap) : '';
-  c.innerHTML = cp ? `<p class="${sh.who ? 'q' : ''}">${sh.who ? `<small>${esc(L(...sh.who))}</small>` : ''}${esc(cp)}</p>` : ''; const at = sh && sh.at ? L(...sh.at) : ''; if (a.dataset.v !== at) { a.dataset.v = at; a.innerHTML = at ? `<span>${esc(at)}</span>` : ''; }
+  c.innerHTML = cp ? `<p class="${sh.who ? 'q' : ''}">${sh.who ? `<small>${esc(L(...sh.who))}</small>` : ''}${esc(cp)}${sh.more ? `<em>${esc(L(...sh.more))}</em>` : ''}</p>` : ''; const at = sh && sh.at ? L(...sh.at) : ''; if (a.dataset.v !== at) { a.dataset.v = at; a.innerHTML = at ? `<span>${esc(at)}</span>` : ''; }
 }
 function filmTitle(sh) { const t = FILM.el.querySelector('#fTitle'); t.innerHTML = sh.title ? `<div style="animation-duration:${sh.d}s" class="${sh.endcard ? 'e' : ''}"><h2>${esc(L(...sh.title[0]))}</h2>${sh.title[1] ? `<p>${esc(L(...sh.title[1]))}</p>` : ''}</div>` : ''; }
 
