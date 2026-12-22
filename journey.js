@@ -50,11 +50,11 @@ const JRN_CFG = {
     name: ['阿波羅 13 號', 'Apollo 13'], veh: 'saturn5',
     pad: [28.6083, -80.6041, '甘迺迪太空中心 39A', 'Kennedy LC-39A'],
     launch: '1970-04-11T19:13:00Z', mode: 'fly', src: J_SRC.afj,
-    tli: 0.1076, flyby: 3.2278, splash: 5.9547,
+    tli: 0.1076, flyby: 3.2278, splash: 5.9547, peri: 254, far: 400171,
     ev: [
       { d: 0.1076, k: 'tli', view: 'earth', zh: 'TLI 點火(MET 2:35):依「自由返回軌道」飛向月球,即使引擎全壞,重力也會把太空船甩回地球', en: 'TLI burn (MET 2:35) onto a free-return trajectory: even with dead engines, gravity would swing the ship back to Earth' },
       { d: 2.3297, k: 'oxygen', view: 'wide', zh: '服務艙氧氣槽爆炸(MET 55:54):氣體噴洩太空,「休士頓,我們有麻煩了」。登月取消,登月艙成為救生艇', en: 'Service-module oxygen tank ruptures (MET 55:54): gas vents into space — "Houston, we have had a problem". Landing cancelled; the lunar module becomes a lifeboat' },
-      { d: 3.2278, k: 'flyby', view: 'moon', zh: '繞過月球背面(MET 77:28):離月面最近約 254 公里(此處軌跡為示意的 111 公里),也是人類離地球最遠的紀錄(約 40 萬公里)', en: 'Swings behind the Moon (MET 77:28), ~254 km above the surface (shown schematically at 111 km) — and the farthest humans have ever been from Earth (~400,000 km)' },
+      { d: 3.2278, k: 'flyby', view: 'moon', zh: '繞過月球背面(MET 77:28):離月面最近約 254 公里(此處軌跡為示意的 111 公里),離地球約 40 萬公里,是當時人類到過最遠的地方,直到 2026 年才被阿提米絲 2 號打破', en: 'Swings behind the Moon (MET 77:28), ~254 km above the surface (shown schematically at 111 km) — at ~400,000 km from Earth, the farthest anyone had been until Artemis II in 2026' },
       { d: 5.9547, k: 'splash', view: 'earth', zh: '再入與濺落太平洋(MET 142:54):四天驚險後,三人平安返回', en: 'Re-entry and Pacific splashdown (MET 142:54): all three crew return safely' },
     ],
   },
@@ -91,12 +91,12 @@ const JRN_CFG = {
   '2026-069': {
     name: ['阿提米絲 2 號(載人)', 'Artemis II (crewed)'], veh: 'sls',
     pad: [28.6272, -80.6208, '甘迺迪太空中心 39B', 'Kennedy LC-39B'],
-    launch: '2026-04-01T22:35:00Z', mode: 'fly', approx: true, src: J_SRC.a2,
-    tli: 1.08, flyby: 5.0, splash: 10.0,
+    launch: '2026-04-01T22:35:12Z', mode: 'fly', approx: true, src: J_SRC.a2, heo: 70377, peri: 6545, far: 406771,
+    tli: 1.08, flyby: 5.0172, splash: 9.0641,
     ev: [
-      { d: 1.08, k: 'tli', view: 'earth', zh: '奔月點火:在高橢圓地球軌道完成系統檢查後點火奔月,獵戶座展開四翼太陽能板(時刻取公開約略值)', en: 'Translunar injection: after high-Earth-orbit checkout Orion burns for the Moon with four solar wings deployed (timing approximate)' },
-      { d: 5.0, k: 'flyby', view: 'moon', zh: '載人繞月飛掠:沿自由返回軌道繞過月球背面,不進入環月軌道(時刻為約略值)', en: 'Crewed lunar flyby: a free-return loop behind the Moon without entering lunar orbit (timing approximate)' },
-      { d: 10.0, k: 'splash', view: 'earth', zh: '再入與濺落太平洋(任務約第 10 天)', en: 'Re-entry and Pacific splashdown (around mission day 10)' },
+      { d: 1.08, k: 'tli', view: 'earth', zh: '奔月點火:先在最高約 7 萬公里的橢圓地球軌道測試太空船一天,再由歐洲服務艙主引擎點火約 5 分 49 秒奔月(時刻為約略值)', en: 'Translunar injection: after a day of checkouts in an Earth orbit reaching ~70,000 km, the European Service Module burns for 5 min 49 s toward the Moon (time approximate)' },
+      { d: 5.0172, k: 'flyby', view: 'moon', zh: '繞過月球背面(4/6 23:00 UTC):離月面最近約 6,545 公里;兩分鐘後離地球 406,771 公里,打破阿波羅 13 號保持 56 年的載人最遠紀錄。通訊中斷約 40 分鐘', en: 'Around the far side (6 Apr 23:00 UTC), ~6,545 km from the surface; two minutes later 406,771 km from Earth, breaking the crewed distance record Apollo 13 had held for 56 years. Radio blackout ~40 min' },
+      { d: 9.0641, k: 'splash', view: 'earth', zh: '再入與濺落太平洋(4/11 00:07 UTC,聖地牙哥外海):四名太空人平安返回', en: 'Re-entry and splashdown in the Pacific off San Diego (11 Apr 00:07 UTC); all four astronauts home safely' },
     ],
   },
 };
@@ -202,7 +202,11 @@ function jrnBuild(tag) {
   const pm = jrnBaseAt(tP), pv = (() => { const a = jrnBaseAt(tP - 0.001), b = jrnBaseAt(tP + 0.001); return [b[0] - a[0], b[1] - a[1]]; })();
   const rel0 = [pm[0] - J_LM, pm[1]], rM = Math.hypot(rel0[0], rel0[1]), a0 = Math.atan2(rel0[1], rel0[0]), sense = Math.sign(rel0[0] * pv[1] - rel0[1] * pv[0]) || 1;
   const pieces = [];
-  pieces.push({ t0: tIns, t1: c.tli, f: (t) => { const a = thIns + sweep * (t - tIns) / (c.tli - tIns); return [J_LEO * Math.cos(a), J_LEO * Math.sin(a)]; } });
+  if (c.heo) {                                              // 先在高橢圓地球軌道待一圈(阿提米絲 2 號),近地點與奔月點火方向相同
+    const sa = (J_LEO + J_RE + c.heo) / 2, e = 1 - J_LEO / sa, P = 2 * Math.PI * Math.sqrt(sa ** 3 / 398600.44) / 86400, th0 = c.tli - P;
+    pieces.push({ t0: tIns, t1: th0, f: (t) => { const a = th - 2 * Math.PI * (1 - (t - tIns) / (th0 - tIns)); return [J_LEO * Math.cos(a), J_LEO * Math.sin(a)]; } });
+    pieces.push({ t0: th0, t1: c.tli, f: (t) => { const M = 2 * Math.PI * (t - th0) / P; let E = M; for (let i = 0; i < 12; i++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E)); const x = sa * (Math.cos(E) - e), y = sa * Math.sqrt(1 - e * e) * Math.sin(E); return [x * Math.cos(th) - y * Math.sin(th), x * Math.sin(th) + y * Math.cos(th)]; } });
+  } else pieces.push({ t0: tIns, t1: c.tli, f: (t) => { const a = thIns + sweep * (t - tIns) / (c.tli - tIns); return [J_LEO * Math.cos(a), J_LEO * Math.sin(a)]; } });
   pieces.push({ t0: c.tli, t1: tPer, f: (t) => jrnBaseAt((t - c.tli) / so) });
   let tRet = tPer, lmInfo = null;
   if (c.mode === 'orbit' || c.mode === 'land') {

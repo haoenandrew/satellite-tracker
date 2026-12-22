@@ -908,22 +908,25 @@ function solTheatreCaps(m, p) {
   const hasEv = !!p && typeof evPlayable === 'function' && typeof evList === 'function' && evPlayable(p, evList(tag));
   const hasLnd = typeof LND_CFG !== 'undefined' && !!LND_CFG[tag];
   const hasFf = !!p && typeof ffAvail === 'function' && ffAvail(m);
-  return { tag, hasJrn, hasPro, hasEv, hasLnd, hasFf };
+  const fh = typeof filmHas === 'function' ? filmHas : () => false, land = fh(tag + ':land') ? tag + ':land' : null, film = fh(tag) ? tag : land;   // film.js:場景與真實軌跡同步的重播
+  return { tag, hasJrn, hasPro, hasEv, hasLnd, hasFf, film, land };
 }
 function solTheatreHtml(m, p) {
   const c = solTheatreCaps(m, p);
-  if (!c.hasJrn && !c.hasEv && !c.hasLnd && !c.hasFf) return '';
+  if (!c.film && !c.hasJrn && !c.hasEv && !c.hasLnd && !c.hasFf) return '';
   let mainLbl;
-  if (c.hasJrn) mainLbl = L('播放完整任務劇場(發射 → 月球 → 濺落)', 'Full mission theatre (pad to splashdown)');
+  if (c.film) mainLbl = c.film === c.land ? L('重播降落過程(場景+高度曲線)', 'Replay the landing (scenes + altitude curve)') : L('重播這次任務(場景+軌跡)', 'Replay this mission (scenes + trajectory)');
+  else if (c.hasJrn) mainLbl = L('播放完整任務劇場(發射 → 月球 → 濺落)', 'Full mission theatre (pad to splashdown)');
   else if (c.hasLnd) mainLbl = L('播放完整任務劇場(發射 → 巡航 → 著陸)', 'Full mission theatre (launch → cruise → landing)');
   else if (c.hasEv) mainLbl = L('播放完整任務劇場(發射 → 巡航與飛掠)', 'Full mission theatre (launch → flybys & events)');
   else mainLbl = L(m.status === 'active' ? '播放完整任務劇場(發射 → 今日即時位置)' : '播放完整任務劇場(發射 → 任務終點)', m.status === 'active' ? 'Full mission theatre (launch → live position)' : 'Full mission theatre (launch → mission end)');
   const pills = [];
   if (!c.hasJrn && c.hasPro) pills.push(`<button type="button" class="th-pill" data-act="pro">${ic('rocket', 'tiny')} ${L('發射序幕', 'Launch')}</button>`);
   if (c.hasEv) pills.push(`<button type="button" class="th-pill" data-act="ev">${ic('flyby', 'tiny')} ${L('事件重播', 'Events')}</button>`);
-  if (c.hasLnd) pills.push(`<button type="button" class="th-pill" data-act="lnd">${ic('land', 'tiny')} ${L('著陸過程', 'Landing')}</button>`);
+  if (c.hasLnd && c.film !== c.land) pills.push(`<button type="button" class="th-pill" data-act="lnd">${ic('land', 'tiny')} ${L('著陸過程', 'Landing')}</button>`);
   if (c.hasFf) pills.push(`<button type="button" class="th-pill" data-act="ff">${ic('ff', 'tiny')} ${L(m.status === 'active' ? '快轉至今' : '全程快轉', m.status === 'active' ? 'To LIVE' : 'Time-lapse')}</button>`);
   const notes = [];
+  if (c.film) notes.push(L('重播的場景依公開照片、通話紀錄與時刻重建,屬於示意;軌跡與數據另外計算,來源標在畫面右側。', 'Replay scenes are reconstructions based on published photos, transcripts and times. Trajectory and data are computed separately; the source is shown beside them.'));
   if (c.hasJrn) notes.push(L('載人探月軌跡為物理推算示意(非實際星曆),發射與登月動作為示意動畫;部分事件時刻為公開時程約略值。', 'Crewed lunar trajectories are physics-based schematics (not real ephemerides); launch and landing visuals are illustrative and some timestamps are approximate.'));
   else {
     if (p) notes.push(L('太陽系座標與距離 / 光時來自 JPL Horizons 真實星曆。', 'Solar-system positions, distances and light time come from JPL Horizons ephemerides.'));
@@ -939,7 +942,7 @@ function solTheatreBind(ex, s) {
 }
 function solTheatreSync() {
   if (!SOL.el) return;
-  const on = !!((typeof JRN !== 'undefined' && JRN.on) || (typeof LND !== 'undefined' && LND.on) || (typeof FF !== 'undefined' && FF.on) || (typeof EV !== 'undefined' && EV.rp));
+  const on = !!((typeof FILM !== 'undefined' && FILM.on) || (typeof JRN !== 'undefined' && JRN.on) || (typeof LND !== 'undefined' && LND.on) || (typeof FF !== 'undefined' && FF.on) || (typeof EV !== 'undefined' && EV.rp));
   SOL.el.classList.toggle('th-on', on);
 }
 function solTheatreCancel() { SOL.theatre = null; }
@@ -965,6 +968,8 @@ function solTheatrePlay(tag, act) {
   const ent = SOL.byTag && SOL.byTag.get(tag); if (!ent) return;
   const c = solTheatreCaps(ent.m, ent.p);
   SOL.theatre = null;
+  if (act === 'full' && c.film) { filmStart(c.film); return; }
+  if (act === 'lnd' && c.land) { filmStart(c.land); return; }
   if (act === 'full') {
     if (c.hasJrn) { jrnStart(tag); return; }
     const q = [];
@@ -1196,14 +1201,15 @@ function solFrame(now) {
   if (!SOL.open) return;
   SOL.raf = requestAnimationFrame(solFrame);
   // 效能:畫面靜止時(沒有操作、時間沒有快轉、沒有飛行或探索史動畫)每秒只畫 30 張;一有操作立刻恢復全速
-  const solIdle = typeof perfIdle === 'function' && perfIdle() && Math.abs(SOL.speed) <= 3600 && !FREE.fly && !FREE.keys.size && SOL.view.zGoal == null && !SOL.view.fly && !SOL.view.spin && !(SOL.cinema && SOL.cinema.on) && !(typeof JRN !== 'undefined' && JRN.on) && !(typeof LND !== 'undefined' && LND.on) && !(typeof FF !== 'undefined' && FF.on)
+  const solIdle = typeof perfIdle === 'function' && perfIdle() && Math.abs(SOL.speed) <= 3600 && !FREE.fly && !FREE.keys.size && SOL.view.zGoal == null && !SOL.view.fly && !SOL.view.spin && !(SOL.cinema && SOL.cinema.on) && !(typeof JRN !== 'undefined' && JRN.on) && !(typeof LND !== 'undefined' && LND.on) && !(typeof FF !== 'undefined' && FF.on) && !(typeof FILM !== 'undefined' && FILM.on)
     && !(typeof S5 !== 'undefined' && S5.hist) && SOL.view.target.distanceTo(SOL.view.prevTgt || SOL.view.target) < SOL.view.dist * 0.01;
   if (solIdle && now - (SOL.lastDraw || 0) < 1000 / 30 - 2) return;
   SOL.lastDraw = now; SOL.renders = (SOL.renders || 0) + 1;
   const dt = Math.min(0.1, (now - (SOL.last || now)) / 1000); SOL.last = now;
-  const stageOn = (typeof JRN !== 'undefined' && JRN.on) || (typeof LND !== 'undefined' && LND.on);
+  const filmOn = typeof FILM !== 'undefined' && FILM.on, stageOn = filmOn || (typeof JRN !== 'undefined' && JRN.on) || (typeof LND !== 'undefined' && LND.on);
   const labWrap = SOL.el.querySelector('#solLabels');
   if (stageOn) {
+    if (filmOn) filmFrame(dt);
     if (typeof JRN !== 'undefined' && JRN.on) jrnFrame(dt);
     if (typeof LND !== 'undefined' && LND.on) lndFrame(dt);
     if (labWrap) labWrap.style.display = 'none';
@@ -1364,6 +1370,7 @@ function solClose() {
   solCinemaClear();
   solTheatreCancel();
   if (typeof BV !== 'undefined' && BV.open) bodyClose(true);
+  if (typeof FILM !== 'undefined' && FILM.on) filmStop(true);
   if (typeof JRN !== 'undefined' && JRN.on) jrnStop(true);
   if (typeof LND !== 'undefined' && LND.on) lndStop(true);
   if (typeof FF !== 'undefined' && FF.on) ffStop(true);
@@ -1485,6 +1492,7 @@ function solModelsFrame() {
  * 原因:log 深度緩衝用 log2(1 + w),w 只有 1e-10 量級時 1 + w 在 float32 等於 1,所有表面深度相同 → 遮擋亂掉(正面看到天線盤後面的零件)。
  * 放大後 w ≈ 1,深度精度恢復;modelView 矩陣在 JS 以雙精度相乘,所以相機相對座標仍然準確。畫完立刻還原,標籤投影等不受影響。 */
 function solRender() {
+  if (typeof FILM !== 'undefined' && FILM.on) { filmRender(); return; }
   if (typeof JRN !== 'undefined' && JRN.on) { jrnRender(); return; }
   if (typeof LND !== 'undefined' && LND.on) { lndRender(); return; }   // 太空旅程劇場自己的舞台
   const v = SOL.view, c = SOL.cam;

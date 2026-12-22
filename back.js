@@ -14,7 +14,7 @@
     { on: () => mob() && SOL.open && SOL.sel, off: () => solSelect(null) },
     { on: () => mob() && SOL.open && el('#solList.open'), off: () => el('#solList').classList.remove('open') },
     { on: () => BV.open, off: () => bodyClose(false) },
-    { on: () => JRN.on || LND.on || FF.on || EV.rp, off: () => el(JRN.on ? '#jrnX' : LND.on ? '#lndX' : FF.on ? '#ffX' : '#evX').click() },
+    { on: () => FILM.on || JRN.on || LND.on || FF.on || EV.rp, off: () => el(FILM.on ? '#fX' : JRN.on ? '#jrnX' : LND.on ? '#lndX' : FF.on ? '#ffX' : '#evX').click() },
     { on: () => EX.open, off: () => exoClose() },
     { on: () => RK.open, off: () => rocketsClose() },
     { on: () => mob() && RK.open && RK.sel, off: () => rkSelect(null) },
@@ -38,7 +38,8 @@
     else if (typeof writeHash === 'function') writeHash();
   }
   function sync() {
-    if (pending) { if (Date.now() - pending < 1500) return; pending = 0; }
+    // 退回是非同步的,主執行緒忙的時候可能等好幾秒:絕不重退(會退出網站),真的沒回應就只改寫目前這筆
+    if (pending) { if (Date.now() - pending < 8000) return; pending = 0; history.replaceState({ lay: open().length }, '', location.href); return; }
     const want = open().length, have = lay();
     if (want > have) { shrink = 0; for (let i = have + 1; i <= want; i++) history.pushState({ lay: i }, '', location.href); }
     else if (want < have) { if (++shrink < 3) return; shrink = 0; pending = Date.now(); history.go(want - have); }   // 等一下再退:動畫銜接時會短暫少一層

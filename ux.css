@@ -402,7 +402,7 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 @media (min-width:761px){#status{bottom:6px;max-width:calc(50vw - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}}
 
 /* ---- 太空旅程劇場(journey.js)---- */
-#solar.jrn-on > *:not(canvas):not(.jrn-ui){display:none!important}
+#solar.jrn-on > *:not(canvas):not(.jrn-ui):not(#film){display:none!important}
 body.jrn-earth-on #left,body.jrn-earth-on #panel,body.jrn-earth-on #info,body.jrn-earth-on #timebar,body.jrn-earth-on #status,body.jrn-earth-on #toSolar,body.jrn-earth-on #uxTools,body.jrn-earth-on #uxOpenLeft,body.jrn-earth-on .ux-fab,body.jrn-earth-on #uxTlToggle{visibility:hidden!important;pointer-events:none!important}
 #solar.jrn-earth{background:transparent!important;pointer-events:none!important}
 #solar.jrn-earth > canvas{opacity:1!important;background:transparent!important;pointer-events:none!important}

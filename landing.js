@@ -96,7 +96,7 @@ const LND_TPL = {
   philae: [
     { zh: '與羅塞塔號母船分離(離彗核約 22.5 公里):菲萊展開三腳起落架自由飄向雙葉 67P 彗核(動畫壓縮)', en: 'Releasing from Rosetta (~22.5 km): Philae glides in microgravity toward the bilobed 67P nucleus (compressed)', d: 6.2, h: [22500, 600], v: [1.0, 1.0], el: 0.26, az: 0.45, fill: 0.38, show: 'philae', big: true },
     { zh: '第一次觸及阿吉爾基亞著陸點(約 1 公尺/秒):固定魚叉與冷氣推力器失靈未擊發', en: 'First touchdown at Agilkia (~1 m/s): neither anchoring harpoons nor top cold-gas thruster fired', d: 4.2, h: [600, 0], v: [1.0, 0.2], el: 0.22, az: 0.3, fill: 0.34, show: 'philae,dust', touch1: true },
-    { zh: '在僅地球十萬分之一的重力下彈高約 100 公尺,緩慢翻滾飛越崎嶇彗核峽谷近 2 小時', en: 'Rebounding ~100 m in microgravity, tumbling slowly across rugged comet ridges for nearly two hours', d: 6.2, h: [0, 100], v: [0.4, 0.4], el: 0.40, az: 0.15, fill: 0.26, show: 'philae', bounce1: true },
+    { zh: '在僅地球十萬分之一的重力下彈到約 1 公里高,緩慢翻滾飛越彗核近 2 小時', en: 'Rebounding to ~1 km in microgravity, tumbling slowly across rugged comet ridges for nearly two hours', d: 6.2, h: [0, 1000], v: [0.38, 0.03], el: 0.40, az: 0.15, fill: 0.26, show: 'philae', bounce1: true },
     { zh: '第二次觸地後再小跳 20 公尺,最終以大角度傾斜停在阿比多斯懸崖壁陰影內', en: 'A second contact and ~20 m hop leaves Philae tilted steeply in the deep shadow of Abydos cliffs', d: 5.5, h: [0, 0], v: [0.1, 0], el: 0.26, az: 0.35, fill: 0.26, show: 'philae,done', bounce2: true },
   ],
 };

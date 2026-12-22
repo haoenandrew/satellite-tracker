@@ -1,0 +1,3 @@
+/* 開發工具:等太陽系就緒、關掉導覽、載入分鏡工具,並收集錯誤 */
+window.W = (ms) => new Promise((r) => setTimeout(r, ms)); window.ER = window.ER || []; if (!window._er) { window._er = 1; const ce = console.error; console.error = (...a) => { ER.push(a.map(String).join(' ').slice(0, 260)); ce(...a); }; addEventListener('error', (e) => ER.push(e.message)); addEventListener('unhandledrejection', (e) => ER.push('rej ' + (e.reason && e.reason.message))); }
+for (let i = 0; i < 200 && !(typeof SOL !== 'undefined' && SOL.ready); i++) await W(100); document.getElementById('onb')?.remove(); await lateLoad(); await import('/scripts/dev/stills.js?' + Date.now()); await import('/scripts/dev/filmstrip.js?' + Date.now());

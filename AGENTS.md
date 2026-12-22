@@ -44,6 +44,8 @@
 | `exo.js` / `exo.css` / `data/exo.json` | 系外行星 `#exo=1`(星空 3D、恆星系統 = 俯視軌道+估算宜居帶+GLSL 物理示意行星外觀與地球/木星同比例、發現年表);資料由 `scripts/exo/fetch_exo.py` 從 NASA Exoplanet Archive 預抓(每週,併入 ephem.yml);頁面須標示致謝與「示意渲染」聲明 |
 | `journey.js` / `data/journey/lunar.json` / `scripts/journey/build_trajectories.py` | 太空旅程劇場(太陽系模式,選到阿波羅 8/10/11/12/13/14/15/16/17、阿提米絲 1/2 時資訊卡的「從發射台到濺落」):第 0 幕發射升空(Saturn V / SLS 示意模型、分離事件)→ 入軌 → TLI → 月球飛掠 / 環月 / 登月艙降落起飛 / DRO → 再入濺落。借用 `SOL.r` 渲染(`solRender()` 開頭攔截 `JRN.on`,`solFrame` 呼叫 `jrnFrame`),自己的 scene/相機,單位 km、地心旋轉座標系(+x 朝月)。軌跡 = 平面 CR3BP 數值積分(自由返回:月球近點 111 km、再入 50 km;DRO),再依 NASA 公開事件時刻(`JRN_CFG`)拉伸時間;**不是實際星曆,畫面有標示**。阿提米絲 2 號為計畫時程。新增任務在 `JRN_CFG` 加一筆(阿波羅 10/12/14/15/16 以 `mk()` 產生,MET 取自維基百科任務頁,10/14/16 的 TLI 為約略值)。同檔另有 **一般任務發射序幕** `jrnProStart(m, after)`:依國家 / 年代挑代表性火箭(`jrnProSpec`)與發射場(`JRN_SITES`),畫面標明非實際火箭,演完呼叫 after |
 | `landing.js` | 行星著陸示意動畫(太陽系模式,11 個有著陸事件的任務資訊卡「著陸過程」):5 套模板——天空起重機(好奇號/毅力號)、氣囊(探路者/勇氣/機會)、動力反推(鳳凰/洞察/天問一號)、傘降(惠更斯→土衛六)、微重力接觸(NEAR→愛神星、菲萊→67P)。同 journey.js 作法(`solRender()` 攔截 `LND.on`、`solFrame` 呼叫 `lndFrame`)。高度/速度為公開關鍵節點的約略值並內插,外形與動作為示意,畫面有標示;新增任務在 `LND_CFG` 加一筆 |
+| `film.js` / `film_map.js` / `film_sets.js` / `film_moon.js` / `film_land.js` / `film_deep.js` | **任務重播**(33 部,故事劇場與任務卡主按鈕;使用者要求:不是播影片,要和軌跡、數據、自由視角結合)。`film.js` 引擎:一部 = 一串鏡頭,每個鏡頭是時間的純函數 `f(u,t,s)`,可跳段、可疊化;HDR 後製、合成音效、畫質階梯 `F_Q`(跟不上 30 fps 自動降)。每個鏡頭有 `m:[起,止]` = 任務時刻,`film_map.js` 的 `S.N`(`filmNavMoon` 地月推算軌跡 / `filmNavSun` JPL Horizons 星曆 / `filmNavLand` 高度曲線)據此畫小軌跡圖(可拖)、數據、3D 軌跡視角(set `track`,事件可點)與「在地球 / 月球 / 火星 / 太陽系看」連結。`film_sets.js` 佈景與道具(行星 `fPlanet`、地形 `fTerrain`、粒子 `fPuff`、火焰 `fPlume`、太空人 `fAstro`、控制中心 `mocr`);`film_moon.js` 登月 11 部(鏡頭庫 `MS`,時刻表 `fMoonTimes`);`film_land.js` 降落 11 部(鏡頭庫 `LS`,鍵 = `標籤:land`);`film_deep.js` 深空 11 部(`DS.fly` 資料驅動)。新增一部:在 `FILM.films` 加一筆並放進 `theatre.js` 清單。文案規則:對白只用公開通話紀錄;示意要標明。`jrnStart` / `lndStart` 舊動畫只給沒有重播的任務用 |
+| `scripts/models/film_models.py` / `scripts/dev/` | 重播用道具 `assets/models/gen/f_*.glb`(不登錄到資料 JSON);`scripts/dev/` 是不需要 rAF 的檢查工具:`await import('/scripts/dev/boot.js')` 後用 `stills(鍵,{at,cols,rows})` 看分鏡表、`still(i,u)` 單格、`trk(i,u)` 軌跡視角、`play.js` 的 `playAll()` 跑完全部、`perf.js` 的 `filmPerf()` 量每幕時間 |
 | `ffwd.js` | 「從發射到現在」任務時間軸快轉(有星曆的 65 個任務的資訊卡):可選發射序幕(`jrnProStart`)→ 用 `SOL.t` 直接驅動時間從發射日快轉到現在(運作中)或任務結束,鏡頭依離地球距離自動取景(近地以地球為中心、其餘以太陽為中心,使用者操作後 5 秒不自動取景),HUD 顯示離地球 / 離太陽 / 光時 / 相對太陽速度(皆由 `solProbeAt` 即時算),事件經過時顯示說明;終章運作中任務回即時(LIVE)並說明訊號單程時間。快轉節奏與發射序幕為示意 |
 | `ui2.css` / `ui2.js` | 介面 v4(最後載入、只覆寫):地球模式左欄標題區(`.head/.hbtns/.quick` 以 `display:contents` 拆開,用 `order` 排成 標題→搜尋→模式磚→工具列→分頁)、太陽系任務清單(篩選收進漏斗鈕,`ui2.js` 輪詢包裝)、太陽系探測器 / 地球衛星資訊卡、所有動畫下方控制板(`.ev-bar` / `.jrn-bar`)的質感樣式;`#solar`/`#bodyView` 不論主題固定深色變數。`ui2.js` 另以 MutationObserver 替有 `onclick` 的非按鈕元素補鍵盤操作(`data-uikb`:Tab、Enter/空白、上下鍵) |
 | `theatre.js` | 故事劇場(晚載,`theatreGo()` = `lateLoad()` 後 `thOpen()`):全頁選片,集中登月(`TH_MOON`)、著陸(`TH_LAND`)、深空(`TH_DEEP`)與互動故事(`TOURS`);播完或離開會回到劇場(`thWatch`),關掉劇場回到原畫面。入口三個:左欄橫幅 `#uxTour`、面板收起時 `#thPill`(皆在 `tours.js`)、太陽系工具列 `#solThBtn`。海報只用公有領域照片。新增動畫任務時記得加進清單 |
@@ -54,7 +56,7 @@
 | `back.js` | 返回鍵關閉最上層:輪詢 `LAYERS`(由下到上的開啟狀態)同步瀏覽紀錄 `history.state.lay`,popstate 時關最上層;新增全螢幕頁面要在 `LAYERS` 加一筆,任何 `replaceState` 都要傳 `history.state` |
 | `icons.js` | 內嵌 SVG 圖示 `ic('name')` |
 
-腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 310)。
+腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 341)。
 
 ## 資料管線(GitHub Actions,`.github/workflows/`)
 - `prefetch.yml`:每小時抓即將發射(Launch Library 2)與太空人;每日抓發射場與統計 → 寫入 `data/*.json`。

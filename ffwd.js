@@ -423,7 +423,8 @@ function ffSegCaption(S, sg) {
   }
   if (sg.camMode === 'l1l2_local') return `<b>${esc(dStr)}</b> ${esc(L('地日局部尺度 · 正前往 ' + (evBody(sg.body) || 'L1/L2'), 'Earth-Sun local view — en route to ' + (evBody(sg.body) || 'L1/L2')))}`;
   const prevL = sg.prevBody && sg.prevBody !== 'Earth' ? evBody(sg.prevBody) : '';
-  const tgtL = sg.body ? evBody(sg.body) : '';
+  const far = sg.body === 'Earth' && (ffState(S) || {}).dE > 6;                    // 「暗淡藍點」這類回望地球的事件,不是真的飛回地球
+  const tgtL = sg.body && !far ? evBody(sg.body) : '';
   if (prevL && tgtL) return `<b>${esc(dStr)}</b> ${esc(L('星際巡航 · 離開' + prevL + '，正前往' + tgtL, 'Cruise — departing ' + prevL + ', heading to ' + tgtL))}`;
   if (tgtL) return `<b>${esc(dStr)}</b> ${esc(L('星際巡航 · 沿真實軌道前往' + tgtL, 'Cruise — heading to ' + tgtL + ' along real trajectory'))}`;
   return `<b>${esc(dStr)}</b> ${esc(L('星際巡航 · 在太陽系中的相對位置與軌跡', 'Cruise — Solar System position and trajectory'))}`;

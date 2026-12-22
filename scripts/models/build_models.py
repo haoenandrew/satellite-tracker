@@ -9,12 +9,13 @@ def load(n):
     try: return __import__(n)
     except ModuleNotFoundError as e:
         if e.name != n: raise
-load('probes_a'); np_ = len(parts.REG); load('probes_b'); nprobe = len(parts.REG); load('sats_a'); load('sats_b')
+load('probes_a'); np_ = len(parts.REG); load('probes_b'); nprobe = len(parts.REG); load('sats_a'); load('sats_b'); nearth = len(parts.REG); load('film_models')      # f_*:電影道具,不登錄
 want = set(sys.argv[1:]); probes, earth, total = {}, {}, 0
 if not os.path.exists(os.path.join(kit.OUT, 'tex', 'mli.png')): kit.textures()
 for i, e in enumerate(parts.REG):
     m = kit.Model(e['name']); e['fn'](m); r = m.save(); total += r['bytes']
     if not want or e['name'] in want: print(f"{e['name']:14s} {r['size']} tris {r['tris']} {r['bytes'] // 1024}K  公開 {e['dims']}")
+    if i >= nearth: continue
     o = {'size': r['size'], 'tris': r['tris'], 'bytes': r['bytes'], 'gen': True, 'dims': e['dims'], 'source': 'https://en.wikipedia.org/wiki/' + e['ref'].replace(' ', '_')}
     if e.get('match'): o['match'] = e['match']
     if e['name'] == 'tianwen1': o['site'] = 'gen/zhurong.glb'      # 著陸點放祝融號,不是軌道器

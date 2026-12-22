@@ -11,7 +11,7 @@ const TH_MOON = [
 const TH_LAND = ['2011-070', '2020-052', '1996-068', '2003-027', '2003-032', '2007-034', '2018-042', '2020-049', '1997-061', '2004-006', '1996-008'];
 const TH_DEEP = [
   ['1977-084', '飛出太陽圈,至今仍在通訊', 'Beyond the heliosphere, still in contact'], ['2006-001', '九年半飛到冥王星', 'Nine and a half years to Pluto'], ['2018-065', '一次次衝進太陽外圍', 'Diving toward the Sun'],
-  ['1977-076', '唯一拜訪過天王星和海王星', 'The only visitor to Uranus and Neptune'], ['2011-040', '繞著木星兩極飛', 'Polar orbits of Jupiter'], ['2023-053', '前往木星的冰衛星', 'To the icy moons of Jupiter'],
+  ['1997-061', '在土星度過的十三年', 'Thirteen years at Saturn'], ['1977-076', '唯一拜訪過天王星和海王星', 'The only visitor to Uranus and Neptune'], ['2011-040', '繞著木星兩極飛', 'Polar orbits of Jupiter'], ['2023-053', '前往木星的冰衛星', 'To the icy moons of Jupiter'],
   ['2021-130', '停在 150 萬公里外看宇宙', 'Watching from 1.5 million km away'], ['2016-055', '從小行星帶回樣本', 'Bringing home asteroid samples'], ['2021-110', '撞上小行星改變它的軌道', 'Hitting an asteroid to move it'], ['2014-076', '日本的小行星採樣', 'Japan samples an asteroid'],
 ];
 /* 海報只用公有領域的照片(維基共享資源縮圖);沒有的用線條圖示 */
@@ -33,12 +33,12 @@ function thHtml() {
   const S = [['moon', tx('登月旅程', 'To the Moon')], ['land', tx('降落瞬間', 'Landings')], ['deep', tx('深空遠征', 'Deep space')], ['story', tx('互動故事', 'Guided stories')]];
   return `<header class="thh"><h1>${ic('theatre')}<span>${esc(t('tour_btn'))}</span></h1><nav>${S.map(([k, n]) => `<button type="button" data-go="${k}">${esc(n)}</button>`).join('')}</nav><button type="button" class="th-x" id="thX" aria-label="${esc(tx('關閉', 'Close'))}">${ic('close')}</button></header>
   <div class="th-body"><div class="th-top">${thCard('moon', '1969-059', 'moon', tx('阿波羅 11 號:從發射到登月', 'Apollo 11: launch to landing'), tx('從佛羅里達升空、降落寧靜海,再回到地球。', 'Lift off from Florida, land on the Sea of Tranquility and come home.'), 500)}
-    <div class="th-side">${thCard('land', '2011-070', 'land', tx('好奇號:天空起重機', 'Curiosity: the sky crane'), tx('用纜繩把車子放到火星上', 'Lowered to Mars on cables'), 500)}${thCard('deep', '1977-084', 'planet', tx('旅行者 1 號:飛得最遠', 'Voyager 1: the farthest'), tx('從 1977 年發射快轉到現在', 'From the 1977 launch to today'), 500)}</div></div>
+    <div class="th-side">${thCard('land', '2011-070', 'land', tx('好奇號:天空起重機', 'Curiosity: the sky crane'), tx('用纜繩把車子放到火星上', 'Lowered to Mars on cables'), 500)}${thCard('deep', '1977-084', 'planet', tx('旅行者 1 號:飛得最遠', 'Voyager 1: the farthest'), tx('從 1977 年發射一路跟到現在', 'From the 1977 launch to today'), 500)}</div></div>
   ${sec('moon', S[0][1], tx('從發射台一路飛到月球,再回到地球。', 'From the launch pad to the Moon and back.'), moon.map(([k, zh, en]) => thCard('moon', k, 'moon', jn(k), `${y(k)} · ${tx(zh, en)}`)))}
   ${sec('land', S[1][1], tx('穿過大氣、減速,最後碰到地面。', 'Through the atmosphere, slowing down, touching the ground.'), land.map((k) => { const c = LND_CFG[k]; return thCard('land', k, 'land', tx(c.name[0], c.name[1]), `${c.date.slice(0, 4)} · ${tx(c.site[0], c.site[1])}`); }))}
-  ${sec('deep', S[2][1], tx('把好幾年的飛行快轉給你看,位置來自真實星曆。', 'Years of flight, sped up. Positions come from real ephemerides.'), deep.map(([k, zh, en]) => thCard('deep', k, 'planet', nm(k), `${y(k)} · ${tx(zh, en)}`)))}
+  ${sec('deep', S[2][1], tx('跟著探測器走一趟,軌跡與距離來自真實星曆。', 'Follow the spacecraft. Trajectories and distances come from real ephemerides.'), deep.map(([k, zh, en]) => thCard('deep', k, 'planet', nm(k), `${y(k)} · ${tx(zh, en)}`)))}
   ${sec('story', S[3][1], tx('約 1 分鐘,鏡頭自動移動並配上解說。', 'About a minute each; the camera moves on its own with captions.'), TOURS.map((s, i) => thCard('story', String(i), s.ic, tx(s.zh, s.en), tx(s.dz, s.de))))}
-  <p class="th-foot">${esc(tx('發射、登月與著陸是示意動畫,依公開的時刻、高度與速度製作。海報為公有領域影像(維基共享資源)。', 'Launch, lunar and landing scenes are illustrative, built from published times, altitudes and speeds. Posters are public-domain images from Wikimedia Commons.'))}</p></div>`;
+  <p class="th-foot">${esc(tx('場景是依公開照片與紀錄重建的示意;深空軌跡來自 JPL Horizons,登月與降落依公開時刻、高度與速度計算。海報為公有領域影像(維基共享資源)。', 'Scenes are reconstructions based on published photos and records. Deep-space trajectories come from JPL Horizons; lunar and landing data are computed from published times, altitudes and speeds. Posters are public-domain images from Wikimedia Commons.'))}</p></div>`;
 }
 async function thOpen() {
   if (TH.open) return;
@@ -65,7 +65,7 @@ function thClose(keep) {
   TH.last = null; if (TH.sol && SOL.open) solClose(); TH.sol = false;
   if (TH.focus && TH.focus.isConnected) TH.focus.focus({ preventScroll: true });
 }
-const thBusy = () => !!(TOUR.cur || JRN.on || LND.on || FF.on || EV.rp || SOL.theatre);
+const thBusy = () => !!(FILM.on || TOUR.cur || JRN.on || LND.on || FF.on || EV.rp || SOL.theatre);
 async function thPlay(kind, k) {
   TH.last = `.thc[data-kind="${kind}"][data-k="${k}"]`; thClose(true);
   if (kind === 'story') { if (SOL.open) { solClose(); TH.sol = false; } tourStart(TOURS[+k]); thWatch(); return; }
