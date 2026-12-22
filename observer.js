@@ -213,6 +213,7 @@ function clearObserver() {
 
 function renderObserver() {
   if (typeof tonightRefresh === 'function') tonightRefresh();
+  if (typeof skyRefresh === 'function' && (SKY.data || SKY.busy)) skyRefresh();
   const has = !!obs;
   $('#sky').classList.toggle('hidden', !has);
   $('#obsClear').classList.toggle('hidden', !has);

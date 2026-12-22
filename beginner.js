@@ -146,6 +146,7 @@ function lookStart(lon, lat, headingDeg, pitchDeg, peakMs, sat) {
     document.body.insertAdjacentHTML('beforeend', `<div id="lookHud" class="look-hud"><span>🔭 ${esc(tx('仰望預覽 · 單指拖曳環顧天空', 'Sky preview · Drag to look around'))}</span><button class="btn" id="lookExit">${esc(tx('離開仰望', 'Exit'))}</button></div>`);
     $('#lookExit').onclick = () => lookStop(true);
   }
+  viewer.camera.cancelFlight();      // 上一段飛行還沒結束時,會把仰望視角蓋掉
   LOOK.lon = lon; LOOK.lat = lat;
   LOOK.heading = headingDeg; LOOK.pitch = Math.max(5, Math.min(85, pitchDeg));
   viewer.clock.currentTime = C.JulianDate.fromDate(new Date(peakMs));

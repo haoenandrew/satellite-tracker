@@ -71,7 +71,7 @@ function guideFinish() {
   const it = (icon, a, b) => `<li>${ic(icon)}<span><b>${esc(a)}</b><small>${esc(b)}</small></span></li>`;
   guideModal(`<h2 id="gdH">${esc(tx('你已經會用了', 'You are all set'))}</h2>
     <p class="onb-p">${esc(tx('面板裡還有這些可以逛:', 'More to explore from the panel:'))}</p>
-    <ul class="gd-list">${it('rocket', tx('火箭圖鑑', 'Rockets'), tx('70 款火箭同比例並排,點火箭看詳情', '70 rockets to scale; tap one for details'))}${it('telescope', tx('系外行星', 'Exoplanets'), tx('其他恆星旁的行星世界', 'Worlds around other stars'))}${it('dash', tx('儀表板', 'Dashboard'), tx('發射、軌道與各國衛星的統計', 'Launch, orbit and country statistics'))}${it('eye', tx('今晚看什麼', 'What to see tonight'), tx('在面板最上面設定城市,就知道今晚幾點、往哪裡看', 'Set your city at the top of the panel to see when and where to look'))}</ul>
+    <ul class="gd-list">${it('rocket', tx('火箭圖鑑', 'Rockets'), tx('70 款火箭同比例並排,點火箭看詳情', '70 rockets to scale; tap one for details'))}${it('telescope', tx('系外行星', 'Exoplanets'), tx('其他恆星旁的行星世界', 'Worlds around other stars'))}${it('dash', tx('儀表板', 'Dashboard'), tx('發射、軌道與各國衛星的統計', 'Launch, orbit and country statistics'))}${it('eye', tx('今晚看什麼', 'What to see tonight'), tx('在面板最上面設定城市,就知道今晚幾點、往哪裡看', 'Set your city at the top of the panel to see when and where to look'))}${it('moon', tx('天象', 'Sky'), tx('今晚的月亮與行星、日食月食、流星雨', 'Moon, planets, eclipses and meteor showers'))}</ul>
     <div class="gd-acts"><button type="button" class="gd-main" id="gdOk">${esc(tx('開始探索', 'Start exploring'))}</button></div>`,
   (el) => { const x = () => el.remove(); el.querySelector('#gdOk').onclick = x; el.onclick = (e) => { if (e.target === el) x(); }; });
 }

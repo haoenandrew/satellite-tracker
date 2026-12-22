@@ -1078,6 +1078,7 @@ function showPane(k) {
   $$('#left .pane').forEach((p) => p.classList.toggle('hidden', p.dataset.pane !== k));
   try { localStorage.setItem('pane', k); } catch {}
   $('#left .lbody').scrollTop = 0;
+  if (k === 'sky' && typeof skyRefresh === 'function') skyRefresh();
   if (k === 'launch') renderStats();     // 統計圖在隱藏時量不到寬度,顯示後重畫
   if (k === 'more' && typeof renderStar === 'function') { renderStar(); renderTw(); renderConj(); }
 }

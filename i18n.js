@@ -40,7 +40,7 @@ const I18N = {
     err_tiles: '高解析地圖載入失敗(網路或瀏覽器擋住),已改用離線地球',
     q_dash: '儀表板', to_solar: '繼續拉遠:進入太陽系', deep_space: '深空任務', q_solar: '太陽系', solar_title: '太陽系模式(行星與探測器)', q_home: '全球', q_now: '現在', q_share: '分享',
     dash_title: '數據儀表板', theme_title: '切換深色 / 淺色',
-    pt_sat: '衛星', pt_filter: '篩選', pt_obs: '位置', pt_launch: '發射', pt_view: '顯示',
+    pt_sat: '衛星', pt_sky: '天象', pt_filter: '篩選', pt_obs: '位置', pt_launch: '發射', pt_view: '顯示',
   },
   en: {
     title: 'Global Satellite Tracking System', page_title: 'Global Satellite Tracking System',
@@ -80,6 +80,6 @@ const I18N = {
     err_tiles: 'Could not load the high-res map (blocked or offline); switched to the offline globe',
     q_dash: 'Dashboard', to_solar: 'Zoom out further: enter the solar system', deep_space: 'deep-space mission', q_solar: 'Solar', solar_title: 'Solar system mode (planets & spacecraft)', q_home: 'Globe', q_now: 'Now', q_share: 'Share',
     dash_title: 'Data dashboard', theme_title: 'Toggle dark / light',
-    pt_sat: 'Satellites', pt_filter: 'Filter', pt_obs: 'Location', pt_launch: 'Launches', pt_view: 'View',
+    pt_sat: 'Sats', pt_sky: 'Sky', pt_filter: 'Filter', pt_obs: 'Location', pt_launch: 'Launch', pt_view: 'View',
   },
 };

@@ -1,4 +1,4 @@
-/* meteors.js — 流星雨行事曆與火球紀錄(「更多」分頁),並在「今晚看什麼」卡片補一行流星提示。
+/* meteors.js — 流星雨行事曆與火球紀錄(「天象」分頁),並在「今晚看什麼」卡片補一行流星提示。
  * 流星雨資料:國際流星組織 IMO《2027 Meteor Shower Calendar》Table 5(活動期、極大太陽黃經 λ☉ J2000、放射點、速度、r、ZHR);母體依維基百科 List of meteor showers。
  * 極大時刻由太陽黃經換算,每年都適用;不含塵埃尾等特殊爆發預報。
  * 每小時看得到幾顆 = ZHR × sin(放射點仰角) × r^(極限星等 − 6.5),極限星等:無光害 6.2(有月光時依月相降低)、城市 4.0,都是估計值。
@@ -111,11 +111,11 @@ function metLineHtml() {
 }
 function metOpen(code) {
   if (code) MET.open.add(code);
-  uxSetLeft(true); showPane('more'); const d = $('#secMet'); if (!d) return; d.open = true; metDraw();
+  uxSetLeft(true); showPane('sky'); const d = $('#secMet'); if (!d) return; d.open = true; metDraw();
   const e = code && d.querySelector(`[data-c="${code}"]`); (e || d).scrollIntoView({ block: 'start' }); e?.querySelector('summary').focus({ preventScroll: true });
 }
 
-/* ---------- 「更多」分頁的區塊 ---------- */
+/* ---------- 「天象」分頁的區塊 ---------- */
 function metItem(m) {
   const { s, n, pk } = m, L2 = (a, b) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`; let body = '';
   if (n) {
@@ -195,9 +195,9 @@ function metFbShow(f) {
   setStatus(tx('火球位置(圓圈大小只表示能量,不是受影響範圍)', 'Fireball location (circle size shows energy, not an affected area)'), 6000);
 }
 function metInit() {
-  const pane = document.querySelector('#left .pane[data-pane="more"]'); if (!pane || MET.box) return;
+  const pane = document.querySelector('#left .pane[data-pane="sky"]'); if (!pane || MET.box) return;
   const d = document.createElement('details'); d.className = 'acc'; d.id = 'secMet'; d.innerHTML = '<summary></summary><div class="met-body"></div>';
-  pane.insertBefore(d, pane.querySelector('details')); MET.box = d;
+  pane.appendChild(d); MET.box = d;
   d.ontoggle = () => { if (d.open) { metDraw(); metLoadFb(); } };
 }
 function metRefresh() { if (MET.box) { MET.box.querySelector('summary').textContent = tx('流星雨與火球', 'Meteor showers & fireballs'); metDraw(); } }

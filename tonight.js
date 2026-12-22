@@ -173,6 +173,7 @@ function tnDraw() {
       ${l.length > top.length || TN.all ? `<button type="button" class="tn-more" id="tnMore">${esc(TN.all ? tx('只看推薦的', 'Show the best only') : tx(`看全部 ${l.length} 筆`, `Show all ${l.length}`))}</button>` : ''}
       <small class="tn-f">${esc(tx('衛星像一顆穩定移動、不閃爍的星星;會閃紅綠燈的是飛機。', 'A satellite looks like a steadily moving star; blinking red and green lights are aircraft.'))}${star ? '' : ' ' + esc(tx('多數和普通星星差不多亮,城市裡最好找暗一點的地方。', 'Most are about as bright as an ordinary star; find a darker spot if you are in a city.'))}${esc(tnTzNote())}</small>`;
   }
+  if (typeof skyLineHtml === 'function') b.insertAdjacentHTML('beforeend', skyLineHtml());
   if (typeof metLineHtml === 'function') b.insertAdjacentHTML('beforeend', metLineHtml());
   tnBind(b, hero); tnPill(hero);
   if (typeof metRefresh === 'function') metRefresh();
@@ -180,6 +181,7 @@ function tnDraw() {
 function tnBind(b, hero) {
   const on = (s, f) => { const e = b.querySelector(s); if (e) e.onclick = f; };
   on('#tnLoc', () => showPane('obs')); on('#tnGeo', () => $('#geoBtn').click()); on('#tnRetry', () => tonightRefresh(true));
+  on('#tnSky', () => { showPane('sky'); });
   on('#tnMet', (e) => metOpen(e.currentTarget.dataset.c)); on('#tnMore', () => { TN.all = !TN.all; tnDraw(); }); on('#tnLook', () => tnLook(hero)); on('#tnCal', () => tnCal(hero));
   const c = b.querySelector('#tnCity'); if (c) c.onchange = () => { if (c.value !== '') { const q = CITIES[+c.value]; setObserver(q.lat, q.lon, { city: q }); } };
   b.querySelectorAll('.tn-row').forEach((r) => (r.onclick = () => { TN.sel = r.dataset.k; tnDraw(); b.querySelector('.tn-row.on')?.focus({ preventScroll: true }); if (b.getBoundingClientRect().top < b.closest('.lbody').getBoundingClientRect().top) b.scrollIntoView({ block: 'start' }); }));
@@ -219,6 +221,7 @@ function tonightInit() {
   TN.pill = document.createElement('button'); TN.pill.type = 'button'; TN.pill.id = 'tnPill'; TN.pill.className = 'tn-pill'; document.body.appendChild(TN.pill);
   TN.pill.onclick = () => { uxSetLeft(true); showPane('sat'); TN.box.querySelector('button,select')?.focus({ preventScroll: true }); };
   if (typeof metInit === 'function') metInit();
+  if (typeof skyInit === 'function') skyInit();
   tonightRefresh();
   setInterval(() => { if (document.hidden || !TN.box) return; const a = document.activeElement; if (TN.box.contains(a) && a.tagName === 'SELECT') return; if (obs) { const h = TN.box.contains(a) ? a.id : ''; tonightRefresh(); if (h) document.getElementById(h)?.focus({ preventScroll: true }); } }, 60000);
 }
