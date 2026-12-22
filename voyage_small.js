@@ -1,6 +1,6 @@
 /* voyage_small.js — 航程導覽:小行星與彗星(歐西里斯號、DART、隼鳥 2 號、羅塞塔號、尼爾號)和返回艙。
  * 外形:data/shapes/*.mesh(scripts/solar/pack_shapes.py)——貝努 NASA OSIRIS-REx/OLA、愛神星 NASA PDS(Gaskell)、67P ESA/Rosetta/MPS for OSIRIS·DLR、龍宮 JAXA(Watanabe 2019)。
- *   迪莫弗斯與迪迪莫斯沒有完整形狀,用 film_land.js 的 fRock(示意)。顏色、碎石為示意。
+ *   迪莫弗斯與迪迪莫斯沒有完整形狀,用 film_sets.js 的 fRock(示意)。顏色、碎石為示意。
  * 自轉:IAU 自轉元素,或以觸碰時刻的經度校準。位置 = 探測器 − JPL 相對位置;龍宮與 Torifune 由公布的高度時程推算(畫面標明)。 */
 const SMG = { geo: {} };
 async function smLoad(L0) {
@@ -223,8 +223,6 @@ voyFilm('1996-008', '尼爾-舒梅克號', 'NEAR Shoemaker', ['f_d2_srb', 'f_d2_
   { k: 'xb', body: 'Eros', date: '2001-02-20T12:00:00Z', d: 14, foc: 'probe', up: 'rad', az: [0.4, 1.2], el: [0.24, 0.4], r: [8, 14], rate: 90, lit: 0.12, ch: ['多活了 16 天', 'Sixteen extra days'], mus: 'calm', caps: [[0.06, 0.94, ['它在愛神星上又工作了 16 天。', 'It keeps working on the surface for another 16 days.'], null, ['離地只有幾公分,儀器量到的石頭成分比在軌道上清楚十倍。', 'Sitting right on the rock, its instrument reads the minerals far more clearly than it could from orbit.']]] },
   { k: 'now', body: 'Eros', date: '2001-02-28T23:59:00Z', d: 14, on: 'probe', far: 900, ch: ['最後的訊號', 'The last signal'], mus: 'calm', caps: [[0.05, 0.8, ['2001 年 2 月 28 日,最後一次聯絡。', '28 February 2001: its last contact.'], null, ['它到現在還靜靜坐在愛神星上。', 'It is still sitting there, quietly, on Eros.']]] },
 ], { small: ['eros'], rest: { body: 'Eros' }, pose: [{ a: '2001-02-12T19:00:00Z', b: '2001-03-02T00:00:00Z', ax: [0, -1, 0], to: 'body', body: 'Eros', ease: 600 }], burn: [{ a: '2001-02-12T19:42:40Z', b: '2001-02-12T19:44:10Z', p: [0, -0.9, 0.5], d: [0, -1, 0], r: 0.09, l: 3.4, c: 'n' }], each(s, x, ms, c, F, add, inst, wt) { if (s.body !== 'Eros' || !(s.k === 'xb' || s.k === 'now')) return; const T = VOY_X.Eros.touch[0]; if (!T.d) vBody('Eros', Date.parse(T.t)); const g = add('pte', () => smPatch('eros', T.d, { c: 0x9a8568, pn: 1000, pr: 40, ps: 1.4, clear: 1.6 })); g.visible = c.position.distanceTo(inst.position) / VLM < 3000; g.position.copy(vBody('Eros', ms)); g.quaternion.copy(smQ('Eros', ms)); g.scale.setScalar(VLM); } });
-/* 舊的「只有降落」重播,由完整旅程取代 */
-for (const k of ['2004-006', '1996-008']) delete FILM.films[k + ':land'];
 
 /* ---------- 惠更斯號 ----------
  * 發射與航程同卡西尼號;分離後用 JPL Horizons 的惠更斯號星曆(到 2005-01-14 09:10),降落用 NASA PDS 的 DTWG 重建(1,248 公里高到地面);地面為惠更斯號自己拍的全景(PIA08113)攤回地面座標。 */

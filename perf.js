@@ -40,7 +40,7 @@ function perfHiDpi(v) {
 /* ---------- 晚一點才載入的程式 ----------
  * 旅程劇場、著陸、快轉、火箭圖鑑、系外行星佔全部程式碼的四成多,首頁用不到:等地球出來後才載入,
  * 或在需要的當下(點按鈕、分享連結、進太陽系)立刻載入。用到這幾支裡的函式前先 await lateLoad()。 */
-const LATE = ['journey', 'landing', 'ffwd', 'rockets-svg', 'rockets', 'exo', 'film', 'film_map', 'film_sets', 'film_moon', 'film_land', 'film_deep', 'voyage', 'voyage_launch', 'voyage_rockets', 'voyage_deep', 'voyage_land', 'voyage_mars', 'voyage_small', 'voyage_moon', 'theatre'];
+const LATE = ['journey', 'landing', 'ffwd', 'rockets-svg', 'rockets', 'exo', 'film', 'film_map', 'film_sets', 'voyage', 'voyage_launch', 'voyage_rockets', 'voyage_deep', 'voyage_land', 'voyage_mars', 'voyage_small', 'voyage_moon', 'theatre'];
 const LATE_V = ((document.currentScript && document.currentScript.src) || '').split('?')[1] || '';
 let _late = null;
 function lateLoad() {

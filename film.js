@@ -4,7 +4,7 @@
  *   { set:'moon', d:秒, f(u,t,s), cam:{k:[[u,位置,看向,視角,傾斜]...], ease, hand, shake} 或函數, cap:[中,英], who:[中,英](誰說的), at:[時間地點],
  *     via:'cut|dis|black|white', vd:轉場秒數, ch:[章節名], title:[大標,副標], mus:'calm|awe|tense|lone|rise', snd:{rum,hiss,wind,beep,boom}, exp:曝光 }
  * 每個鏡頭有 m:[起,止] = 任務時刻(單位由 S.N 決定,見 film_map.js);沒有 m 的鏡頭(控制中心等)沿用上一幕。
- * 場景(sets)在 film_sets.js,劇本在 film_moon.js / film_land.js / film_deep.js。
+ * 場景(sets)與零件在 film_sets.js;劇本都在 voyage_*.js(直接在太陽系模式裡播)。
  * 算圖借用太陽系的 WebGL(SOL.r):先畫到 HDR 緩衝,再做光暈、ACES 色調、暗角、顆粒與疊化。單位由各場景自定。 */
 const FILM = { on: false, S: null, el: null, rt: null, sets: {}, defs: {}, films: {}, snd: null, mute: false, q: { s: 1, ms: 4 } };
 try { FILM.mute = localStorage.getItem('filmMute') === '1'; } catch {}

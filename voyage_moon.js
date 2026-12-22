@@ -329,7 +329,6 @@ apFilm('1972-096', '阿波羅 17 號', 'Apollo 17', {
     rise: [[['六次登陸,12 個人,382 公斤的石頭。', 'Six landings, twelve people, 382 kilograms of rock.'], ['到今天,科學家還在研究它們。', 'Scientists are still studying them today.']]], now: [[['之後 53 年,沒有人再去過月球附近。', 'For the next 53 years nobody went back to the neighbourhood of the Moon.'], ['直到 2026 年,阿提米絲 2 號。', 'Not until 2026, and Artemis II.']]],
   },
 });
-/* 舊的登月重播由完整旅程取代 */
 
 /* ---------- SLS ---------- */
 const SLS_CFG = (o) => lvGen({
