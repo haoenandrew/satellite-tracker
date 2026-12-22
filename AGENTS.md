@@ -24,7 +24,7 @@
 | `catalog.js` / `sites.js` | 衛星分類、發射場資料 |
 | `observer.js` | 觀測者位置 `obs`、`computePasses`、過境列表 `bindPassRows` |
 | `phasec.js` | 發射頁:倒數、直播嵌入、發射後即時軌道查詢(CelesTrak)、各火箭上升示意動畫(`ASC_PROFILES`,倒數歸零自動 1× 播放) |
-| `dashboard.js` | 儀表板圖表 |
+| `dashboard.js` | 儀表板圖表;手機(≤760px)一次只顯示一個分類(`DB.tab`,`dashTab()`,網址 `dash=<分類 id>`),桌機整頁捲動 |
 | `satmission.js` | 衛星任務資料卡(含同系列衛星 Wikipedia 提示) |
 | `phasee.js` | 相撞預警(SOCRATES)、衛星比較(`PE.cmp`)、星鏈專區、台灣專區 |
 | `beginner.js` | 新手友善:名詞 tooltip、日常類比、白話風險(`riskLabel`)、快速情境 `PRESETS`、過境天空弧線圖 |
@@ -47,7 +47,7 @@
 | `back.js` | 返回鍵關閉最上層:輪詢 `LAYERS`(由下到上的開啟狀態)同步瀏覽紀錄 `history.state.lay`,popstate 時關最上層;新增全螢幕頁面要在 `LAYERS` 加一筆,任何 `replaceState` 都要傳 `history.state` |
 | `icons.js` | 內嵌 SVG 圖示 `ic('name')` |
 
-腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 273)。
+腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 275)。
 
 ## 資料管線(GitHub Actions,`.github/workflows/`)
 - `prefetch.yml`:每小時抓即將發射(Launch Library 2)與太空人;每日抓發射場與統計 → 寫入 `data/*.json`。

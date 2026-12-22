@@ -86,7 +86,7 @@ function buildHash() {
   if (filters.to) add('yt', filters.to);
   const off = Object.keys(filters.orbits).filter((o) => !filters.orbits[o]);
   if (off.length) add('oo', off.join(','));
-  if (dashOpen()) add('dash', 1);
+  if (dashOpen()) add('dash', dashMob() && DB.tab !== 'overview' ? DB.tab : 1);
   if (solarOpen()) { add('solar', 1); if (SOL.sel) add('solsel', SOL.sel.t + ':' + SOL.sel.k); if (bodyViewOpen()) add('body', bodyViewOpen()); }
   if (selected) { add('sat', selected.id); if (following) add('f', 1); }
   const m = viewer.clock.multiplier, simT = C.JulianDate.toDate(viewer.clock.currentTime);
@@ -200,7 +200,7 @@ async function init() {
       else if (!H.c) flyToSat(s);
     }
   }
-  if (H.dash === '1') openDash();
+  if (H.dash) openDash(H.dash === '1' ? '' : H.dash);
   if (H.solar === '1') { SOL.pending = H.solsel; SOL.pendingView = H.solv; SOL.pendingBody = H.body; SOL.pendingTool = H.soltool; solOpen(); }
   writeHash();
 }

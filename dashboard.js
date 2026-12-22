@@ -5,7 +5,8 @@
  */
 'use strict';
 
-const DB = { open: false, el: null, cat: null, timer: null, yearSel: 'all', yearRange: 40, spy: null };
+const DB = { open: false, el: null, cat: null, timer: null, yearSel: 'all', yearRange: 40, spy: null, tab: 'overview' };
+const dashMob = () => innerWidth <= 760;      // 手機:一次只顯示一個分類(DB.tab),桌機維持整頁捲動
 const L = (zh, en) => (lang === 'zh' ? zh : en);
 const fmt = (n) => (n == null || isNaN(n) ? '–' : Number(n).toLocaleString(locale()));
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
@@ -309,12 +310,18 @@ const DASH_NOTES = {
   taiwan: ['目錄中擁有者為台灣的物件。', 'Catalog objects whose owner is Taiwan.'],
 };
 function dashHtml() {
-  const sec = dashSections(), upd = DB.cat?.updated ? new Date(DB.cat.updated).toLocaleString(locale(), { hour12: false }) : '–';
+  const sec = dashSections(), mob = dashMob();
+  if (!sec.some((s) => s.id === DB.tab)) DB.tab = 'overview';
+  const cur = sec.findIndex((s) => s.id === DB.tab), nx = sec[(cur + 1) % sec.length], upd = DB.cat?.updated ? new Date(DB.cat.updated).toLocaleString(locale(), { hour12: false }) : '–';
   return `<header class="dtop"><div class="dtitle"><h1>${L('衛星與太空數據儀表板', 'Satellite & space data dashboard')}</h1>
       <p>${L('目錄統計更新於', 'Catalog stats updated')} ${esc(upd)} · ${L('資料:CelesTrak、Launch Library 2、NOAA SWPC', 'Data: CelesTrak, Launch Library 2, NOAA SWPC')}</p></div>
     <nav class="dnav">${sec.map((s) => `<a data-go="${s.id}">${esc(s.nav)}</a>`).join('')}</nav>
     <div class="dacts"><button class="dbtn" id="dTheme" title="${esc(t('theme_title'))}">${ic('theme')}</button><button class="dbtn" id="dBack">${ic('globe')}<span>${L('回到地球', 'Back to globe')}</span></button></div></header>
-    <main class="dwrap">${sec.map((s) => `<section class="dsec" id="d-${s.id}"><h2>${esc(s.h)}</h2>${DASH_NOTES[s.id] ? `<p class="dnote">${ic('info', 'tiny')} ${esc(L(...DASH_NOTES[s.id]))}</p>` : ''}${s.html}</section>`).join('')}</main>`;
+    <main class="dwrap">${sec.map((s) => `<section class="dsec${mob && s.id !== DB.tab ? ' hidden' : ''}" id="d-${s.id}"><h2>${esc(s.h)}</h2>${DASH_NOTES[s.id] ? `<p class="dnote">${ic('info', 'tiny')} ${esc(L(...DASH_NOTES[s.id]))}</p>` : ''}${s.html}</section>`).join('')}${mob ? `<button type="button" class="dnext" id="dNext" data-go="${nx.id}"><small>${L('下一類', 'Next')}</small><b>${esc(nx.h)}</b></button>` : ''}</main>`;
+}
+/* 切換分類(手機)。整頁重畫:canvas 要在看得見時才量得到寬度 */
+function dashTab(id) {
+  DB.tab = id; hideTip(); renderDash(false); DB.el.scrollTop = 0; scheduleHash();
 }
 
 function dashDraw() {
@@ -355,11 +362,17 @@ function dashDraw() {
   $$('#dash .dt tr[data-sol]').forEach((tr) => (tr.onclick = () => { closeDash(); solOpenMission(tr.dataset.sol); }));
   if ($('#dSolar')) $('#dSolar').onclick = () => { closeDash(); solOpen(); };
   $('#dTheme').onclick = toggleTheme;
-  $$('#dash .dnav a').forEach((a) => (a.onclick = () => { const el = $('#d-' + a.dataset.go); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  $$('#dash .dnav a').forEach((a) => (a.onclick = () => { if (dashMob()) { dashTab(a.dataset.go); return; } const el = $('#d-' + a.dataset.go); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  if ($('#dNext')) $('#dNext').onclick = (e) => dashTab(e.currentTarget.dataset.go);
   spy();
 }
 function spy() {
   const el = DB.el, secs = Array.from($$('#dash .dsec')), links = Array.from($$('#dash .dnav a'));
+  if (dashMob()) {
+    el.onscroll = null;
+    links.forEach((a) => { const on = a.dataset.go === DB.tab; a.classList.toggle('active', on); if (on) { a.setAttribute('aria-current', 'true'); const n = a.parentElement; n.scrollLeft = a.offsetLeft - n.offsetLeft - (n.clientWidth - a.offsetWidth) / 2; } });
+    return;
+  }
   const upd = () => {
     let cur = secs[0]?.id;
     secs.forEach((s) => { if (s.getBoundingClientRect().top < 140) cur = s.id; });
@@ -374,7 +387,8 @@ function renderDash(keepScroll) {
   dashDraw();
   if (keepScroll) el.scrollTop = sc;
 }
-async function openDash() {
+async function openDash(tab) {
+  DB.tab = tab || 'overview';
   if (!DB.el) { DB.el = document.createElement('div'); DB.el.id = 'dash'; document.body.appendChild(DB.el); }
   DB.open = true;
   DB.el.classList.remove('hidden');
@@ -384,6 +398,7 @@ async function openDash() {
   await loadDashData();
   if (!DB.open) return;
   renderDash(false);
+  if (!dashMob() && DB.tab !== 'overview') $('#d-' + DB.tab)?.scrollIntoView({ block: 'start' });
   clearInterval(DB.timer);
   DB.timer = setInterval(() => { if (DB.open) renderDash(true); }, 60e3);
   scheduleHash();
@@ -404,5 +419,7 @@ function initDash() {
   $('#dashBtn').onclick = () => (DB.open ? closeDash() : openDash());
   $('#themeBtn').onclick = toggleTheme;
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && DB.open) closeDash(); });
+  let w0 = innerWidth, rt = 0;      // 視窗變寬變窄或手機轉向:圖表是依寬度畫的,要重畫才不會被拉伸(只看寬度,手機網址列收放不算)
+  addEventListener('resize', () => { if (innerWidth === w0) return; w0 = innerWidth; clearTimeout(rt); rt = setTimeout(() => { if (DB.open && DB.cat) renderDash(true); }, 200); });
   loadDashData();
 }

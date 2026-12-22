@@ -3,9 +3,9 @@
   --surface:#14171d; --surface2:#1b1f27; --surface3:#252b37; --field:#0d0f14;
   --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.18);
   --fg:#e9ecf3; --mute:#8b94a7; --acc:#4c9bff; --warn:#f5a524; --good:#3ecf8e; --bad:#ef5350;
-  --ov1:var(--ov1); --ov2:rgba(255,255,255,.08); --sb:var(--sb); --sb2:var(--sb2);
+  --ov1:rgba(255,255,255,.04); --ov2:rgba(255,255,255,.08); --sb:rgba(255,255,255,.2); --sb2:rgba(255,255,255,.36);
   --shadow:0 12px 36px rgba(0,0,0,.5);
-  --chart-text:#8b94a7; --chart-grid:var(--ov1); --chart-bar:#4c9bff; --chart-bar2:#f5a524;
+  --chart-text:#8b94a7; --chart-grid:rgba(255,255,255,.09); --chart-bar:#4c9bff; --chart-bar2:#f5a524;
   color-scheme:dark;
 }
 :root[data-theme=light]{
