@@ -203,7 +203,10 @@ function filmHud(dt) {
 }
 function filmCaption(sh) {
   const c = FILM.el.querySelector('#cineCap'), a = FILM.el.querySelector('#fAt'), cp = sh && sh.cap ? L(...sh.cap) : '';
-  c.innerHTML = cp ? `<p class="${sh.who ? 'q' : ''}">${sh.who ? `<small>${esc(L(...sh.who))}</small>` : ''}${esc(cp)}${sh.more ? `<em>${esc(L(...sh.more))}</em>` : ''}</p>` : ''; const at = sh && sh.at ? L(...sh.at) : ''; if (a.dataset.v !== at) { a.dataset.v = at; a.innerHTML = at ? `<span>${esc(at)}</span>` : ''; }
+  /* 舊字幕淡出(固定寬度,避免換行跳動),新字幕稍後才淡入,兩句不會疊在一起 */
+  let had = false; for (const p of c.querySelectorAll('p:not(.out)')) { if (!sh || !p.offsetWidth) { p.remove(); continue; } had = true; p.style.width = p.offsetWidth + 'px'; p.style.setProperty('--o', getComputedStyle(p).opacity); p.classList.add('out'); p.setAttribute('aria-hidden', 'true'); setTimeout(() => p.remove(), 750); }
+  if (!sh) c.innerHTML = ''; if (cp) { c.insertAdjacentHTML('beforeend', `<p class="${sh.who ? 'q' : ''}">${sh.who ? `<small>${esc(L(...sh.who))}</small>` : ''}${esc(cp)}${sh.more ? `<em>${esc(L(...sh.more))}</em>` : ''}</p>`); if (had) c.lastElementChild.classList.add('nx'); }
+  const at = sh && sh.at ? L(...sh.at) : ''; if (a.dataset.v !== at) { a.dataset.v = at; a.innerHTML = at ? `<span>${esc(at)}</span>` : ''; }
 }
 function filmTitle(sh) { const t = FILM.el.querySelector('#fTitle'); t.innerHTML = sh.title ? `<div style="animation-duration:${sh.d}s" class="${sh.endcard ? 'e' : ''}"><h2>${esc(L(...sh.title[0]))}</h2>${sh.title[1] ? `<p>${esc(L(...sh.title[1]))}</p>` : ''}</div>` : ''; }
 
@@ -220,12 +223,13 @@ function filmSndStart() {
     const ir = c.createBuffer(2, c.sampleRate * 3.4, c.sampleRate); for (let q = 0; q < 2; q++) { const d = ir.getChannelData(q); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.6); }
     const rev = c.createConvolver(); rev.buffer = ir; const wet = c.createGain(); wet.gain.value = 0.34; rev.connect(wet).connect(out);
     const chan = (type, f, qv) => { const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = nb; s.loop = true; fl.type = type; fl.frequency.value = f; fl.Q.value = qv; g.gain.value = 0; s.connect(fl).connect(g).connect(out); s.start(0, Math.random() * 2); return { g, fl }; };
-    const mus = c.createGain(); mus.gain.value = 0.55; mus.connect(out); mus.connect(rev);
-    FILM.snd = { c, out, rev, mus, nb, rum: chan('lowpass', 95, 0.6), hiss: chan('bandpass', 1800, 0.5), wind: chan('bandpass', 420, 0.8), next: 0, k: 0, mood: '' }; if (c.state === 'suspended') c.resume().catch(() => {});
+    const mus = c.createGain(); mus.gain.value = 0.55; const mf = c.createGain(); mf.gain.value = 0; mus.connect(mf); mf.connect(out); mf.connect(rev);   // mf = 整部的淡入淡出
+    FILM.snd = { c, out, rev, mus, mf, t0: null, nb, rum: chan('lowpass', 95, 0.6), hiss: chan('bandpass', 1800, 0.5), wind: chan('bandpass', 420, 0.8), next: 0, k: 0, mood: '' }; if (c.state === 'suspended') c.resume().catch(() => {});
   } catch (e) { FILM.snd = null; }
 }
-function filmSndStop() { const s = FILM.snd; FILM.snd = null; if (s) { s.out.gain.setTargetAtTime(0, s.c.currentTime, 0.12); setTimeout(() => s.c.close().catch(() => {}), 500); } }
+function filmSndStop() { const s = FILM.snd; FILM.snd = null; if (s) { s.out.gain.setTargetAtTime(0, s.c.currentTime, 0.45); setTimeout(() => s.c.close().catch(() => {}), 2600); } }   // 離開時也是漸漸消失
 function filmSndPause(p) { const s = FILM.snd; if (s) (p ? s.c.suspend() : s.c.resume()).catch(() => {}); }
+const F_FADE = [4.5, 7];   // 音樂淡入、淡出秒數
 const F_hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 function filmTone(m, t, a, h, r, g, type = 'sine', lp = 1200, dst) { const s = FILM.snd, o = s.c.createOscillator(), e = s.c.createGain(), f = s.c.createBiquadFilter(); o.type = type; o.frequency.value = F_hz(m); f.type = 'lowpass'; f.frequency.value = lp; e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + a); e.gain.setValueAtTime(g, t + a + h); e.gain.exponentialRampToValueAtTime(0.0001, t + a + h + r); o.connect(f).connect(e).connect(dst || s.mus); o.start(t); o.stop(t + a + h + r + 0.05); return o; }
 function filmSndShot(sh) {
@@ -236,7 +240,9 @@ function filmSndShot(sh) {
 function filmSndTick() {
   const s = FILM.snd, S = FILM.S; if (!s || S.paused) return; const sh = S.shots[S.i], q = sh.snd || {}, u = F_cl(S.t / sh.d), now = s.c.currentTime, v = (x) => (typeof x === 'function' ? x(u, S.t) : x || 0);
   s.rum.g.gain.setTargetAtTime(v(q.rum) * 1.5, now, 0.18); s.hiss.g.gain.setTargetAtTime(v(q.hiss) * 0.16, now, 0.15); s.wind.g.gain.setTargetAtTime(v(q.wind) * 0.4, now, 0.4);
-  if (S.def.solar) lvSnd(); const C = F_CH[s.mood]; if (!C || now < s.next - 0.25) return;
+  if (S.def.solar) lvSnd();
+  if (s.t0 == null) s.t0 = now; s.mf.gain.setTargetAtTime(F_sm((now - s.t0) / F_FADE[0]) * F_sm((S.total - S.T - 0.6) / F_FADE[1]), now, 0.12);   // 開始時漸漸出來,結束前漸漸消失
+  const C = F_CH[s.mood]; if (!C || now < s.next - 0.25) return;
   const t = Math.max(now, s.next), ch = C[s.k % C.length], len = s.mood === 'tense' ? 4.2 : 6.4;
   ch.forEach((m, j) => { filmTone(m, t + j * 0.05, 1.9, len - 1.4, 3.2, j ? 0.05 : 0.085, j ? 'triangle' : 'sine', s.mood === 'awe' || s.mood === 'rise' ? 1100 : 720); filmTone(m + 0.07, t + j * 0.05, 2.4, len - 1.8, 3, 0.022, 'triangle', 800); });
   if (s.mood === 'tense') for (let j = 0; j < 8; j++) filmTone(ch[0], t + j * len / 8, 0.01, 0.06, 0.28, 0.085, 'triangle', 260); else { const P = [2, 3, 1, 3, 2]; for (let j = 0; j < (s.mood === 'lone' ? 2 : 4); j++) filmTone(ch[P[(j + s.k) % 5]] + 12, t + 0.8 + j * len / (s.mood === 'lone' ? 2 : 4), 0.02, 0.05, 2.6, 0.03, 'sine', 2600); }

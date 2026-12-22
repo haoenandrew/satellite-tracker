@@ -540,6 +540,8 @@ small,.est{font-size:max(12px,.86em)}   /* 瀏覽器預設的 <small> 會縮到 
 .voy-on #fProg{height:14px}.voy-on #fProg::before,.voy-on #fProg i{top:6px;height:3px}.voy-on #fChap{flex:none;min-width:330px;padding:0 12px 0 8px;font-size:14px;color:#e6ecfa;font-variant-numeric:tabular-nums}.voy-on .f-row .hidden{display:none}
 .voy-on .load .f-ctl{visibility:hidden}.voy-on .load .f-load{inset:auto;left:50%;bottom:26px;transform:translateX(-50%);flex-direction:row;gap:10px;padding:12px 18px;border-radius:14px;background:rgba(12,17,30,.86);border:1px solid rgba(255,255,255,.14);font-size:14px;color:#e6ecfa}.voy-on .f-load i{width:18px;height:18px;border-width:2px}
 .voy-on .lvh #cineCap{bottom:calc(var(--bar) + 118px)}.voy-on #fAt{display:none}
+/* 字幕淡出 */
+#cineCap p.nx{animation-delay:.65s}#cineCap p.nx em{animation-delay:1.15s}#cineCap p.out{position:absolute;left:0;right:0;bottom:0;margin:0 auto;box-sizing:border-box;max-width:none;animation:fCapOut .7s ease-in forwards}#cineCap p.out em{animation:none}@keyframes fCapOut{from{opacity:var(--o,1)}to{opacity:0}}
 /* 字幕第二行:來這裡做什麼、發現了什麼 */
 #cineCap em{display:block;margin-top:5px;font-style:normal;font-size:max(15px,.72em);line-height:1.5;font-weight:400;color:#d3dcf0;animation:fCap .7s .9s ease-out backwards}
 /* 發射數據條 */
