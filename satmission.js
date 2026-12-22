@@ -121,7 +121,7 @@ async function smWiki(s) {
 
 /* ---------- 版面 ---------- */
 function satMissionHtml() {
-  return `<div id="satPhoto" class="photo"></div><div class="sec msn" id="satMission"><h3>${esc(t('sm_title'))}</h3><div id="smBody" class="ldesc muted">${esc(t('sm_loading'))}</div></div>`;
+  return `<div id="satPhoto" class="photo"></div><div class="sec msn${SM.open ? ' open' : ''}" id="satMission"><h3>${esc(t('sm_title'))}</h3><div id="smBody" class="ldesc muted">${esc(t('sm_loading'))}</div><button type="button" class="sm-more" id="smMore"></button></div>`;
 }
 const fmtKg = (v) => (v >= 100 ? Math.round(v).toLocaleString(locale()) : String(+(+v).toFixed(1)));
 
@@ -160,6 +160,10 @@ function smFacts(gi, wiki) {
 
 async function fillSatMission(s) {
   const alive = () => infoCtx?.kind === 'sat' && infoCtx.s === s && $('#smBody');
+  // 預設只留三行摘要,維基全文與製造商等數據按「展開」才看;展開狀態換衛星時沿用
+  const mb = $('#smMore'), sync = () => { mb.textContent = SM.open ? tx('收合', 'Show less') : tx('展開完整介紹', 'Read more'); mb.setAttribute('aria-expanded', String(!!SM.open)); };
+  mb.onclick = () => { SM.open = !SM.open; $('#satMission').classList.toggle('open', SM.open); sync(); };
+  sync();
   const gi = (await loadSatInfo())[s.id] || null;
   if (!alive()) return;
   const body = $('#smBody');

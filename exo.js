@@ -55,7 +55,7 @@ const exStarRGB = (t) => { t = (t || 5500) / 100; let r, g, b; r = t <= 66 ? 255
 function exHash(v) {
   const parts = location.hash.replace(/^#/, '').split('&').filter((p) => p && !/^exo=/.test(p)).map((p) => (/^lang=/.test(p) ? 'lang=' + lang : p));
   if (v != null) parts.push('exo=' + v);
-  history.replaceState(null, '', location.pathname + location.search + (parts.length ? '#' + parts.join('&') : ''));
+  history.replaceState(history.state, '', location.pathname + location.search + (parts.length ? '#' + parts.join('&') : ''));
 }
 async function exoOpen(host) {
   if (EX.open && !host) return;

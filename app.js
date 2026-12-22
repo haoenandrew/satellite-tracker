@@ -100,7 +100,7 @@ function buildHash() {
 }
 let hashTimer;
 function scheduleHash() { clearTimeout(hashTimer); hashTimer = setTimeout(writeHash, 600); }
-function writeHash() { if (typeof RK !== 'undefined' && RK.open) return; try { history.replaceState(null, '', '#' + buildHash()); } catch {} }
+function writeHash() { if (typeof RK !== 'undefined' && RK.open) return; try { history.replaceState(history.state, '', '#' + buildHash()); } catch {} }
 
 /* ---------------- 初始化 ---------------- */
 async function init() {
@@ -586,6 +586,7 @@ function sizeLabel(rcs) {
   return `${v.toFixed(2)} m² (${t(v < 0.1 ? 'sz_s' : v < 1 ? 'sz_m' : 'sz_l')})`;
 }
 
+let satTechOpen = false;            // 「軌道與識別資料」展開狀態:換一顆衛星時沿用
 function showSatPanel(s) {
   const n = s.rec.no / 60, a = Math.cbrt(MU / (n * n));
   const peri = a * (1 - s.rec.ecco) - RE, apo = a * (1 + s.rec.ecco) - RE;
@@ -606,7 +607,27 @@ function showSatPanel(s) {
     <button class="close" id="closeInfo">×</button>
     <h2>${esc(s.name)}</h2>
     <span class="tag" style="background:${COLORS[s.cls].toCssColorString()}">${t('o_' + s.cls)}</span>
+    <div class="sat-key">
+      <div><small>${t('p_alt')}</small><b id="lv-alt">–</b></div>
+      <div><small>${t('p_spd')}</small><b id="lv-spd">–</b></div>
+      ${nextPassTile(s)}
+    </div>
+    ${age > 30 ? `<div class="warn">${t('tle_old')}</div>` : ''}
+    <div class="row sat-acts">
+      <button class="btn" id="flyBtn">${t('fly')}</button>
+      <button class="btn${following ? ' on' : ''}" id="followBtn">${following ? t('unfollow') : t('follow')}</button>
+    </div>
     ${satMissionHtml()}
+    ${passSectionHtml(s)}
+    <div class="sec"><h3>${t('p_live')}</h3>
+      <dl>
+        <dt>${t('p_lat')}</dt><dd id="lv-lat">–</dd>
+        <dt>${t('p_lon')}</dt><dd id="lv-lon">–</dd>
+        ${obsLiveRowsHtml()}
+      </dl>
+      <div class="srcnote">${ic('info', 'tiny')} ${esc(tx(`依 CelesTrak 軌道資料(${age < 1 ? Math.round(age * 24) + ' 小時' : age.toFixed(1) + ' 天'}前)以 SGP4 推算;資料越舊誤差越大,一般每天增加數公里`, `Computed with SGP4 from CelesTrak orbital data (${age < 1 ? Math.round(age * 24) + ' h' : age.toFixed(1) + ' d'} old); error grows by a few km per day`))}</div>
+    </div>
+    <details class="sat-tech"${satTechOpen ? ' open' : ''}><summary>${esc(tx('軌道與識別資料', 'Orbit & identification'))}</summary>
     <dl>
       ${row('p_norad', esc(s.id))}
       ${row('p_intl', esc(s.intl))}
@@ -618,23 +639,8 @@ function showSatPanel(s) {
       ${row('p_ecc', s.rec.ecco.toFixed(5))}
       ${row('p_tle', s.epoch.toISOString().slice(0, 10))}
     </dl>
-    ${age > 30 ? `<div class="warn">${t('tle_old')}</div>` : ''}
-    <div class="sec"><h3>${t('p_live')}</h3>
-      <div class="srcnote">${ic('info', 'tiny')} ${esc(tx(`依 CelesTrak 軌道資料(${age < 1 ? Math.round(age * 24) + ' 小時' : age.toFixed(1) + ' 天'}前)以 SGP4 推算;資料越舊誤差越大,一般每天增加數公里`, `Computed with SGP4 from CelesTrak orbital data (${age < 1 ? Math.round(age * 24) + ' h' : age.toFixed(1) + ' d'} old); error grows by a few km per day`))}</div>
-      <dl>
-        <dt>${t('p_lat')}</dt><dd id="lv-lat">–</dd>
-        <dt>${t('p_lon')}</dt><dd id="lv-lon">–</dd>
-        <dt>${t('p_alt')}</dt><dd id="lv-alt">–</dd>
-        <dt>${t('p_spd')}</dt><dd id="lv-spd">–</dd>
-        ${obsLiveRowsHtml()}
-      </dl>
-    </div>
-    ${passSectionHtml(s)}
+    </details>
     ${near.length ? `<div class="sec"><h3>${t('colocated', { n: near.length })}</h3><div class="chips">${near.map((o) => `<button class="chip" data-id="${esc(o.id)}">${esc(o.name)}</button>`).join('')}</div><small class="muted">${t('colocated_hint')}</small></div>` : ''}
-    <div class="row">
-      <button class="btn" id="flyBtn">${t('fly')}</button>
-      <button class="btn${following ? ' on' : ''}" id="followBtn">${following ? t('unfollow') : t('follow')}</button>
-    </div>
     <button class="btn" id="cmpBtn">${t('cmp_add')}</button>
     <div class="links">
       <a target="_blank" rel="noopener" href="https://celestrak.org/satcat/records.php?CATNR=${encodeURIComponent(s.id)}">${t('link_cel')}</a>
@@ -646,6 +652,7 @@ function showSatPanel(s) {
   $('#flyBtn').onclick = () => flyToSat(s);
   $('#followBtn').onclick = () => setFollow(!following);
   $('#cmpBtn').onclick = () => cmpAdd(s);
+  $('#info .sat-tech').ontoggle = (e) => { satTechOpen = e.target.open; };
   fillSatMission(s);
   bindSatPasses(s);
 }

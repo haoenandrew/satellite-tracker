@@ -333,14 +333,27 @@ function observerSelectionChanged(s) {
 function obsLiveRowsHtml() {
   return obs ? `<dt>${t('p_el')}</dt><dd id="lv-el">–</dd><dt>${t('p_az')}</dt><dd id="lv-az">–</dd><dt>${t('p_rng')}</dt><dd id="lv-rng">–</dd>` : '';
 }
+// 資訊卡最上方的「下次過境」:沒設位置時改成設定位置的捷徑;點一下捲到完整過境列表
+function nextPassTile(s) {
+  const lbl = `<small>${esc(tx('下次過境', 'Next pass'))}</small>`;
+  if (!obs) return `<button type="button" id="keyPass">${lbl}<b>${esc(tx('設定位置', 'Set location'))}</b></button>`;
+  const p = getPasses(s).find((x) => x.set > Date.now());
+  if (!p) return `<button type="button" id="keyPass">${lbl}<b>${esc(tx('48 小時內無', 'None in 48 h'))}</b></button>`;
+  const always = p.set - p.rise > 20 * 3600e3;
+  return `<button type="button" id="keyPass"${p.vis ? ' class="ok"' : ''}>${lbl}<b>${esc(always ? tx('一直在天上', 'Always up') : p.ongoing ? t('pass_up_now') : fmtT(p.rise))}</b>${p.vis ? `<em>${esc(t('pass_vis'))}</em>` : ''}</button>`;
+}
 function passSectionHtml(s) {
-  if (!obs) return `<div class="sec"><h3>${t('passes_title')}</h3><div class="muted">${t('need_obs')}</div>
+  if (!obs) return `<div class="sec" id="satPassSec"><h3>${t('passes_title')}</h3><div class="muted">${t('need_obs')}</div>
     <div class="obs-quick"><select id="qCity"><option value="">${esc(tx('選擇城市…', 'Choose a city…'))}</option>${CITIES.map((c, i) => `<option value="${i}">${esc(pick(c, 'name'))}</option>`).join('')}</select>
     <button class="btn" id="qPick">${ic('pin', 'tiny')} ${esc(tx('在地圖上選點', 'Pick on map'))}</button><button class="btn" id="qGeo">${esc(tx('用目前位置', 'Use my location'))}</button></div>
     <small class="muted">${esc(tx('位置只存在你的瀏覽器,用來計算過境;設定後會留在這顆衛星。', 'Your location stays in your browser and is only used to compute passes.'))}</small></div>`;
-  return `<div class="sec"><h3>${t('passes_title')}</h3><div id="satPasses">${passesHtml(getPasses(s))}</div><small class="muted">${t('pass_note')}</small></div>`;
+  return `<div class="sec" id="satPassSec"><h3>${t('passes_title')}</h3><div id="satPasses">${passesHtml(getPasses(s))}</div><small class="muted">${t('pass_note')}</small></div>`;
 }
 function bindSatPasses(s) {
+  $('#keyPass').onclick = () => {
+    const info = $('#info'); info.classList.remove('mini-card'); if (typeof uxSyncMin === 'function') uxSyncMin(info);
+    $('#satPassSec').scrollIntoView({ block: 'start', behavior: typeof UX !== 'undefined' && UX.reduced ? 'auto' : 'smooth' }); $('#qCity')?.focus({ preventScroll: true });
+  };
   const qc = $('#qCity');
   if (qc) {   // 在衛星卡裡直接設定位置,設定後仍停在這顆衛星
     qc.onchange = () => { if (qc.value !== '') { const c = CITIES[+qc.value]; setObserver(c.lat, c.lon, { city: c }); } };

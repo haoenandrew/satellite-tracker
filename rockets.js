@@ -104,7 +104,7 @@ function rkEntryButtons() {
 function rkHash(v) {
   const parts = location.hash.replace(/^#/, '').split('&').filter((p) => p && !/^rockets=/.test(p)).map((p) => (/^lang=/.test(p) ? 'lang=' + lang : p));
   if (v != null) parts.push('rockets=' + v);
-  history.replaceState(null, '', location.pathname + location.search + (parts.length ? '#' + parts.join('&') : ''));
+  history.replaceState(history.state, '', location.pathname + location.search + (parts.length ? '#' + parts.join('&') : ''));
 }
 // 圖鑑頁是全螢幕遮罩,主頁狀態列會被蓋住 → 用頁內 toast
 function rkToast(msg, ms = 2600) {
