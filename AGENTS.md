@@ -45,7 +45,7 @@
 | `journey.js` / `data/journey/lunar.json` / `scripts/journey/build_trajectories.py` | 太空旅程劇場(太陽系模式,選到阿波羅 8/10/11/12/13/14/15/16/17、阿提米絲 1/2 時資訊卡的「從發射台到濺落」):第 0 幕發射升空(Saturn V / SLS 示意模型、分離事件)→ 入軌 → TLI → 月球飛掠 / 環月 / 登月艙降落起飛 / DRO → 再入濺落。借用 `SOL.r` 渲染(`solRender()` 開頭攔截 `JRN.on`,`solFrame` 呼叫 `jrnFrame`),自己的 scene/相機,單位 km、地心旋轉座標系(+x 朝月)。軌跡 = 平面 CR3BP 數值積分(自由返回:月球近點 111 km、再入 50 km;DRO),再依 NASA 公開事件時刻(`JRN_CFG`)拉伸時間;**不是實際星曆,畫面有標示**。阿提米絲 2 號為計畫時程。新增任務在 `JRN_CFG` 加一筆(阿波羅 10/12/14/15/16 以 `mk()` 產生,MET 取自維基百科任務頁,10/14/16 的 TLI 為約略值)。同檔另有 **一般任務發射序幕** `jrnProStart(m, after)`:依國家 / 年代挑代表性火箭(`jrnProSpec`)與發射場(`JRN_SITES`),畫面標明非實際火箭,演完呼叫 after |
 | `landing.js` | 行星著陸示意動畫(太陽系模式,11 個有著陸事件的任務資訊卡「著陸過程」):5 套模板——天空起重機(好奇號/毅力號)、氣囊(探路者/勇氣/機會)、動力反推(鳳凰/洞察/天問一號)、傘降(惠更斯→土衛六)、微重力接觸(NEAR→愛神星、菲萊→67P)。同 journey.js 作法(`solRender()` 攔截 `LND.on`、`solFrame` 呼叫 `lndFrame`)。高度/速度為公開關鍵節點的約略值並內插,外形與動作為示意,畫面有標示;新增任務在 `LND_CFG` 加一筆 |
 | `film.js` / `film_map.js` / `film_sets.js` / `film_moon.js` / `film_land.js` / `film_deep.js` | **任務重播**(33 部,故事劇場與任務卡主按鈕;使用者要求:不是播影片,要和軌跡、數據、自由視角結合)。`film.js` 引擎:一部 = 一串鏡頭,每個鏡頭是時間的純函數 `f(u,t,s)`,可跳段、可疊化;HDR 後製、合成音效、畫質階梯 `F_Q`(跟不上 30 fps 自動降)。每個鏡頭有 `m:[起,止]` = 任務時刻,`film_map.js` 的 `S.N`(`filmNavMoon` 地月推算軌跡 / `filmNavSun` JPL Horizons 星曆 / `filmNavLand` 高度曲線)據此畫小軌跡圖(可拖)、數據、3D 軌跡視角(set `track`,事件可點)與「在地球 / 月球 / 火星 / 太陽系看」連結。`film_sets.js` 佈景與道具(行星 `fPlanet`、地形 `fTerrain`、粒子 `fPuff`、火焰 `fPlume`、太空人 `fAstro`、控制中心 `mocr`);`film_moon.js` 登月 11 部(鏡頭庫 `MS`,時刻表 `fMoonTimes`);`film_land.js` 降落 11 部(鏡頭庫 `LS`,鍵 = `標籤:land`);`film_deep.js` 深空 11 部(`DS.fly` 資料驅動)。新增一部:在 `FILM.films` 加一筆並放進 `theatre.js` 清單。文案規則:對白只用公開通話紀錄;示意要標明。`jrnStart` / `lndStart` 舊動畫只給沒有重播的任務用 |
-| `voyage.js` / `data/voyage/` / `scripts/solar/build_voyage_ephem.py` | **航程導覽(使用者認可方向,2026-12-23;目前只有旅行者 2 號,確認後再擴充)**:任務動畫直接在太陽系模式裡播——接管真實時間 `SOL.t` 與鏡頭,整段是同一個連續鏡頭:離開地球 → 拉遠看軌跡 → 拉近面對行星飛掠 → 拉遠 … → 今天。`voyFilm(標籤, 名稱, 行程)`,行程每段 `k`:`out` 離開、`cruise` 巡航、`fly` 飛掠(H = 前後幾小時)、`leave` 離開太陽系、`now` 即時;中間可穿插 film.js 的一般鏡頭(升空、金唱片)。鏡頭 = 焦點、朝向、焦點在畫面的位置、距離、視角,`voyMix` 跨 11 個數量級內插。畫面由 `voyDraw` 畫 `SOL.scene`,標籤仍由 `solFrame` 排。飛掠位置 = 網站行星位置 + JPL 相對位置(距離才正確)。「停在這裡,自己探索」`voyLeave(true)` 把當下時間與鏡頭交還使用者。檢查:`voy(鍵,[[幕,進度]..])`、`vat(幕,進度)`、`voySmooth()`(找鏡頭跳動) |
+| `voyage.js` / `voyage_launch.js` / `data/voyage/` / `scripts/solar/build_voyage_ephem.py` | **航程導覽(目前只有旅行者 2 號,使用者看過確認後再擴充)**:任務動畫直接在太陽系模式裡播,不開獨立畫面。播放時收起上排按鈕、左右面板與時間列(使用者要求),只留天體標籤、字幕、小播放列(日期與時間流速);載入中太陽系照常運作。整段是一個連續鏡頭:使用者眼前的畫面 → 時間倒轉 → 俯衝到真實發射台 → 發射逐節分離 → 停泊軌道 → 離開地球 → 拉遠/飛掠 … → 金唱片特寫(NASA 模型上的那片)→ 現在,結尾停在太陽系模式自己的取景(`voyNative`,`nat` 讓後製漸變成原畫面)後自動交還,沒有結束畫面。`voyFilm(標籤, 名稱, 道具, 行程)`,行程每段 `k`:`lv` 發射段(`LVS.dive/pad/body/chase/coast/free`)、`out`、`cruise`、`fly`、`leave`、`rec`、`now`。自己的軌跡與衛星軌道線**只在拉遠時畫**(近景會抖,使用者要求)。飛掠位置 = 網站行星位置 + JPL 相對位置。**時間一律取整數毫秒**(地球每毫秒走 30 公尺,差 1 毫秒就會抖)。`voyage_launch.js`:`lvBuild` 由 JPL 最早的星曆反推入射雙曲線 → 停泊軌道 → 接回發射台(畫面標「推算」);時序 `LV_T` 取自 NASA Press Kit 77-136;地面 = Esri World Imagery 8 層(`lvTiles`)貼在同一顆地球上;天空、地平線大氣光、火焰、分離都在 `lvUpdate`;離開時 `lvClear` 還原地球。`voyQuit` = 停在這裡(選別的天體也會呼叫)。檢查:`scripts/dev/lv.js` 的 `lvStart()`、`lvPathCheck()`、`lvSeam('start'|'end')`,以及 `voy()`、`vat()`、`voySmooth()` |
 | `scripts/models/film_models.py` / `scripts/dev/` | 重播用道具 `assets/models/gen/f_*.glb`(不登錄到資料 JSON);`scripts/dev/` 是不需要 rAF 的檢查工具:`await import('/scripts/dev/boot.js')` 後用 `stills(鍵,{at,cols,rows})` 看分鏡表、`still(i,u)` 單格、`trk(i,u)` 軌跡視角、`play.js` 的 `playAll()` 跑完全部、`perf.js` 的 `filmPerf()` 量每幕時間 |
 | `ffwd.js` | 「從發射到現在」任務時間軸快轉(有星曆的 65 個任務的資訊卡):可選發射序幕(`jrnProStart`)→ 用 `SOL.t` 直接驅動時間從發射日快轉到現在(運作中)或任務結束,鏡頭依離地球距離自動取景(近地以地球為中心、其餘以太陽為中心,使用者操作後 5 秒不自動取景),HUD 顯示離地球 / 離太陽 / 光時 / 相對太陽速度(皆由 `solProbeAt` 即時算),事件經過時顯示說明;終章運作中任務回即時(LIVE)並說明訊號單程時間。快轉節奏與發射序幕為示意 |
 | `ui2.css` / `ui2.js` | 介面 v4(最後載入、只覆寫):地球模式左欄標題區(`.head/.hbtns/.quick` 以 `display:contents` 拆開,用 `order` 排成 標題→搜尋→模式磚→工具列→分頁)、太陽系任務清單(篩選收進漏斗鈕,`ui2.js` 輪詢包裝)、太陽系探測器 / 地球衛星資訊卡、所有動畫下方控制板(`.ev-bar` / `.jrn-bar`)的質感樣式;`#solar`/`#bodyView` 不論主題固定深色變數。`ui2.js` 另以 MutationObserver 替有 `onclick` 的非按鈕元素補鍵盤操作(`data-uikb`:Tab、Enter/空白、上下鍵) |
@@ -57,7 +57,7 @@
 | `back.js` | 返回鍵關閉最上層:輪詢 `LAYERS`(由下到上的開啟狀態)同步瀏覽紀錄 `history.state.lay`,popstate 時關最上層;新增全螢幕頁面要在 `LAYERS` 加一筆,任何 `replaceState` 都要傳 `history.state` |
 | `icons.js` | 內嵌 SVG 圖示 `ic('name')` |
 
-腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 351)。
+腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 368)。
 
 ## 資料管線(GitHub Actions,`.github/workflows/`)
 - `prefetch.yml`:每小時抓即將發射(Launch Library 2)與太空人;每日抓發射場與統計 → 寫入 `data/*.json`。
@@ -68,6 +68,7 @@
 - 排程提交的 commit 訊息是 `chore: ...`,拉取時常有衝突 → 用 `git pull --rebase --autostash`。
 
 ## 資料來源與已知坑
+- 太陽系模式的地球軸向是 `tilt.rotation.x = −23.44°`(2026-12-23 修正,之前正負號相反、季節顛倒);旅行者號模型的天線開口是 +Y。
 - **CelesTrak**:同一檔案短時間重複下載會被限流 → 用 `fetchCached`,並加 `withTimeout`(15 秒)。
 - 新發射衛星:SATCAT JSON `GROUP=last-30-days`(有 LAUNCH_DATE / OBJECT_ID)→ 以 `gp.php?INTDES=YYYY-NNN&FORMAT=json` 取 OMM → `ommToTle` 轉 TLE。**NORAD > 99999 沒有 TLE**,轉換時用 Alpha-5 編號(101527 → A1527);分享連結用 `satKey`/`a5num` 處理。satellite.js 5.0.0 沒有 `json2satrec`。
 - 發射後軌道配對用 `trackMinDist`(地面軌跡與發射台的最小距離,net−5…+25 分鐘)。

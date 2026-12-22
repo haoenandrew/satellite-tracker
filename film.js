@@ -26,14 +26,14 @@ function filmPost() {
   const V = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', M = (u, f) => new THREE.ShaderMaterial({ uniforms: u, vertexShader: V, fragmentShader: f, depthTest: false, depthWrite: false });
   P.bright = M({ t: { value: null }, x: { value: 1 } }, 'varying vec2 v;uniform sampler2D t;uniform float x;void main(){vec3 c=min(texture2D(t,v).rgb,vec3(24.))*x;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.85,1.9,l),1.);}');
   P.blur = M({ t: { value: null }, d: { value: new THREE.Vector2() } }, 'varying vec2 v;uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,v).rgb*.227;c+=(texture2D(t,v+d*1.385).rgb+texture2D(t,v-d*1.385).rgb)*.316;c+=(texture2D(t,v+d*3.231).rgb+texture2D(t,v-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}');
-  P.comp = M({ a: { value: null }, b: { value: null }, mx: { value: 0 }, b0: { value: null }, b1: { value: null }, b2: { value: null }, ea: { value: 1 }, eb: { value: 1 }, fade: { value: 0 }, fc: { value: new THREE.Color(0) }, tm: { value: 0 }, asp: { value: 1.6 }, tint: { value: new THREE.Color(1, 1, 1) }, bl: { value: 1 } }, `
-    varying vec2 v;uniform sampler2D a,b,b0,b1,b2;uniform float mx,ea,eb,fade,tm,asp,bl;uniform vec3 fc,tint;
+  P.comp = M({ a: { value: null }, b: { value: null }, mx: { value: 0 }, b0: { value: null }, b1: { value: null }, b2: { value: null }, ea: { value: 1 }, eb: { value: 1 }, fade: { value: 0 }, fc: { value: new THREE.Color(0) }, tm: { value: 0 }, asp: { value: 1.6 }, tint: { value: new THREE.Color(1, 1, 1) }, bl: { value: 1 }, nat: { value: 0 } }, `
+    varying vec2 v;uniform sampler2D a,b,b0,b1,b2;uniform float mx,ea,eb,fade,tm,asp,bl,nat;uniform vec3 fc,tint;
     vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
     float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
     void main(){vec3 c=min(texture2D(b,v).rgb,vec3(40.))*eb;if(mx<1.)c=mix(min(texture2D(a,v).rgb,vec3(40.))*ea,c,mx);
       c+=(texture2D(b0,v).rgb*.55+texture2D(b1,v).rgb*.5+texture2D(b2,v).rgb*.55)*bl;
       vec2 q=(v-.5)*vec2(min(asp,1.8)/1.8,1.);c*=1.-.55*smoothstep(.28,.82,length(q));
-      c=aces(c*tint*.92);c=mix(c,fc,fade);c=pow(c,vec3(1./2.2));c+=(h(v*917.+fract(tm))-.5)*.022;gl_FragColor=vec4(c,1.);}`);
+      c=aces(c*tint*.92);c=mix(c,fc,fade);c=pow(c,vec3(1./2.2));c+=(h(v*917.+fract(tm))-.5)*.022;if(nat>0.){vec3 n=clamp(texture2D(b,v).rgb,0.,1.);n=mix(n*12.92,1.055*pow(n,vec3(.41667))-.055,step(.0031308,n));c=mix(c,n,nat);}gl_FragColor=vec4(c,1.);}`);
   return P;
 }
 /* 畫質階梯:播放時量每格時間,跟不上 30 fps 就往下一階(記住給下次用) */
@@ -103,20 +103,20 @@ function filmStart(key, after) {
   if (FILM.ql == null) { let l = innerWidth <= 760 ? 3 : 1; try { const v = localStorage.getItem('filmQ'); if (v != null) l = +v; else { const g = SOL.r.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'), n = e ? String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)) : ''; if (/Intel|SwiftShader|Basic Render/i.test(n)) l = 3; else if (/NVIDIA|Radeon RX|Apple M/i.test(n)) l = 0; } } catch {} filmQuality(l); }
   filmStop(true); if (typeof evStop === 'function') evStop(false); if (FREE.on) solFreeToggle(false); if (S5.hist) solHistStop(false); if (S5.tool) solTool(null); solCinemaClear();
   const S = (FILM.S = { key, def, shots: [], i: 0, t: 0, T: 0, paused: false, end: false, look: [0, 0], zoom: 1, vt: 0, vx: 0, touch: 99, drag: 0, wait: true, idle: 0, after });
-  FILM.on = true; SOL.el.classList.add('jrn-on', 'film-on'); SOL.el.classList.toggle('voy-on', !!def.solar); SOL.scene.visible = !!def.solar; if (def.solar) voyEnter(); solTheatreSync(); filmUi(); filmView(0, true); filmCaption(null); FILM.el.querySelector('#fTitle').innerHTML = '';
+  FILM.on = true; if (def.solar) SOL.el.classList.add('voy-on'); else SOL.el.classList.add('jrn-on', 'film-on'); SOL.scene.visible = !!def.solar; if (def.solar) voyEnter(); solTheatreSync(); filmUi(); filmView(0, true); filmCaption(null); FILM.el.querySelector('#fTitle').innerHTML = '';
   S.shadow = SOL.r.shadowMap.enabled; SOL.r.shadowMap.enabled = true; SOL.r.shadowMap.type = THREE.PCFSoftShadowMap;
   FILM.el.classList.add('load');
   (async () => {
     await jrnEnsureEnv(null); if (def.pre) await Promise.all([def.pre(), EV.data || evLoad()]); if (FILM.S !== S) return; const shots = def.make().filter(Boolean); await filmAssets(def.need || []);
-    if (FILM.S !== S) return; S.shots = shots; let T = 0; for (const x of shots) { x.T0 = T; T += x.d; } S.total = T;
+    if (FILM.S !== S) return; if (def.ready) await def.ready(); if (FILM.S !== S) return; S.shots = shots; let T = 0; for (const x of shots) { x.T0 = T; T += x.d; } S.total = T;
     if (def.nav) await Promise.all([JRN.data || jrnLoad(), EV.data || evLoad()]); if (FILM.S !== S) return; S.N = def.nav ? def.nav() : null; if (S.N) { if (S.N.kind === 'moon') fMoonTimes(S.N, shots); filmTimes(S); FILM.el.querySelector('#fNote').textContent = S.N.note; } FILM.el.classList.toggle('nomap', !S.N);
     S.ch = shots.map((x, i) => (x.ch ? { i, n: x.ch, T: x.T0 } : null)).filter(Boolean); filmProg();
     /* 先把場景建好、每個鏡頭試算一格(編譯 shader、上傳貼圖),播放中才不會卡頓 */
     const lt = FILM.el.querySelector('.f-load span'), tiny = new THREE.WebGLRenderTarget(64, 40, { type: THREE.HalfFloatType });
     for (const s of Object.values(FILM.sets)) if (JRN.env && !s.noEnv) s.scene.environment = JRN.env;
     const seen = new Set(), first = [], rest = []; shots.forEach((x, i) => { if (i < 3 || !seen.has(x.set)) first.push(i); else rest.push(i); seen.add(x.set); });   // 先準備開頭與每個佈景,其餘邊播邊預熱
-    for (let q = 0; q < first.length; q++) { const i = first[q], set = filmSet(shots[i].set); if (JRN.env && !set.noEnv) set.scene.environment = JRN.env; filmDraw(i, shots[i].d * 0.55, tiny); lt.textContent = L('準備放映… ', 'Getting ready… ') + Math.round((q + 1) / first.length * 100) + '%'; await new Promise((r) => setTimeout(r, 0)); if (FILM.S !== S) { tiny.dispose(); return; } }
-    S.warm = rest; S.tiny = tiny; if (S.N && !def.solar) S.warm.push(-1); SOL.r.setRenderTarget(null); S.wait = false; FILM.el.classList.remove('load'); filmSndStart(); filmEnter(0);
+    for (let q = 0; q < first.length; q++) { const i = first[q], set = filmSet(shots[i].set); if (JRN.env && !set.noEnv) set.scene.environment = JRN.env; (def.solar ? voyWarm(i, tiny) : filmDraw(i, shots[i].d * 0.55, tiny)); lt.textContent = (def.solar ? L('準備出發… ', 'Getting ready… ') : L('準備放映… ', 'Getting ready… ')) + Math.round((q + 1) / first.length * 100) + '%'; await new Promise((r) => setTimeout(r, 0)); if (FILM.S !== S) { tiny.dispose(); return; } }
+    S.warm = rest; S.tiny = tiny; if (S.N && !def.solar) S.warm.push(-1); SOL.r.setRenderTarget(null); if (def.solar) { SOL.r.setClearColor(0, 1); voyFrom(); } S.wait = false; FILM.el.classList.remove('load'); filmSndStart(); filmEnter(0);
   })().catch((e) => { console.error(e); if (FILM.S === S) { filmStop(); setStatus(L('影片載入失敗', 'Could not load the film'), 5000); } });
   return true;
 }
@@ -133,13 +133,13 @@ function filmFrame(dt) {
   const S = FILM.S; if (!S || S.wait) return;
   if (!S.paused) { S.t += dt; S.T += dt; }
   const sh = S.shots[S.i];
-  if (S.t >= sh.d) { if (S.i < S.shots.length - 1) { const o = S.t - sh.d; S.cutIn = false; filmEnter(S.i + 1); S.t = o; } else if (!S.end) { S.end = true; S.t = sh.d; filmPause(true); FILM.el.classList.add('fin'); if (S.after) { const f = S.after; filmStop(true); f(); return; } } }
+  if (S.t >= sh.d) { if (S.i < S.shots.length - 1) { const o = S.t - sh.d; S.cutIn = false; filmEnter(S.i + 1); S.t = o; } else if (S.def.solar) { S.t = sh.d; S.look = [0, 0]; S.zoom = 1; filmRender(); voyQuit(false); return; } else if (!S.end) { S.end = true; S.t = sh.d; filmPause(true); FILM.el.classList.add('fin'); if (S.after) { const f = S.after; filmStop(true); f(); return; } } }
   if (sh.caps) { const u = S.t / sh.d, c = S.end ? S.cap : sh.caps.find((x) => u >= x[0] && u < x[1]) || null; if (c !== S.cap) { S.cap = c; filmCaption({ cap: c && c[2], who: c && c[3], at: sh.at }); } }   // 一幕裡的多段旁白
   if (S.end) FILM.el.classList.add('fin'); else FILM.el.classList.remove('fin');
   S.touch += dt; if (!S.dragging && !S.paused && S.touch > 3) { const k = Math.exp(-dt * 1.4); S.look[0] *= k; S.look[1] *= k; S.zoom = Math.exp(Math.log(S.zoom) * k); if (Math.abs(S.look[0]) + Math.abs(S.look[1]) + Math.abs(S.zoom - 1) < 1e-3) { S.look = [0, 0]; S.zoom = 1; } }   // 放手 3 秒後慢慢回到導演鏡頭;暫停時不動
   S.vx += (S.vt - S.vx) * (1 - Math.exp(-dt * 6)); if (Math.abs(S.vt - S.vx) < 0.004) S.vx = S.vt;
   if (S.N) { const m = filmM(S), r = S.N.m1 - S.N.m0; if (S.md == null) S.md = m; S.md += (m - S.md) * (1 - Math.exp(-dt * 3.2)); if (Math.abs(m - S.md) < r * 1e-7) S.md = m; }
-  if (S.warm && (S.wn = (S.wn || 0) + 1) % 7 === 0) { const i = S.warm.shift(); if (i == null) { S.warm = null; S.tiny.dispose(); } else { if (i < 0) filmTrackDraw(S.N.m0, S.tiny); else filmDraw(i, S.shots[i].d * 0.55, S.tiny); SOL.r.setRenderTarget(null); S.pn = S.pt = 0; } }
+  if (S.warm && (S.wn = (S.wn || 0) + 1) % 7 === 0) { const i = S.warm.shift(); if (i == null) { S.warm = null; S.tiny.dispose(); } else { if (i < 0) filmTrackDraw(S.N.m0, S.tiny); else if (S.def.solar) voyWarm(i, S.tiny); else filmDraw(i, S.shots[i].d * 0.55, S.tiny); SOL.r.setRenderTarget(null); S.pn = S.pt = 0; } }
   filmHud(dt); filmSndTick(); filmPace(dt);
 }
 function filmRender() {
@@ -156,7 +156,7 @@ function filmRender() {
   const pass = (m, t) => { P.q.material = m; r.setRenderTarget(t); r.render(P.sc, P.cam); };
   P.bright.uniforms.t.value = S.vx >= 0.5 ? R.a.texture : R.b.texture; P.bright.uniforms.x.value = S.vx >= 0.5 ? 1 : U.eb.value; pass(P.bright, R.m[0][0]);
   R.m.forEach(([a, b], k) => { if (k) { P.blur.uniforms.t.value = R.m[k - 1][0].texture; P.blur.uniforms.d.value.set(0, 0); pass(P.blur, a); } for (let q = 0; q < 2; q++) { P.blur.uniforms.t.value = a.texture; P.blur.uniforms.d.value.set((1 + q) / a.width, 0); pass(P.blur, b); P.blur.uniforms.t.value = b.texture; P.blur.uniforms.d.value.set(0, (1 + q) / a.height); pass(P.blur, a); } });
-  U.a.value = R.a.texture; U.b.value = R.b.texture; U.b0.value = R.m[0][0].texture; U.b1.value = R.m[1][0].texture; U.b2.value = R.m[2][0].texture; U.tm.value = S.T; U.asp.value = innerWidth / innerHeight; U.tint.value.set(...((S.vx < 0.5 && sh.tint) || [1, 1, 1])); U.bl.value = S.vx >= 0.5 ? 0.8 : sh.bloom ?? 1;
+  U.nat.value = S.def.solar ? S.nat || 0 : 0; U.a.value = R.a.texture; U.b.value = R.b.texture; U.b0.value = R.m[0][0].texture; U.b1.value = R.m[1][0].texture; U.b2.value = R.m[2][0].texture; U.tm.value = S.T; U.asp.value = innerWidth / innerHeight; U.tint.value.set(...((S.vx < 0.5 && sh.tint) || [1, 1, 1])); U.bl.value = S.vx >= 0.5 ? 0.8 : sh.bloom ?? 1;
   pass(P.comp, null);
 }
 
@@ -167,13 +167,13 @@ function filmUi() {
     el = FILM.el = document.createElement('div'); el.id = 'film';
     el.innerHTML = `<i class="f-bar b"></i><div id="fLabs"></div><div id="fTitle"></div><div id="fAt"></div><div id="fSide"><canvas id="fMapC"></canvas><div id="fTel"></div><div class="f-act"><button type="button" id="fView"></button><button type="button" id="fGo"></button></div><small id="fNote"></small></div><div id="cineCap" aria-live="polite"></div><div class="f-load"><i></i><span></span></div>
       <div class="f-end"><button type="button" id="fAgain"></button><button type="button" id="fDone"></button></div>
-      <div class="f-ctl"><div id="fProg" role="slider" tabindex="0"><i></i></div><div class="f-row"><button type="button" id="fPlay"></button><button type="button" id="fPrev"></button><button type="button" id="fNext"></button><b id="fName"></b><span id="fChap"></span><button type="button" id="fMute"></button><button type="button" id="fX"></button></div></div>`;
+      <div class="f-ctl"><div id="fProg" role="slider" tabindex="0"><i></i></div><div class="f-row"><button type="button" id="fPlay"></button><button type="button" id="fPrev"></button><button type="button" id="fNext"></button><b id="fName"></b><span id="fChap"></span><button type="button" id="fStay" class="hidden"></button><button type="button" id="fMute"></button><button type="button" id="fX"></button></div></div>`;
     SOL.el.appendChild(el); const q = (s) => el.querySelector(s);
     q('#fPlay').onclick = () => { const S = FILM.S; if (S.end) filmSeek(0); else filmPause(!S.paused); }; q('#fX').onclick = q('#fDone').onclick = () => { solTheatreCancel(); filmStop(false); }; q('#fAgain').onclick = () => filmSeek(0);
     q('#fMute').onclick = () => { FILM.mute = !FILM.mute; try { localStorage.setItem('filmMute', FILM.mute ? '1' : '0'); } catch {} filmMuteUi(); };
     const chap = (d) => { const S = FILM.S; if (!S || S.wait) return; const C = S.ch, c = C.findIndex((x, k) => x.i <= S.i && (!C[k + 1] || C[k + 1].i > S.i)), n = d > 0 ? C[c + 1] : S.T - C[c].T > 3 ? C[c] : C[Math.max(0, c - 1)]; if (n) filmSeek(n.i); };
     q('#fPrev').onclick = () => chap(-1); q('#fNext').onclick = () => chap(1);
-    q('#fView').onclick = () => filmView(FILM.S.vt ? 0 : 1); q('#fGo').onclick = filmGo; const mp = q('#fMapC'); let md = false; mp.onpointerdown = (e) => { md = true; mp.setPointerCapture(e.pointerId); filmMapPick(e); }; mp.onpointermove = (e) => { if (md) filmMapPick(e); }; mp.onpointerup = mp.onpointercancel = () => { md = false; };
+    q('#fStay').onclick = () => voyQuit(false); q('#fView').onclick = () => filmView(FILM.S.vt ? 0 : 1); q('#fGo').onclick = filmGo; const mp = q('#fMapC'); let md = false; mp.onpointerdown = (e) => { md = true; mp.setPointerCapture(e.pointerId); filmMapPick(e); }; mp.onpointermove = (e) => { if (md) filmMapPick(e); }; mp.onpointerup = mp.onpointercancel = () => { md = false; };
     const jump = (e) => { const S = FILM.S; if (!S || S.wait) return; const r = q('#fProg').getBoundingClientRect(), T = F_cl((e.clientX - r.left) / r.width) * S.total; let i = 0; while (i < S.shots.length - 1 && S.shots[i + 1].T0 <= T) i++; filmSeek(i); S.t = Math.min(T - S.shots[i].T0, S.shots[i].d - 0.1); S.T = S.shots[i].T0 + S.t; };
     q('#fProg').onclick = jump; q('#fProg').onkeydown = (e) => { if (e.key === 'ArrowRight') chap(1); if (e.key === 'ArrowLeft') chap(-1); };
     const wake = () => { if (FILM.S) FILM.S.idle = 0; el.classList.remove('idle'); }; let d = null;
@@ -185,8 +185,8 @@ function filmUi() {
     document.addEventListener('keydown', (e) => { if (!FILM.on || TH.open) return; const k = e.key; if (k === ' ' || k === 'k') { if (e.target.tagName === 'BUTTON') return; q('#fPlay').click(); } else if (k === 'ArrowRight') chap(1); else if (k === 'ArrowLeft') chap(-1); else if (k === 'm') q('#fMute').click(); else if (k === 't' && FILM.S.N) q('#fView').click(); else if (k === 'Escape') q('#fX').click(); else return; wake(); e.preventDefault(); e.stopImmediatePropagation(); }, true);
   }
   el.classList.remove('hidden', 'fin', 'idle', 'pz'); const q = (s) => el.querySelector(s), lab = (id, i, z, e) => { const b = q(id); if (i) b.innerHTML = ic(i); b.title = L(z, e); b.setAttribute('aria-label', L(z, e)); };
-  lab('#fPlay', 'pause', '播放 / 暫停(空白鍵)', 'Play / pause (space)'); lab('#fPrev', 'prev', '上一章', 'Previous chapter'); lab('#fNext', 'next', '下一章', 'Next chapter'); lab('#fX', 'close', '離開', 'Exit'); filmMuteUi();
-  q('#fAgain').innerHTML = ic('restart') + `<span>${esc(L('再看一次', 'Watch again'))}</span>`; q('#fDone').innerHTML = ic('theatre') + `<span>${esc(L('選下一部', 'Pick another'))}</span>`; q('.f-load span').textContent = L('準備放映…', 'Getting ready…'); q('#fName').textContent = L(...FILM.S.def.name);
+  lab('#fPlay', 'pause', '播放 / 暫停(空白鍵)', 'Play / pause (space)'); lab('#fPrev', 'prev', '上一章', 'Previous chapter'); lab('#fNext', 'next', '下一章', 'Next chapter'); lab('#fX', 'close', '離開', 'Exit'); lab('#fStay', 'pin', '停在這裡,自己探索', 'Stay here and explore'); q('#fStay').classList.add('hidden'); { const h = document.getElementById('lvHud'); if (h) h.classList.add('hidden'); } el.classList.remove('lvh'); filmMuteUi();
+  q('#fAgain').innerHTML = ic('restart') + `<span>${esc(L('再看一次', 'Watch again'))}</span>`; q('#fDone').innerHTML = ic('theatre') + `<span>${esc(L('選下一部', 'Pick another'))}</span>`; q('.f-load span').textContent = FILM.S.def.solar ? L('準備出發…', 'Getting ready…') : L('準備放映…', 'Getting ready…'); q('#fName').textContent = L(...FILM.S.def.name);
 }
 /* 場景 ⇄ 3D 軌跡 */
 function filmView(v, init) {
@@ -198,7 +198,7 @@ function filmProg() { const S = FILM.S, p = FILM.el.querySelector('#fProg'); p.q
 function filmHud(dt) {
   const S = FILM.S, el = FILM.el; S.idle += dt; if (S.idle > 2.6 && !S.paused) el.classList.add('idle'); else if (S.paused) el.classList.remove('idle');
   if (S.N) { filmMapDraw(); filmTel(); filmLabels(); const l = filmLink(), g = el.querySelector('#fGo'), n0 = l ? l.n : ''; if (g.dataset.v !== n0) { g.dataset.v = n0; g.classList.toggle('hidden', !l); g.innerHTML = l ? ic('pin') + `<span>${esc(n0)}</span>` : ''; } }
-  el.querySelector('#fProg i').style.width = S.T / S.total * 100 + '%'; let c = null; for (const x of S.ch) if (x.i <= S.i) c = x; const n = c ? L(...c.n) : ''; const e = el.querySelector('#fChap'); if (e.textContent !== n) e.textContent = n;
+  el.querySelector('#fProg i').style.width = S.T / S.total * 100 + '%'; let c = null; for (const x of S.ch) if (x.i <= S.i) c = x; const n = (c ? L(...c.n) : '') + (S.def.solar ? ' · ' + voyNow() : ''); if (S.def.solar) { const s = S.shots[S.i].voy, h = s.k === 'lv' && !(s.dive && S.t < s.d * 0.8); lvHud(h, h ? s.tm(F_cl(S.t, 0, s.d)) : 0); el.classList.toggle('lvh', h); el.querySelector('#fStay').classList.toggle('hidden', s.k === 'lv'); } const e = el.querySelector('#fChap'); if (e.textContent !== n) e.textContent = n;
 }
 function filmCaption(sh) {
   const c = FILM.el.querySelector('#cineCap'), a = FILM.el.querySelector('#fAt'), cp = sh && sh.cap ? L(...sh.cap) : '';

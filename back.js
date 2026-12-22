@@ -37,19 +37,20 @@
     else if (has(() => RK.open)) rkHash(RK.sel || '1');
     else if (typeof writeHash === 'function') writeHash();
   }
+  // 紀錄到達瀏覽器上限(50 筆)後舊的會被裁掉,再用 history.go 可能退過頭而離開網站:這時只改寫目前這筆(頂多多按一次返回)
   function sync() {
     // 退回是非同步的,主執行緒忙的時候可能等好幾秒:絕不重退(會退出網站),真的沒回應就只改寫目前這筆
     if (pending) { if (Date.now() - pending < 8000) return; pending = 0; history.replaceState({ lay: open().length }, '', location.href); return; }
     const want = open().length, have = lay();
     if (want > have) { shrink = 0; for (let i = have + 1; i <= want; i++) history.pushState({ lay: i }, '', location.href); }
-    else if (want < have) { if (++shrink < 3) return; shrink = 0; pending = Date.now(); history.go(want - have); }   // 等一下再退:動畫銜接時會短暫少一層
+    else if (want < have) { if (++shrink < 3) return; shrink = 0; if (history.length >= 50) { history.replaceState({ lay: want }, '', location.href); return; } pending = Date.now(); history.go(want - have); }   // 等一下再退:動畫銜接時會短暫少一層
     else shrink = 0;
   }
   addEventListener('popstate', (e) => {
     if (pending) { pending = 0; fixUrl(); return; }
     if (!e.state || e.state.lay == null) { history.replaceState({ lay: open().length }, '', location.href); return; }   // 使用者自己改了網址
     const target = e.state.lay; let l = open();
-    if (l.length < target) { pending = Date.now(); history.go(l.length - target); return; }   // 按了「下一頁」:已關閉的層不重開
+    if (l.length < target) { if (history.length >= 50) { history.replaceState({ lay: l.length }, '', location.href); return; } pending = Date.now(); history.go(l.length - target); return; }   // 按了「下一頁」:已關閉的層不重開
     while (l.length > target) { const n = l.length; try { l[n - 1].off(); } catch (err) { console.warn('back', err); } l = open(); if (l.length >= n) break; }
     fixUrl();
   });

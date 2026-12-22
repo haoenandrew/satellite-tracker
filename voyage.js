@@ -6,7 +6,7 @@
  * 鏡頭用「焦點 A、朝向 Q、焦點在畫面的位置 q、距離、視角」描述,任兩個鏡頭之間都能連續內插(voyMix),距離跨 11 個數量級也不跳。
  *   近:voyClose — 探測器在前景,面向某個天體;遠:voyWide — 從外側往太陽看,看得到軌跡、目前位置與下一站。
  * 新增任務:先跑 scripts/solar/build_voyage_ephem.py <標籤>,再用 voyFilm() 寫一份行程。 */
-const VOY = { tag: null, p: null, big: null, arcs: {}, E: {}, keep: null }, V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const VOY = { tag: null, p: null, big: null, arcs: {}, E: {}, keep: null, site: {} }, V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const vMs = (jd) => (jd - 2440587.5) * 864e5, VU = SOL_UNIT;
 
 /* ---------- 合併星曆 ---------- */
@@ -21,7 +21,8 @@ function voyKnots(p, segs) {
 function voyRel(s, jd, out) { const P = s.P, n = P.length / 3, f = (jd - s.j0) / s.dt; if (f < 0 || f > n - 1) return null; const i = Math.min(n - 2, Math.floor(f)), u = f - i, u2 = u * u, u3 = u2 * u, g = (j, k) => (j < 0 ? 2 * P[k] - P[3 + k] : j > n - 1 ? 2 * P[(n - 1) * 3 + k] - P[(n - 2) * 3 + k] : P[j * 3 + k]), q = [0, 1, 2].map((k) => { const a = g(i - 1, k), b = g(i, k), c = g(i + 1, k), d = g(i + 2, k); return 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (3 * b - a - 3 * c + d) * u3); }); out[0] = q[0]; out[1] = q[2]; out[2] = -q[1]; return out; }
 /* solProbeAt 先問這裡。行星附近 = 網站的行星位置 + JPL 的相對位置,飛掠距離才正確;離開後 0.9 天內平順接回日心星曆 */
 function voyAt(p, jd, out) {
-  for (const r of p.rel) { const a = r.a, end = a.j0 + a.dt * (a.P.length / 3 - 1); if (jd < a.j0 || jd > end) continue; if (!voyRel(r.b, jd, out)) voyRel(a, jd, out); const b = solPos(r.body, new Date(vMs(jd))); out[0] += b.x; out[1] += b.y; out[2] += b.z; const w = F_sm(Math.min(r.body === 'Earth' ? 1 : (jd - a.j0) / 0.9, (end - jd) / 0.9)); if (w < 1) { const q = voyHelio(p, jd, [0, 0, 0]); if (q) for (let k = 0; k < 3; k++) out[k] = F_mix(q[k], out[k], w); } return out; }
+  const lv = VOY.lv; if (lv && p === VOY.p) { const ms = Math.round(vMs(jd)); if (ms >= lv.t0 - 6e5 && ms < lv.join) { const q = lv.pos((ms - lv.t0) / 1000), e = solPos('Earth', new Date(ms)); for (let k = 0; k < 3; k++) out[k] = q.getComponent(k) / AU_KM; out[0] += e.x; out[1] += e.y; out[2] += e.z; return out; } }   // 星曆開始之前:發射段的推算路徑
+  for (const r of p.rel) { const a = r.a, end = a.j0 + a.dt * (a.P.length / 3 - 1); if (jd < a.j0 || jd > end) continue; if (!voyRel(r.b, jd, out)) voyRel(a, jd, out); const b = solPos(r.body, new Date(Math.round(vMs(jd)))); out[0] += b.x; out[1] += b.y; out[2] += b.z; const w = F_sm(Math.min(r.body === 'Earth' ? 1 : (jd - a.j0) / 0.9, (end - jd) / 0.9)); if (w < 1) { const q = voyHelio(p, jd, [0, 0, 0]); if (q) for (let k = 0; k < 3; k++) out[k] = F_mix(q[k], out[k], w); } return out; }
   return voyHelio(p, jd, out);
 }
 function voyHelio(p, jd, out) {
@@ -31,7 +32,7 @@ function voyHelio(p, jd, out) {
 async function voyLoad(tag) {
   const ent = SOL.byTag.get(tag), p = ent.p; if (!p.pre) { const j = await fetch(`data/voyage/${tag}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }); p.rel = j.rel; p.pre = voyKnots(p, j.segs); p.preSegs = j.segs.map((s) => [vMs(s.j0), vMs(s.j0 + s.dt * (s.P.length / 3 - 1))]); }
   if (!SOL.sel || SOL.sel.k !== tag) solSelectMission(tag); solEnsureModel(tag); for (let i = 0; i < 120 && !SOLM.inst[tag]; i++) await new Promise((r) => setTimeout(r, 100));
-  VOY.tag = tag; VOY.p = p;
+  VOY.tag = tag; VOY.p = p; VOY.lv = null; const o = VOY.site[tag], e = p.rel.find((r) => r.body === 'Earth'); if (o && e) lvBuild(o, e);
 }
 const vProbe = (ms) => { const q = solProbeAt(VOY.p, solJD(ms), [0, 0, 0]); return q ? V3(q[0] * VU, q[1] * VU, q[2] * VU) : V3(0, 0, 0); };
 const vBody = (k, ms) => { if (k === 'Sun') return V3(0, 0, 0); const q = solPos(k, new Date(ms)); return V3(q.x * VU, q.y * VU, q.z * VU); };
@@ -59,7 +60,7 @@ function voyClose(E, ms, s) {
 /* 從外側往太陽看:D = 方位,Rf = 要裝進畫面的半徑 */
 function voyWide(o, ms) {
   const pp = vProbe(ms), asp = vAsp(), R = o.R(ms, pp), A = pp.clone().multiplyScalar(o.a ?? 0.38), D = o.D(ms, pp), dist = R * (o.z || 2.2) * (asp < 1 ? 1.75 : asp < 1.4 ? 1.2 : 1), m = new THREE.Matrix4().lookAt(D, V3(0, 0, 0), V3(0, 1, 0));
-  return { A, Q: new THREE.Quaternion().setFromRotationMatrix(m), q: [innerWidth > 900 ? -0.08 : 0, asp < 1 ? 0.02 : 0.15], dist, fov: 42 };
+  return { A, Q: new THREE.Quaternion().setFromRotationMatrix(m), q: [0, asp < 1 ? 0.02 : 0.15], dist, fov: 42 };
 }
 /* 兩鏡頭內插。w:0 = a(近)、1 = b(遠)。中間有一大段距離什麼都不會變(行星太遠、探測器太小),快速帶過 */
 function voyMix(a, b, w, near) {
@@ -76,14 +77,14 @@ function voyRamp(t0, t1, d, r0, r1, a = 0.14, b = 0.2) {
 }
 function voyShots(tag, plan) {
   VOY.E = {}; const ev = evList(tag), find = (k) => { const e = ev.find((x) => x.body === k && x.type === 'flyby'), t0 = evMs(e); let b = t0, bd = 1e9; for (let h = -240; h <= 240; h += 4) { const t = t0 + h * 6e4, d = vBody(k, t).distanceTo(vProbe(t)); if (d < bd) { bd = d; b = t; } } return b; };
-  const L0 = plan.map((s) => (s.k ? { ...s } : s)), start = VOY.p.preSegs[0][0] + 24e5, now = Date.now(); let t = start;
+  const L0 = plan.map((s) => (s.k ? { ...s } : s)), start = VOY.lv ? VOY.lv.t0 + (LV_T.pmj + 90) * 1000 : VOY.p.preSegs[0][0] + 24e5, now = Date.now(); let t = start;
   /* 先決定每段的起訖時間 */
-  for (const s of L0) { if (!s.k) continue; if (s.k === 'out') { s.E = voyEnc(s.body, 0); s.t0 = t; s.t1 = t = start + s.days * 864e5; s.E.lim = [s.t0, s.t1]; } else if (s.k === 'fly') { s.tc = find(s.body); s.E = voyEnc(s.body, s.tc); s.t0 = s.tc - s.H * 36e5; s.t1 = t = s.tc + s.H * 36e5; s.E.lim = [s.t0, s.t1]; } else if (s.k === 'now') { s.E = voyEnc('Sun', 0); s.t0 = s.t1 = now; } }
+  for (const s of L0) { if (!s.k) continue; if (s.k === 'out') { s.E = voyEnc(s.body, 0); s.t0 = t; s.t1 = t = start + s.days * 864e5; s.E.lim = [s.t0, s.t1]; } else if (s.k === 'fly') { s.tc = find(s.body); s.E = voyEnc(s.body, s.tc); s.t0 = s.tc - s.H * 36e5; s.t1 = t = s.tc + s.H * 36e5; s.E.lim = [s.t0, s.t1]; } else if (s.k === 'rec') { s.E = voyEnc('Sun', 0); s.t0 = t = Date.parse(s.date); s.t1 = s.t0 + s.d * 1000; } else if (s.k === 'now') { s.E = voyEnc('Sun', 0); s.t0 = s.t1 = now; } }
   L0.forEach((s, i) => { if (s.k !== 'cruise' && s.k !== 'leave') return; const a = L0.slice(0, i).reverse().find((x) => x.k), b = L0.slice(i + 1).find((x) => x.k); s.A = a; s.B = b; s.t0 = s.from ? Date.parse(s.from) : a.t1; s.t1 = s.to ? Date.parse(s.to) : b.t0; });
   /* 時間曲線 */
   for (const s of L0) { if (!s.k) continue; const d = s.d; if (s.k === 'out') { const a = s.lead * 36e5, k = Math.log((s.t1 - s.t0 + a) / a) / d; s.tm = (x) => s.t0 - a + a * Math.exp(k * F_cl(x, 0, d)); s.r1 = k * (s.t1 - s.t0 + a); } else if (s.k === 'fly') { const rel = vProbe(s.tc + 6e5).sub(vBody(s.body, s.tc + 6e5)).normalize(), rel0 = vProbe(s.tc - 6e5).sub(vBody(s.body, s.tc - 6e5)).normalize(), wmax = rel.angleTo(rel0) / 20 * 60, c = F_cl(0.42 / (wmax * 2 * s.H / d) * 1.0, 0.07, 0.42), H = s.H * 36e5;   // 最近點時行星方向每秒最多轉約 24 度
-     s.tm = (x) => { const q = F_cl(x / d) * 2 - 1; return s.tc + H * (c * q + (1 - c) * q * q * q); }; s.r0 = s.r1 = H * (3 - 2 * c) * 2 / d; } else if (s.k === 'now') { s.r0 = 1000; s.tm = () => Date.now(); } }
-  for (const s of L0) if (s.k === 'cruise' || s.k === 'leave') { const r0 = s.from ? s.rate : s.A.r1, r1 = s.to ? s.rate : s.B.k === 'now' ? 864e5 : s.B.r0; s.tm = voyRamp(s.t0, s.t1, s.d, r0, r1, s.from ? 0 : 0.14, s.to ? 0 : 0.2); }
+     s.tm = (x) => { const q = F_cl(x / d) * 2 - 1; return s.tc + H * (c * q + (1 - c) * q * q * q); }; s.r0 = s.r1 = H * (3 - 2 * c) * 2 / d; } else if (s.k === 'rec') { s.r0 = s.r1 = 1000; s.tm = (x) => s.t0 + x * 1000; } else if (s.k === 'now') { s.r0 = 1000; s.tm = () => Date.now(); } else if (s.k === 'lv') lvTime(s, L0); }
+  for (const s of L0) if (s.k === 'cruise' || s.k === 'leave') { const r0 = s.from ? s.rate : s.A.k === 'rec' ? 864e5 : s.A.r1, r1 = s.to ? s.rate : s.B.k === 'now' || s.B.k === 'rec' ? 864e5 : s.B.r0; s.tm = voyRamp(s.t0, s.t1, s.d, r0, r1, s.from ? 0 : 0.14, s.to ? 0 : 0.2); }
   /* 遠景取景:看得到太陽、探測器、下一站 */
   const out = (p) => { const v = p.clone(); v.y = 0; return v.normalize(); };
   for (const s of L0) if (s.k === 'cruise' || s.k === 'leave') {
@@ -93,16 +94,27 @@ function voyShots(tag, plan) {
   /* 飛掠時的「上」可以是軌道面法線的任一側:選拉近、拉遠時轉動較少的那一側 */
   L0.forEach((s, i) => { if (s.k !== 'fly') return; const near = L0.slice(0, i).reverse().find((x) => x.W), far = L0.slice(i + 1).find((x) => x.W), cost = () => Math.max(near ? voyClose(s.E, s.t0, -1).Q.angleTo(voyWide(near.W, s.t0 - 3e9).Q) : 0, far ? voyClose(s.E, s.t1, 1).Q.angleTo(voyWide(far.W, s.t1 + 3e9).Q) : 0), a = cost(); s.E.up.negate(); s.E.sg *= -1; if (cost() > a) { s.E.up.negate(); s.E.sg *= -1; } });
   voyTracks(L0);
-  return L0.map((s) => { if (!s.k) return s; const sh = { set: 'solar', d: s.d, via: s.via || 'cut', vd: s.vd, tm: s.tm, m: [s.tm(0), s.tm(s.d)], caps: s.caps, ch: s.ch, at: s.at, title: s.title, endcard: s.endcard, mus: s.mus, snd: s.snd, exp: s.exp ?? 1.25, bloom: s.bloom ?? 0.55, voy: s, body: s.body }; return sh; });
+  return L0.map((s) => { if (!s.k) return s; const sh = { set: 'solar', d: s.d, via: s.via || 'cut', vd: s.vd, tm: s.tm, m: [s.tm(0), s.tm(s.d)], caps: s.caps, ch: s.ch, at: s.at, title: s.title, endcard: s.endcard, mus: s.mus, snd: s.snd, exp: s.exp ?? 1.25, tint: s.tint, bloom: s.bloom ?? 0.55, voy: s, body: s.body }; return sh; });
 }
 /* 某一幕第 x 秒的鏡頭 */
+const voyNear = (s, ms, sd) => (s.k === 'rec' ? voyRec(s, ms, sd < 0 ? 0 : s.d) : voyClose(s.E, ms, sd));
 function voyPose(s, x) {
-  const ms = s.tm(x);
-  if (s.k === 'fly') return voyClose(s.E, ms, F_cl(x / s.d) * 2 - 1); if (s.k === 'out') return voyClose(s.E, ms, 1); if (s.k === 'now') return voyClose(s.E, ms, -1);
+  const ms = Math.round(s.tm(x)); if (s.k === 'lv') return lvPose(s, x, ms);
+  if (s.k === 'fly') return voyClose(s.E, ms, F_cl(x / s.d) * 2 - 1); if (s.k === 'out') return voyClose(s.E, ms, 1); if (s.k === 'rec') return voyRec(s, ms, x);
+  if (s.k === 'now') { const P = voyClose(s.E, ms, -1), k = F_sm((x - s.d * 0.42) / (s.d * 0.5)); return k ? voyBlend(P, voyNative(P), k) : P; }
   const W = voyWide(s.W, ms), a = s.dOut ?? 5.6, b = s.dIn ?? 6.4, near = (k) => vBody(k, ms).distanceTo(vProbe(ms));
-  if (!s.from && x < a) return voyMix(voyClose(s.A.E, ms, 1), W, F_sm(x / a), near(s.A.E.k));
-  if (!s.to && x > s.d - b) return voyMix(voyClose(s.B.E, ms, -1), W, F_sm((s.d - x) / b), Math.min(near(s.B.E.k), 0.4));
+  if (!s.from && x < a) return voyMix(voyNear(s.A, ms, 1), W, F_sm(x / a), near(s.A.E.k));
+  if (!s.to && x > s.d - b) return voyMix(voyNear(s.B, ms, -1), W, F_sm((s.d - x) / b), Math.min(near(s.B.E.k), 0.4));
   return W;
+}
+/* 兩個遠近差不多的姿態之間直接內插 */
+const voyBlend = (a, b, k) => ({ A: a.A.clone().lerp(b.A, k), Q: a.Q.clone().slerp(b.Q, k), q: [F_mix(a.q[0], b.q[0], k), F_mix(a.q[1], b.q[1], k)], dist: Math.exp(F_mix(Math.log(a.dist), Math.log(b.dist), k)), fov: F_mix(a.fov, b.fov, k) });
+/* 太陽系模式自己的取景(目標置中、上方 = 黃道北、45 度視角):結尾停在這個姿態,交還控制時畫面完全一樣 */
+function voyNative(P) { const f = V3(0, 0, -1).applyQuaternion(P.Q), el = Math.asin(F_cl(-f.y, -1, 1)), az = Math.atan2(-f.z, -f.x), e = F_cl(el, -1.2, 1.2), d = V3(Math.cos(e) * Math.cos(az), Math.sin(e), Math.cos(e) * Math.sin(az)); return { A: P.A, Q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(d, V3(0, 0, 0), V3(0, 1, 0))), q: [0, 0], dist: P.dist * Math.tan(P.fov * Math.PI / 360) / Math.tan(Math.PI / 8) * 1.15, fov: 45 }; }
+/* 靠近探測器側面的金唱片:R = 模型上唱片的位置與朝向(模型座標,公尺) */
+function voyRec(s, ms, x) {
+  const u = F_cl(x / s.d), pp = vProbe(ms), root = SOLM.inst[VOY.tag], ea = vBody('Earth', ms).sub(pp).normalize(), q = new THREE.Quaternion().setFromUnitVectors(root ? root.userData.axis : V3(0, 1, 0), ea), R = VOY.rec, n = V3(...R.n).applyQuaternion(q), c = pp.clone().addScaledVector(V3(...R.p).applyQuaternion(q), VLM), up = ea.clone().negate(), side = up.clone().cross(n).normalize(), a = F_mix(0.75, -0.25, F_sm(u)), d = n.clone().multiplyScalar(Math.cos(a)).addScaledVector(side, Math.sin(a)).addScaledVector(up, 0.12).normalize();
+  return { A: c, Q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(d, V3(0, 0, 0), up)), q: [0, 0.04], dist: F_mix(R.d * 1.9, R.d, F_sm(u)) * VLM * (vAsp() < 1 ? 1.7 : 1), fov: 34 };
 }
 
 /* ---------- 軌跡線 ---------- */
@@ -110,14 +122,13 @@ function voyPose(s, x) {
 function voyLine(P, w) {
   const n = P.length - 1, G = new THREE.InstancedBufferGeometry(), a = new Float32Array(n * 3), b = new Float32Array(n * 3), m = new Float32Array(n * 2), m0 = P[0][0], m1 = P[n][0] - m0; for (let i = 0; i < n; i++) { a.set(P[i].slice(1), i * 3); b.set(P[i + 1].slice(1), i * 3); m[i * 2] = (P[i][0] - m0) / m1; m[i * 2 + 1] = (P[i + 1][0] - m0) / m1; }
   G.setAttribute('position', new THREE.Float32BufferAttribute([0, -1, 0, 1, -1, 0, 0, 1, 0, 1, 1, 0], 3)); G.setIndex([0, 1, 2, 1, 3, 2]); G.setAttribute('a', new THREE.InstancedBufferAttribute(a, 3)); G.setAttribute('b', new THREE.InstancedBufferAttribute(b, 3)); G.setAttribute('mm', new THREE.InstancedBufferAttribute(m, 2)); G.instanceCount = n;
-  const u = { w: { value: w }, res: { value: new THREE.Vector2(1, 1) }, m: { value: 0 }, op: { value: 1 }, nr: { value: 1e-6 }, pc: { value: V3(0, 0, 0) }, c0: { value: new THREE.Color(1.5, 0.86, 0.26) }, c1: { value: new THREE.Color(0.10, 0.17, 0.36) } };
-  const M = new THREE.Mesh(G, new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: F_LD.vp + 'attribute vec3 a,b;attribute vec2 mm;uniform float w,nr;uniform vec2 res;varying float vm;void main(){vec4 A=modelViewMatrix*vec4(a,1.),B=modelViewMatrix*vec4(b,1.);vec2 t=mm;if(A.z>-nr&&B.z>-nr){gl_Position=vec4(2.,2.,2.,1.);return;}if(A.z>-nr){float k=(-nr-A.z)/(B.z-A.z);A=mix(A,B,k);t.x=mix(t.x,t.y,k);}else if(B.z>-nr){float k=(-nr-B.z)/(A.z-B.z);B=mix(B,A,k);t.y=mix(t.y,t.x,k);}vec4 p=projectionMatrix*A,q=projectionMatrix*B;vec2 d=(q.xy/q.w-p.xy/p.w)*res;d=length(d)>1e-5?normalize(d):vec2(1.,0.);vec4 g=mix(p,q,position.x);g.xy+=(vec2(-d.y,d.x)*position.y+d*(position.x*2.-1.)*.5)*w/res*g.w;gl_Position=g;vm=mix(t.x,t.y,position.x);' + F_LD.v + '}', fragmentShader: F_LD.fp + 'uniform float m,op;uniform vec3 c0,c1,pc;varying float vm;void main(){' + F_LD.f + 'float p=step(vm,m),h=smoothstep(pc.z*.7,pc.z*1.2+.001,distance(gl_FragCoord.xy,pc.xy));gl_FragColor=vec4(mix(c1,c0,p),mix(.75,1.,p)*op*h);}' }));
+  const u = { w: { value: w }, res: { value: new THREE.Vector2(1, 1) }, m: { value: 0 }, op: { value: 1 }, nr: { value: 1e-6 }, pc: { value: V3(0, 0, 0) }, oc: { value: new THREE.Vector4() }, c0: { value: new THREE.Color(1.5, 0.86, 0.26) }, c1: { value: new THREE.Color(0.10, 0.17, 0.36) } };
+  const M = new THREE.Mesh(G, new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: F_LD.vp + 'attribute vec3 a,b;attribute vec2 mm;uniform float w,nr;uniform vec2 res;varying float vm;varying vec3 vp;void main(){vec4 A=modelViewMatrix*vec4(a,1.),B=modelViewMatrix*vec4(b,1.);vec2 t=mm;if(A.z>-nr&&B.z>-nr){gl_Position=vec4(2.,2.,2.,1.);return;}if(A.z>-nr){float k=(-nr-A.z)/(B.z-A.z);A=mix(A,B,k);t.x=mix(t.x,t.y,k);}else if(B.z>-nr){float k=(-nr-B.z)/(A.z-B.z);B=mix(B,A,k);t.y=mix(t.y,t.x,k);}vec4 p=projectionMatrix*A,q=projectionMatrix*B;vec2 d=(q.xy/q.w-p.xy/p.w)*res;d=length(d)>1e-5?normalize(d):vec2(1.,0.);vec4 g=mix(p,q,position.x);g.xy+=(vec2(-d.y,d.x)*position.y+d*(position.x*2.-1.)*.5)*w/res*g.w;gl_Position=g;vm=mix(t.x,t.y,position.x);vp=mix(A.xyz,B.xyz,position.x);' + F_LD.v + '}', fragmentShader: F_LD.fp + 'uniform float m,op;uniform vec4 oc;uniform vec3 c0,c1,pc;varying float vm;varying vec3 vp;void main(){' + F_LD.f + 'if(oc.w>0.){vec3 d=normalize(vp);float b=dot(d,oc.xyz);if(dot(oc.xyz,oc.xyz)-b*b<oc.w*oc.w&&length(vp)>b)discard;}float p=step(vm,m),h=smoothstep(pc.z*.7,pc.z*1.2+.001,distance(gl_FragCoord.xy,pc.xy));gl_FragColor=vec4(mix(c1,c0,p),mix(.75,1.,p)*op*h);}' }));
   M.frustumCulled = false; M.renderOrder = 3; M.u = u; M.at = (x) => { u.m.value = (x - m0) / m1; u.res.value.set(innerWidth, innerHeight); }; return M;
 }
 function voyTracks(L0) {
   voyClear(); const pre = VOY.p.pre, end = Date.now(), P = [], add = (ms) => { const a = vProbe(ms); P.push([ms, a.x, a.y, a.z]); }; for (let i = 0; i < pre.n - 1; i++) { const a = pre.K[i][0], h = pre.K[i + 1][0] - a; if (vMs(a) > end) break; if (h < 0.5) { if (i % 8 === 0) add(vMs(a)); } else for (let k = 0; k < 4; k++) if (vMs(a + h * k / 4) < end) add(vMs(a + h * k / 4)); } add(end);
   VOY.big = voyLine(P, 2.4); SOL.scene.add(VOY.big);
-  for (const s of L0) if (s.k === 'fly' || s.k === 'out') { const g = VOY.p.preSegs.find(([a, b]) => (s.tc || s.t0) >= a && (s.tc || s.t0) <= b), Q = [], n = 700; for (let i = 0; i <= n; i++) { const x = i / n * 2 - 1, ms = s.tc ? s.tc + (g[1] - g[0]) / 2 * 0.999 * Math.sign(x) * Math.pow(Math.abs(x), 1.8) : g[0] + (g[1] - g[0]) * Math.pow(i / n, 1.8), a = vProbe(ms).sub(vBody(s.body, ms)); Q.push([ms, a.x, a.y, a.z]); } const t = voyLine(Q, 2.2); SOL.scene.add(t); VOY.arcs[s.body] = { t, a: Q[0][0], b: Q[n][0] }; }
 }
 const vLineSet = (t, op, pc, nr) => { t.visible = op > 0.01; t.u.op.value = op; t.u.pc.value.copy(pc); t.u.nr.value = nr; };
 function voyClear() { for (const t of [VOY.big, ...Object.values(VOY.arcs).map((a) => a.t)]) if (t) { SOL.scene.remove(t); t.geometry.dispose(); t.material.dispose(); } VOY.big = null; VOY.arcs = {}; if (VOY.pip) { SOL.scene.remove(VOY.pip); VOY.pip.material.dispose(); VOY.pip = null; } }
@@ -125,49 +136,78 @@ function voyClear() { for (const t of [VOY.big, ...Object.values(VOY.arcs).map((
 /* ---------- 畫一格 ---------- */
 FILM.defs.solar = () => ({ scene: SOL.scene, solar: true, noEnv: true, reset() {}, all: [], M: {} });
 function voyDraw(sh, x, target) {
-  const S = FILM.S, s = sh.voy, c = SOL.cam, v = SOL.view, ms = s.tm(F_cl(x, 0, s.d)), P = voyPose(s, F_cl(x, 0, s.d)), W = target ? target.width : innerWidth, H = target ? target.height : innerHeight;
+  const S = FILM.S, s = sh.voy, c = SOL.cam, v = SOL.view, X = F_cl(x, 0, s.d), ms = Math.round(s.tm(X)), P = voyPose(s, X), W = target ? target.width : innerWidth, H = target ? target.height : innerHeight, L1 = s.k === 'lv', T = L1 ? (ms - VOY.lv.t0) / 1000 : 0;
+  /* nat = 1:和太陽系模式原本的畫面完全相同(開頭從使用者的畫面接手、結尾交還) */
+  const nat = s.dive ? 1 - F_st(0.1, 1.8, x) : s.k === 'now' ? F_st(s.d - 3.4, s.d - 0.5, x) : 0; S.nat = nat;
   /* 使用者的旋轉與縮放:繞著焦點 */
   if (S.look[0] || S.look[1] || S.zoom !== 1) { const up = V3(0, 1, 0).applyQuaternion(P.Q), ri = V3(1, 0, 0).applyQuaternion(P.Q); P.Q = new THREE.Quaternion().setFromAxisAngle(up, S.look[0] * 3).multiply(new THREE.Quaternion().setFromAxisAngle(ri, S.look[1] * 2.2)).multiply(P.Q); P.dist *= S.zoom; }
-  const wob = Math.min(1, P.dist / 1e-9) < 1 ? 0.004 : 0.0015; P.Q.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(F_wob(S.T * 0.3, 1) * wob, F_wob(S.T * 0.3, 2) * wob, F_wob(S.T * 0.22, 3) * wob * 0.6)));
+  const sk = L1 && s.shake ? (typeof s.shake === 'function' ? s.shake(T) : s.shake) : 0, wob = (L1 ? 0.0012 : P.dist < 1e-9 ? 0.004 : 0.0015) * (1 - nat), j = (n) => F_wob(S.T * 0.3, n) * wob + (sk ? (F_wob(S.T * 9, n * 3) * 0.0011 + (F_hash(Math.floor(S.T * 24) + n) - 0.5) * 0.0011) * sk : 0); if (wob || sk) P.Q.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(j(1), j(2), j(3) * 0.6)));
   const asp = vAsp(), ty = Math.tan(P.fov * Math.PI / 360), tx = ty * asp, off = V3(P.q[0] * tx, P.q[1] * ty, -1).applyQuaternion(P.Q).multiplyScalar(P.dist);
   SOL.t = ms; v.target.copy(P.A); v.dist = P.dist; c.fov = P.fov; c.aspect = asp; c.up.set(0, 1, 0); c.position.copy(P.A).sub(off); c.quaternion.copy(P.Q); c.near = P.dist * 0.002; c.far = 1e5; c.updateProjectionMatrix(); c.updateMatrixWorld(true);
-  const wide = F_st(-5.5, -1.2, Math.log(P.dist)); /* 近處只標主角行星(畫面上還小的時候)與它的衛星;遠處與結尾標出所有行星 */
-  const bk = s.body || (x > s.d / 2 ? s.B && s.B.body : s.A && s.A.body), bd = bk && SOL.bodies.find((b) => b.def[2] === bk), nowK = s.k === 'now' ? 1 : s.B && s.B.k === 'now' ? F_st(s.d - 2.6, s.d, x) : 0, ang = bd ? solBodyR(bd.def) / Math.max(1e-12, vBody(bk, ms).distanceTo(c.position)) / ty : 0;
-  if (typeof COM !== 'undefined' && COM.root) COM.root.visible = false;
-  SOL.cinema = { on: true, noCom: true, tag: VOY.tag, onlyHighlight: wide < 0.35 && !nowK, highlightBodies: bk && ang < 0.09 ? [bk] : [], orb: Math.max(0.95 * wide, 0.55 * nowK), showOrbits: wide > 0.3, belt: 0.5 * wide, targetBody: wide > 0.35 ? (s.B && s.B.body) || null : null, wide }; if (VOY.lastT !== ms || VOY.lastD !== P.dist) solSync(false); VOY.lastT = ms; VOY.lastD = P.dist; solModelsFrame(); solFadeLines(); SOL.stars.position.copy(c.position);
+  const wide = F_st(-5.5, -1.2, Math.log(P.dist)), low = L1 && !s.coast && c.position.distanceTo(vBody('Earth', ms)) / VKM - V_RE < 3000;   // 大氣裡看不到其他天體
+  if (typeof COM !== 'undefined' && COM.root) COM.root.visible = nat > 0;
+  SOL.voyMix = nat; SOL.cinema = low ? { on: true, noCom: true, tag: VOY.tag, noLab: true, orb: 0, belt: 0 } : { on: false, noCom: nat === 0 }; if (VOY.lastT !== ms || VOY.lastD !== P.dist) solSync(false); VOY.lastT = ms; VOY.lastD = P.dist; solModelsFrame(); solFadeLines(); SOL.stars.position.copy(c.position);
   /* 遠景:太陽要是最亮的點,探測器用光點標出 */
-  const far = Math.max(wide, nowK * 0.6); if (far > 0.01) SOL.glow.scale.setScalar(Math.max(SOL.glow.scale.x, c.position.length() * ty * (0.1 * wide + 0.07 * nowK)));
-  if (!VOY.pip) { VOY.pip = fGlow(0xffd9a0, 1, 2.4); VOY.pip.renderOrder = 5; SOL.scene.add(VOY.pip); } VOY.pip.visible = wide > 0.02; VOY.pip.material.opacity = wide; VOY.pip.position.copy(VOY.p.pos); VOY.pip.scale.setScalar(c.position.distanceTo(VOY.p.pos) * ty * 0.05);
-  /* 線 */
-  const pr = VOY.p.pos.clone().project(c), pc = V3((pr.x * 0.5 + 0.5) * W, (pr.y * 0.5 + 0.5) * H, Math.max(H * 0.008, H * 0.5 * Math.min(0.6, (solModelR(VOY.tag) || 6e-11) / (P.dist * ty) * 1.1))); const kz = P.dist < 1e-2 ? 1 / P.dist : 1, nr = P.dist * kz * 0.01; vLineSet(VOY.big, wide, pc, nr); VOY.big.at(ms);
-  for (const [k, a] of Object.entries(VOY.arcs)) { const b = vBody(k, ms), d = c.position.distanceTo(b); a.t.position.copy(b); vLineSet(a.t, ms >= a.a && ms <= a.b ? (1 - F_st(0.12, 0.5, d)) * 0.8 * (1 - wide) : 0, pc, nr); if (a.t.visible) a.t.at(ms); }
+  if (wide > 0.01) SOL.glow.scale.setScalar(Math.max(SOL.glow.scale.x, c.position.length() * ty * 0.1 * wide * (1 - nat)));
+  if (!VOY.pip) { VOY.pip = fGlow(0xffd9a0, 1, 2.4); VOY.pip.renderOrder = 5; SOL.scene.add(VOY.pip); } VOY.pip.visible = wide > 0.02 && nat < 1 && VOY.p.on; VOY.pip.material.opacity = wide * (1 - nat); VOY.pip.position.copy(VOY.p.pos); VOY.pip.scale.setScalar(c.position.distanceTo(VOY.p.pos) * ty * 0.05);
+  /* 自己的軌跡只在拉遠時畫 */
+  const pr = VOY.p.pos.clone().project(c), pc = V3((pr.x * 0.5 + 0.5) * W, (pr.y * 0.5 + 0.5) * H, H * 0.008), kz = P.dist < 1e-2 ? 1 / P.dist : 1; vLineSet(VOY.big, wide * (1 - nat), pc, P.dist * kz * 0.01); VOY.big.at(ms);
+  if (VOY.lv && VOY.lv.G) lvUpdate(ms, c, kz);
   /* 近距離時整個場景放大再畫(理由見 solRender) */
-  const k = P.dist < 1e-2 ? 1 / P.dist : 1, T = P.A, pos = c.position.clone(); if (k !== 1) { SOL.scene.position.copy(T).multiplyScalar(-k); SOL.scene.scale.setScalar(k); c.position.sub(T).multiplyScalar(k); c.near *= k; c.far *= k; c.updateProjectionMatrix(); c.updateMatrixWorld(true); } SOL.scene.updateMatrixWorld(true);
-  SOL.r.setRenderTarget(target); SOL.r.setClearColor(0, 1); SOL.r.clear(); SOL.r.render(SOL.scene, c);
+  const k = kz, A = P.A, pos = c.position.clone(); if (k !== 1) { SOL.scene.position.copy(A).multiplyScalar(-k); SOL.scene.scale.setScalar(k); c.position.sub(A).multiplyScalar(k); c.near *= k; c.far *= k; c.updateProjectionMatrix(); c.updateMatrixWorld(true); } SOL.scene.updateMatrixWorld(true);
+  /* 算圖緩衝的解析度和螢幕不同:點的大小跟著換算,星星與光點才和太陽系模式一樣大 */
+  const pz = [SOL.stars, SOL.marks, SOL.pPts].map((o) => [o.material, o.material.size]), pf = target ? target.width / innerWidth / SOL.r.getPixelRatio() : 1; for (const [m, z] of pz) m.size = z * pf;
+  /* 半透明的線在線性緩衝裡會比直接畫到螢幕亮:和原畫面交接時換算回來 */
+  const po = nat > 0 && target ? [...SOL.bodies.map((b) => b.line), SOL.selPast, SOL.selFuture, SOL.belt, SOL.stars, SOL.marks].filter(Boolean).map((o) => [o.material, o.material.opacity]) : []; for (const [m, z] of po) m.opacity = Math.pow(z, 1 + 1.2 * nat);
+  SOL.r.setRenderTarget(target); SOL.r.setClearColor(0, 1); SOL.r.clear(); SOL.r.render(SOL.scene, c); for (const [m, z] of pz) m.size = z; for (const [m, z] of po) m.opacity = z;
   if (k !== 1) { SOL.scene.position.set(0, 0, 0); SOL.scene.scale.setScalar(1); SOL.scene.updateMatrixWorld(true); c.position.copy(pos); c.near = P.dist * 0.002; c.far = 1e5; c.updateProjectionMatrix(); c.updateMatrixWorld(true); }
   return typeof sh.exp === 'function' ? sh.exp(x / s.d, x) : sh.exp;
 }
+/* 背後先試畫一格(編譯 shader),畫完把太陽系模式的狀態放回去 */
+function voyWarm(i, target) { const S = FILM.S, v = SOL.view, c = SOL.cam, k = { t: SOL.t, d: v.dist, g: v.target.clone(), p: c.position.clone(), q: c.quaternion.clone(), f: c.fov, n: c.near, r: c.far, nat: S.nat }; filmDraw(i, S.shots[i].d * 0.55, target); SOL.t = k.t; v.dist = k.d; v.target.copy(k.g); c.position.copy(k.p); c.quaternion.copy(k.q); c.fov = k.f; c.near = k.n; c.far = k.r; c.updateProjectionMatrix(); c.updateMatrixWorld(true); S.nat = k.nat; VOY.lastT = null; if (S.wait) voyIdle(); }
+/* 等待載入時:太陽系模式照常運作 */
+function voyIdle() { SOL.cinema = null; SOL.voyMix = null; for (const x of [VOY.big, VOY.pip, ...((VOY.lv && VOY.lv.G && VOY.lv.G.all) || [])]) if (x) x.visible = false; if (typeof COM !== 'undefined' && COM.root) COM.root.visible = true; if (VOY.lv && VOY.lv.G) lvRest(); solSync(true); }
 /* 目前是不是在太陽系裡(solFrame 用來決定要不要排標籤) */
 const voyOn = () => { const S = FILM.S; return !!(FILM.on && S && !S.wait && S.def.solar && S.shots[S.i].set === 'solar'); };
-function voyEnter() { VOY.keep = { t: SOL.t, playing: SOL.playing, speed: SOL.speed, az: SOL.view.az, el: SOL.view.el, dist: SOL.view.dist, target: SOL.view.target.clone(), follow: SOL.view.follow }; SOL.playing = false; }
+function voyEnter() { VOY.keep = { t: SOL.t, playing: SOL.playing, speed: SOL.speed, az: SOL.view.az, el: SOL.view.el, dist: SOL.view.dist, target: SOL.view.target.clone(), follow: SOL.view.follow }; }
+/* 正式開始前一刻:記下使用者眼前的鏡頭,第一幕從這裡出發 */
+function voyFrom() { const c = SOL.cam, v = SOL.view; Object.assign(VOY.keep, { t: SOL.t, az: v.az, el: v.el, dist: v.dist, target: v.target.clone() }); VOY.from = { A: v.target.clone(), Q: c.quaternion.clone(), q: [0, 0], dist: v.dist, fov: 45, t: SOL.t }; SOL.playing = false; }
 /* 離開:stay = 停在現在這個時間與角度,交還給使用者 */
 function voyLeave(stay) {
-  const v = SOL.view, k = VOY.keep, c = SOL.cam; voyClear(); SOL.cinema = null; VOY.lastT = null; if (typeof COM !== 'undefined' && COM.root) COM.root.visible = true; if (!k) return; VOY.keep = null; c.up.set(0, 1, 0);
-  if (stay) { const near = v.dist < 1e-3, p = near ? VOY.p.pos : v.target, d = c.position.clone().sub(p), r = d.length(); v.follow = near ? { t: 'p', k: VOY.tag } : { t: 'custom', custom: v.target.clone() }; v.target.copy(p); v.dist = r; v.el = Math.asin(F_cl(d.y / r, -1, 1)); v.az = Math.atan2(d.z, d.x); v.prevKey = ''; v.zGoal = null; v.fly = null; v.spin = false; SOL.playing = true; SOL.speed = Math.abs(SOL.t - Date.now()) < 864e5 ? 1 : near ? 3600 : 864000; }
+  const v = SOL.view, k = VOY.keep, c = SOL.cam; voyClear(); lvClear(); SOL.cinema = null; SOL.voyMix = null; VOY.lastT = null; if (typeof COM !== 'undefined' && COM.root) COM.root.visible = true; if (!k) return; VOY.keep = null; c.up.set(0, 1, 0);
+  if (stay) { const near = v.dist < 1e-3, p = near ? VOY.p.pos : v.target, d = c.position.clone().sub(p), r = d.length(); v.follow = near ? { t: 'p', k: VOY.tag } : { t: 'custom', custom: v.target.clone() }; v.target.copy(p); v.dist = r; v.el = Math.asin(F_cl(d.y / r, -1, 1)); v.az = Math.atan2(d.z, d.x); v.prevKey = ''; v.zGoal = null; v.fly = null; v.spin = false; v.snap = near; SOL.playing = true; SOL.speed = Math.abs(SOL.t - Date.now()) < 864e5 ? 1 : near ? 3600 : 864000; }
   else { SOL.t = Date.now(); SOL.playing = true; SOL.speed = 1; Object.assign(v, { az: k.az, el: k.el, dist: k.dist, follow: k.follow, fly: null, spin: false, zGoal: null }); v.target.copy(k.target); v.snap = true; }
   SOL.last = 0; solRebuildOrbits(); solUi(); solSync(true);
 }
-/* 數據面板多加:離目前行星多遠、現在的時間流速 */
-function voyTel(R, sh) {
-  const s = sh.voy; if (!s) return R; const S = FILM.S, ms = s.tm(S.t), k = s.body && s.body !== 'Earth' ? s.body : null; if (k) { const d = vBody(k, ms).distanceTo(vProbe(ms)) / VU * AU_KM - solDef(k)[4]; R.splice(1, 0, [L('離' + solTgtName(k), 'From ' + k), fKm(d)]); }
-  const r = s.k === 'now' ? 1 : (s.tm(Math.min(s.d, S.t + 0.25)) - s.tm(Math.max(0, S.t - 0.25))) / 500; R.push([L('時間流速', 'Time speed'), s.k === 'now' ? L('即時', 'Live') : r < 86400 ? L(`每秒 ${(r / 3600).toFixed(1)} 小時`, `${(r / 3600).toFixed(1)} h per s`) : L(`每秒 ${Math.round(r / 86400)} 天`, `${Math.round(r / 86400)} days per s`)]); return R;
+/* 停在這裡(按鈕、播完、或使用者去點別的東西):不回劇場、不還原畫面 */
+function voyQuit(silent) { const S = FILM.S; if (!S || !S.def.solar) return; if (typeof TH !== 'undefined') { clearInterval(TH.watch); TH.sol = false; } solTheatreCancel(); if (S.wait || (S.shots[S.i].voy || {}).k === 'lv') { filmStop(silent); return; } S.stay = true; filmStop(silent); }
+/* 播放列上的文字:日期與時間流速 */
+function voyNow() {
+  const S = FILM.S, s = S.shots[S.i].voy; if (!s) return ''; const ms = s.tm(F_cl(S.t, 0, s.d)), d = new Date(ms), r = s.k === 'now' ? 1 : Math.abs(s.tm(Math.min(s.d, S.t + 0.2)) - s.tm(Math.max(0, S.t - 0.2))) / (Math.min(s.d, S.t + 0.2) - Math.max(0, S.t - 0.2)) / 1000, z = (n) => String(n).padStart(2, '0');
+  const day = `${d.getUTCFullYear()}-${z(d.getUTCMonth() + 1)}-${z(d.getUTCDate())}`, hm = r < 40000 ? ` ${z(d.getUTCHours())}:${z(d.getUTCMinutes())}` + (r < 400 ? ':' + z(d.getUTCSeconds()) : '') + ' UTC' : '';
+  const sp = s.k === 'now' ? L('即時', 'Live') : r < 1.5 ? L('實際速度', 'Real time') : r < 90 ? L(`${Math.round(r)} 倍速`, `${Math.round(r)}× speed`) : r < 5400 ? L(`每秒 ${Math.round(r / 60)} 分鐘`, `${Math.round(r / 60)} min per second`) : r < 1.3e5 ? L(`每秒 ${(r / 3600).toFixed(r < 36000 ? 1 : 0)} 小時`, `${(r / 3600).toFixed(r < 36000 ? 1 : 0)} h per second`) : r < 86400 * 400 ? L(`每秒 ${Math.round(r / 86400)} 天`, `${Math.round(r / 86400)} days per second`) : L(`每秒 ${(r / 31557600).toFixed(1)} 年`, `${(r / 31557600).toFixed(1)} years per second`); return `${day}${hm} · ${sp}`;
 }
-const voyFilm = (tag, zh, en, need, plan) => { FILM.films[tag] = { name: [zh, en], solar: true, need, pre: () => voyLoad(tag), nav: () => filmNavSun(tag, VOY.p.preSegs[0][0], Date.now() + 72e5, plan.evn), make: () => voyShots(tag, plan()) }; };
+const voyFilm = (tag, zh, en, need, plan) => { FILM.films[tag] = { name: [zh, en], solar: true, need, pre: () => voyLoad(tag), make: () => voyShots(tag, plan()), ready: () => (VOY.site[tag] ? lvStage(VOY.site[tag]) : null) }; };
 
 /* ---------- 旅行者 2 號 ---------- */
-voyFilm('1977-076', '旅行者 2 號', 'Voyager 2', ['voyager'], () => [
-  DS.lift({ tag: '1977-076', d: 8, ch: ['離開地球', 'Leaving Earth'], m: fD('1977-08-20T14:29:00Z', '1977-08-20T14:30:00Z'), title: [['旅行者 2 號', 'Voyager 2'], ['唯一拜訪過四顆巨行星的探測器', 'The only visitor to all four giant planets']], at: ['1977 年 8 月 20 日', '20 August 1977'] }), DS.up({ tag: '1977-076', d: 5.5, m: fD('1977-08-20T14:31:00Z', '1977-08-20T14:36:00Z') }),
-  { k: 'out', body: 'Earth', d: 14, lead: 0.55, days: 5.5, via: 'dis', vd: 1.6, mus: 'lone', caps: [[0.08, 0.5, ['升空一個多小時,它已經離開地球。', 'Little more than an hour after launch, it is already leaving Earth.']], [0.56, 0.98, ['地球和月球越來越小。它不會再回來了。', 'The Earth and the Moon shrink away. It will never come back.']]] },
+VOY.rec = { p: [0.94, -3.44, -4.25], n: [1, 0, 0], d: 1.35 };   // NASA 模型側面的金唱片(公尺)
+VOY.site['1977-076'] = { launch: '1977-08-20T14:29:00Z', lat: 28.5833, lon: -80.5829 };   // 卡納維爾角 41 號發射台
+voyFilm('1977-076', '旅行者 2 號', 'Voyager 2', ['f_t3_srb', 'f_t3_s1', 'f_t3_s2', 'f_t3_shr', 'f_t3_cen', 'f_t3_pm'], () => [
+  LVS.dive({ d: 11.5, ch: ['回到 1977 年', 'Back to 1977'], mus: 'lone', caps: [[0.12, 0.42, ['把時間倒回 1977 年 8 月 20 日。', 'Turn time back to 20 August 1977.']], [0.62, 0.98, ['美國佛羅里達州,卡納維爾角 41 號發射台。', 'Launch Complex 41, Cape Canaveral, Florida.']]] }),
+  LVS.pad({ ch: ['發射', 'Launch'], caps: [[0.12, 0.42, ['泰坦 3E 火箭,頂端裝著旅行者 2 號。', 'A Titan IIIE rocket, with Voyager 2 at the top.']], [0.62, 0.98, ['兩支固態助推器點火,離開發射台。', 'Two solid boosters light, and it leaves the pad.']]] }),
+  LVS.body({ T: [10, 44], d: 9, y: 27, r: 3.0, sh: 1, caps: [[0.2, 0.85, ['從箭身往下看:海岸線正在遠離。', 'Looking down the rocket: the coastline falls away.']]] }),
+  LVS.chase({ T: [44, 107], d: 9, az: [0.5, 1.2], el: [-0.12, 0.1], r: [120, 170], y: [18, 10], caps: [[0.15, 0.8, ['一分多鐘後,天空已經變黑。', 'A minute or so later the sky has gone black.']]] }),
+  LVS.body({ T: [108, 131], d: 11, ch: ['逐節分離', 'Staging'], y: 29.5, r: 3.2, sh: 0.6, caps: [[0.05, 0.42, ['第一節在空中點火。', 'The first stage lights in flight.']], [0.5, 0.95, ['兩支助推器燒完,往兩側脫離。', 'The spent boosters fall away to each side.']]] }),
+  LVS.chase({ T: [131, 256], d: 7, az: [2.3, 1.7], el: [0.05, 0.14], r: [90, 150], y: [22, 20] }),
+  LVS.body({ T: [257, 269], d: 9, y: 29.6, r: 3.6, x: 2.1, side: -1, out: 1.5, sh: 0.4, caps: [[0.25, 0.9, ['第一節脫離,第二節接著點火。', 'The first stage drops off and the second takes over.']]] }),
+  LVS.chase({ T: [269, 283], d: 9, az: [0.9, 1.35], el: [0.22, 0.16], r: [46, 40], y: [37, 39], caps: [[0.12, 0.85, ['整流罩打開。旅行者 2 號第一次見到太空。', 'The shroud opens. Voyager 2 sees space for the first time.']]] }),
+  LVS.chase({ T: [283, 468], d: 6, az: [2.0, 1.4], el: [0.1, 0.3], r: [60, 260], y: [34, 34] }),
+  LVS.body({ T: [469, 498], d: 10, y: 37.8, r: 2.6, sh: 0.25, caps: [[0.12, 0.85, ['第二節也用完了。換半人馬座上面級點火。', 'The second stage is spent. The Centaur upper stage lights.']]] }),
+  LVS.coast({ T: [498, 3064], d: 15, ch: ['停泊軌道', 'Parking orbit'], mus: 'calm', caps: [[0.28, 0.74, ['先繞地球大半圈,等待對準木星的那一刻。', 'It coasts most of the way around the Earth, waiting for the moment that lines up with Jupiter.']]] }),
+  LVS.chase({ T: [3064, 3420], d: 9, az: [2.6, 1.9], el: [0.1, 0.2], r: [42, 70], y: [35, 36], mus: 'rise', caps: [[0.12, 0.85, ['半人馬座再次點火,把它推離地球軌道。', 'The Centaur fires again and pushes it out of Earth orbit.']]] }),
+  LVS.chase({ T: [3596, 3634], d: 10, az: [1.2, 0.8], el: [0.14, 0.1], r: [26, 34], y: [41, 41], caps: [[0.05, 0.45, ['旅行者 2 號離開半人馬座。', 'Voyager 2 separates from the Centaur.']], [0.5, 0.95, ['最後一具固態馬達點火。', 'One last solid motor fires.']]] }),
+  LVS.free({ T: [3634, LV_T.pmj + 90], d: 11, caps: [[0.12, 0.6, ['發射後一小時,時速大約 5 萬公里。', 'An hour after launch it is moving at about 50,000 kilometres an hour.']]] }),
+  { k: 'out', body: 'Earth', d: 14, lead: 0.12, days: 5.5, ch: ['離開地球', 'Leaving Earth'], mus: 'lone', caps: [[0.5, 0.94, ['地球和月球越來越小。它不會再回來了。', 'The Earth and the Moon shrink away. It will never come back.']]] },
   { k: 'cruise', d: 17, mus: 'awe', caps: [[0.3, 0.52, ['往木星要飛將近兩年。', 'Jupiter is almost two years away.']], [0.55, 0.78, ['外行星每 176 年才會這樣排開,讓一艘船順路經過四顆。', 'Only once every 176 years do the outer planets line up so that one ship can pass four of them.']]] },
   { k: 'fly', body: 'Jupiter', d: 18, H: 58, ch: ['木星', 'Jupiter'], at: ['1979 年 7 月', 'July 1979'], mus: 'awe', caps: [[0.08, 0.4, ['木星。它從雲頂上空 65 萬公里掠過。', 'Jupiter. It passes 650,000 kilometres above the clouds.']], [0.55, 0.92, ['木星的重力抓住它,再把它甩向土星。', 'Jupiter’s gravity catches it and flings it on toward Saturn.']]] },
   { k: 'cruise', d: 13, mus: 'lone', caps: [[0.36, 0.72, ['一滴燃料都沒多花,速度快了將近一倍。', 'Without spending any fuel, it is now going almost twice as fast.']]] },
@@ -176,8 +216,8 @@ voyFilm('1977-076', '旅行者 2 號', 'Voyager 2', ['voyager'], () => [
   { k: 'fly', body: 'Uranus', d: 16, H: 26, ch: ['天王星', 'Uranus'], at: ['1986 年 1 月', 'January 1986'], mus: 'lone', caps: [[0.08, 0.42, ['天王星,一顆躺著轉的行星。', 'Uranus, a planet lying on its side.']], [0.56, 0.94, ['到今天,只有它來過這裡。', 'To this day, nothing else has been here.']]] },
   { k: 'cruise', d: 12, mus: 'lone', caps: [[0.36, 0.72, ['離太陽越來越遠,陽光只剩地球上的千分之一。', 'So far out, sunlight is a thousandth of what it is on Earth.']]] },
   { k: 'fly', body: 'Neptune', d: 18, H: 17, ch: ['海王星', 'Neptune'], at: ['1989 年 8 月', 'August 1989'], mus: 'awe', caps: [[0.08, 0.4, ['海王星。飛了十二年,最後一顆行星。', 'Neptune. Twelve years out, the last planet.']], [0.48, 0.92, ['它從北極上空不到 5,000 公里掠過,一生中最近的一次。', 'It skims less than 5,000 kilometres above the north pole, the closest pass of its life.']]] },
-  { k: 'leave', d: 12, to: '2006-01-01', rate: 864e5 * 900, ch: ['離開太陽系', 'Leaving the solar system'], mus: 'lone', caps: [[0.5, 0.96, ['前面沒有行星了。它往南邊飛,離開所有行星的軌道面。', 'There are no more planets ahead. It heads south, out of the plane they all share.']]] },
-  fRec({ d: 7, via: 'dis', m: fD('2006-01-01'), cap: ['船上帶著一張金唱片:55 種語言的問候、90 分鐘的音樂,還有一張回家的地圖。', 'On board is a golden record: greetings in 55 languages, 90 minutes of music, and a map to where we live.'] }),
-  { k: 'leave', d: 13, from: '2006-01-01', rate: 864e5 * 900, via: 'dis', dIn: 6, mus: 'lone', caps: [[0.12, 0.5, ['2018 年 11 月,它飛出太陽風的邊界,進入星際空間。', 'In November 2018 it crosses the edge of the solar wind and enters interstellar space.']]] },
-  { k: 'now', d: 12, ch: ['現在', 'Right now'], mus: 'calm', endcard: false, caps: [[0.1, 0.52, ['這是它此刻的位置。那個亮點是太陽,地球就在旁邊。', 'This is where it is at this moment. The bright point is the Sun, with the Earth beside it.']], [0.58, 1, ['四十多年了,它還在往外飛。', 'After more than forty years, it is still going.']]] },
+  { k: 'leave', d: 17, dIn: 6, ch: ['離開太陽系', 'Leaving the solar system'], mus: 'lone', caps: [[0.4, 0.72, ['前面沒有行星了。它往南邊飛,離開所有行星的軌道面。', 'There are no more planets ahead. It heads south, out of the plane they all share.']]] },
+  { k: 'rec', date: '2006-01-01', d: 8, exp: 2.1, mus: 'calm', caps: [[0.05, 0.95, ['船身上固定著一張金唱片:55 種語言的問候、90 分鐘的音樂,還有一張回家的地圖。', 'Bolted to its side is a golden record: greetings in 55 languages, 90 minutes of music, and a map to where we live.']]] },
+  { k: 'leave', d: 17, dIn: 6.5, mus: 'lone', caps: [[0.34, 0.66, ['2018 年 11 月,它飛出太陽風的邊界,進入星際空間。', 'In November 2018 it crosses the edge of the solar wind and enters interstellar space.']]] },
+  { k: 'now', d: 12, ch: ['現在', 'Right now'], mus: 'calm', caps: [[0.06, 0.46, ['這是它此刻的位置。遠處那一小撮光點,就是太陽、地球和所有行星。', 'This is where it is at this moment. That small cluster of lights is the Sun, the Earth and all the planets.']], [0.52, 0.94, ['四十多年了,它還在往外飛。', 'After more than forty years, it is still going.']]] },
 ]);

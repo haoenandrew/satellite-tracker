@@ -111,17 +111,16 @@ function filmLabels() {
 }
 
 /* ---------- 數據與連結 ---------- */
-function filmTel() { const S = FILM.S, sh = S.shots[S.i], R = sh.endcard ? [] : S.def.solar ? voyTel(S.N.tel(filmM(S), sh), sh) : S.N.tel(filmM(S), sh), e = FILM.el.querySelector('#fTel'), k = JSON.stringify(R); if (e.dataset.k === k) return; e.dataset.k = k; e.innerHTML = R.map(([a, b]) => `<div><small>${esc(a)}</small><b>${esc(b)}</b></div>`).join(''); }
+function filmTel() { const S = FILM.S, sh = S.shots[S.i], R = sh.endcard ? [] : S.N.tel(filmM(S), sh), e = FILM.el.querySelector('#fTel'), k = JSON.stringify(R); if (e.dataset.k === k) return; e.dataset.k = k; e.innerHTML = R.map(([a, b]) => `<div><small>${esc(a)}</small><b>${esc(b)}</b></div>`).join(''); }
 /* 依現在這一幕,連到網站裡對應的地方 */
 function filmLink() {
   const S = FILM.S, N = S.N, sh = S.shots[S.i], m = filmM(S);
-  if (S.def.solar) return { k: 'stay', n: L('停在這裡,自己探索', 'Stay here and explore') };
   if (N.kind === 'moon') { if (m < 0.012) return { k: 'pad', n: L('在地球上看這個發射場', 'See this launch site on the globe') }; if (N.c.site) return { k: 'body', b: 'Moon', n: L('在月球上看這個著陸點', 'See this landing site on the Moon') }; return null; }
   if (N.kind === 'land') { const b = { mars: 'Mars' }[N.c.body]; return b && N.geo ? { k: 'body', b, n: L('在火星上看這個著陸點', 'See this landing site on Mars') } : { k: 'sun', n: L('在太陽系看這個任務', 'See this mission in the solar system') }; }
   return { k: 'sun', n: L('在太陽系看這一天', 'See this day in the solar system') };
 }
 function filmGo() {
-  const S = FILM.S, l = filmLink(), tag = S.key.split(':')[0], N = S.N, ms = N.ms(filmM(S)); if (!l) return; if (typeof TH !== 'undefined') { clearInterval(TH.watch); TH.sol = false; } solTheatreCancel(); if (l.k === 'stay') S.stay = true; filmStop(false); if (l.k === 'stay') { setStatus(L('時間繼續走,可以自由旋轉、縮放。下方可以改速度。', 'Time keeps running. Rotate and zoom freely, or change the speed below.'), 6000); return; }
+  const S = FILM.S, l = filmLink(), tag = S.key.split(':')[0], N = S.N, ms = N.ms(filmM(S)); if (!l) return; if (typeof TH !== 'undefined') { clearInterval(TH.watch); TH.sol = false; } solTheatreCancel(); filmStop(false);
   if (l.k === 'pad') { const p = N.c.pad; solClose(); setTimeout(() => flyHere(p[1], p[0], 26000), 700); }
   else if (l.k === 'body') { bodyOpen(l.b); let n = 0; const iv = setInterval(() => { const T = N.kind === 'moon' ? N.c.site : [N.geo.lat, N.geo.lon], R = document.getElementById('bvItems'); let k = -1, bd = 1.5; if (BV.open && BV.body === l.b && R) (BV.list || []).forEach((q, i) => { if (q.bv.kind !== 'site') return; const d = Math.hypot(q.bv.lat - T[0], ((q.bv.lon - T[1] + 540) % 360) - 180); if (d < bd) { bd = d; k = i; } }); const row = k >= 0 && R.querySelector(`[data-i="${k}"]`); if (row) { clearInterval(iv); row.click(); } else if (++n > 60) clearInterval(iv); }, 200); }
   else { solSelectMission(tag); setTimeout(() => { if (N.kind === 'sun') { SOL.t = ms; SOL.playing = false; SOL.speed = 1; solUi(); solRebuildOrbits(); solSync(true); } }, 300); }

@@ -245,7 +245,8 @@ function solBuild(missions, eph, orbits) {
   const mkBody = (def, withOrbit) => {
     const grp = new THREE.Group(), tilt = new THREE.Group();
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), new THREE.MeshStandardMaterial({ map: solTexture(def[8], def[3]), roughness: 0.95, metalness: 0 }));
-    tilt.rotation.x = (def[7] * Math.PI) / 180; tilt.add(mesh); grp.add(tilt); SOL.scene.add(grp);
+    tilt.rotation.x = -(def[7] * Math.PI) / 180;   // 地球:北極在場景座標是 (0, cos ε, −sin ε);其他行星每次由 solOrient 覆寫
+    tilt.add(mesh); grp.add(tilt); SOL.scene.add(grp);
     const o = { def, grp, mesh, tilt, pos: new THREE.Vector3(), au: 0 };
     if (withOrbit) { o.line = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: def[3], transparent: true, opacity: 0.38 })); SOL.scene.add(o.line); }
     const lab = document.createElement('div'); lab.className = 'sol-lab'; el.querySelector('#solLabels').appendChild(lab);
@@ -586,7 +587,7 @@ function solLineMix() { const sp = SOL.selSpacing; return sp ? Math.min(1, Math.
 function solFadeLines() {   // 每個畫面更新選取探測器的軌跡線透明度(暫停時也會動)
   const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k);
   const cin = !!(SOL.cinema && SOL.cinema.on), showSel = cin && !!SOL.cinema.showSelTrail;
-  const a = showSel ? 0.55 : (cin ? 0 : (p ? solModelFade(p) : 1));
+  const a = showSel ? 0.55 : (cin ? 0 : (p ? solModelFade(p) : 1)) * (SOL.voyMix ?? 1);   // 航程導覽用自己的軌跡線
   for (const l of [SOL.selPast, SOL.selFuture, SOL.nearPast, SOL.nearFut]) { const m = l.material, base = l === SOL.selFuture ? 0.8 : l === SOL.nearFut ? 0.85 : 1; m.transparent = true; m.depthWrite = false; m.opacity = base * a * ((l === SOL.nearPast || l === SOL.nearFut) ? 0 : 1); }   // 整條軌跡只依「靠近 3D 模型」淡出(800~32000 倍模型半徑)
   SOL._selHide = !showSel && (cin || a < 0.02);
   if (!SOL._selHide) solSelRebase();
@@ -711,6 +712,7 @@ function solPick(x, y) {
   solSelect(best);
 }
 function solSelect(s) {
+  if (typeof FILM !== 'undefined' && FILM.on && FILM.S.def.solar && s && !(s.t === 'p' && s.k === FILM.S.key)) voyQuit(true);   // 播放中去選別的:停在這裡,接手
   const v0 = SOL.view;
   if (s && !SOL.sel) SOL.preview = { az: v0.az, el: v0.el, dist: v0.dist };          // 第一次選取前先記住目前鏡頭
   if (!s && SOL.sel) {                                                              // 按 ✕:回到選取前的鏡頭(沒有就用初始鏡頭)
@@ -815,7 +817,7 @@ function solPhotoHtml(m) {
 function solInfoRender() {
   const s = SOL.sel; if (!s) return;
   const info = SOL.el.querySelector('#solInfo'), date = new Date(SOL.t), row = (a, v) => `<div class="sol-r"><span>${a}</span><b>${v}</b></div>`;
-  const earth = solPos('Earth', date), km = (au) => `${au.toFixed(au < 1 ? 4 : 3)} AU (${fmt(Math.round(au * AU_KM / 1e6 * 10) / 10)} ${L('百萬公里', 'M km')})`;
+  const earth = solPos('Earth', date), km = (au) => au < 0.02 ? `${fmt(Math.round(au * AU_KM))} ${L('公里', 'km')}` : `${au.toFixed(au < 1 ? 4 : 3)} AU (${fmt(Math.round(au * AU_KM / 1e6 * 10) / 10)} ${L('百萬公里', 'M km')})`;
   let title, rows = '', extra = '';
   if (s.t === 'p' || s.t === 'm') {
     const ent = SOL.byTag.get(s.k), p = ent.p, m = ent.m, jd = solJD(SOL.t);
@@ -943,7 +945,7 @@ function solTheatreBind(ex, s) {
 }
 function solTheatreSync() {
   if (!SOL.el) return;
-  const on = !!((typeof FILM !== 'undefined' && FILM.on) || (typeof JRN !== 'undefined' && JRN.on) || (typeof LND !== 'undefined' && LND.on) || (typeof FF !== 'undefined' && FF.on) || (typeof EV !== 'undefined' && EV.rp));
+  const on = !!((typeof FILM !== 'undefined' && FILM.on && !FILM.S.def.solar) || (typeof JRN !== 'undefined' && JRN.on) || (typeof LND !== 'undefined' && LND.on) || (typeof FF !== 'undefined' && FF.on) || (typeof EV !== 'undefined' && EV.rp));
   SOL.el.classList.toggle('th-on', on);
 }
 function solTheatreCancel() { SOL.theatre = null; }
@@ -1101,7 +1103,7 @@ function solSync(force) {
         p.on = true; p.mode = 'land';
       }
     }
-    if (p.on && !cinHide && !solModelNear(p)) { pp.push(p.pos.x, p.pos.y, p.pos.z); pc.push(...probeColor(p), solModelFade(p)); }   // 保留其他探測器;靠近模型或電影特寫時隱藏小點
+    if (p.on && !cinHide && !solModelNear(p)) { pp.push(p.pos.x, p.pos.y, p.pos.z); pc.push(...probeColor(p), solModelFade(p) * (SOL.voyMix != null && p === VOY.p ? SOL.voyMix : 1)); }   // 保留其他探測器;靠近模型或電影特寫時隱藏小點
   }
   // 尾跡(日心星曆內插;電影特寫時全隱)
   {
@@ -1139,7 +1141,7 @@ function solSync(force) {
   SOL.pPts.visible = pp.length > 0;
   SOL.pGeo.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); SOL.pGeo.setAttribute('color', new THREE.Float32BufferAttribute(pc, 4));
   SOL.pGeo.setDrawRange(0, pp.length / 3);
-  if (SOL.sel && (force || performance.now() - (SOL.infoAt || 0) > 250)) { SOL.infoAt = performance.now(); solInfoRender(); }
+  if (SOL.sel && SOL.voyMix == null && (force || performance.now() - (SOL.infoAt || 0) > 250)) { SOL.infoAt = performance.now(); solInfoRender(); }
 }
 
 function solUi() {
@@ -1207,7 +1209,7 @@ function solFrame(now) {
   if (solIdle && now - (SOL.lastDraw || 0) < 1000 / 30 - 2) return;
   SOL.lastDraw = now; SOL.renders = (SOL.renders || 0) + 1;
   const dt = Math.min(0.1, (now - (SOL.last || now)) / 1000); SOL.last = now;
-  const filmOn = typeof FILM !== 'undefined' && FILM.on, stageOn = filmOn || (typeof JRN !== 'undefined' && JRN.on) || (typeof LND !== 'undefined' && LND.on);
+  const filmOn = typeof FILM !== 'undefined' && FILM.on && !(FILM.S.def.solar && FILM.S.wait), stageOn = filmOn || (typeof JRN !== 'undefined' && JRN.on) || (typeof LND !== 'undefined' && LND.on);
   const labWrap = SOL.el.querySelector('#solLabels');
   const voy = filmOn && typeof voyOn === 'function' && voyOn();   // 航程導覽:時間與鏡頭由 voyage.js 決定,標籤照常排
   if (stageOn && !voy) {
@@ -1219,6 +1221,7 @@ function solFrame(now) {
     return;
   }
   if (labWrap && labWrap.style.display === 'none') { labWrap.style.display = ''; labWrap.style.visibility = ''; }
+  if (labWrap) labWrap.classList.toggle('off', !!(voy && SOL.cinema && SOL.cinema.noLab));
   if (voy) { filmFrame(dt); if (typeof voyOn === 'function' && FILM.on) solRender(); if (!voyOn()) return; } else {
   if (typeof FF !== 'undefined' && FF.on) ffFrame(dt);
   // 效能:2 秒平均低於 30 fps 就把解析度降到 1 倍(高 DPI 螢幕最吃力),之後不再升回,避免來回跳
@@ -1320,7 +1323,7 @@ function solFrame(now) {
   }
   for (const p of SOL.probes) {
     const isSel = !!sel && sel.t === 'p' && sel.k === p.m.launch_tag;
-    if (!p.on || (voy && p.m.launch_tag !== VOY.tag) || (cinOn && SOL.cinema.hideProbeLabel && p.m.launch_tag === thTag)) { p.lab.style.display = 'none'; continue; }
+    if (!p.on || (cinOn && SOL.cinema.hideProbeLabel && p.m.launch_tag === thTag)) { p.lab.style.display = 'none'; continue; }
     p.lab.textContent = L(p.m.name_zh || p.m.name, p.m.name);
     p.lab.classList.toggle('sel', isSel);
     put(p.lab, p.pos, isSel);
@@ -1418,7 +1421,7 @@ function initSolar() {
  * surface = 著陸器,上方對準天體表面法線。
  * STEREO、羅曼、DSCOVR 的原始檔各軸比例和公開尺寸對不起來,為了不放錯比例,不放進場景(檢視器也不提供)。 */
 const MDL_POSE = {
-  'voyager.glb': { axis: [0, -1, 0], target: 'earth', scale: 1, why: '碟形天線 3.81 m(公開 3.7 m);拋物面開口朝 −Y(由天線網格的邊緣與頂點算出)' },
+  'voyager.glb': { axis: [0, 1, 0], target: 'earth', scale: 1, why: '碟形天線 3.81 m(公開 3.7 m);拋物面開口朝 +Y(頂點 y=−2.78、邊緣 y=−2.08、饋源 y=−1.2)' },
   'pioneer10.glb': { axis: [0, 0, 1], target: 'earth', scale: 1, why: '碟形天線 2.74 m(公開 2.74 m);拋物面開口朝 +Z(由網格算出)' },
   'galileo.glb': { axis: [0, 0, 1], target: 'earth', scale: 0.0592, why: '天線 81.1 單位 = 4.8 m;磁力計離自轉軸 178 單位 = 11 m,互相吻合;開口朝 +Z(由網格算出)' },
   'cassini.glb': { axis: [0, 0, 1], target: 'earth', scale: 0.201, why: '高增益天線 19.9 單位 = 4 m;開口朝 +Z(由網格算出)' },
@@ -1496,7 +1499,7 @@ function solModelsFrame() {
  * 原因:log 深度緩衝用 log2(1 + w),w 只有 1e-10 量級時 1 + w 在 float32 等於 1,所有表面深度相同 → 遮擋亂掉(正面看到天線盤後面的零件)。
  * 放大後 w ≈ 1,深度精度恢復;modelView 矩陣在 JS 以雙精度相乘,所以相機相對座標仍然準確。畫完立刻還原,標籤投影等不受影響。 */
 function solRender() {
-  if (typeof FILM !== 'undefined' && FILM.on) { filmRender(); return; }
+  if (typeof FILM !== 'undefined' && FILM.on && !(FILM.S.def.solar && FILM.S.wait)) { filmRender(); return; }
   if (typeof JRN !== 'undefined' && JRN.on) { jrnRender(); return; }
   if (typeof LND !== 'undefined' && LND.on) { lndRender(); return; }   // 太空旅程劇場自己的舞台
   const v = SOL.view, c = SOL.cam;
