@@ -3,16 +3,16 @@
 
 /* ================= 護照 ================= */
 const BADGES = [
-  { id: 'crew', e: '🧑‍🚀', zh: '初見太空人', en: 'Meet the crew', hz: '選取載有太空人的太空站(國際太空站或天宮)', he: 'Select a crewed space station (ISS or Tiangong)' },
-  { id: 'tw', e: '🇹🇼', zh: '寶島守望者', en: 'Island watcher', hz: '選取一顆台灣的衛星(例如福衛五號)', he: 'Select a Taiwanese satellite (e.g. FORMOSAT-5)' },
-  { id: 'pass', e: '🔭', zh: '追光者', en: 'Light chaser', hz: '看到一次「肉眼可見」的過境預報', he: 'See a naked-eye visible pass forecast' },
-  { id: 'cmp', e: '⚖️', zh: '軌道極限', en: 'Orbit extremes', hz: '在「衛星比較」同時放一顆低軌與一顆同步軌道衛星', he: 'Compare a LEO and a GEO satellite side by side' },
-  { id: 'dsn', e: '📡', zh: '深空接線生', en: 'Deep-space operator', hz: '在太陽系模式打開 DSN 深空網路畫面', he: 'Open the DSN view in solar-system mode' },
-  { id: 'dice', e: '🎲', zh: '好奇寶寶', en: 'Curious mind', hz: '按一次「隨機探索」骰子', he: 'Press the random-explore dice once' },
-  { id: 'win', e: '🪟', zh: '太空人視角', en: 'Astronaut view', hz: '使用一次衛星「窗外視角」', he: 'Use the satellite window view once' },
-  { id: 'card', e: '📸', zh: '明信片收藏家', en: 'Postcard collector', hz: '匯出一張太空明信片', he: 'Export a space postcard' },
-  { id: 'rocket', e: '🚀', zh: '火箭迷', en: 'Rocket fan', hz: '在火箭圖鑑存一張火箭明信片', he: 'Save a rocket postcard in the encyclopedia' },
-  { id: 'tour', e: '🎬', zh: '故事迷', en: 'Story lover', hz: '完整看完一個太空故事劇場', he: 'Finish one Space Story' },
+  { id: 'crew', e: 'astro', zh: '初見太空人', en: 'Meet the crew', hz: '選取載有太空人的太空站(國際太空站或天宮)', he: 'Select a crewed space station (ISS or Tiangong)' },
+  { id: 'tw', e: 'flag', zh: '寶島守望者', en: 'Island watcher', hz: '選取一顆台灣的衛星(例如福衛五號)', he: 'Select a Taiwanese satellite (e.g. FORMOSAT-5)' },
+  { id: 'pass', e: 'telescope', zh: '追光者', en: 'Light chaser', hz: '看到一次「肉眼可見」的過境預報', he: 'See a naked-eye visible pass forecast' },
+  { id: 'cmp', e: 'scale', zh: '軌道極限', en: 'Orbit extremes', hz: '在「衛星比較」同時放一顆低軌與一顆同步軌道衛星', he: 'Compare a LEO and a GEO satellite side by side' },
+  { id: 'dsn', e: 'dish', zh: '深空接線生', en: 'Deep-space operator', hz: '在太陽系模式打開 DSN 深空網路畫面', he: 'Open the DSN view in solar-system mode' },
+  { id: 'dice', e: 'dice', zh: '好奇寶寶', en: 'Curious mind', hz: '按一次「隨機探索」骰子', he: 'Press the random-explore dice once' },
+  { id: 'win', e: 'window', zh: '太空人視角', en: 'Astronaut view', hz: '使用一次衛星「窗外視角」', he: 'Use the satellite window view once' },
+  { id: 'card', e: 'camera', zh: '明信片收藏家', en: 'Postcard collector', hz: '匯出一張太空明信片', he: 'Export a space postcard' },
+  { id: 'rocket', e: 'rocket', zh: '火箭迷', en: 'Rocket fan', hz: '在火箭圖鑑存一張火箭明信片', he: 'Save a rocket postcard in the encyclopedia' },
+  { id: 'tour', e: 'theatre', zh: '故事迷', en: 'Story lover', hz: '完整看完一個太空故事劇場', he: 'Finish one Space Story' },
 ];
 let PP = [];
 try { PP = JSON.parse(localStorage.getItem('passport') || '[]'); } catch {}
@@ -22,7 +22,7 @@ function earnBadge(id) {
   PP.push(id);
   try { localStorage.setItem('passport', JSON.stringify(PP)); } catch {}
   const el = document.createElement('div'); el.className = 'pp-toast';
-  el.innerHTML = `<span class="pp-e">${b.e}</span><div><b>${esc(tx('獲得徽章', 'Badge earned'))}: ${esc(tx(b.zh, b.en))}</b><small>${esc(tx(b.hz, b.he))}</small></div>`;
+  el.innerHTML = `<span class="pp-e">${ic(b.e)}</span><div><b>${esc(tx('獲得徽章', 'Badge earned'))}: ${esc(tx(b.zh, b.en))}</b><small>${esc(tx(b.hz, b.he))}</small></div>`;
   document.body.appendChild(el); setTimeout(() => el.classList.add('show'), 20);
   setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 500); }, 4800);
   ppRedraw();
@@ -35,8 +35,8 @@ function ppOpen(keep) {
   let m = $('#ppModal');
   if (!m) { document.body.insertAdjacentHTML('beforeend', '<div id="ppModal" class="pp-modal hidden"></div>'); m = $('#ppModal'); }
   m.classList.remove('hidden');
-  m.innerHTML = `<div class="pp-card"><button class="close" id="ppClose">×</button><h2>🏅 ${esc(tx('太空觀測護照', 'Space Passport'))} <small>${PP.length} / ${BADGES.length}</small></h2>
-    <div class="pp-grid">${BADGES.map((b) => `<div class="pp-b ${PP.includes(b.id) ? 'on' : ''}"><span class="pp-e">${PP.includes(b.id) ? b.e : '🔒'}</span><b>${esc(tx(b.zh, b.en))}</b><small>${esc(tx(b.hz, b.he))}</small></div>`).join('')}</div>
+  m.innerHTML = `<div class="pp-card"><button class="close" id="ppClose" aria-label="${esc(tx('關閉', 'Close'))}">${ic('close')}</button><h2>${ic('medal')} ${esc(tx('太空觀測護照', 'Space Passport'))} <small>${PP.length} / ${BADGES.length}</small></h2>
+    <div class="pp-grid">${BADGES.map((b) => `<div class="pp-b ${PP.includes(b.id) ? 'on' : ''}"><span class="pp-e">${ic(PP.includes(b.id) ? b.e : 'lock')}</span><b>${esc(tx(b.zh, b.en))}</b><small>${esc(tx(b.hz, b.he))}</small></div>`).join('')}</div>
     <div class="muted small">${esc(tx('徽章只存在這台裝置的瀏覽器裡,不會上傳。', 'Badges are stored only in this browser and never uploaded.'))}</div></div>`;
   $('#ppClose').onclick = () => m.classList.add('hidden');
   if (!keep) m.onclick = (e) => { if (e.target === m) m.classList.add('hidden'); };
@@ -64,7 +64,7 @@ async function tourSelect(id) {
   return s;
 }
 const TOURS = [
-  { id: 'collision', ic: '💥', zh: '2009 美俄衛星大相撞', en: '2009 satellite collision',
+  { id: 'collision', ic: 'impact', zh: '2009 美俄衛星大相撞', en: '2009 satellite collision',
     dz: '兩顆衛星在太空相撞,留下上千片碎片', de: 'Two satellites collide and leave thousands of fragments',
     steps: [
       { zh: '2009 年 2 月 10 日,美國的銥 33(Iridium 33)通訊衛星,與已報廢的俄羅斯衛星宇宙 2251(Cosmos 2251),在西伯利亞北部上空約 790 公里處,以每秒約 11.7 公里的相對速度相撞。',
@@ -80,7 +80,7 @@ const TOURS = [
         en: 'Want to see what is passing close right now? Open "More" → "Close approaches" on the left for plain-language risk levels.',
         run: async () => { uxSetLeft(true); showPane('more'); openSection('secConj'); } },
     ] },
-  { id: 'taiwan', ic: '🇹🇼', zh: '台灣的太空足跡', en: "Taiwan's space footprint",
+  { id: 'taiwan', ic: 'flag', zh: '台灣的太空足跡', en: "Taiwan's space footprint",
     dz: '從福衛五號到福衛八號,看台灣的衛星家族', de: 'From FORMOSAT-5 to FORMOSAT-8A',
     steps: [
       { zh: '這是「台灣的衛星」圖層,包含福衛系列等在軌道上的台灣衛星。',
@@ -96,7 +96,7 @@ const TOURS = [
         en: 'Taiwan\'s own launch site is Jiupeng base in Pingtung, used for sounding rockets.',
         run: async () => { flyHere(120.88, 22.25, 1.2e5, 2.6); } },
     ] },
-  { id: 'iss', ic: '🌠', zh: '今晚抓到國際太空站', en: 'Spot the ISS tonight',
+  { id: 'iss', ic: 'eye', zh: '今晚抓到國際太空站', en: 'Spot the ISS tonight',
     dz: '看下一次肉眼可見的過境,和為什麼天黑才看得到', de: 'The next naked-eye pass and why you need darkness',
     steps: [
       { zh: '先把觀測點設在台北(你也可以在「位置」分頁改成自己的位置)。接著選取國際太空站。',
@@ -110,7 +110,7 @@ const TOURS = [
         en: 'Why does it need to be dark? The station is lit by sunlight, not its own. You only see it when the ground is dark but the station, high up, is still in sunlight — shortly after sunset or before sunrise.',
         run: async () => {} },
     ] },
-  { id: 'voyager', ic: '🚀', zh: '人類最遠的信使', en: "Humanity's farthest messenger",
+  { id: 'voyager', ic: 'planet', zh: '人類最遠的信使', en: "Humanity's farthest messenger",
     dz: '航海家 1 號與 NASA 深空網路', de: 'Voyager 1 and NASA\'s Deep Space Network',
     steps: [
       { zh: '我們進入太陽系模式。航海家 1 號(1977 年發射)是離地球最遠的人造物體,已經飛出太陽風層,進入星際空間。',
@@ -146,14 +146,7 @@ function tourCaption(st) {
   }
   return { zh: st.zh, en: st.en };
 }
-function tourMenu() {
-  let m = $('#tourMenu');
-  if (m) { m.remove(); return; }
-  document.body.insertAdjacentHTML('beforeend', `<div id="tourMenu" class="pp-modal"><div class="pp-card"><button class="close" id="tmClose">×</button><h2>🎬 ${esc(tx('太空故事劇場', 'Space Stories'))}</h2><div class="muted small">${esc(tx('約 1 分鐘的互動導覽:鏡頭會自動移動並配上字幕,隨時可以暫停或離開。', 'About one minute each: the camera moves on its own with captions; pause or leave any time.'))}</div>
-    <div class="tm-list">${TOURS.map((t0, i) => `<button class="tm-item" data-i="${i}"><span class="pp-e">${t0.ic}</span><div><b>${esc(tx(t0.zh, t0.en))}</b><small>${esc(tx(t0.dz, t0.de))}</small></div></button>`).join('')}</div></div></div>`);
-  const mm = $('#tourMenu'); $('#tmClose').onclick = () => mm.remove(); mm.onclick = (e) => { if (e.target === mm) mm.remove(); };
-  mm.querySelectorAll('.tm-item').forEach((b) => (b.onclick = () => { mm.remove(); tourStart(TOURS[+b.dataset.i]); }));
-}
+const theatreGo = () => lateLoad().then(() => thOpen());
 function tourStart(t0) {
   tourExit(true);
   TOUR.cur = t0; TOUR.i = -1; TOUR.paused = false; TOUR.usedSolar = false;
@@ -162,12 +155,12 @@ function tourStart(t0) {
   TOUR.layers = GROUPS.filter((g) => layerState[g.k].on).map((g) => g.k);   // 離開時還原圖層
   document.body.classList.add('touring');
   if (innerWidth <= 760) uxSetLeft(false);
-  document.body.insertAdjacentHTML('beforeend', `<div id="tourCard" class="tour-card"><div class="tc-top"><b id="tcTitle"></b><span class="tc-btns"><button class="btn" id="tcPrev">◀</button><button class="btn" id="tcPause">⏸</button><button class="btn" id="tcNext">▶</button><button class="btn" id="tcExit">✕</button></span></div><div id="tcText" class="tc-text"></div><div id="tcDots" class="tc-dots"></div><i id="tcBar" class="tc-bar"></i></div>`);
+  document.body.insertAdjacentHTML('beforeend', `<div id="tourCard" class="tour-card"><div class="tc-top"><b id="tcTitle"></b><span class="tc-btns"><button class="btn" id="tcPrev" aria-label="${esc(tx('上一段', 'Previous'))}">${ic('prev')}</button><button class="btn" id="tcPause" aria-label="${esc(tx('暫停 / 繼續', 'Pause / resume'))}">${ic('pause')}</button><button class="btn" id="tcNext" aria-label="${esc(tx('下一段', 'Next'))}">${ic('next')}</button><button class="btn" id="tcExit" aria-label="${esc(tx('離開', 'Exit'))}">${ic('close')}</button></span></div><div id="tcText" class="tc-text"></div><div id="tcDots" class="tc-dots"></div><i id="tcBar" class="tc-bar"></i></div>`);
   $('#tcTitle').textContent = tx(t0.zh, t0.en);
   $('#tcPrev').onclick = () => tourGo(TOUR.i - 1);
   $('#tcNext').onclick = () => tourGo(TOUR.i + 1);
   $('#tcExit').onclick = () => tourExit(false);
-  $('#tcPause').onclick = () => { TOUR.paused = !TOUR.paused; $('#tcPause').textContent = TOUR.paused ? '▶▶' : '⏸'; if (!TOUR.paused) tourSchedule(); else clearTimeout(TOUR.timer); $('#tcBar').style.animationPlayState = TOUR.paused ? 'paused' : 'running'; };
+  $('#tcPause').onclick = () => { TOUR.paused = !TOUR.paused; icPlay($('#tcPause'), TOUR.paused); if (!TOUR.paused) tourSchedule(); else clearTimeout(TOUR.timer); $('#tcBar').style.animationPlayState = TOUR.paused ? 'paused' : 'running'; };
   tourGo(0);
 }
 async function tourGo(i) {
@@ -200,11 +193,20 @@ function tourExit(silent) {
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && TOUR.cur) { e.stopImmediatePropagation(); tourExit(false); } }, true);
 
 /* ================= 介面 ================= */
-Object.assign(I18N.zh, { tour_btn: '太空故事劇場', pass_btn: '太空觀測護照' });
+Object.assign(I18N.zh, { tour_btn: '故事劇場', pass_btn: '太空觀測護照' });
 Object.assign(I18N.en, { tour_btn: 'Space Stories', pass_btn: 'Space Passport' });
+/* 劇場入口:左欄橫幅(桌機)、面板收起時的按鈕(手機首頁)。太陽系工具列的在 solar.js */
 function toursInit() {
   const help = $('#uxHelp'); if (!help || $('#uxTour')) return;
-  help.insertAdjacentHTML('beforebegin', `<button id="uxTour" class="icon" title="${esc(t('tour_btn'))}" aria-label="${esc(t('tour_btn'))}">🎬</button><button id="uxPass" class="icon pp-btn" title="${esc(t('pass_btn'))}" aria-label="${esc(t('pass_btn'))}">🏅<sup id="uxPassN">${PP.length}</sup></button>`);
-  $('#uxTour').onclick = tourMenu; $('#uxPass').onclick = () => ppOpen(false);
+  help.insertAdjacentHTML('beforebegin', `<button id="uxPass" class="icon pp-btn" title="${esc(t('pass_btn'))}" aria-label="${esc(t('pass_btn'))}">${ic('medal')}<sup id="uxPassN">${PP.length}</sup></button>`);
+  $('#left .quick').insertAdjacentHTML('beforeend', '<button type="button" id="uxTour" class="th-banner"></button>');
+  document.body.insertAdjacentHTML('beforeend', '<button type="button" id="thPill" class="th-pillbtn"></button>');
+  $('#uxTour').onclick = $('#thPill').onclick = theatreGo; $('#uxPass').onclick = () => ppOpen(false);
+  tourEntry();
   setInterval(ppPoll, 1500);
+}
+function tourEntry() {
+  const b = $('#uxTour'), p = $('#thPill'); if (!b) return;
+  b.innerHTML = `<i class="thb-i">${ic('play')}</i><span><b>${esc(t('tour_btn'))}</b><small>${esc(tx('看登月、火星降落、飛出太陽系', 'Moon, Mars and deep space'))}</small></span>`;
+  p.innerHTML = `${ic('play')}<span>${esc(t('tour_btn'))}</span>`;
 }

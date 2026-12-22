@@ -46,6 +46,7 @@
 | `landing.js` | 行星著陸示意動畫(太陽系模式,11 個有著陸事件的任務資訊卡「著陸過程」):5 套模板——天空起重機(好奇號/毅力號)、氣囊(探路者/勇氣/機會)、動力反推(鳳凰/洞察/天問一號)、傘降(惠更斯→土衛六)、微重力接觸(NEAR→愛神星、菲萊→67P)。同 journey.js 作法(`solRender()` 攔截 `LND.on`、`solFrame` 呼叫 `lndFrame`)。高度/速度為公開關鍵節點的約略值並內插,外形與動作為示意,畫面有標示;新增任務在 `LND_CFG` 加一筆 |
 | `ffwd.js` | 「從發射到現在」任務時間軸快轉(有星曆的 65 個任務的資訊卡):可選發射序幕(`jrnProStart`)→ 用 `SOL.t` 直接驅動時間從發射日快轉到現在(運作中)或任務結束,鏡頭依離地球距離自動取景(近地以地球為中心、其餘以太陽為中心,使用者操作後 5 秒不自動取景),HUD 顯示離地球 / 離太陽 / 光時 / 相對太陽速度(皆由 `solProbeAt` 即時算),事件經過時顯示說明;終章運作中任務回即時(LIVE)並說明訊號單程時間。快轉節奏與發射序幕為示意 |
 | `ui2.css` / `ui2.js` | 介面 v4(最後載入、只覆寫):地球模式左欄標題區(`.head/.hbtns/.quick` 以 `display:contents` 拆開,用 `order` 排成 標題→搜尋→模式磚→工具列→分頁)、太陽系任務清單(篩選收進漏斗鈕,`ui2.js` 輪詢包裝)、太陽系探測器 / 地球衛星資訊卡、所有動畫下方控制板(`.ev-bar` / `.jrn-bar`)的質感樣式;`#solar`/`#bodyView` 不論主題固定深色變數。`ui2.js` 另以 MutationObserver 替有 `onclick` 的非按鈕元素補鍵盤操作(`data-uikb`:Tab、Enter/空白、上下鍵) |
+| `theatre.js` | 故事劇場(晚載,`theatreGo()` = `lateLoad()` 後 `thOpen()`):全頁選片,集中登月(`TH_MOON`)、著陸(`TH_LAND`)、深空(`TH_DEEP`)與互動故事(`TOURS`);播完或離開會回到劇場(`thWatch`),關掉劇場回到原畫面。入口三個:左欄橫幅 `#uxTour`、面板收起時 `#thPill`(皆在 `tours.js`)、太陽系工具列 `#solThBtn`。海報只用公有領域照片。新增動畫任務時記得加進清單 |
 | `tonight.js` | 首頁卡「今晚看什麼」與收起面板時的提示 `#tnPill`:掃描 `stations`+`visual` 兩組,只取「天黑+被太陽照到+最高 ≥20°」的可見段;`renderObserver()` 會呼叫 `tonightRefresh()`,每 30 分鐘重算;沒有亮度資料,不寫星等 |
 | `sky.js` | 「天象」分頁(`data-pane=sky`):月相、今晚行星、三晚觀星條件、日食月食(8 年)與地球上的可見範圍圖 `skyMap()`、一年天象行事曆;全部由 astronomy-engine 在瀏覽器算(`skyLib()`,與太陽系模式共用),分段執行;位置改變由 `renderObserver()` 觸發 |
 | `meteors.js` / `data/fireballs.json` | 「天象」分頁的流星雨行事曆(`MET_LIST`:IMO 工作清單,極大時刻由太陽黃經換算,每年適用)與 NASA CNEOS 火球;`metLineHtml()` 供今晚看什麼卡片使用;火球由 `scripts/solar/fetch_fireballs.py` 每日更新 |
@@ -53,7 +54,7 @@
 | `back.js` | 返回鍵關閉最上層:輪詢 `LAYERS`(由下到上的開啟狀態)同步瀏覽紀錄 `history.state.lay`,popstate 時關最上層;新增全螢幕頁面要在 `LAYERS` 加一筆,任何 `replaceState` 都要傳 `history.state` |
 | `icons.js` | 內嵌 SVG 圖示 `ic('name')` |
 
-腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 304)。
+腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 310)。
 
 ## 資料管線(GitHub Actions,`.github/workflows/`)
 - `prefetch.yml`:每小時抓即將發射(Launch Library 2)與太空人;每日抓發射場與統計 → 寫入 `data/*.json`。
@@ -71,6 +72,7 @@
 - 影像清晰度:Cesium 設 `useBrowserRecommendedResolution=false` + `resolutionScale`;Three.js pixel ratio ≤ 2,效能不足自動降級。
 
 ## 撰寫慣例與陷阱
+- **圖示一律用 `ic('名稱')`(icons.js),不要用 emoji**;播放鈕用 `icPlay(el, paused)`。字級下限 12px、內文 13px 以上;手機(≤760px)可點的東西至少 44×44。
 - i18n 字串用單引號時,**英文裡的撇號(`type's`)會造成 SyntaxError**,改寫措辭或用雙引號/跳脫。
 - 新 UI 字串同時給 zh/en;用 `tx(zh,en)` 或 I18N 鍵。
 - 手機版斷點 760px(`@media (max-width:760px)`):左側面板是底部抽屜、資訊卡自動收合。

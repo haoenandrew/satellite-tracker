@@ -9,8 +9,8 @@ const COM_COL = { ion: 0x58b8ff, dust: 0xffe6b3, coma: 0x6ef5c8, line: 0x58b8ff 
 const COM_GROUP = { mission: ['探測器造訪', 'Asteroids visited by probes'], neo: ['近地小行星', 'Near-Earth asteroids'], main: ['主帶大型小行星', 'Large main-belt asteroids'], trojan: ['木星特洛伊', 'Jupiter Trojans'], famous: ['其他著名天體', 'Other famous objects'], great: ['歷史大彗星', 'Great comets'], probe: ['探測器造訪', 'Visited by probes'], shower: ['流星雨母體', 'Meteor-shower parents'], visitor: ['星際訪客', 'Interstellar visitors'], recent: ['近年亮彗星', 'Recent bright comets'] };
 const comN = (c) => L(c.name_zh || c.name, c.name);
 
-Object.assign(I18N.zh, { com_h: '☄ 彗星', ast_h: '🪨 小行星', com_mode_ast: '彗星+小行星:顯示精選小行星', com_mode_active: '彗星:只看靠近太陽的', com_mode_all: '彗星:全部顯示', com_mode_off: '彗星:隱藏' });
-Object.assign(I18N.en, { com_h: '☄ Comets', ast_h: '🪨 Asteroids', com_mode_ast: 'Comets + featured asteroids', com_mode_active: 'Comets: near the Sun', com_mode_all: 'Comets: show all', com_mode_off: 'Comets: hidden' });
+Object.assign(I18N.zh, { com_h: '彗星', ast_h: '小行星', com_mode_ast: '彗星+小行星:顯示精選小行星', com_mode_active: '彗星:只看靠近太陽的', com_mode_all: '彗星:全部顯示', com_mode_off: '彗星:隱藏' });
+Object.assign(I18N.en, { com_h: 'Comets', ast_h: 'Asteroids', com_mode_ast: 'Comets + featured asteroids', com_mode_active: 'Comets: near the Sun', com_mode_all: 'Comets: show all', com_mode_off: 'Comets: hidden' });
 
 /* ---------- 軌道數學 ---------- */
 function comSolveE(M, e) {
@@ -179,7 +179,7 @@ function cometFrame(put, sel, thTag) {
     const isSel = !!sel && sel.t === 'c' && sel.k === c.id;
     const isTgt = !!COM.evTarget && c.id === COM.evTarget;
     if (!c.vis || (thTag && !isSel && !isTgt)) { c.lab.style.display = 'none'; continue; }
-    c.lab.textContent = (c.ast ? '🪨 ' : '☄ ') + comN(c); c.lab.classList.toggle('sel', isSel);
+    const nm = comN(c); if (c._ln !== nm) { c._ln = nm; c.lab.innerHTML = ic(c.ast ? 'asteroid' : 'comet', 'tiny') + ' ' + esc(nm); } c.lab.classList.toggle('sel', isSel);
     put(c.lab, c.pos, isSel || isTgt);
   }
 }
@@ -209,8 +209,8 @@ function cometList() {
   if (!hit.length) return;
   const mk = (c) => `<div class="sol-it com-it" data-c="${esc(c.id)}" title="${esc(comN(c) + ' · ' + L(COM_GROUP[c.group][0], COM_GROUP[c.group][1]))}"><i class="${c.ast ? 'd-a' : 'd-c'}"></i><span>${esc(comN(c))}</span><small>${esc(L(COM_GROUP[c.group][0], COM_GROUP[c.group][1]))}</small></div>`;
   const cs = hit.filter((c) => !c.ast), as = hit.filter((c) => c.ast);
-  const html = (cs.length ? `<div class="sol-sub com-sub">${esc(t('com_h'))} (${cs.length})</div>` + cs.map(mk).join('') : '')
-    + (as.length ? `<div class="sol-sub com-sub">${esc(t('ast_h'))} (${as.length})</div>` + as.map(mk).join('') : '')
+  const html = (cs.length ? `<div class="sol-sub com-sub">${ic('comet', 'tiny')} ${esc(t('com_h'))} (${cs.length})</div>` + cs.map(mk).join('') : '')
+    + (as.length ? `<div class="sol-sub com-sub">${ic('asteroid', 'tiny')} ${esc(t('ast_h'))} (${as.length})</div>` + as.map(mk).join('') : '')
     + (!q && typeof astApproachHtml === 'function' ? astApproachHtml() : '');
   el.querySelector('#solItems').insertAdjacentHTML('afterbegin', html);
   const nn = el.querySelector('#solN'); if (nn && /^0 \//.test(nn.textContent)) nn.textContent = L(`${cs.length} 顆彗星、${as.length} 顆小行星`, `${cs.length} comets, ${as.length} asteroids`);
@@ -240,7 +240,7 @@ function cometInfo(s, date, earth, row, km) {
   if (c.nucleus_km) rows += row(L('彗核直徑', 'Nucleus'), `≈ ${c.nucleus_km} km`);
   const sw = L(c.shower_zh, c.shower_en);
   let extra = `<p class="sol-sum">${esc(L(c.desc_zh, c.desc_en))}</p>`;
-  if (sw) extra += `<p class="sol-sum">🌠 ${esc(L('關聯流星雨:', 'Meteor showers: '))}${esc(sw)}</p>`;
+  if (sw) extra += `<p class="sol-sum">${ic('meteor', 'tiny')} ${esc(L('關聯流星雨:', 'Meteor showers: '))}${esc(sw)}</p>`;
   if (c.missions && c.missions.length) {
     extra += `<div class="sol-sub">${L('造訪它的探測器', 'Visited by')}</div><div class="sol-chips">${c.missions.map((tag) => { const x = SOL.byTag.get(tag); return x ? `<a data-tag="${esc(tag)}">${esc(L(x.m.name_zh || x.m.name, x.m.name))}</a>` : ''; }).join('')}</div>`;
   }
@@ -301,7 +301,7 @@ function cometLookUp(id) {
     const faint = mg != null && mg > 6 ? tx(` · 預估約 ${mg.toFixed(1)} 等,肉眼看不到`, ` · est. mag ${mg.toFixed(1)}, not visible to the naked eye`) : '';
     const note = hz.altitude < 0 ? tx(' · 目前在地平線以下看不到(圖示標在地平線外)', ' · below the horizon right now') : sh.altitude > -6 ? tx(' · 天還沒黑,看不到', ' · the sky is still bright') : '';
     const dnote = Math.abs(tms - wantT) > 36e5 ? tx(` · 地球模式只能用接近現在的時間,已改用 ${date.toISOString().slice(0, 10)}(想看那天的彗星請留在太陽系模式)`, ` · Earth mode only supports times near now; using ${date.toISOString().slice(0, 10)} (stay in the solar-system view for that date)`) : '';
-    setStatus('☄ ' + where + note + faint + dnote, 11000);
+    setStatus(where + note + faint + dnote, 11000);
     if (typeof uxSetLeft === 'function') uxSetLeft(false);
     const inf = $('#info'); if (inf && !inf.classList.contains('hidden')) inf.classList.add('mini-card');
   }, 700);

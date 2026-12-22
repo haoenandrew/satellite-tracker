@@ -204,5 +204,5 @@ async function fillSatMission(s) {
   $('#smTog').onclick = (e) => { e.preventDefault(); orig = !orig; $('#smTxt').textContent = orig ? wiki.extract : tr; e.target.textContent = t(orig ? 'sm_trans' : 'sm_orig'); };
 }
 
-Object.assign(I18N.zh, { sm_series: '📌 延伸參考:此衛星沒有獨立條目,以下是同系列「{title}」的介紹,不是這一顆本身。' });
-Object.assign(I18N.en, { sm_series: '📌 Related reference: this satellite has no article of its own; the text below is about the same series, "{title}", not this exact satellite.' });
+Object.assign(I18N.zh, { sm_series: '延伸參考:此衛星沒有獨立條目,以下是同系列「{title}」的介紹,不是這一顆本身。' });
+Object.assign(I18N.en, { sm_series: 'Related reference: this satellite has no article of its own; the text below is about the same series, "{title}", not this exact satellite.' });

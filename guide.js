@@ -44,6 +44,8 @@ const GUIDE_STEPS = [
     en: ['Probe details and animations', 'See how far it is and how long its signal takes. Many missions also have a full mission theatre from launch to today.'] },
   { el: '#solBack', done: () => !SOL.open,
     zh: ['回到地球', '點「回到地球」。手機的返回鍵也能一層一層退回來。'], en: ['Back to Earth', 'Tap “Back to globe”. The Back button also closes one layer at a time.'] },
+  { el: () => { const a = guideQ('#uxTour'), b = guideQ('#thPill'); return guideVis(a) ? a : b; }, info: true,
+    zh: ['故事劇場', '登月、火星降落、飛出太陽系,所有動畫都集中在這裡。有空時點進來看。'], en: ['Space Stories', 'Moon landings, Mars touchdowns, deep-space flights: every animation is collected here.'] },
 ];
 /* 導覽只示範旅行者 1 號:把清單先篩到它,離開這一步再還原 */
 function guideSolQ(tag) {

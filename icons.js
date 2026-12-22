@@ -40,10 +40,42 @@ const ICONS = {
   chevdown: '<path d="M6 9l6 6 6-6"/>',
   chevup: '<path d="M6 15l6-6 6 6"/>',
   minus: '<path d="M6 12h12"/>',
+  theatre: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M10 8.8v6.4l5.2-3.2z"/>',
+  medal: '<circle cx="12" cy="15" r="5.5"/><path d="M8.6 10.6 5.5 3h4L12 8l2.5-5h4l-3.1 7.6"/><path d="M12 12.6v4.8"/>',
+  dice: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><g fill="currentColor" stroke="none"><circle cx="8.6" cy="8.6" r="1.35"/><circle cx="15.4" cy="8.6" r="1.35"/><circle cx="12" cy="12" r="1.35"/><circle cx="8.6" cy="15.4" r="1.35"/><circle cx="15.4" cy="15.4" r="1.35"/></g>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5h4"/>',
+  belloff: '<path d="M6 16.5V11a6 6 0 0 1 9.5-4.9M18 11v5.5l1.5 1.5H8M10 20.5h4M4 4l16 16"/>',
+  lock: '<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  comet: '<circle cx="8" cy="16" r="3.6"/><path d="M11.5 13 20.5 4M9 9.5l6-6M14.8 15l6-6"/>',
+  asteroid: '<path d="M8 4.5l6-1 5 4 1.5 6-3.5 5-6 2-6-3L3.5 11z"/><circle cx="10" cy="10.5" r="1.6"/><circle cx="15" cy="14.5" r="1.1"/>',
+  cloud: '<path d="M7 18.5a4.2 4.2 0 0 1-.4-8.4 5.6 5.6 0 0 1 10.8 1.2 3.7 3.7 0 0 1-.4 7.2z"/>',
+  next: '<path d="M6 5v14l10-7zM19 5v14"/>',
+  prev: '<path d="M18 5v14L8 12zM5 5v14"/>',
+  restart: '<path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4L4.5 9"/><path d="M4.5 4.5V9H9"/>',
+  warn: '<path d="M12 3.8 21.5 20h-19z"/><path d="M12 10v4.5M12 17.2v.3"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  book: '<path d="M12 6.5C10 5 7 4.5 3.5 4.8v13.4c3.5-.3 6.5.2 8.5 1.8 2-1.6 5-2.1 8.5-1.8V4.8C17 4.5 14 5 12 6.5zM12 6.5V20"/>',
+  calc: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 11.5h.1M12 11.5h.1M15.5 11.5h.1M8.5 16h.1M12 16h.1M15.5 16h.1"/>',
+  folder: '<path d="M3.5 7a2 2 0 0 1 2-2H9l2 2.5h7.5a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+  video: '<rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="M15.5 11 21 7.5v9L15.5 13"/>',
+  land: '<path d="M12 3v11M7 9.5l5 5 5-5M4 20h16"/>',
+  sample: '<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>',
+  impact: '<path d="M12 2.5l2 5.5 5.5-2.5-2.5 5.5 5 2-5.2 1.8L19 20l-5.2-2.5L12 22l-1.8-4.5L5 20l2.2-5.2L2 13l5-2-2.5-5.5L10 8z"/>',
+  star: '<path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  flyby: '<path d="M4 20C5 9 12 5 20 6.5M16 3l4 3.5-4 3.5"/>',
+  orbit: '<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="9.5" ry="5" transform="rotate(-25 12 12)"/>',
+  check: '<path d="M4.5 12.5l5 5 10-11"/>',
+  flag: '<path d="M5.5 21V4M5.5 5c4-2.5 7 2 13 0v9c-6 2-9-2.5-13 0"/>',
+  scale: '<path d="M12 4v16M8 20h8M5 7h14M5 7l-2.5 6.5a2.8 2.8 0 0 0 5 0zM19 7l-2.5 6.5a2.8 2.8 0 0 0 5 0z"/>',
+  astro: '<circle cx="12" cy="8.5" r="5.5"/><path d="M8.5 7.5h7v2.8a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5zM4.5 21c.5-4 3-6 7.5-6s7 2 7.5 6"/>',
+  window: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6"/><path d="M8.5 14.5 14 8.5"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
 };
 const ic = (n, cls = '') => `<svg class="ic${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 function applyIcons(root) {
   (root || document).querySelectorAll('[data-ic]').forEach((el) => { if (el.dataset.icDone !== el.dataset.ic) { el.innerHTML = ic(el.dataset.ic); el.dataset.icDone = el.dataset.ic; } });
 }
+/* 播放鈕:依狀態換成播放或暫停圖示 */
+const icPlay = (el, paused) => { if (el) el.innerHTML = ic(paused ? 'play' : 'pause'); };
 document.addEventListener('DOMContentLoaded', () => applyIcons());

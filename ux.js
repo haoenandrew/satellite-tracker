@@ -67,7 +67,7 @@ function uxFollowSync() {
   b.classList.toggle('hidden', !on);
   if (on) {
     const nm = selected.name.length > 18 ? selected.name.slice(0, 17) + '…' : selected.name;
-    b.innerHTML = `🔒 <span>${esc(tx(`跟隨 ${nm} · 點此自由移動`, `Following ${nm} · Tap to pan`))}</span>`;
+    b.innerHTML = `${ic('lock', 'tiny')} <span>${esc(tx(`跟隨 ${nm} · 點此自由移動`, `Following ${nm} · Tap to pan`))}</span>`;
   }
 }
 function uxSetImmersive(on) {
@@ -183,7 +183,7 @@ function uxLabels() {
     uxTlToggle: tx('收合 / 展開時間列', 'Collapse / expand the time bar'), themeBtn: tx('切換深色 / 淺色', 'Toggle dark / light'),
     tlBack: tx('倒退 1 小時', 'Back 1 hour'), tlFwd: tx('前進 1 小時', 'Forward 1 hour'), tlPlay: tx('播放 / 暫停', 'Play / pause'),
     uxDice: tx('隨機探索一顆傳奇衛星', 'Random legendary satellite'), uxShot: tx('匯出太空明信片', 'Export a space postcard'),
-    uxTour: tx('太空故事劇場', 'Space Stories'), uxPass: tx('太空觀測護照', 'Space Passport'),
+    uxPass: tx('太空觀測護照', 'Space Passport'),
   };
   for (const [id, s] of Object.entries(L2)) { const e = document.getElementById(id); if (e) { e.title = s; e.setAttribute('aria-label', s); } }
   document.querySelectorAll('.fun-shot').forEach((b) => {
@@ -191,7 +191,7 @@ function uxLabels() {
     if (sp) sp.textContent = tx('明信片', 'Postcard');
     b.title = tip; b.setAttribute('aria-label', tip);
   });
-  uxFollowSync();
+  uxFollowSync(); if (typeof tourEntry === 'function') tourEntry();
   const info = document.getElementById('info'); if (info) uxSyncMin(info);
   document.querySelectorAll('#info .close').forEach((b) => { b.title = tx('關閉', 'Close'); b.setAttribute('aria-label', b.title); });
   document.querySelectorAll('button[title]:not([aria-label])').forEach((b) => b.setAttribute('aria-label', b.title));

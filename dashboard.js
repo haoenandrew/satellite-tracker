@@ -248,7 +248,7 @@ function dashSections() {
     const center = Object.entries(C0.byCenter).filter(([k]) => k !== 'EA').sort((a, b) => b[1] - a[1]);
     oc.push(dcard(L('不在地球軌道上的人造物件', 'Human-made objects not orbiting Earth'), L('探測器、火箭末級與其他殘骸', 'Probes, upper stages and other debris'),
       hbars(center.map(([k, v]) => ({ label: (CENTER_NAME[k] || [k, k])[lang === 'zh' ? 0 : 1], value: v, color: '#b388ff' }))),
-      'w2', L(`共 ${fmt(center.reduce((a, [, v]) => a + v, 0))} 個。可在「🪐 太陽系」模式中查看。`, `${fmt(center.reduce((a, [, v]) => a + v, 0))} objects. See them in the 🪐 solar system mode.`)));
+      'w2', L(`共 ${fmt(center.reduce((a, [, v]) => a + v, 0))} 個。可在「太陽系」模式中查看。`, `${fmt(center.reduce((a, [, v]) => a + v, 0))} objects. See them in the solar system mode.`)));
   }
   if (oc.length) sec.push({ id: 'orbit', nav: L('軌道', 'Orbit'), h: L('軌道', 'Orbit'), html: `<div class="dgrid">${oc.join('')}</div>` });
 
@@ -290,7 +290,7 @@ function dashSections() {
     if (far.length) dc.push(dcard(L('離太陽最遠的人造物(現在)', 'Farthest from the Sun (now)'), L('點一下在太陽系中查看', 'Click to view in the solar system'),
       `<table class="dt">${far.slice(0, 8).map((f) => `<tr data-sol="${esc(f.m.launch_tag)}"><td>${esc(L(f.m.name_zh || f.m.name, f.m.name))}</td><td>${f.au.toFixed(1)} AU</td><td>${solLight(f.au * AU_KM)}</td></tr>`).join('')}</table>`, 'w2',
       L('右欄為光從太陽走到那裡的時間。', 'Last column: light travel time from the Sun.')));
-    sec.push({ id: 'deep', nav: L('深空', 'Deep space'), h: L('深空任務', 'Deep space'), html: `<div class="dgrid">${dc.join('')}</div><p style="margin-top:12px"><button class="dbtn" id="dSolar">🪐 ${L('打開太陽系模式', 'Open the solar system')}</button></p>` });
+    sec.push({ id: 'deep', nav: L('深空', 'Deep space'), h: L('深空任務', 'Deep space'), html: `<div class="dgrid">${dc.join('')}</div><p style="margin-top:12px"><button class="dbtn" id="dSolar">${ic('planet')} ${L('打開太陽系模式', 'Open the solar system')}</button></p>` });
   }
 
   /* 台灣 */

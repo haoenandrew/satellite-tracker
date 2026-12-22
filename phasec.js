@@ -195,7 +195,7 @@ function drawBars(cv, series, y0, y1) {
   const max = Math.max(1, ...vals), step = niceStep(max / 3), top = Math.ceil(max / step) * step;
   const pl = 30, pb = 16, pt = 6, pr = 4, iw = W - pl - pr, ih = H - pt - pb, bw = iw / n;
   const th = chartTheme();
-  g.font = '10px sans-serif'; g.textBaseline = 'middle'; g.fillStyle = th.text; g.strokeStyle = th.grid; g.lineWidth = 1;
+  g.font = '12px sans-serif'; g.textBaseline = 'middle'; g.fillStyle = th.text; g.strokeStyle = th.grid; g.lineWidth = 1;
   for (let v = 0; v <= top; v += step) {
     const y = pt + ih - (v / top) * ih;
     g.beginPath(); g.moveTo(pl, y); g.lineTo(W - pr, y); g.stroke();
@@ -326,7 +326,7 @@ function wxHtml(w, withWarn) {
   }
   return `<b>${esc(wxText(w.code))}</b> · ${esc(t('wx_temp'))} ${f(w.temp, '°C')} · ${esc(t('wx_wind'))} ${f(w.wind, ' m/s', 1)} (${esc(t('wx_gust'))} ${f(w.gust, ' m/s', 1)})
     · ${esc(t('wx_cloud'))} ${f(w.cloud, '%')} · ${esc(t('wx_rain'))} ${f(w.rain, ' mm', 1)}${w.prob != null ? ` (${w.prob}%)` : ''}
-    ${withWarn ? `<div class="wxwarn">${warn.length ? '⚠ ' + esc(warn.join(' / ')) : '✓ ' + esc(t('wx_ok'))}</div>` : ''}`;
+    ${withWarn ? `<div class="wxwarn">${warn.length ? ic('warn', 'tiny') + ' ' + esc(warn.join(' / ')) : ic('check', 'tiny') + ' ' + esc(t('wx_ok'))}</div>` : ''}`;
 }
 
 /* ---------------- 翻譯(任務說明) ---------------- */
@@ -446,7 +446,7 @@ function showLaunchPanel(l, keepCtx) {
     kv('sp_leo', fmtN(cfg.leo_capacity, 'kg', 0)), kv('sp_gto', fmtN(cfg.gto_capacity, 'kg', 0)), kv('sp_sso', fmtN(cfg.sso_capacity, 'kg', 0)),
     kv('sp_thrust', fmtN(cfg.to_thrust, 'kN', 0)), kv('sp_stages', cfg.max_stage ? esc(cfg.max_stage) : ''),
     kv('sp_reuse', cfg.reusable == null ? '' : esc(t(cfg.reusable ? 'yes' : 'no'))),
-    kv('sp_flights', cfg.total_launch_count != null ? `${cfg.total_launch_count}${cfg.successful_launches != null ? ` (${cfg.successful_launches} ✓ / ${cfg.failed_launches ?? 0} ✗)` : ''}` : ''),
+    kv('sp_flights', cfg.total_launch_count != null ? `${cfg.total_launch_count}${cfg.successful_launches != null ? ` (${tx('成功', 'success')} ${cfg.successful_launches} / ${tx('失敗', 'failed')} ${cfg.failed_launches ?? 0})` : ''}` : ''),
     kv('sp_first', cfg.maiden_flight ? esc(cfg.maiden_flight) : ''),
   ].join('');
   const links = [
@@ -457,7 +457,7 @@ function showLaunchPanel(l, keepCtx) {
   const img = imgUrl(l.image) || imgUrl(cfg.image);
   const srcNote = PC.launchSrc?.from === 'static' ? t('ld_src_static', { t: new Date(PC.launchSrc.updated).toLocaleString(locale(), { hour12: false }) }) : t('ld_src_live');
   $('#info').innerHTML = `
-    <button class="close" id="closeInfo">×</button>
+    <button class="close" id="closeInfo" aria-label="${esc(tx('關閉', 'Close'))}">${ic('close')}</button>
     ${s ? `<button class="back" id="ldBack">${esc(t('ld_back', { n: pick(s, 'name') }))}</button>` : ''}
     <h2>${esc(l.name)}</h2>
     <span class="tag st-${statusClass(l.status)}">${esc(llStatus(l.status))}</span>${l.webcast_live ? ` <span class="tag st-bad">● ${esc(t('ld_live'))}</span>` : ''}
@@ -467,7 +467,7 @@ function showLaunchPanel(l, keepCtx) {
       ${kv('ld_net', net ? esc(dt(net)) + (precision && precision !== 'MIN' ? ` <small>(${esc(precision)})</small>` : '') : esc(t('ld_tbd')))}
       ${ws && we && +ws !== +we ? kv('ld_window', esc(dt(ws)) + ' → ' + esc(we.toLocaleTimeString(locale(), { hour12: false }))) : ''}
       ${kv('ld_provider', provTxt)}
-      ${kv('ld_rocket', cfg.full_name || cfg.name ? esc(cfg.full_name || cfg.name) + ` <a href="#" class="rk-inl" data-rkname="${esc(cfg.full_name || cfg.name)}">📖 ${esc(lang === 'zh' ? '火箭圖鑑' : 'Encyclopedia')}</a>` : '')}
+      ${kv('ld_rocket', cfg.full_name || cfg.name ? esc(cfg.full_name || cfg.name) + ` <a href="#" class="rk-inl" data-rkname="${esc(cfg.full_name || cfg.name)}">${ic('book', 'tiny')} ${esc(lang === 'zh' ? '火箭圖鑑' : 'Encyclopedia')}</a>` : '')}
       ${kv('ld_mission', mi?.name ? esc(mi.name) : '')}
       ${kv('ld_purpose', mi?.type ? esc(llMType(mi.type)) : '')}
       ${kv('ld_orbit', mi?.orbit ? esc(llOrbit(mi.orbit)) : '')}
@@ -477,11 +477,11 @@ function showLaunchPanel(l, keepCtx) {
       ${kv('ld_fail', l.failreason ? esc(l.failreason) : '')}
     </dl>
     <div class="btnrow">
-      ${pad.latitude != null ? `<button class="btn" id="ldFly">${esc(t('ld_fly_pad'))}</button><button class="btn" id="ldAscent">▶ ${esc(t('ld_ascent'))}</button>` : ''}
+      ${pad.latitude != null ? `<button class="btn" id="ldFly">${esc(t('ld_fly_pad'))}</button><button class="btn" id="ldAscent">${ic('play', 'tiny')} ${esc(t('ld_ascent'))}</button>` : ''}
     </div>
     <div class="ld-spd muted small">${esc(t('ld_ascent_note'))} <select id="ldAscSpd"><option value="1">1×</option><option value="10">10×</option><option value="30" selected>30×</option></select></div>
     <div id="ldHud" class="ld-hud hidden"></div>
-    ${ytId(l) ? `<div class="sec"><h3>${esc(t('lw_title'))}</h3><div id="ldWeb"><button class="btn" id="ldWebBtn">▶ ${esc(t('lw_play'))}</button></div></div>` : ''}
+    ${ytId(l) ? `<div class="sec"><h3>${esc(t('lw_title'))}</h3><div id="ldWeb"><button class="btn" id="ldWebBtn">${ic('play', 'tiny')} ${esc(t('lw_play'))}</button></div></div>` : ''}
     ${net && Date.now() > +net - 3 * 86400e3 && Date.now() < +net + 30 * 86400e3 && pad.latitude != null ? `<div class="sec"><h3>${esc(t('lo_title'))}</h3><div id="ldOrb" class="muted small">…</div></div>` : ''}
     ${mi?.description ? `<div class="sec"><h3>${esc(t('ld_desc'))}</h3><div id="ldDesc" class="ldesc"></div></div>` : ''}
     ${pad.latitude != null ? `<div class="sec"><h3>${esc(t('ld_wx'))}</h3><div id="ldWx" class="wx">…</div><div class="muted small">${esc(t('ld_wx_note'))}</div></div>` : ''}

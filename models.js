@@ -60,9 +60,9 @@ async function openModelViewer(tag, title) {
   closeModelViewer();
   const zh = lang === 'zh', T = (a, b) => (zh ? a : b), meta = MDL.list[fn] || {};
   const el = document.createElement('div'); el.id = 'mv';
-  el.innerHTML = `<div class="mv-box"><div class="mv-head"><b>🛰 ${esc(title)}</b><a id="mvX">✕</a></div>
+  el.innerHTML = `<div class="mv-box"><div class="mv-head"><b>${ic('sat', 'tiny')} ${esc(title)}</b><a id="mvX" role="button" tabindex="0" aria-label="${esc(T('關閉', 'Close'))}">${ic('close')}</a></div>
     <div class="mv-stage"><canvas id="mvCv"></canvas><div class="mv-load" id="mvLoad">${T('載入模型中…', 'Loading model…')}</div></div>
-    <div class="mv-foot"><span>${meta.gen ? esc(modelGenText(meta)) + ' · ' : MDL_REAL[fn] ? '📏 ' + esc(T(MDL_REAL[fn][0], MDL_REAL[fn][1])) + ' · ' : T('📏 原始檔未標示單位,尺寸未核對 · ', '📏 Source file has no reliable units; size not verified · ')}${T('拖曳旋轉、滾輪縮放', 'Drag to rotate, scroll to zoom')}</span>
+    <div class="mv-foot"><span>${meta.gen ? esc(modelGenText(meta)) + ' · ' : MDL_REAL[fn] ? esc(T(MDL_REAL[fn][0], MDL_REAL[fn][1])) + ' · ' : T('原始檔未標示單位,尺寸未核對 · ', 'Source file has no reliable units; size not verified · ')}${T('拖曳旋轉、滾輪縮放', 'Drag to rotate, scroll to zoom')}</span>
       <a href="${esc(meta.source || 'https://github.com/nasa/NASA-3D-Resources')}" target="_blank" rel="noopener">${meta.gen ? T('參考資料 ↗', 'Reference ↗') : T('模型:NASA 3D Resources(無著作權)↗', 'Model: NASA 3D Resources (no copyright) ↗')}</a></div></div>`;
   document.body.appendChild(el);
   el.onclick = (e) => { if (e.target === el) closeModelViewer(); };
@@ -103,7 +103,7 @@ function closeModelViewer() {
   const el = document.getElementById('mv'); if (el) el.remove();
 }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('mv')) { e.stopImmediatePropagation(); closeModelViewer(); } }, true);
-const modelButton = (tag) => (modelFor(tag) ? `<button class="sol-cta" data-model="${esc(tag)}">🛰 ${lang === 'zh' ? '查看 3D 模型' : 'View 3D model'}</button>` : '');
+const modelButton = (tag) => (modelFor(tag) ? `<button class="sol-cta" data-model="${esc(tag)}">${ic('sat')} ${lang === 'zh' ? '查看 3D 模型' : 'View 3D model'}</button>` : '');
 function bindModelButtons(root, title) {
   root.querySelectorAll('[data-model]').forEach((b) => (b.onclick = () => openModelViewer(b.dataset.model, title)));
 }

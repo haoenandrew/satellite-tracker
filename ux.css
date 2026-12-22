@@ -13,7 +13,7 @@
 .onb-opt b{display:block;font-size:14.5px}
 .onb-opt small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .onb-tips{margin-top:14px;font-size:12px;color:var(--mute)}
-kbd{font-family:var(--mono);font-size:11px;padding:1px 5px;border:1px solid var(--line2);border-radius:4px}
+kbd{font-family:var(--mono);font-size:12px;padding:1px 5px;border:1px solid var(--line2);border-radius:4px}
 
 /* 左側面板收合 / 沉浸模式 / 工具列 */
 .ux-fab{position:fixed;left:max(12px,calc(env(safe-area-inset-left,0px) + 10px));top:max(12px,calc(env(safe-area-inset-top,0px) + 10px));z-index:6;width:40px;height:40px;border-radius:10px;border:1px solid var(--pline);background:var(--pbg);color:var(--fg);display:none;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(14px);box-shadow:var(--pshadow)}
@@ -37,23 +37,23 @@ body.tl-closed .ux-tltoggle .ic{transform:rotate(180deg)}
 #info.mini-card{max-height:none}
 
 /* 搜尋結果:分組與命中原因 */
-.results .rh{font-size:10.5px;letter-spacing:.12em;color:var(--mute);padding:8px 10px 4px;cursor:default}
+.results .rh{font-size:12px;letter-spacing:.12em;color:var(--mute);padding:8px 10px 4px;cursor:default}
 .results .rh:hover{background:none}
 .results div[data-i],.results div[data-dm]{display:flex;align-items:center;gap:6px}
 .results .rn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.results .why{font-style:normal;font-size:10.5px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 4px;white-space:nowrap}
+.results .why{font-style:normal;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 4px;white-space:nowrap}
 
 /* 發射列表:時區、狀態、過期 */
-.lhint{font-size:11.5px;color:var(--mute);padding:4px 2px 8px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.item .utc{color:var(--mute);font-family:var(--mono);font-size:11px}
-.pill{display:inline-block;font-size:10.5px;padding:0 6px;border-radius:999px;border:1px solid var(--line2);color:var(--mute)}
+.lhint{font-size:12px;color:var(--mute);padding:4px 2px 8px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.item .utc{color:var(--mute);font-family:var(--mono);font-size:12px}
+.pill{display:inline-block;font-size:12px;padding:0 6px;border-radius:999px;border:1px solid var(--line2);color:var(--mute)}
 .pill.ok{color:var(--good);border-color:color-mix(in srgb,var(--good) 45%,transparent)}
 .pill.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
 .pill.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
 .item.past{opacity:.6}
 
 /* 衛星卡:資料時間與精度、過境捷徑 */
-.srcnote,.cj-note,.dnote{font-size:11.5px;color:var(--mute);line-height:1.5;margin:2px 0 8px}
+.srcnote,.cj-note,.dnote{font-size:12px;color:var(--mute);line-height:1.5;margin:2px 0 8px}
 .cj-note{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--ov1)}
 .cj .est{color:var(--warn)}
 .obs-quick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 6px}
@@ -63,7 +63,7 @@ body.tl-closed .ux-tltoggle .ic{transform:rotate(180deg)}
 /* 顯示分頁分組 */
 .vgroup{margin-bottom:6px}
 .vgroup .chk{flex-wrap:wrap;margin-bottom:10px}
-.vhelp{display:block;width:100%;padding-left:24px;margin-top:-2px;font-size:11px;color:var(--mute);line-height:1.4}
+.vhelp{display:block;width:100%;padding-left:24px;margin-top:-2px;font-size:12px;color:var(--mute);line-height:1.4}
 .vgroup[data-g=time] .vhelp{padding-left:0;margin-top:4px}
 
 /* 太陽系:載入畫面、排序、只看即時 */
@@ -71,7 +71,7 @@ body.tl-closed .ux-tltoggle .ic{transform:rotate(180deg)}
 .ld-t{font-size:13px;letter-spacing:.2em;color:#dfe5ee;margin-bottom:14px}
 .ld-bar{height:3px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}
 .ld-bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
-.ld-s{margin-top:10px;font-size:11.5px;color:#8d97aa;letter-spacing:.04em}
+.ld-s{margin-top:10px;font-size:12px;color:#8d97aa;letter-spacing:.04em}
 .sol-livechk{display:flex;align-items:center;gap:7px;font-size:12px;color:#c3cbda;margin:0;padding:4px 2px}
 .dnote{margin:-6px 0 14px}
 
@@ -88,7 +88,7 @@ html,body,#cesiumContainer{touch-action:none}
 #timebar #tlSlider{touch-action:pan-x}
 #left,#left .lbody,#info,.results,.tabbody,.pp-card,#dash,.sol-info,.sol-list,#bvInfo,#onb,.onb-box,.rk-lb{touch-action:pan-y;overscroll-behavior:contain}
 .dacts{display:flex;align-items:center;gap:6px;flex:none}
-.ux-unfollow{position:fixed;top:max(14px,calc(env(safe-area-inset-top,0px) + 10px));left:50%;transform:translateX(-50%);z-index:7;height:34px;padding:0 14px;border-radius:999px;border:1px solid rgba(88,166,255,.45);background:rgba(12,18,30,.88);color:#e9f2ff;font:inherit;font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 6px 20px rgba(0,0,0,.45);white-space:nowrap;max-width:calc(100vw - 124px);overflow:hidden;text-overflow:ellipsis}
+.ux-unfollow{position:fixed;top:max(14px,calc(env(safe-area-inset-top,0px) + 10px));left:50%;transform:translateX(-50%);z-index:7;height:34px;padding:0 14px;border-radius:999px;border:1px solid rgba(88,166,255,.45);background:rgba(12,18,30,.88);color:#e9f2ff;font:inherit;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 6px 20px rgba(0,0,0,.45);white-space:nowrap;max-width:calc(100vw - 124px);overflow:hidden;text-overflow:ellipsis}
 .ux-unfollow span{overflow:hidden;text-overflow:ellipsis}
 .ux-unfollow:hover{background:rgba(30,48,80,.92)}
 body.immersive .ux-unfollow,body.win-view .ux-unfollow,body.touring .ux-unfollow,body:has(#dash:not(.hidden)) .ux-unfollow,body:has(#solar:not(.hidden)) .ux-unfollow{display:none!important}
@@ -100,7 +100,7 @@ body.win-view .ux-fab{display:none!important}
   #left{left:8px;right:8px;top:auto;bottom:max(70px,calc(env(safe-area-inset-bottom,0px) + 64px));width:auto!important;max-height:56vh;z-index:8}
   #left .lhead{padding:10px 12px 8px}
   #left .quick{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-  #left .qbtn{min-width:0;padding:6px 4px;font-size:11.5px}
+  #left .qbtn{min-width:0;padding:6px 4px;font-size:12px}
   #left .qbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #info{left:8px;right:8px;top:auto;bottom:max(70px,calc(env(safe-area-inset-bottom,0px) + 64px));width:auto;max-height:42vh;z-index:8}
   body:not(.left-closed) #info{display:none!important}
@@ -109,7 +109,7 @@ body.win-view .ux-fab{display:none!important}
   body:has(#info.mini-card:not(.hidden)) #toSolar{bottom:max(136px,calc(env(safe-area-inset-bottom,0px) + 128px))}
   #timebar.panel{left:8px;right:8px;transform:none;min-width:0;max-width:none;bottom:24px;padding:4px 8px 4px 4px;gap:4px}
   #timebar #tlRange,#timebar #tlSpeed{display:none}
-  #timebar #tlLabel{font-size:11px}
+  #timebar #tlLabel{font-size:12px}
   #timebar.panel{flex-wrap:nowrap}
   #timebar #tlSlider{min-width:40px}
   #timebar #tlLabel small{display:none}
@@ -126,7 +126,7 @@ body.win-view .ux-fab{display:none!important}
   .dtop .dtitle h1{font-size:15.5px}
   .dtop .dtitle p{display:none}
   .dtop .dacts{order:2;margin-left:auto}
-  .dtop .dacts .dbtn{margin-left:0;padding:0 10px;height:36px;font-size:12.5px}
+  .dtop .dacts .dbtn{margin-left:0;padding:0 10px;height:36px;font-size:13px}
   .dnav{order:3;margin-left:0;overflow-x:auto;flex-wrap:nowrap;width:100%;padding-bottom:2px}
   .dwrap{padding:16px 12px 60px}
   /* 太陽系 / 近距離:圖示配短標籤,面板改成底部並互斥 */
@@ -134,7 +134,7 @@ body.win-view .ux-fab{display:none!important}
   .sol-top .dtitle{width:100%}
   .sol-top .dtitle p{display:none}
   .sol-top .dnav{width:100%;margin-left:0;overflow-x:auto;flex-wrap:nowrap;gap:2px;justify-content:space-between}
-  #solar .dbtn,#bodyView .dbtn{font-size:10px!important;flex-direction:column;gap:2px;height:44px;min-width:44px;padding:3px 5px;margin-left:0;white-space:nowrap;line-height:1.1}
+  #solar .dbtn,#bodyView .dbtn{font-size:12px!important;flex-direction:column;gap:2px;height:44px;min-width:44px;padding:3px 5px;margin-left:0;white-space:nowrap;line-height:1.1}
   #solar .dbtn .ic,#bodyView .dbtn .ic{width:17px;height:17px}
   .sol-info,.sol-tool,.sol-hist{left:8px!important;right:8px!important;top:auto!important;bottom:max(72px,calc(env(safe-area-inset-bottom,0px) + 64px))!important;width:auto!important;max-height:46vh!important;overflow:auto;padding-bottom:32px!important}
   .sol-info:not(.sol-min) .sol-ih{position:sticky;top:-14px;z-index:2;margin:-14px -16px 6px;padding:10px 16px 6px;background:#0e1320f5;border-bottom:1px solid #ffffff14;border-radius:16px 16px 0 0}
@@ -146,7 +146,7 @@ body.win-view .ux-fab{display:none!important}
   .sol-bar .mini,#solPlay,#solNow,#bvPlay,#bvNow{min-width:38px;height:38px}
   #solDate{display:none}
   .sol-credit,.sol-note{display:none}
-  .sol-freehint{white-space:normal;top:96px;font-size:11.5px;pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;padding:8px 12px;z-index:9}
+  .sol-freehint{white-space:normal;top:96px;font-size:12px;pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;padding:8px 12px;z-index:9}
   .sol-list,#bodyView .bv-list{display:none;left:8px!important;right:8px!important;top:auto!important;bottom:max(72px,calc(env(safe-area-inset-bottom,0px) + 64px))!important;width:auto!important;max-height:50vh}
   .sol-list.open,#bodyView .bv-list.open{display:flex}
   .m-listbtn{left:8px;top:96px;z-index:70;height:38px;padding:0 14px;border-radius:19px;border:1px solid rgba(255,255,255,.18);background:rgba(10,12,17,.88);color:#e9edf5;font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:6px;position:absolute}
@@ -167,22 +167,22 @@ body.win-view .ux-fab{display:none!important}
 .sm-series{margin:6px 0;padding:6px 8px;border-radius:8px;background:rgba(255,200,60,.12);border:1px solid rgba(255,200,60,.35);font-size:12px;line-height:1.5}
 #left .head{flex-wrap:wrap;gap:6px 8px;margin-bottom:8px}
 #left .head h1{flex:1 1 100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;letter-spacing:.08em}
-html[lang=en] #left .head h1{letter-spacing:.035em;font-size:12.5px}
+html[lang=en] #left .head h1{letter-spacing:.035em;font-size:13px}
 #left .head .hbtns{display:flex;align-items:center;justify-content:flex-end;gap:4px;width:100%}
-html[lang=en] #ptabs .ptab{font-size:10.3px;letter-spacing:-.01em;padding-left:2px;padding-right:2px}
+html[lang=en] #ptabs .ptab{font-size:12px;letter-spacing:-.01em;padding-left:2px;padding-right:2px}
 
 .gl{border-bottom:1px dotted var(--mute,#8a93a6);cursor:pointer}
-.gl-pop{position:fixed;z-index:260;max-width:min(280px,calc(100vw - 20px));padding:9px 12px;border-radius:10px;background:var(--bg-solid,#121621);border:1px solid rgba(88,166,255,.45);box-shadow:0 10px 28px rgba(0,0,0,.55);color:var(--fg,#e9edf5);font-size:12.5px;line-height:1.55}
+.gl-pop{position:fixed;z-index:260;max-width:min(280px,calc(100vw - 20px));padding:9px 12px;border-radius:10px;background:var(--bg-solid,#121621);border:1px solid rgba(88,166,255,.45);box-shadow:0 10px 28px rgba(0,0,0,.55);color:var(--fg,#e9edf5);font-size:13px;line-height:1.55}
 .gl-pop.hidden{display:none}
 .gl-pop b{display:block;color:var(--acc,#58a6ff);font-size:12px;margin-bottom:2px}
-.look-hud{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:8;display:inline-flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;border-radius:999px;background:rgba(10,14,22,.88);border:1px solid rgba(255,213,79,.45);color:#f3f6fc;font-size:12.5px;backdrop-filter:blur(12px);box-shadow:0 6px 24px rgba(0,0,0,.5);max-width:calc(100vw - 24px);white-space:nowrap}
+.look-hud{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:8;display:inline-flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;border-radius:999px;background:rgba(10,14,22,.88);border:1px solid rgba(255,213,79,.45);color:#f3f6fc;font-size:13px;backdrop-filter:blur(12px);box-shadow:0 6px 24px rgba(0,0,0,.5);max-width:calc(100vw - 24px);white-space:nowrap}
 .look-hud span{overflow:hidden;text-overflow:ellipsis}
 .look-hud .btn{width:auto;margin:0;height:30px;padding:0 12px;border-radius:999px;font-size:12px;flex:none}
 body.look-view .ux-unfollow{display:none!important}
 @media (min-width:761px){body.look-view .ux-fab{display:none!important}}
 #info h2{padding-right:78px}
 #info.mini-card h2{cursor:pointer;margin:0}
-.gl-note{display:block;color:var(--mute,#8a93a6);font-size:11px;line-height:1.4;margin-top:1px}
+.gl-note{display:block;color:var(--mute,#8a93a6);font-size:12px;line-height:1.4;margin-top:1px}
 .presets{margin-bottom:10px}
 .pchips{display:flex;flex-wrap:wrap;gap:6px}
 .pchip{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--pline,rgba(255,255,255,.12));background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:12px;cursor:pointer}
@@ -212,11 +212,11 @@ body.look-view .ux-unfollow{display:none!important}
 .pp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:10px}
 .pp-b{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);opacity:.55;filter:grayscale(.8)}
 .pp-b.on{opacity:1;filter:none;background:rgba(255,213,79,.1);border-color:rgba(255,213,79,.45)}
-.pp-b .pp-e{font-size:24px}.pp-b small{color:var(--mute,#8a93a6);font-size:11.5px;line-height:1.4}
+.pp-b .pp-e{font-size:24px}.pp-b small{color:var(--mute,#8a93a6);font-size:12px;line-height:1.4}
 .pp-toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-120%);z-index:300;display:flex;gap:10px;align-items:center;padding:10px 16px;border-radius:12px;background:#1b2233;border:1px solid rgba(255,213,79,.6);box-shadow:0 8px 30px rgba(0,0,0,.5);color:#fff;transition:transform .4s ease;max-width:92vw;pointer-events:none}
 .pp-toast.show{transform:translate(-50%,0)}
 .pp-toast .pp-e{font-size:28px}.pp-toast small{display:block;color:#aab3c5;font-size:12px}
-.pp-btn sup{font-size:9px;margin-left:1px;color:var(--mute,#8a93a6)}
+.pp-btn sup{font-size:12px;margin-left:1px;color:var(--mute,#8a93a6)}
 .tm-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .tm-item{display:flex;gap:12px;align-items:center;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:inherit;font:inherit;cursor:pointer}
 .tm-item:hover{background:rgba(255,255,255,.1)}
@@ -261,8 +261,8 @@ body.look-view .ux-unfollow{display:none!important}
   .searchbox .ux-dice{width:38px;height:38px;top:2px;right:3px;font-size:19px}
   .lrow{padding:8px 6px;min-height:40px;font-size:14px}
   .chk input[type=checkbox]{width:18px;height:18px}
-  .pchip,.chip{min-height:36px;padding:4px 12px;font-size:12.5px}
-  .pass .arc .look{min-height:36px;padding:0 12px;font-size:12.5px}
+  .pchip,.chip{min-height:36px;padding:4px 12px;font-size:13px}
+  .pass .arc .look{min-height:36px;padding:0 12px;font-size:13px}
   .pass .bell{min-width:38px;min-height:36px;padding:4px 8px;font-size:15px}
   #info .btn,#left .btn{min-height:40px}
   .pp-card .close{width:38px;height:38px;top:6px;right:6px;display:flex;align-items:center;justify-content:center}
@@ -272,7 +272,7 @@ body.look-view .ux-unfollow{display:none!important}
 
 .today-card{display:flex;flex-direction:column;gap:2px;width:100%;margin:8px 0 4px;padding:9px 11px;text-align:left;border-radius:10px;border:1px solid rgba(255,213,79,.35);background:rgba(255,213,79,.07);color:inherit;font:inherit;cursor:pointer}
 .today-card:hover{background:rgba(255,213,79,.14)}
-.today-card .td-k{font-size:11px;color:var(--mute,#8a93a6);letter-spacing:.3px}
+.today-card .td-k{font-size:12px;color:var(--mute,#8a93a6);letter-spacing:.3px}
 .today-card b{font-size:13.5px;line-height:1.4}.today-card small{font-size:12px;line-height:1.5;color:var(--mute,#8a93a6)}
 @media (max-width:760px){.pp-toast{top:auto;bottom:max(104px,calc(env(safe-area-inset-bottom,0px) + 96px));transform:translate(-50%,160%)}.pp-toast.show{transform:translate(-50%,0)}}
 
@@ -288,8 +288,8 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 .com-it span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .com-it small{flex:none;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.6}
 @media (max-width:760px){.sol-bar{gap:2px;padding-left:6px;padding-right:6px}.sol-bar select{max-width:68px;padding-left:4px;padding-right:18px}.sol-bar .mini,#solPlay,#solNow,#bvPlay,#bvNow{min-width:34px;flex:none}#solNow,#bvNow{padding:0 8px}}
-@media (max-width:420px){.sol-bar #solClock,.sol-bar #bvClock{font-size:10.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto;text-align:center}.sol-bar select{max-width:56px;font-size:11px}.sol-bar .mini,#solPlay,#solNow,#bvPlay,#bvNow{min-width:30px;height:34px;padding:0 5px;font-size:11px}}
-@media (max-width:360px){#timebar .mini,#timebar #tlNow{height:30px;padding:0 5px!important;font-size:11px}#timebar #tlLabel{font-size:10px}}
+@media (max-width:420px){.sol-bar #solClock,.sol-bar #bvClock{font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto;text-align:center}.sol-bar select{max-width:56px;font-size:12px}.sol-bar .mini,#solPlay,#solNow,#bvPlay,#bvNow{min-width:30px;height:34px;padding:0 5px;font-size:12px}}
+@media (max-width:360px){#timebar .mini,#timebar #tlNow{height:30px;padding:0 5px!important;font-size:12px}#timebar #tlLabel{font-size:12px}}
 @media (max-height:460px) and (orientation:landscape){.sol-list,#bodyView .bv-list{max-height:calc(100dvh - 150px)}}
 
 /* 手機:左上角 ☰ 永遠在,是開關;面板開著時變成 ✕ 高亮 */
@@ -320,17 +320,17 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
   .sol-hist{max-height:none!important;overflow:hidden!important;padding:8px 12px 8px!important;border-radius:12px!important;left:8px!important;right:8px!important;bottom:max(72px,calc(env(safe-area-inset-bottom,0px) + 64px))!important}
   .sol-hist .s5-hh{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;padding-bottom:4px;margin-bottom:3px}
   .sol-hist .s5-year{font-size:26px!important;line-height:1.1}
-  .sol-hist .s5-cnt{font-size:12.5px;margin:0}
+  .sol-hist .s5-cnt{font-size:13px;margin:0}
   .sol-hist .s5-cnt2{display:none}
   .sol-hist .s5-rec{font-size:12px;line-height:1.3;margin-top:2px}
   .sol-hist .s5-rec>div:nth-child(n+4){display:none}
-  .sol-hist .s5-rec small{font-size:10.5px}
+  .sol-hist .s5-rec small{font-size:12px}
 }
 
 .sol-it i.d-a{background:#d9a35b}
 .ast-lab{color:#ffd9a0!important}
 .ast-ap{flex-wrap:wrap;row-gap:2px;align-items:baseline}
-.ast-ap small{flex:0 0 100%;padding-left:16px;font-size:11px;white-space:normal;opacity:.75}
+.ast-ap small{flex:0 0 100%;padding-left:16px;font-size:12px;white-space:normal;opacity:.75}
 
 /* 任務事件與重播 */
 .ev-list{max-height:200px;overflow:auto;margin:4px 0;font-size:12px}
@@ -344,14 +344,14 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 .ev-ctl button{background:#ffffff14;border:1px solid #ffffff22;color:#dbe6ff;border-radius:8px;padding:2px 9px;margin-left:4px;cursor:pointer}
 .ev-now{margin-top:6px;min-height:34px;line-height:1.4}.ev-now b{margin:0 6px}.ev-now span{display:block;color:#aab4c8;font-size:12px}
 .ev-now.flash{animation:evf 1.2s}@keyframes evf{0%{background:#7fb6ff55}100%{background:transparent}}
-.ev-hud{font-size:11px;color:#8ea0c0;margin-top:2px}
+.ev-hud{font-size:12px;color:#8ea0c0;margin-top:2px}
 .ev-prog{position:relative;height:6px;background:#ffffff1c;border-radius:3px;margin-top:8px}
 .ev-prog i{display:block;height:100%;width:0;background:#7fb6ff;border-radius:3px}
 .ev-prog u{position:absolute;top:-4px;width:8px;height:14px;margin-left:-4px;border-radius:3px;background:#ffd27a;cursor:pointer;text-decoration:none}
 .ev-prog u.ev-end{background:#ff8a8a}.ev-prog u.ev-launch{background:#7dffa8}
 @media (min-width:980px){.ev-bar{width:min(520px,calc(100vw - 600px))}}
 @media (max-width:760px){.ev-bar{bottom:max(72px,calc(env(safe-area-inset-bottom,0px) + 64px));font-size:12px}.ev-ctl button{min-width:40px;height:38px;padding:0 8px;font-size:14px;touch-action:manipulation}.ev-on #solInfo{display:none}}
-.ev-bd{text-decoration:none;font-size:11px;opacity:.85;margin-left:2px}.ev-bd[href]:hover{opacity:1}
+.ev-bd{text-decoration:none;font-size:12px;opacity:.85;margin-left:2px}.ev-bd[href]:hover{opacity:1}
 /* 桌機重播/快轉:進劇場一律隱藏左右清單與資訊卡,控制列置中於潔淨畫布 */
 @media (min-width:761px){.ev-on .sol-list{display:none!important}.ev-on .ev-bar{left:calc((100% - 340px) / 2);width:min(520px,calc(100% - 380px))}#solar.th-on .ev-bar{left:50%;width:min(600px,calc(100vw - 40px))}}
 #solar.th-on #solList,#solar.th-on #solInfo,#solar.th-on #solTool,#solar.th-on #solHist,#solar.th-on .m-listbtn,#solar.th-on #solFreeHint{display:none!important}
@@ -363,24 +363,24 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 .th-pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 .th-pill{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:32px;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#d7e3f7;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
 .th-pill:hover{background:rgba(88,166,255,.18);border-color:rgba(88,166,255,.55);color:#fff}
-@media (max-width:760px){.th-pill{min-height:38px;padding:5px 12px;font-size:12.5px}}
+@media (max-width:760px){.th-pill{min-height:38px;padding:5px 12px;font-size:13px}}
 .th-note{border-top:0;margin:2px 0 0;padding:0}
-.th-note summary{font-size:11.5px;font-weight:500;color:#8b97ad;padding:4px 0;list-style:none}
+.th-note summary{font-size:12px;font-weight:500;color:#8b97ad;padding:4px 0;list-style:none}
 .th-note summary::-webkit-details-marker{display:none}
-.th-note summary::before{font-size:10px;width:12px}
+.th-note summary::before{font-size:12px;width:12px}
 .th-note .sol-src{margin-top:4px;line-height:1.5}
 
 .ev-cam{display:inline-flex;gap:2px;margin-right:8px}.ev-cam button{min-width:30px;height:28px;border:1px solid #7fb6ff44;background:transparent;border-radius:7px;cursor:pointer;font-size:13px;padding:0 5px;color:inherit}.ev-cam button.on{background:#7fb6ff33;border-color:#7fb6ff}
 .ev-top b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-.sol-zoom{position:absolute;left:14px;bottom:22px;z-index:5;font-size:10.5px;color:#6f7a90;pointer-events:none;max-width:calc(100vw - 40px)}
+.sol-zoom{position:absolute;left:14px;bottom:22px;z-index:5;font-size:12px;color:#6f7a90;pointer-events:none;max-width:calc(100vw - 40px)}
 #solar.th-on .sol-zoom,#solar.jrn-on .sol-zoom{display:none!important}
-@media (max-width:760px){.sol-zoom{left:12px;top:auto;bottom:max(58px,calc(env(safe-area-inset-bottom,0px) + 54px));font-size:10.5px;color:#8b97ad;text-shadow:0 1px 3px #000}#solar:has(.sol-list.open) .sol-zoom,#solar:has(#solInfo:not(.hidden)) .sol-zoom,#solar:has(#solTool:not(.hidden)) .sol-zoom,#solar:has(#solHist:not(.hidden)) .sol-zoom{display:none!important}}
+@media (max-width:760px){.sol-zoom{left:12px;top:auto;bottom:max(58px,calc(env(safe-area-inset-bottom,0px) + 54px));font-size:12px;color:#8b97ad;text-shadow:0 1px 3px #000}#solar:has(.sol-list.open) .sol-zoom,#solar:has(#solInfo:not(.hidden)) .sol-zoom,#solar:has(#solTool:not(.hidden)) .sol-zoom,#solar:has(#solHist:not(.hidden)) .sol-zoom{display:none!important}}
 
 .sol-ph{margin:0 0 10px}.sol-ph img{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:8px;background:#0b1222;min-height:90px}
-.sol-ph figcaption{font-size:10.5px;color:#8b97ad;margin-top:4px;line-height:1.45}.sol-ph figcaption a{color:#7fb6ff}.sol-ph figcaption small{font-size:10px;color:#6f7a90}
+.sol-ph figcaption{font-size:12px;color:#8b97ad;margin-top:4px;line-height:1.45}.sol-ph figcaption a{color:#7fb6ff}.sol-ph figcaption small{font-size:12px;color:#6f7a90}
 
-@media (min-width:761px){.sol-note{left:14px;bottom:22px;font-size:10.5px;color:#6f7a90}}
+@media (min-width:761px){.sol-note{left:14px;bottom:22px;font-size:12px;color:#6f7a90}}
 
 /* 太陽系來源字:固定在最右下角(不隨資訊卡移動);寬度限制在置中時間列的右側 */
 @media (min-width:761px){.sol-credit{right:14px!important;bottom:6px;max-width:min(26vw,calc(50vw - 290px))}}
@@ -388,17 +388,17 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 @media (min-width:761px){.sol-note{bottom:6px!important}}
 
 /* 地球模式時間列:與太陽系時間列同款(播放、即時、UTC 時鐘、日期、速度、現在),保留拖移時間的滑桿 */
-#timebar #tlClock{font-family:var(--mono,monospace);font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
-#timebar #tlDate{background:transparent;border:0;color:inherit;font-family:var(--mono,monospace);font-size:12.5px;color-scheme:dark;padding:2px 2px;width:auto}
+#timebar #tlClock{font-family:var(--mono,monospace);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#timebar #tlDate{background:transparent;border:0;color:inherit;font-family:var(--mono,monospace);font-size:13px;color-scheme:dark;padding:2px 2px;width:auto}
 #timebar #tlSlider{-webkit-appearance:none;appearance:none;background:transparent;height:20px;outline:none!important;box-shadow:none!important;border:0;cursor:pointer}
 #timebar #tlSlider:focus,#timebar #tlSlider:focus-visible,#timebar #tlSlider:active{outline:none!important;box-shadow:none!important}
 #timebar #tlSlider::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2);border:0}
 #timebar #tlSlider::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:#fff;border:0;box-shadow:none}
 #timebar #tlSlider::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.2);border:0}
 #timebar #tlSlider::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:0}
-@media (max-width:760px){#timebar #tlDate,#timebar #tlLive{display:none}#timebar #tlClock{font-size:11px}}
+@media (max-width:760px){#timebar #tlDate,#timebar #tlLive{display:none}#timebar #tlClock{font-size:12px}}
 @media (max-width:560px){#timebar .tl-step{display:none}}
-#timebar .tl-step{width:auto!important;min-width:34px!important;padding:0 7px!important;font-family:var(--mono,monospace);font-size:11px;font-weight:600;border-radius:999px!important}
+#timebar .tl-step{width:auto!important;min-width:34px!important;padding:0 7px!important;font-family:var(--mono,monospace);font-size:12px;font-weight:600;border-radius:999px!important}
 @media (min-width:761px){#status{bottom:6px;max-width:calc(50vw - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}}
 
 /* ---- 太空旅程劇場(journey.js)---- */
@@ -407,18 +407,18 @@ body.jrn-earth-on #left,body.jrn-earth-on #panel,body.jrn-earth-on #info,body.jr
 #solar.jrn-earth{background:transparent!important;pointer-events:none!important}
 #solar.jrn-earth > canvas{opacity:1!important;background:transparent!important;pointer-events:none!important}
 #solar.jrn-earth .jrn-bar{pointer-events:auto!important}
-.jrn-cam-btn{margin-left:auto;margin-right:6px;padding:3px 10px;border-radius:999px;border:1px solid #7fb6ff66;background:rgba(19,31,56,.78);color:#cfe3ff;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.jrn-cam-btn{margin-left:auto;margin-right:6px;padding:3px 10px;border-radius:999px;border:1px solid #7fb6ff66;background:rgba(19,31,56,.78);color:#cfe3ff;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
 .jrn-cam-btn:hover{background:rgba(48,86,150,.85);border-color:#93c5fd;color:#fff}
 .jrn-cam-btn.hidden{display:none!important}
 .jrn-bar{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);width:min(720px,calc(100% - 24px));background:#0b1222ee;border:1px solid #7fb6ff66;border-radius:12px;padding:8px 12px;z-index:30;color:#e8eefc;font-size:13px}
 .jrn-bar.hidden{display:none}
 .jrn-bar .ev-now{margin:6px 0 4px;min-height:2.6em;line-height:1.45}
-.jrn-bar .jrn-note{font-size:11px;color:#9fb0cc;margin-top:6px;line-height:1.4}
+.jrn-bar .jrn-note{font-size:12px;color:#9fb0cc;margin-top:6px;line-height:1.4}
 .jrn-labs{position:absolute;inset:0;pointer-events:none;z-index:20;overflow:hidden}
 .jrn-labs span{position:absolute;transform:translate(10px,-8px);color:#cfe3ff;font-size:12px;text-shadow:0 0 4px #000,0 0 8px #000;white-space:nowrap}
-.ff-sig{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:11px;color:#93c5fd}
+.ff-sig{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:#93c5fd}
 .ff-sig-line{position:relative;flex:1;height:2px;background:rgba(127,182,255,.28);border-radius:2px;overflow:hidden}
 .ff-sig-dot{position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:#60a5fa;box-shadow:0 0 8px #60a5fa;animation:ffPulse 2.4s linear infinite}
 @keyframes ffPulse{0%{left:-4%}100%{left:102%}}
 @media (prefers-reduced-motion:reduce){.ff-sig-dot{animation:none;left:48%}}
-@media (max-width:760px){.jrn-bar{bottom:max(12px,env(safe-area-inset-bottom,0px));font-size:12px}.jrn-cam-btn{padding:3px 8px;font-size:11px;margin-right:4px}}
+@media (max-width:760px){.jrn-bar{bottom:max(12px,env(safe-area-inset-bottom,0px));font-size:12px}.jrn-cam-btn{padding:3px 8px;font-size:12px;margin-right:4px}}

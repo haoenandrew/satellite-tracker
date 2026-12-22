@@ -91,7 +91,7 @@ function passesHtml(passes) {
     const vis = p.vis ? `<span class="vis ok">${t('pass_vis')}</span>` : `<span class="vis no" title="${esc(why)}">${t('pass_novis')} · ${esc(why)}</span>`;
     const detail = always ? t('pass_always') : `${dur} ${t('min')} · ${t('max_el')} ${Math.round(p.maxEl)}° · ${compass(p.riseAz)}→${compass(p.setAz)}`;
     return `<div class="pass" data-i="${i}" data-t="${p.maxT}"><div class="ph"><b>${esc(when)}</b><span class="pd">${esc(detail)}</span></div>
-      <div class="pf">${vis}<span class="cloud" data-t="${p.maxT}"></span><button class="bell" data-i="${i}" title="${t('bell_tip')}">${reminders.has(remKey(p)) ? '🔕' : '🔔'}</button></div></div>`;
+      <div class="pf">${vis}<span class="cloud" data-t="${p.maxT}"></span><button class="bell" data-i="${i}" title="${t('bell_tip')}">${ic(reminders.has(remKey(p)) ? 'belloff' : 'bell')}</button></div></div>`;
   }).join('');
 }
 let remSat = null;
@@ -117,7 +117,7 @@ function bindPassRows(root, sat, passes) {
 async function remind(sat, p, btn) {
   remSat = sat;
   const key = remKey(p);
-  if (reminders.has(key)) { clearTimeout(reminders.get(key)); reminders.delete(key); btn.textContent = '🔔'; setStatus(t('notif_cancel'), 2500); return; }
+  if (reminders.has(key)) { clearTimeout(reminders.get(key)); reminders.delete(key); btn.innerHTML = ic('bell'); setStatus(t('notif_cancel'), 2500); return; }
   if (!('Notification' in window)) { setStatus(t('notif_unsupported'), 5000); return; }
   if (Notification.permission !== 'granted') {
     const r = await Notification.requestPermission();
@@ -127,7 +127,7 @@ async function remind(sat, p, btn) {
   if (delay <= 0) { setStatus(t('notif_too_late'), 4000); return; }
   const body = `${sat.name}: ${fmtT(p.rise)} · ${t('max_el')} ${Math.round(p.maxEl)}° · ${compass(p.riseAz)}→${compass(p.setAz)}`;
   reminders.set(key, setTimeout(() => { reminders.delete(key); try { new Notification(t('notif_title'), { body }); } catch {} }, delay));
-  btn.textContent = '🔕';
+  btn.innerHTML = ic('belloff');
   setStatus(t('notif_set'), 3000);
 }
 
@@ -151,7 +151,7 @@ async function fillClouds(root) {
   const c = await loadCloud();
   root.querySelectorAll('.cloud').forEach((e) => {
     const v = cloudAt(c, +e.dataset.t);
-    e.textContent = v == null ? '' : `☁ ${v}%`;
+    e.innerHTML = v == null ? '' : `${ic('cloud', 'tiny')} ${v}%`;
     e.className = 'cloud ' + (v == null ? '' : v < 30 ? 'good' : v < 70 ? 'mid' : 'bad');
   });
 }
@@ -263,7 +263,7 @@ function observerTick(date, gmst) {
   if (live) {
     const e = sunInfo.el / D2R;
     const st = e > 0 ? 'sun_day' : e > -6 ? 'sun_civil' : e > -12 ? 'sun_naut' : e > -18 ? 'sun_astro' : 'sun_night';
-    live.textContent = `${t(st)} (${t('sun_el')} ${e.toFixed(0)}°) · ${t('sky_now', { n: skyCount })}` + (cloudNow != null ? ` · ☁ ${cloudNow}%` : '');
+    live.textContent = `${t(st)} (${t('sun_el')} ${e.toFixed(0)}°) · ${t('sky_now', { n: skyCount })}` + (cloudNow != null ? ' · ' + tx('雲量', 'cloud') + ` ${cloudNow}%` : '');
   }
   if (Date.now() - issPassT > 10 * 60e3 && issRec) refreshIssPasses();
 }

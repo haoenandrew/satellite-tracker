@@ -187,7 +187,7 @@ function solBuild(missions, eph, orbits) {
     <div class="dtop sol-top">
       <div class="dtitle"><h1>${ic('planet')}<span id="solH"></span></h1><p id="solSub"></p></div>
       <div class="dnav">
-        <button class="dbtn" id="solHome"></button><button class="dbtn" id="solFreeBtn"></button><button class="dbtn" id="solHistBtn"></button><button class="dbtn" id="solDistBtn"></button><button class="dbtn" id="solDsnBtn"></button>
+        <button class="dbtn" id="solThBtn"></button><button class="dbtn" id="solHome"></button><button class="dbtn" id="solFreeBtn"></button><button class="dbtn" id="solHistBtn"></button><button class="dbtn" id="solDistBtn"></button><button class="dbtn" id="solDsnBtn"></button>
         <button class="dbtn" id="solBack"></button>
       </div>
     </div>
@@ -281,6 +281,7 @@ function solBuild(missions, eph, orbits) {
   if (typeof solFxInit === 'function') solFxInit();
   solControls(cv);
   el.querySelector('#solBack').onclick = solClose;
+  el.querySelector('#solThBtn').onclick = theatreGo;
   el.querySelector('#solPlay').onclick = () => { SOL.playing = !SOL.playing; solUi(); };
   el.querySelector('#solNow').onclick = () => { SOL.t = Date.now(); SOL.speed = 1; SOL.playing = true; solUi(); };
   el.querySelector('#solSpeed').onchange = (e) => { SOL.speed = +e.target.value; SOL.playing = true; solUi(); };
@@ -755,7 +756,7 @@ function solSelect(s) {
       }
       if (jumpMs != null && isFinite(jumpMs)) {
         SOL.t = jumpMs; SOL.playing = false; solUi(); solRebuildOrbits(); solSync(true);
-        setStatus(L(`⏱ 已切換至「${L(pr.m.name_zh || pr.m.name, pr.m.name)}」運作時期 (${new Date(jumpMs).toISOString().slice(0, 10)})`, `⏱ Jumped to ${pr.m.name} active era (${new Date(jumpMs).toISOString().slice(0, 10)})`), 5500);
+        setStatus(L(`已切換至「${L(pr.m.name_zh || pr.m.name, pr.m.name)}」運作時期 (${new Date(jumpMs).toISOString().slice(0, 10)})`, `Jumped to ${pr.m.name} active era (${new Date(jumpMs).toISOString().slice(0, 10)})`), 5500);
       }
     }
     const W = pr && (pr.orb ? pr.orb.center : pr.land ? pr.land.w : null), cb = W && SOL.bodies.find((x) => x.def[2] === W);
@@ -918,10 +919,10 @@ function solTheatreHtml(m, p) {
   else if (c.hasEv) mainLbl = L('播放完整任務劇場(發射 → 巡航與飛掠)', 'Full mission theatre (launch → flybys & events)');
   else mainLbl = L(m.status === 'active' ? '播放完整任務劇場(發射 → 今日即時位置)' : '播放完整任務劇場(發射 → 任務終點)', m.status === 'active' ? 'Full mission theatre (launch → live position)' : 'Full mission theatre (launch → mission end)');
   const pills = [];
-  if (!c.hasJrn && c.hasPro) pills.push(`<button type="button" class="th-pill" data-act="pro">🚀 ${L('發射序幕', 'Launch')}</button>`);
-  if (c.hasEv) pills.push(`<button type="button" class="th-pill" data-act="ev">🛰 ${L('事件重播', 'Events')}</button>`);
-  if (c.hasLnd) pills.push(`<button type="button" class="th-pill" data-act="lnd">⤓ ${L('著陸過程', 'Landing')}</button>`);
-  if (c.hasFf) pills.push(`<button type="button" class="th-pill" data-act="ff">⏩ ${L(m.status === 'active' ? '快轉至今' : '全程快轉', m.status === 'active' ? 'To LIVE' : 'Time-lapse')}</button>`);
+  if (!c.hasJrn && c.hasPro) pills.push(`<button type="button" class="th-pill" data-act="pro">${ic('rocket', 'tiny')} ${L('發射序幕', 'Launch')}</button>`);
+  if (c.hasEv) pills.push(`<button type="button" class="th-pill" data-act="ev">${ic('flyby', 'tiny')} ${L('事件重播', 'Events')}</button>`);
+  if (c.hasLnd) pills.push(`<button type="button" class="th-pill" data-act="lnd">${ic('land', 'tiny')} ${L('著陸過程', 'Landing')}</button>`);
+  if (c.hasFf) pills.push(`<button type="button" class="th-pill" data-act="ff">${ic('ff', 'tiny')} ${L(m.status === 'active' ? '快轉至今' : '全程快轉', m.status === 'active' ? 'To LIVE' : 'Time-lapse')}</button>`);
   const notes = [];
   if (c.hasJrn) notes.push(L('載人探月軌跡為物理推算示意(非實際星曆),發射與登月動作為示意動畫;部分事件時刻為公開時程約略值。', 'Crewed lunar trajectories are physics-based schematics (not real ephemerides); launch and landing visuals are illustrative and some timestamps are approximate.'));
   else {
@@ -1143,7 +1144,7 @@ function solUi() {
   const bk = el.querySelector('#solBack');
   bk.innerHTML = ic('globe') + `<span>${esc(bkLbl)}</span>`; bk.title = bkLbl; bk.setAttribute('aria-label', bkLbl);
   el.querySelector('#solScaleNote').textContent = SOL.mode === 'log'
-    ? L('⚠ 示意比例:距離經過壓縮、天體也被放大,不是真實比例', '⚠ Schematic: distances compressed and bodies enlarged — not to scale')
+    ? L('示意比例:距離經過壓縮、天體也被放大,不是真實比例', 'Schematic: distances compressed and bodies enlarged — not to scale')
     : L('真實距離與真實大小(行星在這個尺度下小到看不見,以小點標示;選取後可放大看)', 'True distances and sizes (planets are tiny at this scale; marked by dots — select one to zoom in)');
   el.querySelector('#solCredit').textContent = L('貼圖:地球 NASA GIBS Blue Marble · 月球/火星/水星 NASA Trek · 太陽與其餘行星 threex.planets(J. Hastings-Trew)· 雲層 matteason(即時衛星合成)· 夜景 DMSP 城市燈光(NASA,公有領域)· 衛星 NASA/JPL/USGS(經 Wikimedia Commons)· 軌道 astronomy-engine · 探測器 JPL Horizons · 3D 模型 NASA 3D Resources', 'Textures: Earth NASA GIBS Blue Marble · Moon/Mars/Mercury NASA Trek · Sun and other planets threex.planets (J. Hastings-Trew) · clouds matteason (live satellite composite) · night lights DMSP (NASA, public domain) · moons NASA/JPL/USGS via Wikimedia Commons · orbits astronomy-engine · spacecraft JPL Horizons · 3D models NASA 3D Resources');
   el.querySelector('#solPlay').innerHTML = ic(SOL.playing ? 'pause' : 'play');
@@ -1163,6 +1164,7 @@ function solUi() {
   solS5Ui();
   const fb = el.querySelector('#solFreeBtn');
   fb.innerHTML = ic('flight') + `<span>${esc(L('自由移動', 'Free fly'))}</span>`;
+  el.querySelector('#solThBtn').innerHTML = ic('play') + `<span>${esc(t('tour_btn'))}</span>`;
   const hb = el.querySelector('#solHome'); hb.innerHTML = ic('expand') + `<span>${esc(L('全景', 'Overview'))}</span>`; hb.title = L('回到太陽系全景', 'Back to the overview'); hb.setAttribute('aria-label', hb.title);
   fb.classList.toggle('on', FREE.on); fb.title = L('切換自由移動(快捷鍵 F)', 'Toggle free flight (key F)'); fb.setAttribute('aria-label', fb.title);
   const mlb = el.querySelector('#solListBtn span'); if (mlb) mlb.textContent = L('清單', 'List');

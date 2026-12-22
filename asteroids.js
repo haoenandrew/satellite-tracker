@@ -56,7 +56,7 @@ function astBindInfo(ex, s) {
 function astApproachHtml() {
   const jd = solJD(SOL.t), list = (COM.approaches || []).filter((a) => a.jd > jd - 1).slice(0, 12);
   if (!list.length) return '';
-  return `<div class="sol-sub com-sub">${L('📅 未來十年近距離接近榜', '📅 Closest approaches, next 10 years')}</div>` + list.map((a) => {
+  return `<div class="sol-sub com-sub">${ic('cal', 'tiny')} ${L('未來十年近距離接近榜', 'Closest approaches, next 10 years')}</div>` + list.map((a) => {
     const k = astKm(a.dist_au), zh = (COM.list.find((c) => c.ast && c.des === a.des) || {}).name_zh;
     return `<div class="sol-it ast-ap" data-jd="${a.jd}" data-des="${esc(a.des)}"><i class="d-a"></i><span>${esc(zh || a.name.replace(/^\s*\d+\s+/, ''))}</span><small>${esc(astISO(a.jd))} · ${esc(astAltTxt(k))}</small></div>`;
   }).join('') + `<div class="sol-src">${L('榜單範圍:JPL 近距離接近資料庫(CAD)中,未來十年內距地心小於 0.02 AU(約 300 萬公里)、依距離排序的前 25 筆;不是完整的小行星風險名單。距離為「離地心」,離地表要再減約 6,371 公里。', 'Scope: the 25 closest approaches in the next 10 years within 0.02 AU of Earth center, from JPL CAD — not a complete risk list. Distances are measured to Earth center; subtract ~6,371 km for altitude.')}</div>`;

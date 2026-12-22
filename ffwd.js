@@ -318,7 +318,7 @@ function ffRun(tag) {
     u.onclick = () => ffSeekTime(sg.gStart);
     prog.appendChild(u);
   });
-  bar.querySelector('#ffPause').textContent = '⏸';
+  icPlay(bar.querySelector('#ffPause'), false);
   bar.querySelector('#ffFill').style.width = '0%';
   bar.querySelector('#ffNow').innerHTML = `<b>${esc(new Date(t0).toISOString().slice(0, 10))}</b> ${esc(L('離開地球 · 正在飛離地球與月球', 'Leaving Earth — pulling away from Earth and the Moon'))}`;
 
@@ -329,16 +329,16 @@ function ffRun(tag) {
   if (typeof solTheatreSync === 'function') solTheatreSync();
   SOL.playing = false; SOL.speed = 1; solUi(); solRebuildOrbits(); solSync(true);
   ffHooks();
-  setStatus(L('▶ 任務導演動畫:自動切換「離地回望 → 巡航大局 → 連續動態飛掠 → 終章」,⏭ 下一個事件,✕ 離開', '▶ Directed mission playback — continuous depart / cruise / flyby / finale; ⏭ next event, ✕ exits'), 7000);
+  setStatus(L('任務動畫:鏡頭會自動切換,可以跳到下一個事件或隨時離開', 'Mission playback: the camera is automatic. Skip ahead or leave any time'), 7000);
 }
 function ffBar() {
   if (FF.bar) return FF.bar;
   const d = document.createElement('div'); d.id = 'ffBar'; d.className = 'ev-bar hidden';
-  d.innerHTML = `<div class="ev-top"><b id="ffTitle"></b><span class="ev-ctl"><button id="ffRe" title="${esc(L('從頭重播', 'Restart'))}">⟲</button><button id="ffPause" title="${esc(L('暫停 / 繼續', 'Pause / resume'))}">⏸</button><button id="ffNext" title="${esc(L('跳到下一個里程碑', 'Next milestone'))}">⏭</button><button id="ffX" title="${esc(L('離開', 'Exit'))}">✕</button></span></div>
+  d.innerHTML = `<div class="ev-top"><b id="ffTitle"></b><span class="ev-ctl"><button id="ffRe" title="${esc(L('從頭重播', 'Restart'))}">${ic('restart')}</button><button id="ffPause" title="${esc(L('暫停 / 繼續', 'Pause / resume'))}">${ic('pause')}</button><button id="ffNext" title="${esc(L('跳到下一個里程碑', 'Next milestone'))}">${ic('next')}</button><button id="ffX" title="${esc(L('離開', 'Exit'))}">${ic('close')}</button></span></div>
     <div class="ev-now" id="ffNow"></div><div class="ev-hud" id="ffHud"></div><div class="ev-prog" id="ffProg"><i id="ffFill"></i></div>`;
   SOL.el.appendChild(d); FF.bar = d;
   d.querySelector('#ffX').onclick = () => { if (typeof solTheatreCancel === 'function') solTheatreCancel(); ffStop(false); };
-  d.querySelector('#ffPause').onclick = () => { const S = FF.S; if (!S || S.finished) return; S.paused = !S.paused; d.querySelector('#ffPause').textContent = S.paused ? '▶' : '⏸'; };
+  d.querySelector('#ffPause').onclick = () => { const S = FF.S; if (!S || S.finished) return; S.paused = !S.paused; icPlay(d.querySelector('#ffPause'), S.paused); };
   d.querySelector('#ffNext').onclick = () => {
     const S = FF.S; if (!S) return;
     if (S.finished) return;
@@ -356,7 +356,7 @@ function ffSeekTime(gt) {
   S.finished = false; S.paused = false; S.segIdx = -1;
   S.cinSmooth = null; S.transFrom = null; S.transKey = ''; S.finaleShot = null; S.finale = ''; S.lastCap = ''; S.lastBanner = null;
   S.bannerShown.clear();
-  if (FF.bar) FF.bar.querySelector('#ffPause').textContent = '⏸';
+  if (FF.bar) icPlay(FF.bar.querySelector('#ffPause'), false);
   const cur = ffSegAt(S, S.gt);
   if (cur) {
     SOL.t = cur.seg.tStart + (cur.seg.tEnd - cur.seg.tStart) * cur.u;
@@ -603,7 +603,7 @@ function ffFrame(dt) {
       S.preLndHold = 1.2;
       FF.bar.querySelector('#ffNow').innerHTML = `<b>${esc(new Date(SOL.t).toISOString().slice(0, 10))}</b> ${esc(L('抵達目標天體!切換至著陸過程動畫…', 'Arrived at destination! Switching to landing theatre…'))}`;
     } else {
-      const pb = FF.bar.querySelector('#ffPause'); pb.textContent = S.live ? '●' : '▶'; pb.title = S.live ? 'LIVE' : '';
+      const pb = FF.bar.querySelector('#ffPause'); pb.innerHTML = ic(S.live ? 'dot' : 'play'); pb.title = S.live ? 'LIVE' : '';
       if (typeof solEnsureModel === 'function') solEnsureModel(S.tag);
       const tgts = (S.m.targets || []).map((t) => t.body);
       const isOuter = S.cls === 'A' || tgts.includes('interstellar');
@@ -769,7 +769,7 @@ function ffFinale(S, st) {
   let html;
   if (S.live) {
     html = `<b>● LIVE</b> ${esc(L(`現在,${name}離地球 ${ffKm(st.km)}。無線電訊號以光速傳播,單程要 ${ffDur(oneWay)},來回約 ${ffDur(oneWay * 2)}——你現在看到的位置就是它此刻所在,但地面收到的訊號,是它 ${ffDur(oneWay)} 前發出的。`,
-      `Right now ${name} is ${ffKm(st.km)} from Earth. Radio travels at the speed of light: ${ffDur(oneWay)} one way, about ${ffDur(oneWay * 2)} round trip — the position shown is where it is this moment, but the signal reaching the ground left it ${ffDur(oneWay)} ago.`))}<div class="ff-sig" aria-hidden="true"><span>🌍 ${esc(L('地球', 'Earth'))}</span><i class="ff-sig-line"><i class="ff-sig-dot"></i></i><span>🛰 ${esc(name)} · ${esc(ffDur(oneWay))}</span></div>`;
+      `Right now ${name} is ${ffKm(st.km)} from Earth. Radio travels at the speed of light: ${ffDur(oneWay)} one way, about ${ffDur(oneWay * 2)} round trip — the position shown is where it is this moment, but the signal reaching the ground left it ${ffDur(oneWay)} ago.`))}<div class="ff-sig" aria-hidden="true"><span>${ic('globe', 'tiny')} ${esc(L('地球', 'Earth'))}</span><i class="ff-sig-line"><i class="ff-sig-dot"></i></i><span>${ic('sat', 'tiny')} ${esc(name)} · ${esc(ffDur(oneWay))}</span></div>`;
   } else {
     html = `<b>${esc(d)}</b> ${esc(L(`${name} 的軌跡到這裡結束(${m.end_reason || '任務結束'})。最後的位置離地球 ${ffKm(st.km)},訊號單程約 ${ffDur(oneWay)}。`, `${name}'s track ends here (${m.end_reason || 'mission ended'}). Last position: ${ffKm(st.km)} from Earth, ~${ffDur(oneWay)} one-way signal time.`))}`;
   }

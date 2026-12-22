@@ -1019,7 +1019,7 @@ function lndStart(tag) {
 
   lndBar(); LND.bar.classList.remove('hidden');
   LND.bar.querySelector('#lndTitle').textContent = L(c.name[0], c.name[1]) + ' · ' + L(c.site[0], c.site[1]);
-  LND.bar.querySelector('#lndPause').textContent = '⏸';
+  icPlay(LND.bar.querySelector('#lndPause'), false);
   const prog = LND.bar.querySelector('#lndProg');
   prog.querySelectorAll('u').forEach((u) => u.remove());
   phases.forEach((p) => {
@@ -1033,17 +1033,17 @@ function lndStart(tag) {
   );
   lndHooks();
   lndFrame(0);
-  setStatus(L('▶ 著陸過程:自動導演運鏡(可拖曳旋轉、滾輪縮放);⏭ 下一階段,✕ 離開', '▶ Landing theatre — auto-framed camera (drag to orbit, scroll to zoom); ⏭ next phase, ✕ exit'), 6000);
+  setStatus(L('著陸過程:鏡頭會自動移動,也可以拖曳旋轉、滾輪縮放', 'Landing theatre: the camera is automatic; drag to orbit, scroll to zoom'), 6000);
 }
 
 function lndBar() {
   if (LND.bar) return LND.bar;
   const d = document.createElement('div'); d.className = 'jrn-bar jrn-ui'; d.id = 'lndBar';
-  d.innerHTML = `<div class="ev-top"><b id="lndTitle"></b><span class="ev-ctl"><button id="lndRe" title="${esc(L('從頭重播', 'Restart'))}">⟲</button><button id="lndPause" title="${esc(L('暫停 / 繼續', 'Pause / resume'))}">⏸</button><button id="lndNext" title="${esc(L('下一階段', 'Next phase'))}">⏭</button><button id="lndX" title="${esc(L('離開', 'Exit'))}">✕</button></span></div>
+  d.innerHTML = `<div class="ev-top"><b id="lndTitle"></b><span class="ev-ctl"><button id="lndRe" title="${esc(L('從頭重播', 'Restart'))}">${ic('restart')}</button><button id="lndPause" title="${esc(L('暫停 / 繼續', 'Pause / resume'))}">${ic('pause')}</button><button id="lndNext" title="${esc(L('下一階段', 'Next phase'))}">${ic('next')}</button><button id="lndX" title="${esc(L('離開', 'Exit'))}">${ic('close')}</button></span></div>
     <div class="ev-now" id="lndNow"></div><div class="ev-hud" id="lndHud"></div><div class="ev-prog" id="lndProg"><i id="lndFill"></i></div><div class="jrn-note" id="lndNote"></div>`;
   SOL.el.appendChild(d); LND.bar = d;
   d.querySelector('#lndX').onclick = () => { if (typeof solTheatreCancel === 'function') solTheatreCancel(); lndStop(false); };
-  d.querySelector('#lndPause').onclick = () => { const S = LND.S; if (!S) return; S.paused = !S.paused; d.querySelector('#lndPause').textContent = S.paused ? '▶' : '⏸'; };
+  d.querySelector('#lndPause').onclick = () => { const S = LND.S; if (!S) return; S.paused = !S.paused; icPlay(d.querySelector('#lndPause'), S.paused); };
   d.querySelector('#lndNext').onclick = () => { const S = LND.S; if (!S) return; const i = Math.min(S.phases.length - 1, Math.max(0, S.i) + 1); lndSeek(S.phases[i].t0 + 0.01); };
   d.querySelector('#lndRe').onclick = () => lndStart(LND.tag);
   return d;
@@ -1053,7 +1053,7 @@ function lndSeek(t) {
   const S = LND.S; if (!S) return;
   S.t = Math.min(S.total - 0.001, Math.max(0, t));
   S.paused = false; S.cam.snap = true;
-  if (LND.bar) LND.bar.querySelector('#lndPause').textContent = '⏸';
+  if (LND.bar) icPlay(LND.bar.querySelector('#lndPause'), false);
   lndFrame(0);
 }
 
@@ -1559,7 +1559,7 @@ function lndFrame(dt) {
 
   LND.bar.querySelector('#lndHud').textContent = L(B.zh, B.en) + ' · ' + L('高度 ', 'altitude ') + lndFmtH(Math.max(0, alt)) + ' · ' + L('速度(節點內插) ', 'speed (interpolated) ') + (v >= 1000 ? (v / 1000).toFixed(2) + ' km/s' : v >= 10 ? Math.round(v) + ' m/s' : v.toFixed(1) + ' m/s') + ' · ' + L('動畫 ', 'phase ') + (idx + 1) + '/' + S.phases.length;
   LND.bar.querySelector('#lndFill').style.width = (S.t / S.total) * 100 + '%';
-  if (S.t >= S.total && !S.paused) { S.paused = true; LND.bar.querySelector('#lndPause').textContent = '▶'; }
+  if (S.t >= S.total && !S.paused) { S.paused = true; icPlay(LND.bar.querySelector('#lndPause'), true); }
 }
 
 function lndRender() {

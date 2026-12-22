@@ -21,6 +21,7 @@
     { on: () => RK.lb, off: () => rkLightboxClose() },
     { on: () => el('#mv'), off: () => closeModelViewer() },
     { on: () => SKY.map, off: () => skyMapStop(true) },
+    { on: () => TH.open, off: () => thClose() },
     { on: () => WIN.on, off: () => windowStop() },
     { on: () => LOOK.on, off: () => lookStop(true) },
   ];

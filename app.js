@@ -613,7 +613,7 @@ function showSatPanel(s) {
     row('p_size', esc(sizeLabel(m.RCS))),
   ].join('') : `<dt></dt><dd class="muted">${t('p_no_meta')}</dd>`;
   $('#info').innerHTML = `
-    <button class="close" id="closeInfo">×</button>
+    <button class="close" id="closeInfo" aria-label="${esc(tx('關閉', 'Close'))}">${ic('close')}</button>
     <h2>${esc(s.name)}</h2>
     <span class="tag" style="background:${COLORS[s.cls].toCssColorString()}">${t('o_' + s.cls)}</span>
     <div class="sat-key">
@@ -621,7 +621,7 @@ function showSatPanel(s) {
       <div><small>${t('p_spd')}</small><b id="lv-spd">–</b></div>
       ${nextPassTile(s)}
     </div>
-    ${age > 30 ? `<div class="warn">${t('tle_old')}</div>` : ''}
+    ${age > 30 ? `<div class="warn">${ic('warn', 'tiny')} ${t('tle_old')}</div>` : ''}
     <div class="row sat-acts">
       <button class="btn" id="flyBtn">${t('fly')}</button>
       <button class="btn${following ? ' on' : ''}" id="followBtn">${following ? t('unfollow') : t('follow')}</button>
@@ -920,7 +920,7 @@ function launchCard(l) {
 function showSitePanel(s, keepCtx) {
   const up = s.launches.filter((l) => l._kind === 'upcoming'), pre = s.launches.filter((l) => l._kind === 'previous');
   $('#info').innerHTML = `
-    <button class="close" id="closeInfo">×</button>
+    <button class="close" id="closeInfo" aria-label="${esc(tx('關閉', 'Close'))}">${ic('close')}</button>
     <h2>${esc(pick(s, 'name'))}</h2>
     <span class="tag" style="background:#ffa726">${t('site_tag')}</span>
     <div id="photo" class="photo"></div>
@@ -1162,8 +1162,8 @@ function buildUI() {
     const why = (w) => `<em class="why">${esc(tx('符合', 'matches'))}${esc(w)}</em>`;
     let html = m.length ? `<div class="rh">${esc(tx('衛星', 'Satellites'))} · ${m.length}</div>` + m.map((s, i) => `<div data-i="${i}">${ic('sat', 'tiny')}<span class="rn">${esc(s.name)}</span><small>#${esc(s.id)}</small>${why(s._why)}</div>`).join('') : '';
     if (dm.length) html += `<div class="rh">${esc(tx('深空任務(太陽系模式)', 'Deep-space missions (solar system)'))} · ${dm.length}</div>` + dm.map((x) => `<div data-dm="${esc(x.launch_tag)}">${ic('planet', 'tiny')}<span class="rn">${esc(lang === 'zh' ? x.name_zh || x.name : x.name)}</span><small>${esc(x.launch.slice(0, 4))}</small>${why(x._why)}</div>`).join('');
-    if (rk.length) html += `<div class="rh">${esc(tx('火箭圖鑑', 'Rockets'))} · ${rk.length}</div>` + rk.map((r) => `<div data-rk="${esc(r.id)}"><span class="ic-c">🚀</span><span class="rn">${esc(lang === 'zh' ? r.name_zh : r.name)}</span><small>${r.first}</small></div>`).join('');
-    if (cm.length) html += `<div class="rh">${esc(tx('彗星(太陽系模式)', 'Comets (solar system)'))} · ${cm.length}</div>` + cm.map((c) => `<div data-cm="${esc(c.id)}"><span class="ic-c">☄</span><span class="rn">${esc(lang === 'zh' ? c.name_zh || c.name : c.name)}</span><small>${esc(c.id.split('_')[0])}</small></div>`).join('');
+    if (rk.length) html += `<div class="rh">${esc(tx('火箭圖鑑', 'Rockets'))} · ${rk.length}</div>` + rk.map((r) => `<div data-rk="${esc(r.id)}">${ic('rocket', 'tiny')}<span class="rn">${esc(lang === 'zh' ? r.name_zh : r.name)}</span><small>${r.first}</small></div>`).join('');
+    if (cm.length) html += `<div class="rh">${esc(tx('彗星(太陽系模式)', 'Comets (solar system)'))} · ${cm.length}</div>` + cm.map((c) => `<div data-cm="${esc(c.id)}">${ic('comet', 'tiny')}<span class="rn">${esc(lang === 'zh' ? c.name_zh || c.name : c.name)}</span><small>${esc(c.id.split('_')[0])}</small></div>`).join('');
     if (!solMs) html += `<div class="rh muted">${esc(tx('深空任務載入中…', 'Loading deep-space missions…'))}</div>`;
     if (/^\d{1,6}$/.test(q) && !m.some((s) => s.id === String(+q))) html += `<div data-load="${+q}">${t('load_norad', { id: +q })}</div>`;
     box.innerHTML = html || `<div><small>${t('no_match')}</small></div>`;

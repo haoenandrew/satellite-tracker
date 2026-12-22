@@ -37,7 +37,7 @@ async function legendRandom() {
   uxSetLeft && innerWidth < 760 && uxSetLeft(false);
   select(s);
   if (typeof earnBadge === 'function') earnBadge('dice');
-  setStatus('🎲 ' + tx(zh, en), 12000);
+  setStatus(tx(zh, en), 12000);
   funTrivia(tx(zh, en));
 }
 function funTrivia(text) {      // 冷知識小卡:放在資訊卡最上方
@@ -45,7 +45,7 @@ function funTrivia(text) {      // 冷知識小卡:放在資訊卡最上方
     if (!info || info.classList.contains('hidden')) return;
     info.querySelector('.trivia')?.remove();
     const h = info.querySelector('h2');
-    if (h) h.insertAdjacentHTML('afterend', `<div class="trivia"><b>🎲 ${esc(tx('冷知識', 'Did you know?'))}</b> ${esc(text)}</div>`);
+    if (h) h.insertAdjacentHTML('afterend', `<div class="trivia"><b>${ic('dice', 'tiny')} ${esc(tx('冷知識', 'Did you know?'))}</b> ${esc(text)}</div>`);
   };
   setTimeout(put, 250); setTimeout(put, 1200);
 }
@@ -196,7 +196,7 @@ async function postcard() {
 function issLive() {
   const info = $('#info'); if (!info || info.querySelector('.iss-live')) return;
   const box = document.createElement('div'); box.className = 'sec iss-live';
-  box.innerHTML = `<h3>${esc(tx('太空站直播', 'Space station live'))}</h3><div id="issWeb"><button class="btn" id="issBtn">▶ ${esc(tx('觀看太空站直播(YouTube)', 'Watch the station live (YouTube)'))}</button></div>`;
+  box.innerHTML = `<h3>${esc(tx('太空站直播', 'Space station live'))}</h3><div id="issWeb"><button class="btn" id="issBtn">${ic('play', 'tiny')} ${esc(tx('觀看太空站直播(YouTube)', 'Watch the station live (YouTube)'))}</button></div>`;
   const h = info.querySelector('.photo') || info.querySelector('h2');
   (info.querySelector('.sec.msn') || h).insertAdjacentElement('beforebegin', box);
   $('#issBtn').onclick = () => {
@@ -228,7 +228,7 @@ async function todayInit() {
   const sum = (lang === 'zh' ? m.summary_zh : m.summary_en) || '';
   const short = sum.length > 70 ? sum.slice(0, 70).replace(/[,，、 ]+\S*$/, '') + '…' : sum;
   const card = document.createElement('button'); card.id = 'todayCard'; card.className = 'today-card';
-  card.innerHTML = `<span class="td-k">📅 ${esc(tx('太空歷史上的今天', 'This week in space history'))}</span><b>${esc(when)} · ${y} ${esc(tx('年', ''))} · ${esc(lang === 'zh' ? m.name_zh : m.name)}</b><small>${esc(tx(`距今 ${yrs} 年 · `, `${yrs} years ago · `) + short)}</small>`;
+  card.innerHTML = `<span class="td-k">${ic('cal', 'tiny')} ${esc(tx('太空歷史上的今天', 'This week in space history'))}</span><b>${esc(when)} · ${y} ${esc(tx('年', ''))} · ${esc(lang === 'zh' ? m.name_zh : m.name)}</b><small>${esc(tx(`距今 ${yrs} 年 · `, `${yrs} years ago · `) + short)}</small>`;
   card.onclick = async () => {
     await solOpen(); let n = 0; while (!(SOL.ready && SOL.byTag) && n++ < 80) await new Promise((r) => setTimeout(r, 300));
     solSelectMission(m.launch_tag);
@@ -239,7 +239,7 @@ async function todayInit() {
 function funInit() {
   todayInit();
   const box = $('.searchbox'); if (box && !$('#uxDice')) {
-    box.insertAdjacentHTML('beforeend', `<button id="uxDice" class="ux-dice" title="${esc(t('fun_dice'))}" aria-label="${esc(t('fun_dice'))}">🎲</button>`);
+    box.insertAdjacentHTML('beforeend', `<button id="uxDice" class="ux-dice" title="${esc(t('fun_dice'))}" aria-label="${esc(t('fun_dice'))}">${ic('dice')}</button>`);
     $('#uxDice').onclick = legendRandom;
   }
   const tools = $('#uxTools'); if (tools && !$('#uxShot')) {

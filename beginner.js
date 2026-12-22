@@ -143,7 +143,7 @@ function lookStart(lon, lat, headingDeg, pitchDeg, peakMs, sat) {
       if (typeof uxSetLeft === 'function') uxSetLeft(false);
       const info = $('#info'); if (info) { info.classList.add('mini-card'); if (typeof uxSyncMin === 'function') uxSyncMin(info); }
     }
-    document.body.insertAdjacentHTML('beforeend', `<div id="lookHud" class="look-hud"><span>🔭 ${esc(tx('仰望預覽 · 單指拖曳環顧天空', 'Sky preview · Drag to look around'))}</span><button class="btn" id="lookExit">${esc(tx('離開仰望', 'Exit'))}</button></div>`);
+    document.body.insertAdjacentHTML('beforeend', `<div id="lookHud" class="look-hud"><span>${ic('telescope', 'tiny')} ${esc(tx('仰望預覽 · 單指拖曳環顧天空', 'Sky preview · Drag to look around'))}</span><button class="btn" id="lookExit">${esc(tx('離開仰望', 'Exit'))}</button></div>`);
     $('#lookExit').onclick = () => lookStop(true);
   }
   viewer.camera.cancelFlight();      // 上一段飛行還沒結束時,會把仰望視角蓋掉

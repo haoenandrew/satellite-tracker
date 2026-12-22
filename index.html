@@ -28,14 +28,14 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.min.js"}}</script>
 <script>window.HASH0=location.hash</script>
 <script>try{var __t=localStorage.getItem("theme");if(__t)document.documentElement.setAttribute("data-theme",__t)}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=304">
-<link rel="stylesheet" href="theme-pro.css?v=304">
-<link rel="stylesheet" href="ux.css?v=304">
-<link rel="stylesheet" href="rockets.css?v=304">
-<link rel="stylesheet" href="exo.css?v=304">
-<link rel="stylesheet" href="ui2.css?v=304">
-<script src="icons.js?v=304"></script>
-<script src="ux.js?v=304"></script>
+<link rel="stylesheet" href="style.css?v=310">
+<link rel="stylesheet" href="theme-pro.css?v=310">
+<link rel="stylesheet" href="ux.css?v=310">
+<link rel="stylesheet" href="rockets.css?v=310">
+<link rel="stylesheet" href="exo.css?v=310">
+<link rel="stylesheet" href="ui2.css?v=310">
+<script src="icons.js?v=310"></script>
+<script src="ux.js?v=310"></script>
 </head>
 <body>
 <script>if(innerWidth<=760)document.body.classList.add("left-closed")</script>
@@ -58,7 +58,7 @@
     <div class="quick">
       <button id="dashBtn" class="qbtn" data-i18n-title="dash_title"><i data-ic="dash"></i><span data-i18n="q_dash"></span></button>
       <button id="solarBtn" class="qbtn" data-i18n-title="solar_title"><i data-ic="planet"></i><span data-i18n="q_solar"></span></button>
-      <button id="exoBtn" class="qbtn" data-i18n-title="q_exo" onclick="lateLoad().then(()=>exoOpen())"><i data-ic="telescope"></i><span data-i18n="q_exo"></span></button>
+      <button id="exoBtn" class="qbtn" data-i18n-title="exo_title" onclick="lateLoad().then(()=>exoOpen())"><i data-ic="telescope"></i><span data-i18n="q_exo"></span></button>
       <button id="rocketsBtn" class="qbtn" data-i18n-title="rockets_title" onclick="lateLoad().then(()=>rocketsOpen())"><i data-ic="rocket"></i><span data-i18n="q_rockets"></span></button>
       <button id="homeBtn" class="qbtn" data-i18n-title="home"><i data-ic="globe"></i><span data-i18n="q_home"></span></button>
       <button id="nowBtn" class="qbtn" data-i18n-title="now"><i data-ic="clock"></i><span data-i18n="q_now"></span></button>
@@ -223,7 +223,7 @@
   <button id="tlNow" class="mini" data-i18n="tl_now"></button>
 </div>
 <div id="fileWarn" class="hidden">
-  <b>⚠ 你是直接開啟檔案(file://),地球無法顯示</b><br>
+  <b>你是直接開啟檔案(file://),地球無法顯示</b><br>
   瀏覽器不允許這種方式載入 3D 引擎的背景工作程式。請改用:<br>
   ① 線上版 <a href="https://haoenandrew.github.io/satellite-tracker/">haoenandrew.github.io/satellite-tracker</a><br>
   ② 雙擊資料夾裡的 <code>start-local.bat</code> 啟動本機版(網址 http://localhost:8123/)<br>
@@ -235,34 +235,34 @@
 <script>if (location.protocol === "file:") document.getElementById("fileWarn").classList.remove("hidden");</script>
 <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/cesium@1.114.0/Build/Cesium/Cesium.js"></script>
 <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js"></script>
-<script src="i18n.js?v=304"></script>
-<script src="catalog.js?v=304"></script>
-<script src="sites.js?v=304"></script>
-<script src="observer.js?v=304"></script>
-<script src="phasec.js?v=304"></script>
-<script src="dashboard.js?v=304"></script>
-<script src="satmission.js?v=304"></script>
-<script src="phasee.js?v=304"></script>
-<script src="beginner.js?v=304"></script>
-<script src="fun.js?v=304"></script>
-<script src="tours.js?v=304"></script>
-<script src="phased.js?v=304"></script>
-<script src="body.js?v=304"></script>
-<script src="earthmodels.js?v=304"></script>
-<script src="models.js?v=304"></script>
-<script src="solar5.js?v=304"></script>
-<script src="solar.js?v=304"></script>
-<script src="comets.js?v=304"></script>
-<script src="asteroids.js?v=304"></script>
-<script src="planets_fx.js?v=304"></script>
-<script src="events.js?v=304"></script>
-<script src="perf.js?v=304"></script>
-<script src="meteors.js?v=304"></script>
-<script src="sky.js?v=304"></script>
-<script src="tonight.js?v=304"></script>
-<script src="guide.js?v=304"></script>
-<script src="app.js?v=304"></script>
-<script src="ui2.js?v=304"></script>
-<script src="back.js?v=304"></script>
+<script src="i18n.js?v=310"></script>
+<script src="catalog.js?v=310"></script>
+<script src="sites.js?v=310"></script>
+<script src="observer.js?v=310"></script>
+<script src="phasec.js?v=310"></script>
+<script src="dashboard.js?v=310"></script>
+<script src="satmission.js?v=310"></script>
+<script src="phasee.js?v=310"></script>
+<script src="beginner.js?v=310"></script>
+<script src="fun.js?v=310"></script>
+<script src="tours.js?v=310"></script>
+<script src="phased.js?v=310"></script>
+<script src="body.js?v=310"></script>
+<script src="earthmodels.js?v=310"></script>
+<script src="models.js?v=310"></script>
+<script src="solar5.js?v=310"></script>
+<script src="solar.js?v=310"></script>
+<script src="comets.js?v=310"></script>
+<script src="asteroids.js?v=310"></script>
+<script src="planets_fx.js?v=310"></script>
+<script src="events.js?v=310"></script>
+<script src="perf.js?v=310"></script>
+<script src="meteors.js?v=310"></script>
+<script src="sky.js?v=310"></script>
+<script src="tonight.js?v=310"></script>
+<script src="guide.js?v=310"></script>
+<script src="app.js?v=310"></script>
+<script src="ui2.js?v=310"></script>
+<script src="back.js?v=310"></script>
 </body>
 </html>

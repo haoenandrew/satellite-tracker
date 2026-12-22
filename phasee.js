@@ -165,7 +165,7 @@ function drawSimpleBars(cv, labels, vals, fmtTick, tip) {
   const n = vals.length, max = Math.max(1e-9, ...vals), step = niceStep(max / 3), top = Math.ceil(max / step) * step;
   const pl = 30, pb = 16, pt = 6, pr = 4, iw = W - pl - pr, ih = H - pt - pb, bw = iw / n;
   const th = chartTheme();
-  g.font = '10px sans-serif'; g.fillStyle = th.text; g.strokeStyle = th.grid; g.textBaseline = 'middle';
+  g.font = '12px sans-serif'; g.fillStyle = th.text; g.strokeStyle = th.grid; g.textBaseline = 'middle';
   for (let v = 0; v <= top + 1e-9; v += step) {
     const y = pt + ih - (v / top) * ih; g.beginPath(); g.moveTo(pl, y); g.lineTo(W - pr, y); g.stroke(); g.textAlign = 'right'; g.fillText(fmtTick ? fmtTick(v) : String(+v.toFixed(1)), pl - 4, y);
   }

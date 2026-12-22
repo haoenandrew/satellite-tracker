@@ -2003,7 +2003,7 @@ function jrnStart(tag) {
     jrnBar(); jrnBarUpdate(true); jrnSyncCamBtn(S); jrnHooks(true);
     const vLbl = c.vehName ? L(c.vehName[0], c.vehName[1]) + ' · ' : '';
     jrnShow({ t: 'T+0:00', zh: useEarth ? ('點火升空:' + vLbl + c.pad[2] + (c.padCoords ? ' (' + c.padCoords + ')' : '') + '。真實地球衛星影像疊加 3D 多節火箭，升空途中自動切換機身視角。') : ('點火升空:' + vLbl + c.pad[2] + (c.padCoords ? ' (' + c.padCoords + ')' : '') + '。水冷抑噪系統噴出濃密白霧、塔架擺臂退開。'), en: useEarth ? ('Liftoff: ' + vLbl + c.pad[3] + (c.padCoords ? ' (' + c.padCoords + ')' : '') + ' — 3D rocket composited over real Earth with onboard cam cuts.') : ('Liftoff: ' + vLbl + c.pad[3] + (c.padCoords ? ' (' + c.padCoords + ')' : '') + '. Deluge steam billows and umbilical arms swing clear.') }, false);
-    setStatus(L('▶ 旅程劇場:自動運鏡導覽;⏭ 跳至下一階段,✕ 離開', '▶ Journey theatre — auto-directed camera; ⏭ skips, ✕ exits'), 7000);
+    setStatus(L('旅程劇場:鏡頭會自動移動,可以跳到下一階段或隨時離開', 'Journey theatre: the camera is automatic. Skip ahead or leave any time'), 7000);
   });
 }
 function jrnStop(silent) {
@@ -2045,7 +2045,7 @@ function jrnInput(e) {
 function jrnBar() {
   if (JRN.bar) { JRN.bar.classList.remove('hidden'); return JRN.bar; }
   const d = document.createElement('div'); d.className = 'jrn-bar jrn-ui'; d.id = 'jrnBar';
-  d.innerHTML = `<div class="ev-top"><b id="jrnTitle"></b><button id="jrnCamBtn" class="jrn-cam-btn hidden" title="${esc(L('切換發射視角', 'Switch launch camera'))}"></button><span class="ev-ctl"><button id="jrnRe" title="${esc(L('從頭重播', 'Restart'))}">⟲</button><button id="jrnPause" title="${esc(L('暫停 / 繼續', 'Pause / resume'))}">⏸</button><button id="jrnNext" title="${esc(L('下一個事件', 'Next event'))}">⏭</button><button id="jrnX" title="${esc(L('離開旅程劇場', 'Leave'))}">✕</button></span></div>`
+  d.innerHTML = `<div class="ev-top"><b id="jrnTitle"></b><button id="jrnCamBtn" class="jrn-cam-btn hidden" title="${esc(L('切換發射視角', 'Switch launch camera'))}"></button><span class="ev-ctl"><button id="jrnRe" title="${esc(L('從頭重播', 'Restart'))}">${ic('restart')}</button><button id="jrnPause" title="${esc(L('暫停 / 繼續', 'Pause / resume'))}">${ic('pause')}</button><button id="jrnNext" title="${esc(L('下一個事件', 'Next event'))}">${ic('next')}</button><button id="jrnX" title="${esc(L('離開旅程劇場', 'Leave'))}">${ic('close')}</button></span></div>`
     + `<div class="ev-now" id="jrnNow"></div><div class="ev-hud" id="jrnHud"></div><div class="ev-prog" id="jrnProg"><i id="jrnFill"></i></div>`
     + `<details class="th-note"><summary>ⓘ ${esc(L('示意說明', 'About'))}</summary><div class="jrn-note" id="jrnNote"></div></details>`;
   SOL.el.appendChild(d); JRN.bar = d;
@@ -2056,7 +2056,7 @@ function jrnBar() {
     jrnSyncCamBtn(S);
   };
   d.querySelector('#jrnX').onclick = () => { if (typeof solTheatreCancel === 'function') solTheatreCancel(); jrnStop(false); };
-  d.querySelector('#jrnPause').onclick = () => { const S = JRN.S; S.paused = !S.paused; d.querySelector('#jrnPause').textContent = S.paused ? '▶' : '⏸'; };
+  d.querySelector('#jrnPause').onclick = () => { const S = JRN.S; S.paused = !S.paused; icPlay(d.querySelector('#jrnPause'), S.paused); };
   d.querySelector('#jrnNext').onclick = jrnSkip;
   d.querySelector('#jrnRe').onclick = () => jrnStart(JRN.S.tag);
   return d;
@@ -2066,7 +2066,7 @@ function jrnBarUpdate(full) {
   const S = JRN.S, c = S.c, d = JRN.bar; if (!d) return;
   if (full) {
     d.querySelector('#jrnTitle').textContent = L(c.name[0], c.name[1]);
-    d.querySelector('#jrnPause').textContent = '⏸'; d.querySelector('#jrnNow').innerHTML = '';
+    icPlay(d.querySelector('#jrnPause'), false); d.querySelector('#jrnNow').innerHTML = '';
     d.querySelector('#jrnProg').querySelectorAll('u').forEach((u) => u.remove());
     c.ev.forEach((e, i) => {
       const u = document.createElement('u'); u.style.left = (e.d / c.splash) * 100 + '%';
@@ -2085,14 +2085,14 @@ function jrnShow(e, big) {
 }
 function jrnSkip(abs) {
   const S = JRN.S; if (!S) return;
-  if (S.stage === 'launch') { S.u = 1; S.sepShow = null; S.paused = false; JRN.bar.querySelector('#jrnPause').textContent = '⏸'; if (S.ce) jrnEarthFrame(S, 0); return; }
+  if (S.stage === 'launch') { S.u = 1; S.sepShow = null; S.paused = false; icPlay(JRN.bar.querySelector('#jrnPause'), false); if (S.ce) jrnEarthFrame(S, 0); return; }
   const c = S.c; let i = typeof abs === 'number' ? abs : S.i; if (i >= c.ev.length) return;
   if (typeof abs !== 'number' && S.hold > 0) i = S.i;
   if (typeof modeFade === 'function') modeFade();
   S.closeCam = null; S.splashBeat2 = false; S.justLeftClose = false;
   if (typeof abs === 'number') { S.met = c.ev[i].d - 0.03; S.i = i; S.hold = 0; S.holdEv = null; S.done = false; }
   else { S.met = c.ev[i].d; S.hold = 0; S.holdEv = null; S.i = i; S.done = false; jrnReach(); }
-  S.paused = false; JRN.bar.querySelector('#jrnPause').textContent = '⏸';
+  S.paused = false; icPlay(JRN.bar.querySelector('#jrnPause'), false);
 }
 const J_EVENT_DUR = { tli: 6.0, oxygen: 6.5, earthrise: 6.5, loi: 5.5, undock: 6.0, land: 7.5, step: 6.0, liftoff: 7.5, dock: 6.0, tei: 5.5, flyby: 5.5, flyby2: 5.5, droin: 5.5, droout: 5.5, splash: 9.5 };
 function jrnReach() {
@@ -2433,7 +2433,7 @@ function jrnFlightFrame(S, dt) {
           S.justLeftClose = true;
         }
         S.hold = 0; S.holdEv = null; S.closeCam = null; S.splashBeat2 = false; S.lastViewKey = ''; S.trans = null;
-        if (S.done) { S.paused = true; JRN.bar.querySelector('#jrnPause').textContent = '▶'; }
+        if (S.done) { S.paused = true; icPlay(JRN.bar.querySelector('#jrnPause'), true); }
       }
     } else if (S.i < c.ev.length) {
       const delta = c.ev[S.i].d - S.met;
