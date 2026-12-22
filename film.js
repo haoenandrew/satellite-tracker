@@ -168,7 +168,7 @@ function filmUi() {
     el = FILM.el = document.createElement('div'); el.id = 'film';
     el.innerHTML = `<i class="f-bar b"></i><div id="fLabs"></div><div id="fTitle"></div><div id="fAt"></div><div id="fSide"><canvas id="fMapC"></canvas><div id="fTel"></div><div class="f-act"><button type="button" id="fView"></button><button type="button" id="fGo"></button></div><small id="fNote"></small></div><div id="cineCap" aria-live="polite"></div><div class="f-load"><i></i><span></span></div>
       <div class="f-end"><button type="button" id="fAgain"></button><button type="button" id="fDone"></button></div>
-      <div class="f-ctl"><div id="fProg" role="slider" tabindex="0"><i></i></div><div class="f-row"><button type="button" id="fPlay"></button><button type="button" id="fPrev"></button><button type="button" id="fNext"></button><b id="fName"></b><span id="fChap"></span><button type="button" id="fStay" class="hidden"></button><button type="button" id="fMute"></button><button type="button" id="fX"></button></div></div>`;
+      <div class="f-ctl"><div id="fProg" role="slider" tabindex="0"><div class="pb"><i></i></div></div><div class="f-row"><button type="button" id="fPlay"></button><button type="button" id="fPrev"></button><button type="button" id="fNext"></button><b id="fName"></b><span id="fChap"></span><button type="button" id="fStay" class="hidden"></button><button type="button" id="fMute"></button><button type="button" id="fX"></button></div></div>`;
     SOL.el.appendChild(el); const q = (s) => el.querySelector(s);
     q('#fPlay').onclick = () => { const S = FILM.S; if (S.end) filmSeek(0); else filmPause(!S.paused); }; q('#fX').onclick = q('#fDone').onclick = () => { solTheatreCancel(); filmStop(false); }; q('#fAgain').onclick = () => filmSeek(0);
     q('#fMute').onclick = () => { FILM.mute = !FILM.mute; try { localStorage.setItem('filmMute', FILM.mute ? '1' : '0'); } catch {} filmMuteUi(); };
@@ -195,7 +195,9 @@ function filmView(v, init) {
   FILM.el.classList.toggle('trk', !!v); b.innerHTML = ic(v ? 'eye' : 'orbit') + `<span>${esc(n)}</span>`; b.setAttribute('aria-pressed', v ? 'true' : 'false');
 }
 function filmMuteUi() { const b = FILM.el.querySelector('#fMute'), s = FILM.mute ? L('打開聲音', 'Unmute') : L('關閉聲音', 'Mute'); b.innerHTML = ic(FILM.mute ? 'mute' : 'sound'); b.title = s; b.setAttribute('aria-label', s); if (FILM.snd) FILM.snd.out.gain.setTargetAtTime(FILM.mute ? 0 : 0.8, FILM.snd.c.currentTime, 0.1); }
-function filmProg() { const S = FILM.S, p = FILM.el.querySelector('#fProg'); p.querySelectorAll('u').forEach((u) => u.remove()); S.ch.forEach((c) => { if (!c.T) return; const u = document.createElement('u'); u.style.left = c.T / S.total * 100 + '%'; p.appendChild(u); }); }
+function filmProg() {   // 章節之間留一道細縫(用遮罩切開,不是蓋上色塊)
+  const S = FILM.S, b = FILM.el.querySelector('#fProg .pb'), g = ['#000 0']; for (const c of S.ch) { if (!c.T) continue; const p = (c.T / S.total * 100).toFixed(3) + '%'; g.push(`#000 calc(${p} - 1.5px)`, `transparent calc(${p} - 1.5px)`, `transparent calc(${p} + 1.5px)`, `#000 calc(${p} + 1.5px)`); } g.push('#000 100%'); b.style.maskImage = b.style.webkitMaskImage = `linear-gradient(90deg, ${g.join(', ')})`;
+}
 function filmHud(dt) {
   const S = FILM.S, el = FILM.el; S.idle += dt; if (S.idle > 2.6 && !S.paused) el.classList.add('idle'); else if (S.paused) el.classList.remove('idle');
   if (S.N) { filmMapDraw(); filmTel(); filmLabels(); const l = filmLink(), g = el.querySelector('#fGo'), n0 = l ? l.n : ''; if (g.dataset.v !== n0) { g.dataset.v = n0; g.classList.toggle('hidden', !l); g.innerHTML = l ? ic('pin') + `<span>${esc(n0)}</span>` : ''; } }
@@ -203,9 +205,9 @@ function filmHud(dt) {
 }
 function filmCaption(sh) {
   const c = FILM.el.querySelector('#cineCap'), a = FILM.el.querySelector('#fAt'), cp = sh && sh.cap ? L(...sh.cap) : '';
-  /* 舊字幕淡出(固定寬度,避免換行跳動),新字幕稍後才淡入,兩句不會疊在一起 */
-  let had = false; for (const p of c.querySelectorAll('p:not(.out)')) { if (!sh || !p.offsetWidth) { p.remove(); continue; } had = true; p.style.width = p.offsetWidth + 'px'; p.style.setProperty('--o', getComputedStyle(p).opacity); p.classList.add('out'); p.setAttribute('aria-hidden', 'true'); setTimeout(() => p.remove(), 750); }
-  if (!sh) c.innerHTML = ''; if (cp) { c.insertAdjacentHTML('beforeend', `<p class="${sh.who ? 'q' : ''}">${sh.who ? `<small>${esc(L(...sh.who))}</small>` : ''}${esc(cp)}${sh.more ? `<em>${esc(L(...sh.more))}</em>` : ''}</p>`); if (had) c.lastElementChild.classList.add('nx'); }
+  /* 舊字幕留在原位淡出,完全消失後才換上新的:排版不會動,兩句也不會疊在一起 */
+  const html = cp ? `<p class="${sh.who ? 'q' : ''}">${sh.who ? `<small>${esc(L(...sh.who))}</small>` : ''}${esc(cp)}${sh.more ? `<em>${esc(L(...sh.more))}</em>` : ''}</p>` : '', p = c.firstElementChild; clearTimeout(FILM.capT);
+  if (!sh || !p || !p.offsetWidth) c.innerHTML = html; else { if (!p.classList.contains('out')) { p.style.setProperty('--o', getComputedStyle(p).opacity); p.classList.add('out'); } FILM.capT = setTimeout(() => { c.innerHTML = html; }, 620); }
   const at = sh && sh.at ? L(...sh.at) : ''; if (a.dataset.v !== at) { a.dataset.v = at; a.innerHTML = at ? `<span>${esc(at)}</span>` : ''; }
 }
 function filmTitle(sh) { const t = FILM.el.querySelector('#fTitle'); t.innerHTML = sh.title ? `<div style="animation-duration:${sh.d}s" class="${sh.endcard ? 'e' : ''}"><h2>${esc(L(...sh.title[0]))}</h2>${sh.title[1] ? `<p>${esc(L(...sh.title[1]))}</p>` : ''}</div>` : ''; }
