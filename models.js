@@ -22,7 +22,7 @@ const modelVerified = (fn) => !!MDL_REAL[fn] || !!((MDL.list || {})[fn] || {}).g
 const MDL_BASE = 'https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/';
 
 function mdlLoadList() {
-  return (MDL.p = MDL.p || fetch('data/models.json?m=5').then((r) => r.json()).then((j) => {
+  return (MDL.p = MDL.p || fetch('data/models.json?m=6').then((r) => r.json()).then((j) => {
     MDL.list = j.models || {};
     // 自製模型(m.gen)優先於比例核對不了的 NASA 檔
     for (const [fn, m] of Object.entries(MDL.list).sort((a, b) => !!a[1].gen - !!b[1].gen)) for (const t of m.tags || []) MDL.byTag[t] = fn;

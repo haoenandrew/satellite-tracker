@@ -42,6 +42,18 @@ def f(m):
             m.cyl('alu', (2.0, 0, 0), (2.9, 0, 0), .06, n=8)
             for j in range(3): m.panel((3.9 + j * 2.03, 0, 0), 1.98, 1.95, (180, 0, 0), front='cell', back='kapton', cell=.5)
 
+@reg_f('orib')
+def f(m):
+    k = 2.5 / 1.955; m.lathe('black', [(2.5, 0), (2.44, .22), (.8, 2.9), (.72, 3.2), (0, 3.25)], n=48); m.lathe('tan', [(0, -.8), (1.2, -.62), (2.0, -.3), (2.5, .02)], n=48); m.ring('silver', (0, .05, 0), (0, 1, 0), 2.49, .045, 48)
+    for t in (.4, -.4, 1.2, -1.2): m.box('glass', pol(1.62, t, 1.65), (.3, .34, .06), (-31, math.degrees(t), 0)); m.box('silver', pol(1.58, t, 1.63), (.4, .44, .06), (-31, math.degrees(t), 0))
+    for t in (2.2, 3.14, 4.1): m.box('white', pol(1.9, t, .95), (.5, .3, .05), (-31, math.degrees(t), 0))
+    m.cyl('white', (0, -.4, 0), (0, -1.1, 0), 2.45, 2.2, n=48); m.lathe('silver', [(2.05, -1.1), (2.05, -3.9)], n=48); m.lathe('dark', [(2.06, -1.1), (2.06, -1.45)], n=48); m.lathe('grey', [(2.05, -3.9), (0, -4.0)], n=40); m.nozzle((0, -3.9, 0), (0, -1, 0), .62, 1.5, n=32); [m.nozzle(pol(1.5, i * math.pi / 4 + .39, -3.95), (0, -1, 0), .13, .3) for i in range(8)]
+    for i in range(8): t = i * math.pi / 4; m.box('white', pol(2.06, t, -2.6), (.95, 2.0, .03), (0, math.degrees(t), 0))
+@reg_f('oriw')
+def f(m):      # 獵戶座的一片太陽翼(沿 +X 展開,原點在鉸鏈)
+    m.cyl('alu', (0, 0, 0), (.9, 0, 0), .06, n=8)
+    for j in range(3): m.panel((1.9 + j * 2.03, 0, 0), 1.98, 1.95, (180, 0, 0), front='cell', back='kapton', cell=.5)
+
 @reg_f('lmd')
 def f(m):
     m.cyl('gold', (0, 1.55, 0), (0, 3.15, 0), 2.12, n=8, flat=True, capm='blackmli')
@@ -54,6 +66,15 @@ def f(m):
     for x in (-.24, .24): m.cyl('alu', (x, .85, 4.12), (x, 3.0, 2.75), .022, n=6)
     for i in range(9): u = i / 8; m.cyl('alu', (-.24, .85 + 2.15 * u, 4.12 - 1.37 * u), (.24, .85 + 2.15 * u, 4.12 - 1.37 * u), .018, n=6)
     m.box('alu', (0, 3.2, 2.45), (.95, .05, .9)); [m.cyl('alu', (x, 3.2, 2.85), (x, 3.75, 2.85), .018, n=6) for x in (-.45, .45)]; m.box('gold', (1.35, 2.2, 1.5), (.8, .9, .3), (0, 42, 0))
+@reg_f('lmf')
+def f(m):      # 收腳的下降段:裝在轉接段裡、對接後飛往月球時的樣子
+    m.cyl('gold', (0, 1.55, 0), (0, 3.15, 0), 2.12, n=8, flat=True, capm='blackmli')
+    for i in range(8): a = 45 * i + 22.5; r = rot(0, a, 0); m.box(('amber', 'gold', 'blackmli', 'gold')[i % 4], r @ V(0, 2.35, 1.97), (1.35, 1.35, .06), (0, a, 0))
+    m.nozzle((0, 1.75, 0), (0, -1, 0), .76, 1.25, n=36); m.cyl('blackmli', (0, 3.15, 0), (0, 3.3, 0), 1.5, n=24)
+    for i in range(4):
+        d = pol(1, i * math.pi / 2); foot = d * 2.5 + V(0, .1, 0); k = d * 2.35 + V(0, 3.05, 0); m.cyl('amber', k, foot + V(0, .3, 0), .1, .085, n=12); m.cyl('gold', d * 2.6 + V(0, 2.5, 0), foot + V(0, .9, 0), .12, n=12); s = V(d[2], 0, -d[0])
+        for q in (-1, 1): m.cyl('blackmli', s * q * 1.2 + d * 1.75 + V(0, 1.75, 0), foot + V(0, 1.1, 0), .05, n=8)
+        m.lathe('gold', [(0, .1), (.32, .07), (.46, .18), (.42, .22), (.3, .14), (0, .16)], foot - V(0, .1, 0), n=28)
 @reg_f('lma')
 def f(m):
     m.cyl('lgrey', (0, 3.95, -.95), (0, 3.95, 1.25), 1.17, n=32, capm='blackmli'); m.box('blackmli', (0, 4.0, -.1), (3.0, 1.35, 1.9)); m.box('lgrey', (0, 4.1, 1.05), (2.1, 1.6, .5))                                                        # 圓筒座艙 + 兩側燃料艙
