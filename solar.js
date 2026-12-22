@@ -384,6 +384,7 @@ function solBuildProbes(missions, eph, orbits) {
 }
 /* Catmull-Rom 內插;超出範圍回傳 null */
 function solProbeAt(p, jd, out) {
+  if (p.pre) { const q = voyAt(p, jd, out); if (q) return q; }   // 航程導覽的密集星曆
   const f = (jd - p.j0) / p.dt;
   if (f < 0 || f > p.n - 1) return null;
   const i = Math.min(p.n - 2, Math.floor(f)), u = f - i, P = p.P, n = p.n;
@@ -591,7 +592,7 @@ function solFadeLines() {   // 每個畫面更新選取探測器的軌跡線透�
   if (!SOL._selHide) solSelRebase();
   if (SOL.selV) { SOL.selPast.visible = !SOL._selHide && SOL.selV[0].length > 1; SOL.selFuture.visible = !SOL._selHide && SOL.selV[1].length > 1; }
   // 行星軌道與小行星帶:高倍率或電影特寫時平滑淡出(回望太陽系時保留軌道環以利辨識)
-  const orbCut = cin ? (SOL.cinema.showOrbits ? 0.82 : 0) : Math.min(1, Math.max(0, (Math.log(Math.max(SOL.view.dist, 1e-12)) - Math.log(0.008)) / (Math.log(0.18) - Math.log(0.008))));
+  const orbCut = cin ? (SOL.cinema.orb ?? (SOL.cinema.showOrbits ? 0.82 : 0)) : Math.min(1, Math.max(0, (Math.log(Math.max(SOL.view.dist, 1e-12)) - Math.log(0.008)) / (Math.log(0.18) - Math.log(0.008))));
   if (SOL.bodies) {
     for (const b of SOL.bodies) {
       if (!b.line) continue;
@@ -600,7 +601,7 @@ function solFadeLines() {   // 每個畫面更新選取探測器的軌跡線透�
       b.line.material.opacity = op; b.line.visible = op > 0.01;
     }
   }
-  if (SOL.belt) { const bop = cin ? 0 : 0.6 * orbCut; SOL.belt.material.opacity = bop; SOL.belt.visible = bop > 0.01; }
+  if (SOL.belt) { const bop = cin ? SOL.cinema.belt || 0 : 0.6 * orbCut; SOL.belt.material.opacity = bop; SOL.belt.visible = bop > 0.01; }
 }
 function solSelNear(jd) {
   const s = SOL.sel, p = s && s.t === 'p' && SOL.probes.find((x) => x.m.launch_tag === s.k), hide = !!(p && solModelNear(p)), near = false, tc = 1;   // 不再單獨畫「探測器附近一小段」軌跡:一律顯示整條軌跡(座標已以鏡頭目標為原點,放大不抖)
@@ -1129,7 +1130,7 @@ function solSync(force) {
     SOL.trGeo.attributes.position.needsUpdate = true; SOL.trGeo.attributes.color.needsUpdate = true;
   }
   solSelNear(jd);
-  if (typeof cometSync === 'function') cometSync(jd);
+  if (typeof cometSync === 'function' && !(SOL.cinema && SOL.cinema.noCom)) cometSync(jd);
   if (typeof solFxSync === 'function') solFxSync(date, jd);
   {
     for (let i = 0; i < pp.length; i += 3) { pp[i] -= TO.x; pp[i + 1] -= TO.y; pp[i + 2] -= TO.z; }
@@ -1208,15 +1209,17 @@ function solFrame(now) {
   const dt = Math.min(0.1, (now - (SOL.last || now)) / 1000); SOL.last = now;
   const filmOn = typeof FILM !== 'undefined' && FILM.on, stageOn = filmOn || (typeof JRN !== 'undefined' && JRN.on) || (typeof LND !== 'undefined' && LND.on);
   const labWrap = SOL.el.querySelector('#solLabels');
-  if (stageOn) {
+  const voy = filmOn && typeof voyOn === 'function' && voyOn();   // 航程導覽:時間與鏡頭由 voyage.js 決定,標籤照常排
+  if (stageOn && !voy) {
     if (filmOn) filmFrame(dt);
     if (typeof JRN !== 'undefined' && JRN.on) jrnFrame(dt);
     if (typeof LND !== 'undefined' && LND.on) lndFrame(dt);
-    if (labWrap) labWrap.style.display = 'none';
+    if (labWrap) { labWrap.style.display = 'none'; labWrap.style.visibility = 'hidden'; }
     solRender();
     return;
   }
-  if (labWrap && labWrap.style.display === 'none') labWrap.style.display = '';
+  if (labWrap && labWrap.style.display === 'none') { labWrap.style.display = ''; labWrap.style.visibility = ''; }
+  if (voy) { filmFrame(dt); if (typeof voyOn === 'function' && FILM.on) solRender(); if (!voyOn()) return; } else {
   if (typeof FF !== 'undefined' && FF.on) ffFrame(dt);
   // 效能:2 秒平均低於 30 fps 就把解析度降到 1 倍(高 DPI 螢幕最吃力),之後不再升回,避免來回跳
   if (dt > 0 && !solIdle) { SOL.fpsN = (SOL.fpsN || 0) + 1; SOL.fpsT = (SOL.fpsT || 0) + dt;
@@ -1277,9 +1280,10 @@ function solFrame(now) {
   }
   SOL.stars.position.copy(SOL.cam.position);
   solRender();
+  }
   // 標籤:行星一定顯示;探測器依序放置,太近的略過(避免擠成一團);做太陽/近距離行星背面遮擋剔除
   const w = innerWidth, h = innerHeight, placed = [], sel = SOL.sel;
-  const thTag = (typeof EV !== 'undefined' && EV.rp && EV.rp.tag) || (typeof FF !== 'undefined' && FF.on && FF.S && FF.S.tag) || null;
+  const thTag = (typeof EV !== 'undefined' && EV.rp && EV.rp.tag) || (typeof FF !== 'undefined' && FF.on && FF.S && FF.S.tag) || (voy && VOY.tag) || null;
   const camP = SOL.cam.position, occ = [[new THREE.Vector3(), solBodyR(SOL_SUN) * 0.98, 'Sun']];
   for (const b of SOL.bodies) { const rb = solBodyR(b.def); if (camP.distanceTo(b.pos) < rb * 150) occ.push([b.pos, rb * 0.98, b.def[2]]); }
   const occHide = (vec, selfK) => {
@@ -1316,7 +1320,7 @@ function solFrame(now) {
   }
   for (const p of SOL.probes) {
     const isSel = !!sel && sel.t === 'p' && sel.k === p.m.launch_tag;
-    if (!p.on || (cinOn && SOL.cinema.hideProbeLabel && p.m.launch_tag === thTag)) { p.lab.style.display = 'none'; continue; }
+    if (!p.on || (voy && p.m.launch_tag !== VOY.tag) || (cinOn && SOL.cinema.hideProbeLabel && p.m.launch_tag === thTag)) { p.lab.style.display = 'none'; continue; }
     p.lab.textContent = L(p.m.name_zh || p.m.name, p.m.name);
     p.lab.classList.toggle('sel', isSel);
     put(p.lab, p.pos, isSel);

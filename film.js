@@ -79,7 +79,8 @@ function filmApplyCam(cam, c, t) {
   cam.updateProjectionMatrix(); cam.lookAt(l); if (c.r) cam.rotateZ(c.r); cam.updateMatrixWorld(true);
 }
 function filmDraw(i, t, target) {
-  const S = FILM.S, sh = S.shots[i], set = filmSet(sh.set), u = F_cl(t / sh.d); if (!S.camObj) S.camObj = new THREE.PerspectiveCamera(40, 1.6, 0.1, 1e7);
+  const S = FILM.S, sh = S.shots[i], set = filmSet(sh.set), u = F_cl(t / sh.d); if (set.solar) { S.set = set; return voyDraw(sh, t, target); }   // 直接用太陽系模式的場景(voyage.js)
+  if (!S.camObj) S.camObj = new THREE.PerspectiveCamera(40, 1.6, 0.1, 1e7);
   const cam = S.camObj; cam.aspect = innerWidth / innerHeight; S.set = set; set.cam = cam; set.reset(); set.t = t; const c = filmCam(sh, u, t); set.c = c;
   if (sh.zm) c.p = c.p.map((v, k) => c.l[k] + (v - c.l[k]) * sh.zm);                                            // 小型主角:鏡頭靠近一點
   if (sh.gnd && set.H) { const h = set.H(sh.gnd[0], sh.gnd[1]); c.p = [c.p[0], c.p[1] + h, c.p[2]]; c.l = [c.l[0], c.l[1] + h, c.l[2]]; }      // 地面鏡頭:高度跟著主角腳下的地形
@@ -102,30 +103,30 @@ function filmStart(key, after) {
   if (FILM.ql == null) { let l = innerWidth <= 760 ? 3 : 1; try { const v = localStorage.getItem('filmQ'); if (v != null) l = +v; else { const g = SOL.r.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'), n = e ? String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)) : ''; if (/Intel|SwiftShader|Basic Render/i.test(n)) l = 3; else if (/NVIDIA|Radeon RX|Apple M/i.test(n)) l = 0; } } catch {} filmQuality(l); }
   filmStop(true); if (typeof evStop === 'function') evStop(false); if (FREE.on) solFreeToggle(false); if (S5.hist) solHistStop(false); if (S5.tool) solTool(null); solCinemaClear();
   const S = (FILM.S = { key, def, shots: [], i: 0, t: 0, T: 0, paused: false, end: false, look: [0, 0], zoom: 1, vt: 0, vx: 0, touch: 99, drag: 0, wait: true, idle: 0, after });
-  FILM.on = true; SOL.el.classList.add('jrn-on', 'film-on'); SOL.scene.visible = false; solTheatreSync(); filmUi(); filmView(0, true); filmCaption(null); FILM.el.querySelector('#fTitle').innerHTML = '';
+  FILM.on = true; SOL.el.classList.add('jrn-on', 'film-on'); SOL.el.classList.toggle('voy-on', !!def.solar); SOL.scene.visible = !!def.solar; if (def.solar) voyEnter(); solTheatreSync(); filmUi(); filmView(0, true); filmCaption(null); FILM.el.querySelector('#fTitle').innerHTML = '';
   S.shadow = SOL.r.shadowMap.enabled; SOL.r.shadowMap.enabled = true; SOL.r.shadowMap.type = THREE.PCFSoftShadowMap;
   FILM.el.classList.add('load');
   (async () => {
-    await jrnEnsureEnv(null); const shots = def.make().filter(Boolean); await filmAssets(def.need || []);
+    await jrnEnsureEnv(null); if (def.pre) await Promise.all([def.pre(), EV.data || evLoad()]); if (FILM.S !== S) return; const shots = def.make().filter(Boolean); await filmAssets(def.need || []);
     if (FILM.S !== S) return; S.shots = shots; let T = 0; for (const x of shots) { x.T0 = T; T += x.d; } S.total = T;
     if (def.nav) await Promise.all([JRN.data || jrnLoad(), EV.data || evLoad()]); if (FILM.S !== S) return; S.N = def.nav ? def.nav() : null; if (S.N) { if (S.N.kind === 'moon') fMoonTimes(S.N, shots); filmTimes(S); FILM.el.querySelector('#fNote').textContent = S.N.note; } FILM.el.classList.toggle('nomap', !S.N);
     S.ch = shots.map((x, i) => (x.ch ? { i, n: x.ch, T: x.T0 } : null)).filter(Boolean); filmProg();
     /* 先把場景建好、每個鏡頭試算一格(編譯 shader、上傳貼圖),播放中才不會卡頓 */
     const lt = FILM.el.querySelector('.f-load span'), tiny = new THREE.WebGLRenderTarget(64, 40, { type: THREE.HalfFloatType });
-    for (const s of Object.values(FILM.sets)) if (JRN.env) s.scene.environment = JRN.env;
+    for (const s of Object.values(FILM.sets)) if (JRN.env && !s.noEnv) s.scene.environment = JRN.env;
     const seen = new Set(), first = [], rest = []; shots.forEach((x, i) => { if (i < 3 || !seen.has(x.set)) first.push(i); else rest.push(i); seen.add(x.set); });   // 先準備開頭與每個佈景,其餘邊播邊預熱
     for (let q = 0; q < first.length; q++) { const i = first[q], set = filmSet(shots[i].set); if (JRN.env && !set.noEnv) set.scene.environment = JRN.env; filmDraw(i, shots[i].d * 0.55, tiny); lt.textContent = L('準備放映… ', 'Getting ready… ') + Math.round((q + 1) / first.length * 100) + '%'; await new Promise((r) => setTimeout(r, 0)); if (FILM.S !== S) { tiny.dispose(); return; } }
-    S.warm = rest; S.tiny = tiny; if (S.N) S.warm.push(-1); SOL.r.setRenderTarget(null); S.wait = false; FILM.el.classList.remove('load'); filmSndStart(); filmEnter(0);
+    S.warm = rest; S.tiny = tiny; if (S.N && !def.solar) S.warm.push(-1); SOL.r.setRenderTarget(null); S.wait = false; FILM.el.classList.remove('load'); filmSndStart(); filmEnter(0);
   })().catch((e) => { console.error(e); if (FILM.S === S) { filmStop(); setStatus(L('影片載入失敗', 'Could not load the film'), 5000); } });
   return true;
 }
 function filmStop(silent) {
   if (!FILM.on) return; FILM.on = false; const S = FILM.S; FILM.S = null; if (S.tiny) S.tiny.dispose(); filmSndStop();
-  SOL.el.classList.remove('jrn-on', 'film-on'); FILM.el.classList.add('hidden'); SOL.scene.visible = true; SOL.r.setRenderTarget(null); SOL.r.shadowMap.enabled = !!S.shadow; SOL.r.shadowMap.autoUpdate = true;
-  for (const s of Object.values(FILM.sets)) { s.scene.environment = null; jrnDisposeObj(s.scene); } FILM.sets = {}; filmRTfree(); SOL.r.setClearColor(0x000000, 1); SOL.view.snap = true;
+  SOL.el.classList.remove('jrn-on', 'film-on', 'voy-on'); FILM.el.classList.add('hidden'); SOL.scene.visible = true; SOL.r.setRenderTarget(null); SOL.r.shadowMap.enabled = !!S.shadow; SOL.r.shadowMap.autoUpdate = true;
+  for (const s of Object.values(FILM.sets)) { if (s.solar) continue; s.scene.environment = null; jrnDisposeObj(s.scene); } FILM.sets = {}; filmRTfree(); SOL.r.setClearColor(0x000000, 1); if (S.def.solar) voyLeave(S.stay); else SOL.view.snap = true;
   if (!silent) { solTheatreSync(); if (SOL.sel) solInfoRender(); }
 }
-function filmEnter(i) { const S = FILM.S; S.i = i; S.t = 0; const sh = S.shots[i]; filmCaption(sh); filmTitle(sh); filmSndShot(sh); }
+function filmEnter(i) { const S = FILM.S; S.i = i; S.t = 0; S.cap = null; const sh = S.shots[i]; filmCaption(sh); filmTitle(sh); filmSndShot(sh); }
 function filmSeek(i) { const S = FILM.S; if (!S || S.wait) return; i = F_cl(i, 0, S.shots.length - 1); S.end = false; S.cutIn = true; filmPause(false); filmEnter(i); S.T = S.shots[i].T0; }
 function filmPause(p) { const S = FILM.S; S.paused = p; icPlay(FILM.el.querySelector('#fPlay'), p); filmSndPause(p); FILM.el.classList.toggle('pz', p); }
 function filmFrame(dt) {
@@ -133,8 +134,9 @@ function filmFrame(dt) {
   if (!S.paused) { S.t += dt; S.T += dt; }
   const sh = S.shots[S.i];
   if (S.t >= sh.d) { if (S.i < S.shots.length - 1) { const o = S.t - sh.d; S.cutIn = false; filmEnter(S.i + 1); S.t = o; } else if (!S.end) { S.end = true; S.t = sh.d; filmPause(true); FILM.el.classList.add('fin'); if (S.after) { const f = S.after; filmStop(true); f(); return; } } }
+  if (sh.caps) { const u = S.t / sh.d, c = S.end ? S.cap : sh.caps.find((x) => u >= x[0] && u < x[1]) || null; if (c !== S.cap) { S.cap = c; filmCaption({ cap: c && c[2], who: c && c[3], at: sh.at }); } }   // 一幕裡的多段旁白
   if (S.end) FILM.el.classList.add('fin'); else FILM.el.classList.remove('fin');
-  S.touch += dt; if (!S.dragging && !S.paused && S.touch > 3) { const k = Math.exp(-dt * 1.4); S.look[0] *= k; S.look[1] *= k; S.zoom = 1 + (S.zoom - 1) * k; if (Math.abs(S.look[0]) + Math.abs(S.look[1]) + Math.abs(S.zoom - 1) < 1e-3) { S.look = [0, 0]; S.zoom = 1; } }   // 放手 3 秒後慢慢回到導演鏡頭;暫停時不動
+  S.touch += dt; if (!S.dragging && !S.paused && S.touch > 3) { const k = Math.exp(-dt * 1.4); S.look[0] *= k; S.look[1] *= k; S.zoom = Math.exp(Math.log(S.zoom) * k); if (Math.abs(S.look[0]) + Math.abs(S.look[1]) + Math.abs(S.zoom - 1) < 1e-3) { S.look = [0, 0]; S.zoom = 1; } }   // 放手 3 秒後慢慢回到導演鏡頭;暫停時不動
   S.vx += (S.vt - S.vx) * (1 - Math.exp(-dt * 6)); if (Math.abs(S.vt - S.vx) < 0.004) S.vx = S.vt;
   if (S.N) { const m = filmM(S), r = S.N.m1 - S.N.m0; if (S.md == null) S.md = m; S.md += (m - S.md) * (1 - Math.exp(-dt * 3.2)); if (Math.abs(m - S.md) < r * 1e-7) S.md = m; }
   if (S.warm && (S.wn = (S.wn || 0) + 1) % 7 === 0) { const i = S.warm.shift(); if (i == null) { S.warm = null; S.tiny.dispose(); } else { if (i < 0) filmTrackDraw(S.N.m0, S.tiny); else filmDraw(i, S.shots[i].d * 0.55, S.tiny); SOL.r.setRenderTarget(null); S.pn = S.pt = 0; } }
@@ -175,7 +177,7 @@ function filmUi() {
     const jump = (e) => { const S = FILM.S; if (!S || S.wait) return; const r = q('#fProg').getBoundingClientRect(), T = F_cl((e.clientX - r.left) / r.width) * S.total; let i = 0; while (i < S.shots.length - 1 && S.shots[i + 1].T0 <= T) i++; filmSeek(i); S.t = Math.min(T - S.shots[i].T0, S.shots[i].d - 0.1); S.T = S.shots[i].T0 + S.t; };
     q('#fProg').onclick = jump; q('#fProg').onkeydown = (e) => { if (e.key === 'ArrowRight') chap(1); if (e.key === 'ArrowLeft') chap(-1); };
     const wake = () => { if (FILM.S) FILM.S.idle = 0; el.classList.remove('idle'); }; let d = null;
-    const P2 = new Map(), gap = () => { const [a, b] = [...P2.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); }, zoom = (k) => { const S = FILM.S; if (!S) return; S.touch = 0; if (S.vt) S.tv.z = F_cl(S.tv.z * k, 0.03, 6); else S.zoom = F_cl(S.zoom * k, 0.35, 5); };
+    const P2 = new Map(), gap = () => { const [a, b] = [...P2.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); }, zoom = (k) => { const S = FILM.S; if (!S) return; S.touch = 0; if (S.vt) S.tv.z = F_cl(S.tv.z * k, 0.03, 6); else S.zoom = S.def.solar ? F_cl(S.zoom * k, 0.05, 1e6) : F_cl(S.zoom * k, 0.35, 5); };
     el.addEventListener('pointermove', (e) => { wake(); const S = FILM.S; if (P2.has(e.pointerId)) { const g0 = P2.size === 2 ? gap() : 0; P2.set(e.pointerId, [e.clientX, e.clientY]); if (P2.size === 2) { zoom(g0 / Math.max(20, gap())); d = null; return; } } if (!d || !S) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; S.touch = 0; if (S.vt) { S.tv.az = d.l[0] - dx * 0.005; S.tv.el = F_cl(d.l[1] + dy * 0.004, -2, 1.2); } else { S.look[0] = d.l[0] - dx * 0.0018; S.look[1] = F_cl(d.l[1] - dy * 0.0014, -0.75, 0.75); } });
     el.addEventListener('pointerdown', (e) => { wake(); if (e.target.closest('button,#fProg,#fSide') || !FILM.S) return; const S = FILM.S; P2.set(e.pointerId, [e.clientX, e.clientY]); d = { x: e.clientX, y: e.clientY, l: S.vt ? [S.tv.az || 0, S.tv.el || 0] : [...S.look], t: performance.now() }; S.dragging = true; el.setPointerCapture(e.pointerId); });
     el.addEventListener('wheel', (e) => { e.preventDefault(); wake(); zoom(Math.exp(e.deltaY * 0.0011)); }, { passive: false });

@@ -10,8 +10,9 @@ const TH_MOON = [
 ];
 const TH_LAND = ['2011-070', '2020-052', '1996-068', '2003-027', '2003-032', '2007-034', '2018-042', '2020-049', '1997-061', '2004-006', '1996-008'];
 const TH_DEEP = [
+  ['1977-076', '在太陽系裡跟著它走:四顆巨行星,一路到今天', 'Ride along through the solar system: four giants, all the way to today'],
   ['1977-084', '飛出太陽圈,至今仍在通訊', 'Beyond the heliosphere, still in contact'], ['2006-001', '九年半飛到冥王星', 'Nine and a half years to Pluto'], ['2018-065', '一次次衝進太陽外圍', 'Diving toward the Sun'],
-  ['1997-061', '在土星度過的十三年', 'Thirteen years at Saturn'], ['1977-076', '唯一拜訪過天王星和海王星', 'The only visitor to Uranus and Neptune'], ['2011-040', '繞著木星兩極飛', 'Polar orbits of Jupiter'], ['2023-053', '前往木星的冰衛星', 'To the icy moons of Jupiter'],
+  ['1997-061', '在土星度過的十三年', 'Thirteen years at Saturn'], ['2011-040', '繞著木星兩極飛', 'Polar orbits of Jupiter'], ['2023-053', '前往木星的冰衛星', 'To the icy moons of Jupiter'],
   ['2021-130', '停在 150 萬公里外看宇宙', 'Watching from 1.5 million km away'], ['2016-055', '從小行星帶回樣本', 'Bringing home asteroid samples'], ['2021-110', '撞上小行星改變它的軌道', 'Hitting an asteroid to move it'], ['2014-076', '日本的小行星採樣', 'Japan samples an asteroid'],
 ];
 /* 海報只用公有領域的照片(維基共享資源縮圖);沒有的用線條圖示 */
