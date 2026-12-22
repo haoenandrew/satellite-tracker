@@ -32,7 +32,8 @@
 | `tours.js` | 太空故事劇場 `TOURS`(4 條導覽)、太空觀測護照 `BADGES`(localStorage `passport`) |
 | `phased.js` / `body.js` / `earthmodels.js` / `models.js` | 月球火星近距離、3D 模型 |
 | `solar.js` / `solar5.js` | 太陽系模式、DSN 畫面 |
-| `perf.js` | 效能自適應、`perfHiDpi`(高 DPI 清晰度) |
+| `perf.js` / `sw.js` | 效能自適應、`perfHiDpi`(高 DPI 清晰度);`lateLoad()` 晚載 `LATE` 清單(journey/landing/ffwd/rockets/exo,**不在 `index.html`**,用到其函式前先 `await lateLoad()`);`sw.js` 本機快取帶 `?v=` 的程式、CDN 固定版本與 `assets/`(本機要加 `?sw=1` 才啟用) |
+| `scripts/assets/` | `shrink_textures.py` 星球貼圖 → WebP(4K + 手機用 2K)、`shrink_glb.py` 重壓模型內嵌貼圖;新增貼圖或 NASA 模型後要跑 |
 | `ux.js` / `ux.css` / `style.css` / `theme-pro.css` | 版面、手機版、新手引導;`ux.js` 的初始化函式依序呼叫 `presetsInit → funInit → toursInit` |
 | `comets.js` / `data/comets.json` | 太陽系模式彗星(JPL SBDB 軌道要素、圓錐曲線求解、彗尾、從地球仰望、搜尋);`scripts/solar/fetch_comets.py` 每週更新 |
 | `asteroids.js` / `data/asteroids.json` | 小行星(精選 55 顆 + 未來十年近距離接近榜):併入 `comets.js` 的 `COM.list`(`ast:true`,沿用軌道線/清單/仰望),此檔負責小行星資訊卡、接近榜與 3D 外形(`data/shapes/<編號>.bin` 經緯度半徑格 + `index.json`,由 `scripts/solar/build_shapes.py` 從 OBJ 產生;Bennu 的真實形狀資料已備(NASA SVS 5069)但依使用者要求停用(`AST_SH.real=true` 可重新啟用),其餘有直徑者由 `astProc` 依編號產生固定的示意形狀並標明非真實;選取後按「飛近看它的真實外形」);`scripts/solar/fetch_asteroids.py` 每日更新(JPL SBDB + CAD) |
@@ -51,7 +52,7 @@
 | `back.js` | 返回鍵關閉最上層:輪詢 `LAYERS`(由下到上的開啟狀態)同步瀏覽紀錄 `history.state.lay`,popstate 時關最上層;新增全螢幕頁面要在 `LAYERS` 加一筆,任何 `replaceState` 都要傳 `history.state` |
 | `icons.js` | 內嵌 SVG 圖示 `ic('name')` |
 
-腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 295)。
+腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 297)。
 
 ## 資料管線(GitHub Actions,`.github/workflows/`)
 - `prefetch.yml`:每小時抓即將發射(Launch Library 2)與太空人;每日抓發射場與統計 → 寫入 `data/*.json`。

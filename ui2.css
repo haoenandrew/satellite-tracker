@@ -425,3 +425,4 @@ body.sky-map #toSolar,body.sky-map .tn-pill,body.sky-map #info{display:none!impo
 .sk-to{display:inline-flex;flex-wrap:wrap;gap:4px}.look-hud .sk-to .btn{width:auto;padding:0 10px}.look-hud .sk-to .btn[aria-pressed=true]{background:#1d6fe5;border-color:#1d6fe5;color:#fff}
 .sk-m small span,.sk-sun span{white-space:nowrap}
 @media (max-width:760px){.look-hud:has(.sk-to)>span:first-child{display:none}.look-hud:has(.sk-to){left:62px;right:66px;top:12px;transform:none;padding:6px;border-radius:20px;justify-content:space-between}.look-hud .sk-to .btn{padding:0 9px}.sk-to{flex:1}}
+.ld-skip{margin:16px auto 0!important;display:block!important;height:auto!important;padding:10px 16px!important;border:1px solid rgba(255,255,255,.25)!important}

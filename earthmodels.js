@@ -30,7 +30,8 @@ const EM_POSE = {
 };
 function emLoad() {
   return (EM.p = EM.p || fetch('data/earth_models.json').then((r) => r.json()).then((j) => {
-    EM.byId = {};
+    EM.byId = {}; EM.size = {};
+    for (const [fn, m] of Object.entries(j.models || {})) EM.size[fn] = Math.max(...m.size) * (EM_POSE[fn] ? EM_POSE[fn][3] : 1);
     for (const [fn, m] of Object.entries(j.models || {})) if (EM_POSE[fn]) for (const id of m.norad || []) EM.byId[id] = fn;
     return EM.byId;
   }).catch(() => ({})));
@@ -62,12 +63,18 @@ function emOrientAxes(pos, vel, date, a, b, mode, out) {
   const m = new C.Matrix3(e(0, 0), e(0, 1), e(0, 2), e(1, 0), e(1, 1), e(1, 2), e(2, 0), e(2, 1), e(2, 2));   // 參數為列優先
   return C.Quaternion.fromRotationMatrix(m, out);
 }
+/* 模型檔只在用得到時下載:被選取,或鏡頭在「看得見距離」的 4 倍以內。以前是一打開網站就全部下載(約 3.8 MB) */
+function emNear(s) {
+  if (typeof selected !== 'undefined' && selected === s) return true;
+  if (!s.ok) return false; const r = Math.max(5000, ((EM.size || {})[EM.byId[s.id]] || 10) * 3000) * (EM.ents.has(s.id) ? 6 : 4);
+  return C.Cartesian3.distanceSquared(viewer.camera.positionWC, s.cart) < r * r;
+}
 /* 依目前載入的衛星建立 / 移除模型實體 */
 function emSync() {
   if (!EM.byId || typeof viewer === 'undefined') return;
   const want = new Set();
   const on = !$('#optModel') || $('#optModel').checked;
-  if (on) for (const s of active) if (EM.byId[s.id]) want.add(s.id);
+  if (on) for (const s of active) if (EM.byId[s.id] && emNear(s)) want.add(s.id);
   for (const [id, e] of EM.ents) if (!want.has(id)) { viewer.entities.remove(e.ent); EM.ents.delete(id); }
   for (const id of want) {
     if (EM.ents.has(id)) continue;
@@ -99,9 +106,8 @@ function emSync() {
 }
 async function emInit() {
   await emLoad();
-  try { const j = await (await fetch('data/earth_models.json')).json(); EM.size = {}; for (const [fn, m] of Object.entries(j.models)) EM.size[fn] = Math.max(...m.size) * (EM_POSE[fn] ? EM_POSE[fn][3] : 1); } catch { EM.size = {}; }
   emSync();
-  setInterval(emSync, 3000);
+  setInterval(emSync, 1000);
   setInterval(issHdTick, 1000);
   viewer.scene.preUpdate.addEventListener(issHdPose);              // 圖層開關後幾秒內補上 / 移除
   const om = $('#optModel'); if (om) om.addEventListener('change', emSync);

@@ -36,3 +36,25 @@ function perfHiDpi(v) {
   v.useBrowserRecommendedResolution = false;
   v.resolutionScale = Math.min(dpr, cap) / dpr;
 }
+
+/* ---------- 晚一點才載入的程式 ----------
+ * 旅程劇場、著陸、快轉、火箭圖鑑、系外行星佔全部程式碼的四成多,首頁用不到:等地球出來後才載入,
+ * 或在需要的當下(點按鈕、分享連結、進太陽系)立刻載入。用到這幾支裡的函式前先 await lateLoad()。 */
+const LATE = ['journey', 'landing', 'ffwd', 'rockets-svg', 'rockets', 'exo'];
+const LATE_V = ((document.currentScript && document.currentScript.src) || '').split('?')[1] || '';
+let _late = null;
+function lateLoad() {
+  return (_late = _late || Promise.all(LATE.map((n) => new Promise((ok) => {      // async=false:同時下載、依序執行
+    const s = document.createElement('script'); s.async = false; s.src = `${n}.js?${LATE_V}`; s.onload = ok; s.onerror = () => { console.warn('載入失敗', n); ok(); }; document.head.appendChild(s);
+  }))));
+}
+if (/[#&](rockets|exo|solar)=/.test(window.HASH0 || '')) lateLoad();
+/* 首頁都就緒後:先補上晚載的程式;桌機、網路夠快、沒開省流量時,再於背景把太陽系資源抓好 */
+function perfAfterHome() {
+  setTimeout(lateLoad, 1200);
+  const c = navigator.connection || {}, ok = !c.saveData && !/2g|3g/.test(c.effectiveType || '') && (c.downlink || 10) >= 4;
+  if (ok && innerWidth > 760) setTimeout(() => { if (!document.hidden && typeof solPreload === 'function') solPreload(true); }, 9000);
+}
+/* 第二次以後的開啟速度:版本化的程式、貼圖、模型由 sw.js 存在本機(見該檔)。本機開發預設不啟用,網址加 ?sw=1 可測試 */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw=1/.test(location.search))) addEventListener('load', () => setTimeout(() => navigator.serviceWorker.register('sw.js').catch(() => {}), 3000));
+

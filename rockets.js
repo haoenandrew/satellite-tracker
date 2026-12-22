@@ -1,5 +1,5 @@
 /* 各國火箭圖鑑:#rockets=1 全螢幕頁。資料 data/rockets.json(scripts/build_rockets.py 產生),形狀由 rockets-svg.js 畫。 */
-const RK0 = /rockets=([^&]*)/.exec(location.hash);
+const RK0 = /rockets=([^&]*)/.exec(window.HASH0 || location.hash);      // 這支檔案較晚載入,用頁面一開始的網址
 const RK = { data: null, open: false, sel: null, f: { country: 'all', era: 'all', status: 'all', tw: false, q: '', pins: false }, zoom: 1, loading: null, sort: 'h', pins: new Set() };
 const RK_L = (zh, en) => (lang === 'zh' ? zh : en);
 Object.assign(I18N.zh, { q_rockets: '火箭圖鑑', rockets_title: '各國火箭圖鑑(同比例大小比較)' });

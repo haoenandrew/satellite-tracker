@@ -190,6 +190,7 @@ async function init() {
   loads.push(loadLaunches());
   await Promise.all(loads);
   applyVisibility();
+  perfAfterHome();
 
   if (H.sat) {
     let s = satMap.get(satKey(H.sat));
@@ -451,15 +452,22 @@ function eciToCart(p, gmst, out) {
   return out;
 }
 
+let updCur = -1;
 function update(force) {
   const now = performance.now();
   const interval = active.length > 3000 ? 1000 : active.length > 800 ? 400 : 100;
-  if (!force && now - lastUpd < interval) return;
-  lastUpd = now;
+  const many = !force && active.length > 800;
+  if (!many && !force && now - lastUpd < interval) return;
+  if (many && updCur < 0 && now - lastUpd < interval) return;      // 上一輪已算完,等下一輪
+  if (updCur < 0 || !many) lastUpd = now;
   const date = C.JulianDate.toDate(viewer.clock.currentTime);
   const gmst = satellite.gstime(date);
 
-  for (const s of active) {
+  // 衛星很多時(星鏈、全部衛星)一次算完會卡一下:每一幀只算約 5 毫秒,分幾幀輪完
+  let i0 = many ? Math.max(0, updCur) : 0; const t0 = performance.now(); updCur = -1;
+  for (; i0 < active.length; i0++) {
+    if (many && (i0 & 63) === 63 && performance.now() - t0 > 5) { updCur = i0; break; }
+    const s = active[i0];
     const pv = satellite.propagate(s.rec, date);
     if (!pv.position) { s.point.show = false; s.ok = false; continue; }
     eciToCart(pv.position, gmst, s.cart);
@@ -467,6 +475,7 @@ function update(force) {
     s.point.show = !farHidden(s);
     s.ok = true;
   }
+  if (updCur >= 0) return;      // 這一輪還沒算完
 
   observerTick(date, gmst);
 

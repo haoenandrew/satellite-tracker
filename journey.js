@@ -1295,7 +1295,7 @@ function jrnInit() {
   rim.position.set(-0.6, 0.5, -0.6).multiplyScalar(1e7);
   scene.add(sun, amb, rim, plumeLight);
 
-  const earthMat = jm({ map: jrnTex('earth_4k.jpg'), roughness: 0.95, metalness: 0.02, emissive: 0x050a14 });
+  const earthMat = jm({ map: jrnTex('earth_4k.webp'), roughness: 0.95, metalness: 0.02, emissive: 0x050a14 });
   const earth = new THREE.Mesh(new THREE.SphereGeometry(J_RE, 384, 192), earthMat);
   const glow = new THREE.Mesh(new THREE.SphereGeometry(J_RE * 1.022, 96, 64), new THREE.ShaderMaterial({
     transparent: true, side: THREE.BackSide, depthWrite: false, blending: THREE.AdditiveBlending,
@@ -1321,7 +1321,7 @@ function jrnInit() {
       }`,
   }));
 
-  const moon = new THREE.Mesh(new THREE.SphereGeometry(J_RM, 256, 128), jm({ map: jrnTex('moon_4k.jpg'), roughness: 1, metalness: 0 }));
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(J_RM, 256, 128), jm({ map: jrnTex('moon_4k.webp'), roughness: 1, metalness: 0 }));
   moon.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI * 0.45).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2));
 
   const patch = jrnLunarTerrain();

@@ -211,7 +211,7 @@ Object.assign(I18N.en, { fun_dice: 'Random legendary satellite', fun_shot: 'Expo
 async function todayInit() {
   const pane = document.querySelector('.pane[data-pane="sat"]'); if (!pane || $('#todayCard')) return;
   let ms = [];
-  try { ms = (await fetch('data/missions.json').then((r) => r.json())).missions || []; } catch { return; }
+  try { ms = await solMissionsP(); } catch { return; }
   const now = new Date(), doy = (m, d) => (Date.UTC(2001, m - 1, d) / 864e5);
   const today = doy(now.getMonth() + 1, now.getDate());
   let best = null;

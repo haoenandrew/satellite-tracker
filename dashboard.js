@@ -34,7 +34,7 @@ async function loadDashData() {
   if (!DB.cat) DB.cat = await loadData('catalog_stats');
   if (!PC.stats) PC.stats = await loadData('launch_stats');
   if (!DB.ms) { try { DB.ms = await solMissionsP(); } catch { DB.ms = []; } }
-  if (!DB.eph) { try { DB.eph = await (await fetch('data/ephem.json')).json(); } catch { DB.eph = {}; } }
+  if (!DB.eph) { try { DB.eph = await solJson('ephem'); } catch { DB.eph = {}; } }
 }
 /* 深空:由 ephem.json 算「現在」離太陽的距離(取最近的取樣點就夠,只是排名用) */
 function dashFar() {
@@ -421,5 +421,4 @@ function initDash() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && DB.open) closeDash(); });
   let w0 = innerWidth, rt = 0;      // 視窗變寬變窄或手機轉向:圖表是依寬度畫的,要重畫才不會被拉伸(只看寬度,手機網址列收放不算)
   addEventListener('resize', () => { if (innerWidth === w0) return; w0 = innerWidth; clearTimeout(rt); rt = setTimeout(() => { if (DB.open && DB.cat) renderDash(true); }, 200); });
-  loadDashData();
 }

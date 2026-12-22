@@ -11,15 +11,15 @@
 const FX = { ready: false, moons: [], shells: [], ringU: null, byKey: new Map(), uT: { value: 0 }, nightU: null };
 // [中文, English, 母行星, 半徑 km, 半長軸 km, 週期 天, 顏色, 傾角°(對母行星赤道), 離心率, 貼圖檔, 貼圖來源(空=示意), 中文簡介, English blurb]
 const FX_MOONS = [
-  ['木衛一', 'Io', 'Jupiter', 1821.6, 421800, 1.769138, 0xe3cf6a, 0.04, 0.0041, 'io.jpg', 'NASA/JPL/USGS(Galileo + Voyager)', '太陽系火山活動最劇烈的天體,有上百座活火山;木星的潮汐力把它內部揉得發熱。', 'The most volcanically active body in the solar system, with hundreds of active volcanoes heated by Jupiter tides.'],
-  ['木衛二', 'Europa', 'Jupiter', 1560.8, 671100, 3.551181, 0xd9d0c2, 0.47, 0.0094, 'europa.jpg', 'USGS(Voyager + Galileo)', '冰殼下可能藏著液態海洋,是尋找外星生命的熱門目標;歐羅巴快艇預計 2030 年抵達木星系。', 'A subsurface ocean may lie under its ice shell — a prime target in the search for life. Europa Clipper is due at Jupiter in 2030.'],
+  ['木衛一', 'Io', 'Jupiter', 1821.6, 421800, 1.769138, 0xe3cf6a, 0.04, 0.0041, 'io.webp', 'NASA/JPL/USGS(Galileo + Voyager)', '太陽系火山活動最劇烈的天體,有上百座活火山;木星的潮汐力把它內部揉得發熱。', 'The most volcanically active body in the solar system, with hundreds of active volcanoes heated by Jupiter tides.'],
+  ['木衛二', 'Europa', 'Jupiter', 1560.8, 671100, 3.551181, 0xd9d0c2, 0.47, 0.0094, 'europa.webp', 'USGS(Voyager + Galileo)', '冰殼下可能藏著液態海洋,是尋找外星生命的熱門目標;歐羅巴快艇預計 2030 年抵達木星系。', 'A subsurface ocean may lie under its ice shell — a prime target in the search for life. Europa Clipper is due at Jupiter in 2030.'],
   ['木衛三', 'Ganymede', 'Jupiter', 2634.1, 1070400, 7.154553, 0x9d9384, 0.2, 0.0011, '', '', '太陽系最大的衛星,比水星還大,也是唯一有自己磁場的衛星。', 'The largest moon in the solar system — bigger than Mercury — and the only moon with its own magnetic field.'],
-  ['木衛四', 'Callisto', 'Jupiter', 2410.3, 1882700, 16.689017, 0x625a52, 0.19, 0.0074, 'callisto.jpg', 'USGS(Voyager + Galileo,緯度 ±70° 以外以平均色填補)', '表面是太陽系中隕石坑最密集、最古老的地方之一。', 'One of the most heavily cratered and oldest surfaces in the solar system.'],
-  ['土衛六', 'Titan', 'Saturn', 2574.7, 1221870, 15.945421, 0xdba84e, 0.33, 0.0288, 'titan.jpg', 'NASA/JPL(Cassini ISS 全球鑲嵌圖;實際從太空看被橙色霧霾遮住)', '唯一有濃厚大氣與液態甲烷湖的衛星;2005 年惠更斯號著陸,蜻蜓號預計 2034 年抵達。', 'The only moon with a thick atmosphere and methane lakes; Huygens landed in 2005 and Dragonfly is due in 2034.'],
-  ['土衛二', 'Enceladus', 'Saturn', 252.1, 238020, 1.370218, 0xf1f4f7, 0.02, 0.0047, 'enceladus.jpg', 'NASA/JPL-Caltech/SSI(Cassini)', '南極的裂縫噴出冰粒水柱,地底有海洋;卡西尼號曾穿過它的噴流。', 'Geysers at its south pole vent ice from a subsurface ocean; Cassini flew through the plumes.'],
-  ['土衛五', 'Rhea', 'Saturn', 763.8, 527108, 4.5175, 0xbcb7af, 0.35, 0.001, 'rhea.jpg', 'NASA/JPL-Caltech/SSI(Cassini)', '土星第二大衛星,表面佈滿隕石坑。', 'Saturn second-largest moon, heavily cratered.'],
-  ['天衛三', 'Titania', 'Uranus', 788.4, 435910, 8.705872, 0xa59c93, 0.08, 0.0011, 'titania.jpg', 'NASA/JPL/USGS(Voyager 2,只拍到約一半表面,其餘以平均色填補)', '天王星最大的衛星;1986 年航海家 2 號飛掠時只有朝陽的半邊被拍到。', 'Uranus largest moon; Voyager 2 imaged only the sunlit half in 1986.'],
-  ['海衛一', 'Triton', 'Neptune', 1353.4, 354759, 5.876854, 0xcfc2b4, 157.3, 0.00002, 'triton.jpg', 'NASA/JPL/LPI(Voyager 2,Paul Schenk 製圖;無影像區以平均色填補)', '海王星最大的衛星,逆著海王星自轉方向繞行(可能是被捕獲的柯伊伯帶天體),有氮冰噴泉。', 'Neptune largest moon orbits backwards — likely a captured Kuiper-belt object — and has nitrogen geysers.'],
+  ['木衛四', 'Callisto', 'Jupiter', 2410.3, 1882700, 16.689017, 0x625a52, 0.19, 0.0074, 'callisto.webp', 'USGS(Voyager + Galileo,緯度 ±70° 以外以平均色填補)', '表面是太陽系中隕石坑最密集、最古老的地方之一。', 'One of the most heavily cratered and oldest surfaces in the solar system.'],
+  ['土衛六', 'Titan', 'Saturn', 2574.7, 1221870, 15.945421, 0xdba84e, 0.33, 0.0288, 'titan.webp', 'NASA/JPL(Cassini ISS 全球鑲嵌圖;實際從太空看被橙色霧霾遮住)', '唯一有濃厚大氣與液態甲烷湖的衛星;2005 年惠更斯號著陸,蜻蜓號預計 2034 年抵達。', 'The only moon with a thick atmosphere and methane lakes; Huygens landed in 2005 and Dragonfly is due in 2034.'],
+  ['土衛二', 'Enceladus', 'Saturn', 252.1, 238020, 1.370218, 0xf1f4f7, 0.02, 0.0047, 'enceladus.webp', 'NASA/JPL-Caltech/SSI(Cassini)', '南極的裂縫噴出冰粒水柱,地底有海洋;卡西尼號曾穿過它的噴流。', 'Geysers at its south pole vent ice from a subsurface ocean; Cassini flew through the plumes.'],
+  ['土衛五', 'Rhea', 'Saturn', 763.8, 527108, 4.5175, 0xbcb7af, 0.35, 0.001, 'rhea.webp', 'NASA/JPL-Caltech/SSI(Cassini)', '土星第二大衛星,表面佈滿隕石坑。', 'Saturn second-largest moon, heavily cratered.'],
+  ['天衛三', 'Titania', 'Uranus', 788.4, 435910, 8.705872, 0xa59c93, 0.08, 0.0011, 'titania.webp', 'NASA/JPL/USGS(Voyager 2,只拍到約一半表面,其餘以平均色填補)', '天王星最大的衛星;1986 年航海家 2 號飛掠時只有朝陽的半邊被拍到。', 'Uranus largest moon; Voyager 2 imaged only the sunlit half in 1986.'],
+  ['海衛一', 'Triton', 'Neptune', 1353.4, 354759, 5.876854, 0xcfc2b4, 157.3, 0.00002, 'triton.webp', 'NASA/JPL/LPI(Voyager 2,Paul Schenk 製圖;無影像區以平均色填補)', '海王星最大的衛星,逆著海王星自轉方向繞行(可能是被捕獲的柯伊伯帶天體),有氮冰噴泉。', 'Neptune largest moon orbits backwards — likely a captured Kuiper-belt object — and has nitrogen geysers.'],
   ['冥衛一', 'Charon', 'Pluto', 606, 19596, 6.38723, 0x8d8379, 0, 0.0002, '', '', '冥王星最大的衛星,直徑約冥王星的一半;兩者互相潮汐鎖定,永遠以同一面相對。', 'Pluto largest moon, about half its diameter; the two are mutually tidally locked.'],
   ['火衛一', 'Phobos', 'Mars', 11.1, 9376, 0.31891, 0x7f7469, 1.08, 0.0151, '', '', '火星較大的衛星,離火星只有約 6000 公里,正慢慢靠近,幾千萬年後會被潮汐力撕碎。', 'The larger Martian moon, orbiting just ~6,000 km above the surface and slowly spiralling in; tides will tear it apart in tens of millions of years.'],
   ['火衛二', 'Deimos', 'Mars', 6.2, 23463, 1.26244, 0x8e8377, 1.79, 0.0002, '', '', '火星較小的衛星,形狀不規則。', 'The smaller, irregular Martian moon.'],
@@ -238,7 +238,7 @@ function solFxFrame(put) {
 function fxInitEarthNight() {
   const e = SOL.bodies[2], mat = e.mesh.material;
   FX.nightU = { uNight: { value: null }, uSunV: { value: new THREE.Vector3(1, 0, 0) }, uOn: { value: 1 } };
-  new THREE.TextureLoader().load('assets/planets/earth_night.jpg', (tx) => {
+  new THREE.TextureLoader().load('assets/planets/earth_night.webp', (tx) => {
     tx.anisotropy = 4; tx.wrapS = THREE.RepeatWrapping; if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace;
     FX.nightU.uNight.value = tx; mat.needsUpdate = true;
   }, undefined, () => console.warn('夜景貼圖載入失敗'));

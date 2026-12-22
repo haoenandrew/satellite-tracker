@@ -53,17 +53,35 @@ function solMap(p) {
 /* 天體半徑(場景單位):真實比例用真實半徑;示意比例放大 */
 const solBodyR = (b) => (SOL.mode === 'log' ? (b[2] === 'Sun' ? 2.4 : 0.45 + Math.log10(b[4] / 1000) * 0.55) : (b[4] / AU_KM) * SOL_UNIT);
 
+const solJson = (n) => { const k = 'js_' + n; return (SOL[k] = SOL[k] || fetch(`data/${n}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(() => { SOL[k] = null; return {}; })); };   // 儀表板與太陽系共用同一份
+/* 先把貼圖抓進瀏覽器快取。low = 背景預載(滑到按鈕上或閒置時),不和畫面搶頻寬 */
+const solTexUrl = (f) => 'assets/planets/' + (SOL.lowTex ? f.replace('_4k', '_2k') : f);
+function solWarm(low) {
+  if (SOL.warm) return; SOL.lowTex = innerWidth <= 760 || (navigator.deviceMemory || 8) < 4;      // 手機先用 2K,靠近那顆星球時再換 4K
+  SOL.warm = [...Object.values(SOL_TEX), 'sunmap.webp', 'earthcloudmap.webp', 'earthcloudmaptrans.webp', 'saturnringcolor.webp'].map((f) => { const i = new Image(); if (low) i.fetchPriority = 'low'; i.crossOrigin = 'anonymous'; i.src = solTexUrl(f); return i; });
+}
+/* 手機:選到或靠近大貼圖的星球時,換成 4K */
+function solTexHi(k) {
+  const f = SOL_TEX[k]; if (!SOL.lowTex || !f || !/_4k/.test(f) || !SOL.ready) return; SOL.hi = SOL.hi || new Set(); if (SOL.hi.has(k)) return; SOL.hi.add(k);
+  const b = [...SOL.bodies, SOL.moon].find((x) => x.def[2] === k); new THREE.TextureLoader().load('assets/planets/' + f, (tx) => { tx.anisotropy = 8; tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = THREE.RepeatWrapping; const m = b.mesh.material, o = m.map; m.map = tx; m.needsUpdate = true; if (o) o.dispose(); });
+}
+/* 背景預載整套太陽系資源:滑鼠移到按鈕上,或桌機閒置且網路夠快時 */
+function solPreload(low) {
+  if (SOL.pre || SOL.ready) return; SOL.pre = true; lateLoad(); solWarm(low); solMissionsP(); solJson('ephem'); solJson('orbits');
+  if (!window.THREE) import('three').then((m) => (window.THREE = window.THREE || m)).catch(() => {}); if (!window.Astronomy && typeof skyLib === 'function') skyLib().catch(() => {});
+}
 const solMissionsP = () => (SOL.mp = SOL.mp || fetch('data/missions.json').then((r) => r.json()).then((j) => j.missions || []).catch(() => []));
 async function solLoad() {
   if (SOL.ready) return;
   if (!SOL.loading) SOL.loading = (async () => {
-    if (!window.THREE) window.THREE = await import('three');   // ES 模組版(和 glTF / Draco 載入器共用同一份 Three)
-    for (const s of SOL_LIBS) await solLoadScript(s);
-    const j = (u) => fetch(u).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-    const [ms, e, o] = await Promise.all([solMissionsP(), j('data/ephem.json'), j('data/orbits.json')]);
+    solWarm();                                               // 貼圖和下面的函式庫、資料同時下載,不要排隊
+    const lib = Promise.all([window.THREE || import('three').then((m) => (window.THREE = m)), window.Astronomy || Promise.all(SOL_LIBS.map(solLoadScript)), lateLoad()]);   // ES 模組版(和 glTF / Draco 載入器共用同一份 Three)
+    const [ms, e, o] = await Promise.all([solMissionsP(), solJson('ephem'), solJson('orbits'), lib]);
     SOL.orbitsRaw = o || {};
     solBuild(ms, e, o);
-    await Promise.race([SOL.texPromise, new Promise((r) => setTimeout(r, 20000))]);  // 所有貼圖都載入才進畫面,但最多等 20 秒
+    // 所有貼圖都載入才進畫面。網路很慢時(20 秒)不自動進去,而是給一顆「先進去」的按鈕由使用者決定
+    let skip = null; const slow = setTimeout(() => { const o = SOL.el.querySelector('#solLoading'); if (o) { SOL.texSlow = true; solTexProgress(false); } }, 20000);
+    await Promise.race([SOL.texPromise, new Promise((r) => { skip = r; SOL.texSkip = r; })]); clearTimeout(slow);
     SOL.ready = true;
     const ov = SOL.el.querySelector('#solLoading'); if (ov) ov.remove();
   })();
@@ -75,26 +93,26 @@ async function solLoad() {
  * 金星 / 木星 / 土星 / 天王星 / 海王星 / 冥王星 = threex.planets(James Hastings-Trew,非商用須標示出處)。
  * 載入前先顯示程式產生的花紋,載入失敗就維持花紋。 */
 const SOL_TEX = {
-  Mercury: 'mercury_4k.jpg', Venus: 'venusmap.jpg', Earth: 'earth_4k.jpg', Mars: 'mars_4k.jpg', Jupiter: 'jupitermap.jpg',
-  Saturn: 'saturnmap.jpg', Uranus: 'uranusmap.jpg', Neptune: 'neptunemap.jpg', Pluto: 'plutomap1k.jpg', Moon: 'moon_4k.jpg',
+  Mercury: 'mercury_4k.webp', Venus: 'venusmap.webp', Earth: 'earth_4k.webp', Mars: 'mars_4k.webp', Jupiter: 'jupitermap.webp',
+  Saturn: 'saturnmap.webp', Uranus: 'uranusmap.webp', Neptune: 'neptunemap.webp', Pluto: 'plutomap1k.webp', Moon: 'moon_4k.webp',
 };
 function solTexProgress(done) {
   SOL.texD = (SOL.texD || 0) + (done ? 1 : 0);
-  const o = SOL.el && SOL.el.querySelector('#solLoading'); if (o) o.innerHTML = `<div class="ld"><div class="ld-t">${L('正在準備太陽系', 'Preparing the solar system')}</div><div class="ld-bar"><i style="width:${SOL.texN ? Math.round(SOL.texD / SOL.texN * 100) : 0}%"></i></div><div class="ld-s">${L('載入行星與太陽的貼圖', 'Loading planet textures')} ${SOL.texD} / ${SOL.texN}</div></div>`;
+  const o = SOL.el && SOL.el.querySelector('#solLoading'); if (o) o.innerHTML = `<div class="ld"><div class="ld-t">${L('正在準備太陽系', 'Preparing the solar system')}</div><div class="ld-bar"><i style="width:${SOL.texN ? Math.round(SOL.texD / SOL.texN * 100) : 0}%"></i></div><div class="ld-s">${L('載入行星與太陽的貼圖', 'Loading planet textures')} ${SOL.texD} / ${SOL.texN}</div>${SOL.texSlow ? `<button type="button" class="dbtn ld-skip" onclick="SOL.texSkip()">${L('網路較慢,先進去(貼圖之後補上)', 'Slow network: enter now, textures will follow')}</button>` : ''}</div>`;
 }
 function solApplyTextures() {
   const ld = new THREE.TextureLoader(); SOL.texN = 0; SOL.texD = 0; const all = [];
-  const load = (file, ok) => { SOL.texN++; const pr = new Promise((res) => ld.load('assets/planets/' + file, (tx) => {
+  const load = (file, ok) => { SOL.texN++; const pr = new Promise((res) => ld.load(solTexUrl(file), (tx) => {
     tx.anisotropy = 8; if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace; try { ok(tx); } catch (e) { console.warn(e); } solTexProgress(true); res();
   }, undefined, () => { console.warn('貼圖載入失敗', file); solTexProgress(true); res(); })); all.push(pr); return pr; };
   for (const b of [...SOL.bodies, SOL.moon]) {
     const f = SOL_TEX[b.def[2]]; if (!f) continue;
     load(f, (tx) => { tx.wrapS = THREE.RepeatWrapping; const m = b.mesh.material; m.map = tx; m.color.set(0xffffff); m.needsUpdate = true; });
   }
-  load('sunmap.jpg', (tx) => { tx.wrapS = THREE.RepeatWrapping; SOL.sun.material.map = tx; SOL.sun.material.color.set(0xffffff); SOL.sun.material.needsUpdate = true; });
+  load('sunmap.webp', (tx) => { tx.wrapS = THREE.RepeatWrapping; SOL.sun.material.map = tx; SOL.sun.material.color.set(0xffffff); SOL.sun.material.needsUpdate = true; });
   const cm = SOL.bodies[2].clouds.material;
   let c1 = null, c2 = null;
-  const pc = [load('earthcloudmap.jpg', (t) => { c1 = t; }), load('earthcloudmaptrans.jpg', (t) => { c2 = t; })];
+  const pc = [load('earthcloudmap.webp', (t) => { c1 = t; }), load('earthcloudmaptrans.webp', (t) => { c2 = t; })];
   Promise.all(pc).then(() => { if (cm.userData.live || !c1 || !c2) return; c1.wrapS = c2.wrapS = THREE.RepeatWrapping; cm.map = c1; cm.alphaMap = c2; cm.needsUpdate = true; });
   if (typeof CLOUD_URL === 'string') {
     SOL.texN++;
@@ -103,7 +121,7 @@ function solApplyTextures() {
     im.onload = () => { const tx = new THREE.Texture(im); tx.needsUpdate = true; tx.wrapS = THREE.RepeatWrapping; tx.anisotropy = 8; if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace; cm.userData.live = true; cm.map = tx; cm.alphaMap = null; cm.needsUpdate = true; fin(); };
     im.src = CLOUD_URL; }));
   }
-  load('saturnringcolor.jpg', (tx) => {
+  load('saturnringcolor.webp', (tx) => {
     const m = SOL.ring.material, pos = SOL.ring.geometry.attributes.position, uv = SOL.ring.geometry.attributes.uv;
     for (let i = 0; i < pos.count; i++) uv.setXY(i, (Math.hypot(pos.getX(i), pos.getY(i)) - 1.28) / (2.41 - 1.28), 0.5);
     uv.needsUpdate = true; m.map = tx; m.alphaMap = tx; m.color.set(0xffffff); m.opacity = 0.95; m.needsUpdate = true;
@@ -698,6 +716,7 @@ function solSelect(s) {
     v0.az = pv.az; v0.el = pv.el; v0.dist = pv.dist; SOL.preview = null;
   }
   const oldFollow = SOL.view.follow;   // 換選時,拉遠階段要繼續跟著「原本那顆」(它每秒移動十幾公里,不跟著就會立刻跑出 50 公尺寬的畫面)
+  if (s && s.t === 'b') solTexHi(s.k);
   SOL.sel = s; SOL.view.follow = s; SOL.view.fly = null; SOL.view.spin = false; scheduleHash();
   if (s && s.t === 'm') {   // 沒有星曆的任務:飛到它的目標天體(優先非地球)
     const ent = SOL.byTag.get(s.k), bs = (ent.m.targets || []).map((t) => t.body).filter((b) => SOL_BODY_KEYS.has(b)), tb = bs.find((b) => b !== 'Earth') || bs[0];
@@ -1367,7 +1386,8 @@ function solOpenMission(tag) {                 // 從地球模式的搜尋框跳
 }
 function solarLangChanged() { if (SOL.open && SOL.ready) { SOL.el.querySelector('#solSpeed').dataset.lang = ''; solUi(); solSync(true); } }
 function initSolar() {
-  $('#solarBtn').onclick = () => (SOL.open ? solClose() : solOpen());
+  const sb = $('#solarBtn'); sb.onclick = () => (SOL.open ? solClose() : solOpen());
+  ['pointerenter', 'focus', 'touchstart'].forEach((ev) => sb.addEventListener(ev, () => solPreload(), { passive: true, once: true }));      // 手指 / 滑鼠一到就先開始抓
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && SOL.open && !(typeof JRN !== 'undefined' && JRN.on) && !(typeof LND !== 'undefined' && LND.on) && !(typeof FF !== 'undefined' && FF.on) && !(typeof EV !== 'undefined' && EV.rp)) solClose();
   });
