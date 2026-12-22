@@ -42,7 +42,7 @@ vec3 crat(vec3 p){vec3 g=vec3(0.),b=floor(p-.5);for(int i=0;i<8;i++){vec3 c=b+ve
 const F_PL = {
   earth: { map: 'earth_4k', R: 6371, atm: [0.25, 0.52, 1.0], ah: 1.022 }, moon: { map: 'moon_4k', R: 1737.4, bump: 3.2, crat: 1 }, mars: { map: 'mars_4k', R: 3389.5, bump: 4, crat: 0.35, atm: [0.95, 0.55, 0.36], ah: 1.02, ak: 0.5 }, mercury: { map: 'mercury_4k', R: 2439.7, bump: 4, crat: 0.8 }, venus: { map: 'venusmap.webp', R: 6051.8, atm: [1, 0.85, 0.55], ah: 1.02, ak: 0.8, gas: 0.35 },
   jupiter: { map: 'jupitermap.webp', R: 69911, gas: 1, atm: [1, 0.8, 0.6], ah: 1.008, ak: 0.35 }, saturn: { map: 'saturnmap.webp', R: 58232, gas: 0.5, ob: 0.902, atm: [1, 0.86, 0.6], ah: 1.008, ak: 0.35 }, uranus: { map: 'uranusmap.webp', R: 25362, gas: 0.12, atm: [0.6, 0.9, 1], ah: 1.012, ak: 0.5 }, neptune: { map: 'neptunemap.webp', R: 24622, gas: 0.5, atm: [0.3, 0.5, 1], ah: 1.012, ak: 0.6 },
-  pluto: { map: 'plutomap1k.webp', R: 1188, bump: 2, crat: 0.3, atm: [0.35, 0.5, 0.9], ah: 1.03, ak: 0.18 }, titan: { map: 'moons/titan.webp', tc: [0.80, 0.45, 0.13], R: 2575, atm: [1, 0.62, 0.2], ah: 1.07, ak: 0.9, gas: 0.1 }, io: { map: 'moons/io.webp', tc: [0.7, 0.58, 0.26], tk: 0.3, R: 1821, bump: 1 }, europa: { map: 'moons/europa.webp', R: 1561, bump: 1 }, triton: { map: 'moons/triton.webp', tc: [0.42, 0.35, 0.32], tk: 0.72, crat: 0.3, R: 1353, bump: 1 }, callisto: { map: 'moons/callisto.webp', R: 2410, bump: 2 }, enceladus: { map: 'moons/enceladus.webp', R: 252, bump: 1 },
+  pluto: { map: 'plutomap1k.webp', R: 1188, bump: 2, crat: 0.3, atm: [0.35, 0.5, 0.9], ah: 1.03, ak: 0.18 }, titan: { map: 'moons/titan.webp', tc: [0.80, 0.45, 0.13], R: 2575, atm: [1, 0.62, 0.2], ah: 1.07, ak: 0.9, gas: 0.1 }, io: { map: 'moons/io_usgs.webp', tc: [0.7, 0.58, 0.26], tk: 0.3, R: 1821, bump: 1 }, europa: { map: 'moons/europa.webp', R: 1561, bump: 1 }, triton: { map: 'moons/triton.webp', tc: [0.42, 0.35, 0.32], tk: 0.72, crat: 0.3, R: 1353, bump: 1 }, callisto: { map: 'moons/callisto.webp', R: 2410, bump: 2 }, enceladus: { map: 'moons/enceladus.webp', R: 252, bump: 1 },
 };
 const fNeed = (...k) => k.flatMap((x) => (x === 'earth' ? ['earth_4k', 'earth_night.webp', 'earthcloudmap.webp'] : x === 'saturn' ? ['saturnmap.webp', 'saturnringcolor.webp'] : [F_PL[x].map]));
 function fPlanet(kind, R) {
@@ -84,10 +84,17 @@ function fPlanet(kind, R) {
 }
 
 /* ---------- 粒子:公式算位置(可倒帶)。o:{n, mode:'cone|ring|ball', life, dur(一次性的發射時間,0=循環), v, spread, drag, g, s0, s1, c0, c1, a, add} ---------- */
+/* 可重複拼接的雜訊貼圖(512²,一次算好):煙霧用它代替逐像素 fbm,快好幾倍 */
+let F_NT = null;
+function fNoiseTex() {
+  if (F_NT) return F_NT; const n = 512, d = new Uint8Array(n * n * 4), L0 = [[13, 0.5], [26, 0.25], [52, 0.125], [104, 0.0625]].map(([g, a]) => { const r = new Float32Array(g * g); for (let i = 0; i < g * g; i++) r[i] = F_hash(i * 1.31 + g * 7.7); return { g, a, r }; });
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let v = 0; for (const { g, a, r } of L0) { const u = x / n * g, w = y / n * g, i = Math.floor(u), j = Math.floor(w), p = F_sm(u - i), q = F_sm(w - j), i1 = (i + 1) % g, j1 = (j + 1) % g; v += a * F_mix(F_mix(r[j * g + i], r[j * g + i1], p), F_mix(r[j1 * g + i], r[j1 * g + i1], p), q); } const o = (y * n + x) * 4; d[o] = d[o + 1] = d[o + 2] = Math.min(255, v * 255); d[o + 3] = 255; }
+  F_NT = new THREE.DataTexture(d, n, n); F_NT.wrapS = F_NT.wrapT = THREE.RepeatWrapping; F_NT.magFilter = THREE.LinearFilter; F_NT.minFilter = THREE.LinearMipmapLinearFilter; F_NT.generateMipmaps = true; F_NT.needsUpdate = true; return F_NT;
+}
 function fPuff(o) {
   const G = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(1, 1); G.index = q.index; G.setAttribute('position', q.attributes.position); G.setAttribute('uv', q.attributes.uv); const sd = new Float32Array(o.n * 4); for (let i = 0; i < o.n * 4; i++) sd[i] = F_hash(i * 1.37 + 5.1 + o.n); G.setAttribute('sd', new THREE.InstancedBufferAttribute(sd, 4)); G.instanceCount = o.n;
-  const u = { t: { value: 0 }, life: { value: o.life || 3 }, dur: { value: o.dur || 0 }, v: { value: o.v || 5 }, spread: { value: o.spread ?? 0.4 }, drag: { value: o.drag || 0.001 }, g: { value: o.g || 0 }, s: { value: new THREE.Vector2(o.s0 || 0.5, o.s1 || 3) }, c0: { value: new THREE.Color(o.c0 ?? 0xffffff) }, c1: { value: new THREE.Color(o.c1 ?? 0x888888) }, a: { value: o.a ?? 0.5 }, ax: { value: F_V(...(o.axis || [0, 1, 0])).normalize() }, k0: { value: o.k0 || 1 }, on: { value: 1 }, rad: { value: o.rad || 0 }, gnd: { value: o.gnd ? 1 : 0 }, add: { value: o.add ? 1 : 0 }, stre: { value: o.stretch || 0 }, gw: { value: o.grow ? 1 : 0 } };
-  const m = new THREE.ShaderMaterial({ uniforms: u, defines: { MODE: { cone: 0, ring: 1, ball: 2 }[o.mode || 'cone'] }, transparent: true, depthWrite: false, blending: o.add ? THREE.AdditiveBlending : THREE.NormalBlending, vertexShader: F_LD.vp + `attribute vec4 sd;varying vec2 vu;varying float va,vk,vs;uniform float gw,t,life,dur,v,spread,drag,g,on,rad,gnd,stre;uniform vec2 s;uniform vec3 ax;
+  const u = { t: { value: 0 }, life: { value: o.life || 3 }, dur: { value: o.dur || 0 }, v: { value: o.v || 5 }, spread: { value: o.spread ?? 0.4 }, drag: { value: o.drag || 0.001 }, g: { value: o.g || 0 }, s: { value: new THREE.Vector2(o.s0 || 0.5, o.s1 || 3) }, c0: { value: new THREE.Color(o.c0 ?? 0xffffff) }, c1: { value: new THREE.Color(o.c1 ?? 0x888888) }, a: { value: o.a ?? 0.5 }, ax: { value: F_V(...(o.axis || [0, 1, 0])).normalize() }, k0: { value: o.k0 || 1 }, on: { value: 1 }, rad: { value: o.rad || 0 }, gnd: { value: o.gnd ? 1 : 0 }, add: { value: o.add ? 1 : 0 }, stre: { value: o.stretch || 0 }, gw: { value: o.grow ? 1 : 0 } }; if (o.tex) u.nt = { value: fNoiseTex() };
+  const m = new THREE.ShaderMaterial({ uniforms: u, defines: { MODE: { cone: 0, ring: 1, ball: 2 }[o.mode || 'cone'], ...(o.tex ? { NTEX: 1 } : {}) }, transparent: true, depthWrite: false, blending: o.add ? THREE.AdditiveBlending : THREE.NormalBlending, vertexShader: F_LD.vp + `attribute vec4 sd;varying vec2 vu;varying float va,vk,vs;uniform float gw,t,life,dur,v,spread,drag,g,on,rad,gnd,stre;uniform vec2 s;uniform vec3 ax;
       void main(){vu=uv;vs=sd.x*91.;float L=life*(.65+.7*sd.w),a;if(dur>0.)a=t-sd.x*dur;else a=mod(t+sd.x*L*7.,L);float x=a/L;va=(a<0.||x>1.)?0.:smoothstep(0.,.09,x)*(1.-smoothstep(.35,1.,x))*step(sd.y*.999,on);if(gw>.5&&a>t)va=0.;vk=x;
       float th=sd.y*6.2831,z=sd.z*2.-1.;vec3 T=normalize(abs(ax.y)<.9?cross(ax,vec3(0.,1.,0.)):cross(ax,vec3(1.,0.,0.))),B=cross(ax,T),d;
       #if MODE==0
@@ -99,7 +106,17 @@ function fPuff(o) {
       #endif
       float V=v*(.45+.9*sd.w);p+=d*V*(1.-exp(-drag*max(a,0.)))/drag;p.y+=g*a*a*.5;p+=vec3(sin(a*1.7+vs),sin(a*1.3+vs*2.),cos(a*1.5+vs*3.))*s.y*.06*x;float S=mix(s.x,s.y,pow(clamp(x,0.,1.),.62))*(.7+.6*sd.w);if(gnd>0.)p.y=max(p.y,S*.16);
       vec4 mv=modelViewMatrix*vec4(p,1.);float ro=vs+a*.25*(sd.y-.5);vec2 q=position.xy;if(stre>0.){vec3 dv=mat3(modelViewMatrix)*d;vec2 n=normalize(dv.xy+1e-5);q=vec2(q.x*n.y+q.y*n.x*(1.+stre),-q.x*n.x+q.y*n.y*(1.+stre));}else q=mat2(cos(ro),-sin(ro),sin(ro),cos(ro))*q;mv.xy+=q*S*length(modelMatrix[0].xyz);gl_Position=projectionMatrix*mv;${F_LD.v}}`,
-    fragmentShader: F_LD.fp + F_GLSL_NOISE + `varying vec2 vu;varying float va,vk,vs;uniform vec3 c0,c1;uniform float a,k0,add,stre;void main(){${F_LD.f} if(va<=0.)discard;vec2 p=vu-.5;float d=length(p)*2.;if(d>1.)discard;float n=stre>0.?1.:fbm(vec3(vu*3.2,vs))*1.55;float A=smoothstep(1.,.15,d)*n;vec3 c=mix(c0*k0,c1,smoothstep(0.,.5,vk));c*=add>.5?1.:.72+.5*(vu.y-.2)*n;gl_FragColor=linearToOutputTexel(vec4(c,clamp(A*A*1.7*va*a,0.,1.)));}` });
+    fragmentShader: F_LD.fp + F_GLSL_NOISE + `varying vec2 vu;varying float va,vk,vs;uniform vec3 c0,c1;uniform float a,k0,add,stre;
+#ifdef NTEX
+uniform sampler2D nt;
+#endif
+void main(){${F_LD.f} if(va<=0.)discard;vec2 p=vu-.5;float d=length(p)*2.;if(d>1.)discard;
+#ifdef NTEX
+float n=stre>0.?1.:texture2D(nt,vu*.246+vec2(fract(vs*.137),fract(vs*.731))).r*1.55;
+#else
+float n=stre>0.?1.:fbm(vec3(vu*3.2,vs))*1.55;
+#endif
+float A=smoothstep(1.,.15,d)*n;vec3 c=mix(c0*k0,c1,smoothstep(0.,.5,vk));c*=add>.5?1.:.72+.5*(vu.y-.2)*n;gl_FragColor=linearToOutputTexel(vec4(c,clamp(A*A*1.7*va*a,0.,1.)));}` });
   const M = new THREE.Mesh(G, m); M.frustumCulled = false; M.renderOrder = 5; M.u = u; M.at = (t, on = 1) => { u.t.value = t; u.on.value = on; return M; }; return M;
 }
 /* 引擎火焰:朝 −Y 噴,r = 噴嘴半徑,len = 長度;vac = 真空中張開且近乎透明 */

@@ -11,7 +11,7 @@
 const FX = { ready: false, moons: [], shells: [], ringU: null, byKey: new Map(), uT: { value: 0 }, nightU: null };
 // [中文, English, 母行星, 半徑 km, 半長軸 km, 週期 天, 顏色, 傾角°(對母行星赤道), 離心率, 貼圖檔, 貼圖來源(空=示意), 中文簡介, English blurb]
 const FX_MOONS = [
-  ['木衛一', 'Io', 'Jupiter', 1821.6, 421800, 1.769138, 0xe3cf6a, 0.04, 0.0041, 'io.webp', 'NASA/JPL/USGS(Galileo + Voyager)', '太陽系火山活動最劇烈的天體,有上百座活火山;木星的潮汐力把它內部揉得發熱。', 'The most volcanically active body in the solar system, with hundreds of active volcanoes heated by Jupiter tides.'],
+  ['木衛一', 'Io', 'Jupiter', 1821.6, 421800, 1.769138, 0xe3cf6a, 0.04, 0.0041, 'io_usgs.webp', 'NASA/JPL/USGS(Galileo + Voyager)', '太陽系火山活動最劇烈的天體,有上百座活火山;木星的潮汐力把它內部揉得發熱。', 'The most volcanically active body in the solar system, with hundreds of active volcanoes heated by Jupiter tides.'],
   ['木衛二', 'Europa', 'Jupiter', 1560.8, 671100, 3.551181, 0xd9d0c2, 0.47, 0.0094, 'europa.webp', 'USGS(Voyager + Galileo)', '冰殼下可能藏著液態海洋,是尋找外星生命的熱門目標;歐羅巴快艇預計 2030 年抵達木星系。', 'A subsurface ocean may lie under its ice shell — a prime target in the search for life. Europa Clipper is due at Jupiter in 2030.'],
   ['木衛三', 'Ganymede', 'Jupiter', 2634.1, 1070400, 7.154553, 0x9d9384, 0.2, 0.0011, '', '', '太陽系最大的衛星,比水星還大,也是唯一有自己磁場的衛星。', 'The largest moon in the solar system — bigger than Mercury — and the only moon with its own magnetic field.'],
   ['木衛四', 'Callisto', 'Jupiter', 2410.3, 1882700, 16.689017, 0x625a52, 0.19, 0.0074, 'callisto.webp', 'USGS(Voyager + Galileo,緯度 ±70° 以外以平均色填補)', '表面是太陽系中隕石坑最密集、最古老的地方之一。', 'One of the most heavily cratered and oldest surfaces in the solar system.'],
@@ -149,9 +149,9 @@ function fxLoadMoonTex(m) {
   if (m.tex || !m.d[9]) return; m.tex = true;
   new THREE.TextureLoader().load('assets/planets/moons/' + m.d[9], (tx) => {
     tx.anisotropy = 8; tx.wrapS = THREE.RepeatWrapping; if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace;
-    const mt = m.mesh.material; mt.map = tx; if (m.d[1] !== 'Titan') mt.color.set(0xffffff); mt.needsUpdate = true;
+    const mt = m.clear || m.mesh.material; m.img = 1; mt.map = tx; if (m.d[1] !== 'Titan') mt.color.set(0xffffff); mt.needsUpdate = true;
     if (!/^(Titan|Io)$/.test(m.d[1])) { mt.bumpMap = tx; mt.bumpScale = 0.6; }
-  }, undefined, () => console.warn('衛星貼圖載入失敗', m.d[9]));
+  }, undefined, () => { m.img = -1; console.warn('衛星貼圖載入失敗', m.d[9]); });
 }
 /* 資訊卡快取鍵用:選取的衛星目前的位置精度種類(改日期跨出資料範圍時,卡片文字要跟著換) */
 function fxAccKey(s) {
@@ -213,6 +213,7 @@ function solFxSync(date, jd) {
     }
     if (typeof voyMoon === 'function') voyMoon(m.d[1], date.getTime(), _fxv);   // 航程導覽:近距離飛掠的衛星改用 JPL 相對位置
     m.pos.copy(p.pos).add(_fxv); m.mesh.position.copy(m.pos);
+    if (m.d[1] === 'Titan') { const fog = SOL.voyMix != null && date.getTime() < 1.0886e12; if (!m.fog) { m.clear = m.mesh.material; m.fog = new THREE.MeshStandardMaterial({ color: 0xd98f3c, roughness: 1, metalness: 0 }); } m.mesh.material = fog ? m.fog : m.clear; }   // 航程導覽:2004 年卡西尼號抵達之前,沒有人看過土衛六的地表,只畫霧
     m.mesh.scale.setScalar(fxKm(m.d[3])); m.mesh.rotation.set(0, -M, 0);
     if (m.haze) { m.haze.visible = !low; m.haze.scale.setScalar(m.haze.material.uniforms.uRs.value); _fxs.copy(m.pos).negate().normalize().transformDirection(SOL.cam.matrixWorldInverse); m.haze.material.uniforms.uSun.value.copy(_fxs); }
     m.line.position.copy(p.pos);
