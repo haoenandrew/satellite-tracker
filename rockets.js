@@ -119,6 +119,7 @@ async function rocketsOpen(id) {
     RK.root = document.createElement('div'); RK.root.id = 'rkPage'; RK.root.className = 'rk-page'; document.body.appendChild(RK.root);
   }
   const wasOpen = RK.open; RK.open = true; document.body.classList.add('rk-open');
+  if (!wasOpen && !id) { RK.sel = null; RK.f.pins = false; }      // 直接打開圖鑑:右側收著,點火箭才出現
   if (id && RK.data.find((r) => r.id === id)) { RK.sel = id; RK.hi = null; RK.center = true; }
   rkHash(RK.sel || '1');
   if (wasOpen) { rkStageUpdate(); rkSideUpdate(); } else { rkRender(); RK.root.querySelector('.rk-x')?.focus(); }
@@ -144,7 +145,7 @@ function rkTopSync() {
   R.querySelector('#rkDir').textContent = RK.dir > 0 ? '↑' : '↓';
   R.querySelector('#rkDir').title = RK.dir > 0 ? RK_L('目前由小到大(點一下反轉)', 'Ascending (tap to reverse)') : RK_L('目前由大到小(點一下反轉)', 'Descending (tap to reverse)');
   R.querySelector('#rkZv').textContent = RK.zoom + '×';
-  R.querySelector('.rk-main').classList.toggle('has-sel', !!RK.sel || (RK.f.pins && RK.pins.size > 0));
+  rkSideOpen();
 }
 // 排排站:依 .rk-scroll 的實際可用高度換算比例尺,工具列換行也不會切到火箭
 function rkStageUpdate(keepCenter) {
@@ -283,8 +284,10 @@ function rkDetail() {
     <div class="rk-h3">${rkEsc(RK_L('白話比一比', 'In everyday terms'))}</div><ul class="rk-ul">${rkAnalogy(r).map((x) => `<li>${rkEsc(x)}</li>`).join('')}${twr ? `<li>${rkEsc(twr < 1.3 ? RK_L(`推重比 ${twr.toFixed(2)}:起飛時慢慢爬升,像負重登山。`, `T/W ${twr.toFixed(2)}: it climbs off the pad slowly, like a hiker with a heavy pack.`) : twr > 2 ? RK_L(`推重比 ${twr.toFixed(2)}:像被彈射出去一樣猛烈離台。`, `T/W ${twr.toFixed(2)}: it leaps off the pad as if catapulted.`) : RK_L(`推重比 ${twr.toFixed(2)}:穩健俐落地離開發射台。`, `T/W ${twr.toFixed(2)}: a brisk, steady liftoff.`))}</li>` : ''}</ul>
     <p class="rk-note">${rkEsc(RK_L('尺寸、推力、酬載依公開資料整理,取代表構型;標 ≈ 的為約略值,形狀為示意圖。直徑為芯級直徑(不含側掛助推器);比衝為依推進劑估計的代表值。', 'Figures are rounded from public sources for a representative configuration; ≈ = approximate; shapes are schematic. Diameter = core stage, excluding side boosters; Isp values are typical for the propellant.'))}</p></div>`;
 }
+// 右側資訊框只在選了火箭或開著比較台時出現(寬度歸還給火箭舞台)
+function rkSideOpen() { RK.root.querySelector('.rk-main').classList.toggle('has-sel', !!RK.sel || (RK.f.pins && RK.pins.size > 0)); }
 function rkSideUpdate() {
-  const R = RK.root; if (!R) return; const sd = R.querySelector('.rk-side');
+  const R = RK.root; if (!R) return; rkSideOpen(); const sd = R.querySelector('.rk-side');
   const cmp = RK.f.pins && RK.pins.size > 0, sel = RK.data.find((x) => x.id === RK.sel);
   if (!cmp) RK.tab = 'det'; else if (!sel) RK.tab = 'cmp';
   const tabs = cmp ? `<div class="rk-tabs" role="tablist"><button role="tab" data-tab="cmp" class="${RK.tab === 'cmp' ? 'on' : ''}">${rkEsc(RK_L('並排比較', 'Compare'))} <b>${RK.pins.size}</b></button><button role="tab" data-tab="det" class="${RK.tab === 'det' ? 'on' : ''}" ${sel ? '' : 'disabled'}>${rkEsc(RK_L('單枚詳情', 'Details'))}${sel ? ':' + rkEsc(rkShort(sel)) : ''}</button></div>` : '';
@@ -295,7 +298,7 @@ function rkSideUpdate() {
 function rkRender() {
   if (!RK.root) return;
   RK.root.innerHTML = `<div class="rk-top"><h1>${ic('rocket')}${rkEsc(RK_L('各國火箭圖鑑', 'Rocket encyclopedia'))}</h1><div class="rk-filters">${rkFilters()}</div><div class="rk-zoom"><button id="rkZm" aria-label="zoom out">−</button><span id="rkZv"></span><button id="rkZp" aria-label="zoom in">+</button></div><div class="rk-tg"><button id="rkTheme" class="rk-chip" title="${rkEsc(RK_L('切換深色 / 淺色', 'Toggle dark / light'))}"></button><button id="rkLang" class="rk-chip" title="${rkEsc(RK_L('切換語言', 'Switch language'))}">${lang === 'zh' ? 'EN' : '中'}</button></div><button class="rk-x" aria-label="close">✕ ${rkEsc(RK_L('關閉', 'Close'))}</button></div>
-    <div class="rk-main"><div class="rk-stage"><div class="rk-box"><div class="rk-scroll" id="rkScroll"></div><div class="rk-hud" aria-hidden="true"></div></div><div class="rk-foot">${rkEsc(RK_L('所有火箭使用同一比例尺;滑鼠拖曳或滾輪橫向瀏覽。可切換排序與升降冪,火箭下方顯示目前排序的數值;點 + 加入比較台。', 'All rockets share one scale; drag or scroll sideways. Change the sort and its direction; each rocket shows the current sort value. Tap + to add one to Compare.'))}</div></div><aside class="rk-side"></aside></div>`;
+    <div class="rk-main"><div class="rk-stage"><div class="rk-box"><div class="rk-scroll" id="rkScroll"></div><div class="rk-hud" aria-hidden="true"></div></div><div class="rk-foot">${rkEsc(RK_L('點火箭看詳情。所有火箭使用同一比例尺;滑鼠拖曳或滾輪橫向瀏覽。可切換排序與升降冪,火箭下方顯示目前排序的數值;點 + 加入比較台。', 'Click a rocket for details. All rockets share one scale; drag or scroll sideways. Change the sort and its direction; each rocket shows the current sort value. Tap + to add one to Compare.'))}</div></div><aside class="rk-side"></aside></div>`;
   rkBindTop(); rkSideUpdate();
   const sc = RK.root.querySelector('#rkScroll'); rkDragScroll(sc); sc.addEventListener('scroll', rkHud, { passive: true });
   if (RK.ro) RK.ro.disconnect();

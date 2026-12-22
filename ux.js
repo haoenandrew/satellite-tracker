@@ -14,6 +14,10 @@ if (UX.reduced) document.documentElement.classList.add('reduce-motion');
 function uxOnboard(force) {
   let seen = false; try { seen = localStorage.getItem('onboarded') === '1'; } catch {}
   if (seen && !force) return;
+  if (!force) {      // 第一次進站:互動導覽。分享連結直接開到某顆衛星或某個頁面時不打斷,下次再問
+    if (!/[#&](sat|solar|dash|rockets|exo)=/.test(location.hash)) guideWelcome();
+    return;
+  }
   const old = document.getElementById('onb'); if (old) old.remove();
   const el = document.createElement('div'); el.id = 'onb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
   const opt = (k, icon, t1, t2) => `<button class="onb-opt" data-k="${k}">${ic(icon)}<span><b>${t1}</b><small>${t2}</small></span></button>`;
@@ -21,6 +25,7 @@ function uxOnboard(force) {
       <div class="onb-h"><b>${tx('歡迎使用全球衛星追蹤系統', 'Welcome to the Global Satellite Tracking System')}</b><button class="onb-x" aria-label="${tx('關閉', 'Close')}">${ic('close')}</button></div>
       <p class="onb-p">${tx('即時追蹤地球軌道衛星,也能探索整個太陽系的探測器。想從哪裡開始?', 'Track satellites live, or explore spacecraft across the solar system. Where would you like to start?')}</p>
       <div class="onb-grid">
+        <button class="onb-opt onb-tour" data-k="tour">${ic('compass')}<span><b>${tx('跟著做一次導覽', 'Take the guided tour')}</b><small>${tx('約一分鐘,一步一步按', 'About a minute, step by step')}</small></span></button>
         ${opt('search', 'search', tx('搜尋衛星', 'Find a satellite'), tx('例如 ISS、哈伯、福衛', 'e.g. ISS, Hubble'))}
         ${opt('pass', 'pin', tx('看我這裡的過境', 'Passes over me'), tx('設定位置,看何時能看到衛星', 'Set your location to see passes'))}
         ${opt('launch', 'rocket', tx('近期發射', 'Upcoming launches'), tx('倒數計時與發射場', 'Countdowns and launch sites'))}
@@ -35,6 +40,7 @@ function uxOnboard(force) {
   el.onclick = (e) => { if (e.target === el) done(); };
   el.querySelectorAll('.onb-opt').forEach((b) => (b.onclick = () => {
     const k = b.dataset.k; done();
+    if (k === 'tour') { guideStart(); return; }
     if (!(k === 'solar' && innerWidth <= 760)) uxSetLeft(true);
     if (k === 'search') { showPane('sat'); const s = $('#search'); s.focus(); s.value = 'ISS'; s.dispatchEvent(new Event('input')); }
     else if (k === 'pass') { showPane('obs'); $('#citySel').focus(); }
@@ -164,7 +170,7 @@ function uxSyncMin(info) {
   const b = info && info.querySelector('.ux-min'); if (!b) return;
   const mini = info.classList.contains('mini-card');
   const want = mini ? 'chevup' : 'chevdown';
-  if (b.dataset.ic !== want) { b.dataset.ic = want; b.dataset.icDone = ''; applyIcons(info); }
+  if (b.dataset.ic !== want || !b.firstElementChild) { b.dataset.ic = want; b.dataset.icDone = ''; applyIcons(info); }
   const lbl = mini ? tx('展開資訊卡', 'Expand card') : tx('收合資訊卡', 'Collapse card');
   b.title = lbl; b.setAttribute('aria-label', lbl);
 }

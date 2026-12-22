@@ -17,13 +17,15 @@
     { on: () => JRN.on || LND.on || FF.on || EV.rp, off: () => el(JRN.on ? '#jrnX' : LND.on ? '#lndX' : FF.on ? '#ffX' : '#evX').click() },
     { on: () => EX.open, off: () => exoClose() },
     { on: () => RK.open, off: () => rocketsClose() },
+    { on: () => mob() && RK.open && RK.sel, off: () => rkSelect(null) },
     { on: () => RK.lb, off: () => rkLightboxClose() },
     { on: () => el('#mv'), off: () => closeModelViewer() },
     { on: () => WIN.on, off: () => windowStop() },
     { on: () => LOOK.on, off: () => lookStop(true) },
   ];
   const TOUR_LAYER = { on: () => TOUR.cur, off: () => tourExit(false) };   // 導覽自己會開關太陽系等畫面,整段當成一層
-  const open = () => (has(TOUR_LAYER.on) ? [TOUR_LAYER] : LAYERS.filter((l) => has(l.on)));
+  const GUIDE_LAYER = { on: () => GUIDE.on, off: () => guideEnd() };       // 互動導覽同理
+  const open = () => (has(GUIDE_LAYER.on) ? [GUIDE_LAYER] : has(TOUR_LAYER.on) ? [TOUR_LAYER] : LAYERS.filter((l) => has(l.on)));
   const lay = () => (history.state && history.state.lay) || 0;
   let pending = 0, shrink = 0;
 

@@ -254,3 +254,69 @@ html[lang=en] #left .lhead .head h1{letter-spacing:.04em;font-size:12px}
   #dash .dnext small{color:var(--mute);font-size:12.5px}
   #dash .dnext::after{content:"→";margin-left:auto;color:var(--acc)}
 }
+
+/* ============ 9. 資訊卡:標題列固定(捲到哪都關得掉)+ 手機尺寸 ============
+ * 收合 / 關閉鈕改成 float + sticky;DOM 順序是「收合、關閉」,用 transform 互換位置讓關閉在最右 */
+#info .close,#info .ux-min{position:sticky;top:0;right:auto;left:auto;float:right;z-index:4;width:36px;height:36px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;border-radius:9px}
+#info .ux-min{transform:translateX(-36px)}
+#info .close{transform:translateX(36px)}
+#info .close:only-of-type{transform:none}
+/* h2 要維持 display:block:背景才會延伸到浮動按鈕底下,文字也只在按鈕那一段讓位 */
+#info{--info-h:#171c28}:root[data-theme=light] #info{--info-h:#fcfdfe}
+#info h2{position:sticky;top:0;z-index:3;min-height:36px;display:block;margin:0 -20px 6px;padding:5px 20px;background:var(--info-h);overflow-wrap:anywhere}
+#info h2::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:20px;background:inherit}
+#info.mini-card h2{margin-bottom:0}
+@media (max-width:760px){
+  #info{bottom:max(78px,calc(env(safe-area-inset-bottom,0px) + 72px));max-height:60vh;max-height:60dvh}
+  #info .close,#info .ux-min{width:44px;height:44px}
+  #info .ux-min{transform:translateX(-44px)}
+  #info .close{transform:translateX(44px)}
+  #info{--info-h:var(--bg-solid)}:root[data-theme=light] #info{--info-h:#fff}
+  #info h2{min-height:44px;margin:0 -14px 4px;padding:10px 14px;font-size:18px;display:block}
+  #info h2::before{height:12px}
+  #info .btn,#info select{min-height:44px;margin-bottom:0}
+  #info .obs-quick{display:grid;gap:8px}
+  #info .sat-tech summary{min-height:44px;display:flex;align-items:center}
+  #info .chip{min-height:40px}
+  #info .links a{display:inline-flex;align-items:center;min-height:44px}
+}
+
+/* ============ 10. 火箭圖鑑:右側資訊框平常收著 ============ */
+.rk-main:not(.has-sel) .rk-side{display:none}
+.rk-nav #rkBack{display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+@media (max-width:760px){.rk-nb{width:44px;height:44px}}
+@media (min-width:761px){.rk-main.has-sel .rk-side{animation:rkside .24s cubic-bezier(.2,.8,.2,1)}}
+@keyframes rkside{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+
+/* ============ 11. 互動導覽 ============ */
+.gd-box{width:min(460px,100%)!important;padding:26px 24px 20px!important}
+.gd-box h2{margin:0;font-size:21px;line-height:1.35;text-wrap:balance}
+.gd-box .onb-p{font-size:14.5px;line-height:1.7;margin:10px 0 18px}
+.gd-acts{display:flex;gap:10px;flex-wrap:wrap}
+.gd-acts button{flex:1 1 150px;min-height:46px;border-radius:12px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--fg)}
+.gd-acts .gd-main{background:#1d6fe5;border-color:#1d6fe5;color:#fff}
+.gd-acts .gd-main:hover{background:#2f7ff2}.gd-acts .gd-sub:hover{background:var(--ov2)}
+.gd-foot{margin:14px 0 0;font-size:12.5px;color:var(--mute)}
+.gd-list{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:12px}
+.gd-list li{display:flex;gap:12px;align-items:flex-start}.gd-list .ic{width:20px;height:20px;margin-top:2px;color:var(--acc)}
+.gd-list b{display:block;font-size:14.5px}.gd-list small{color:var(--mute);font-size:13px}
+.onb-tour{grid-column:1/-1;border-color:var(--acc)}
+#guide .gd-m{position:fixed;z-index:398;background:rgba(2,5,12,.62);touch-action:none}
+#guide .gd-cover{background:transparent}
+.gd-ring{position:fixed;z-index:399;pointer-events:none;border-radius:12px;box-shadow:0 0 0 2px #58a6ff,0 0 0 7px rgba(88,166,255,.28)}
+.gd-ring.nudge{animation:gdn .4s}
+@keyframes gdn{50%{box-shadow:0 0 0 3px #9ccbff,0 0 0 16px rgba(88,166,255,.35)}}
+.gd-card{position:fixed;z-index:400;width:min(330px,calc(100vw - 24px));padding:14px 16px 12px;border-radius:16px;background:#121826;border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 50px rgba(0,0,0,.6);color:#e9ecf3;outline:none}
+.gd-top{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.gd-n{flex:1;height:4px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}.gd-n i{display:block;height:100%;border-radius:9px;background:#58a6ff}
+.gd-t{font-size:16.5px;font-weight:650}
+.gd-p{margin:4px 0 10px;font-size:14px;line-height:1.65;color:#c3ccdd}
+.gd-row{display:flex;justify-content:flex-end}
+.gd-card button{min-height:36px;padding:0 10px;border:0;border-radius:9px;background:none;color:#9fb0cc;font:inherit;font-size:13px;cursor:pointer}
+.gd-card button[hidden]{display:none}
+.gd-card button:hover{color:#fff;background:rgba(255,255,255,.08)}
+.gd-card .gd-next{background:#1d6fe5;color:#fff;font-weight:600;padding:0 18px}.gd-card .gd-next:hover{background:#2f7ff2}
+@media (max-width:760px){.gd-card button{min-height:44px}.gd-top{margin-bottom:2px}}
+#satPassSec{scroll-margin-top:64px}
+.pass svg{overflow:visible}
+@media (max-width:760px){#info .bell{min-width:44px;min-height:44px}}
