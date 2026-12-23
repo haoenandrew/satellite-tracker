@@ -234,7 +234,7 @@
    "en": "Arrives at asteroid Ryugu"
   },
   {
-   "t": "2019-02-22",
+   "t": "2019-02-21T22:29Z",
    "type": "sample",
    "body": "Ryugu",
    "zh": "第一次接觸採樣",
@@ -305,7 +305,7 @@
  ],
  "2005-001": [
   {
-   "t": "2005-07-04",
+   "t": "2005-07-04T05:45Z",
    "type": "impact",
    "body": "9P/Tempel 1",
    "zh": "撞擊器撞上坦普爾 1 號彗星",
@@ -317,8 +317,8 @@
    "t": "2004-01-02",
    "type": "flyby",
    "body": "81P/Wild 2",
-   "zh": "飛掠維爾特 2 號彗星並採集塵埃",
-   "en": "Flies past comet Wild 2 and collects dust"
+   "zh": "飛掠懷爾德 2 號彗星並採集塵埃;NASA 公布最近約 236 公里,這裡用的 JPL 星曆算出來略有出入",
+   "en": "Flies past comet Wild 2 and collects dust; NASA reports about 236 km at closest, slightly different from the JPL ephemeris used here"
   },
   {
    "t": "2006-01-15",

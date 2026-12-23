@@ -374,7 +374,7 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 .ev-top b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .sol-zoom{position:absolute;left:14px;bottom:22px;z-index:5;font-size:12px;color:#6f7a90;pointer-events:none;max-width:calc(100vw - 40px)}
-#solar.th-on .sol-zoom,#solar.jrn-on .sol-zoom{display:none!important}
+#solar.th-on .sol-zoom{display:none!important}
 @media (max-width:760px){.sol-zoom{left:12px;top:auto;bottom:max(58px,calc(env(safe-area-inset-bottom,0px) + 54px));font-size:12px;color:#8b97ad;text-shadow:0 1px 3px #000}#solar:has(.sol-list.open) .sol-zoom,#solar:has(#solInfo:not(.hidden)) .sol-zoom,#solar:has(#solTool:not(.hidden)) .sol-zoom,#solar:has(#solHist:not(.hidden)) .sol-zoom{display:none!important}}
 
 .sol-ph{margin:0 0 10px}.sol-ph img{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:8px;background:#0b1222;min-height:90px}
@@ -402,23 +402,10 @@ body.immersive .ux-fab::after{content:'';position:absolute;right:-3px;top:-3px;w
 @media (min-width:761px){#status{bottom:6px;max-width:calc(50vw - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}}
 
 /* ---- 太空旅程劇場(journey.js)---- */
-#solar.jrn-on > *:not(canvas):not(.jrn-ui):not(#film){display:none!important}
-body.jrn-earth-on #left,body.jrn-earth-on #panel,body.jrn-earth-on #info,body.jrn-earth-on #timebar,body.jrn-earth-on #status,body.jrn-earth-on #toSolar,body.jrn-earth-on #uxTools,body.jrn-earth-on #uxOpenLeft,body.jrn-earth-on .ux-fab,body.jrn-earth-on #uxTlToggle{visibility:hidden!important;pointer-events:none!important}
-#solar.jrn-earth{background:transparent!important;pointer-events:none!important}
-#solar.jrn-earth > canvas{opacity:1!important;background:transparent!important;pointer-events:none!important}
-#solar.jrn-earth .jrn-bar{pointer-events:auto!important}
-.jrn-cam-btn{margin-left:auto;margin-right:6px;padding:3px 10px;border-radius:999px;border:1px solid #7fb6ff66;background:rgba(19,31,56,.78);color:#cfe3ff;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
-.jrn-cam-btn:hover{background:rgba(48,86,150,.85);border-color:#93c5fd;color:#fff}
-.jrn-cam-btn.hidden{display:none!important}
-.jrn-bar{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);width:min(720px,calc(100% - 24px));background:#0b1222ee;border:1px solid #7fb6ff66;border-radius:12px;padding:8px 12px;z-index:30;color:#e8eefc;font-size:13px}
-.jrn-bar.hidden{display:none}
-.jrn-bar .ev-now{margin:6px 0 4px;min-height:2.6em;line-height:1.45}
-.jrn-bar .jrn-note{font-size:12px;color:#9fb0cc;margin-top:6px;line-height:1.4}
-.jrn-labs{position:absolute;inset:0;pointer-events:none;z-index:20;overflow:hidden}
-.jrn-labs span{position:absolute;transform:translate(10px,-8px);color:#cfe3ff;font-size:12px;text-shadow:0 0 4px #000,0 0 8px #000;white-space:nowrap}
+
 .ff-sig{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:#93c5fd}
 .ff-sig-line{position:relative;flex:1;height:2px;background:rgba(127,182,255,.28);border-radius:2px;overflow:hidden}
 .ff-sig-dot{position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:#60a5fa;box-shadow:0 0 8px #60a5fa;animation:ffPulse 2.4s linear infinite}
 @keyframes ffPulse{0%{left:-4%}100%{left:102%}}
 @media (prefers-reduced-motion:reduce){.ff-sig-dot{animation:none;left:48%}}
-@media (max-width:760px){.jrn-bar{bottom:max(12px,env(safe-area-inset-bottom,0px));font-size:12px}.jrn-cam-btn{padding:3px 8px;font-size:12px;margin-right:4px}}
+

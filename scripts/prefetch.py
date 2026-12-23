@@ -12,7 +12,7 @@
 
 只用標準函式庫。任何一項抓取失敗時保留舊檔,不會把網站弄壞。
 """
-import csv, io, json, os, sys, time, urllib.error, urllib.request
+import csv, io, json, os, re, sys, time, urllib.error, urllib.request
 from datetime import datetime, timezone
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -140,7 +140,7 @@ def do_locations():
 
 
 def do_astronauts():
-    d = get_json(f'{LL}/astronauts/?in_space=true&mode=normal&limit=40')
+    d = get_json(f'{LL}/astronauts/?in_space=true&mode=detailed&limit=40')
     crafts = {}
     try:  # Open Notify 只提供 http,瀏覽器在 https 頁面不能直接用,所以在這裡抓
         o = json.loads(get('http://api.open-notify.org/astros.json', 30).decode('utf-8'))
@@ -153,13 +153,48 @@ def do_astronauts():
         if (a.get('name') or '') in ('Starman', 'Laika') or g(a, 'agency', 'abbrev') == 'CCCP':
             continue  # 假人與動物不算太空人
         nat = (a.get('nationality') or [{}])[0]
+        up = max(a.get('flights') or [{}], key=lambda f: f.get('net') or '')                          # 這次搭哪一次發射上去
+        home = next((x for x in a.get('landings') or [] if not x.get('mission_end')), {})            # 還沒結束的飛行:搭哪艘船、停在哪裡
+        dest = (home.get('destination') or '').lower()
         people.append({
             'id': a.get('id'), 'name': a.get('name'), 'agency': g(a, 'agency', 'name'), 'agency_abbrev': g(a, 'agency', 'abbrev'),
             'nationality': nat.get('name'), 'cc': nat.get('alpha_2_code'), 'image': g(a, 'image', 'thumbnail_url'),
             'time_in_space': a.get('time_in_space'), 'flights_count': a.get('flights_count'), 'wiki': a.get('wiki'),
-            'last_flight': a.get('last_flight'), 'age': a.get('age'), 'craft': crafts.get((a.get('name') or '').lower()),
+            'last_flight': a.get('last_flight'), 'age': a.get('age'), 'bio': a.get('bio'), 'photo': g(a, 'image', 'image_url'), 'credit': g(a, 'image', 'credit'), 'spacewalks': a.get('spacewalks_count'), 'first_flight': a.get('first_flight'),
+            'mission': up.get('name'), 'mission_net': up.get('net'), 'ship': g(home, 'spacecraft', 'name'), 'ship_type': g(home, 'spacecraft', 'spacecraft_config', 'name'),
+            'craft': 'ISS' if 'international' in dest else 'Tiangong' if 'tiangong' in dest else crafts.get((a.get('name') or '').lower()),
         })
     save('astronauts.json', {'updated': now_iso(), 'people': people})
+
+
+# 圖鑑 id → Launch Library 的火箭構型全名(正規式;新的子型號會自動算進來)
+ROCKET_CFG = {
+    'atlas-v': r'^Atlas V ', 'falcon-9': r'^Falcon 9 ', 'falcon-heavy': r'^Falcon Heavy', 'electron': r'^Electron', 'sls': r'^Space Launch System', 'vulcan': r'^Vulcan ', 'new-glenn': r'^New Glenn',
+    'starship': r'^Starship V', 'proton-m': r'^Proton-M', 'soyuz-2-1b': r'^Soyuz 2\.1b', 'angara-a5': r'^Angara A5', 'vega-c': r'^Vega-C', 'ariane-6': r'^Ariane 6\d', 'cz-2c': r'^Long March 2C', 'cz-4c': r'^Long March 4C',
+    'cz-3b': r'^Long March 3B', 'cz-2f': r'^Long March 2F', 'cz-5': r'^Long March 5(?!B)', 'cz-7': r'^Long March 7(?!A)', 'cz-8': r'^Long March 8(?!A)', 'zhuque-2': r'^Zhuque-2', 'h3': r'^H3-', 'pslv': r'^PSLV',
+    'lvm3': r'^Launch Vehicle Mark-3', 'sslv': r'^SSLV', 'shavit': r'^Shavit', 'nuri': r'^KSLV-2 Nuri', 'safir': r'^Safir'}
+
+
+def do_rocketcounts():
+    """現役火箭的累計發射與成功次數。Launch Library 每小時只能查 15 次,這裡用掉 7 次,所以排在自己的時段。"""
+    cfg, url = [], f'{LL}/launcher_configurations/?limit=100&mode=detailed'
+    while url:
+        d = get_json(url); cfg += d['results']; url = d.get('next')
+    haste = get_json(f'{LL}/launches/previous/?limit=100&mode=list&search=HASTE')['results']     # 電子號的次軌道版 HASTE 和一般版共用構型,要扣掉
+    base = {r['id']: r for r in json.load(open(os.path.join(DATA, 'rockets.json'), encoding='utf-8'))['rockets']}
+    out = {}
+    for rid, pat in ROCKET_CFG.items():
+        hit = [c for c in cfg if re.match(pat, c.get('full_name') or c['name'])]
+        n, ok = sum(c['total_launch_count'] or 0 for c in hit), sum(c['successful_launches'] or 0 for c in hit)
+        if rid == 'electron':
+            n -= len(haste); ok -= sum(1 for x in haste if g(x, 'status', 'abbrev') == 'Success')
+        b = base.get(rid, {}); lost = (b.get('flights') or 0) - (b.get('successes') or 0)
+        if not n or n < (b.get('flights') or 0):      # 比整理好的還少:資料庫改了名稱或抓不完整,不採用
+            print('  rocketcounts skip', rid, n, b.get('flights'), file=sys.stderr); continue
+        out[rid] = {'n': n, 'ok': min(ok, n - lost)}  # Launch Library 把部分失敗也算成功;整理時已算失敗的不能變回成功
+    if len(out) < 20:
+        raise RuntimeError(f'only {len(out)} rockets matched')
+    save('rocket_counts.json', {'updated': now_iso(), 'source': 'Launch Library 2', 'counts': out})
 
 
 def do_stats():
@@ -348,8 +383,8 @@ def do_gp():
 if __name__ == '__main__':
     only = set(sys.argv[1:])
     ok = True
-    for name, fn in (('launches', do_launches), ('locations', do_locations), ('astronauts', do_astronauts), ('stats', do_stats), ('catalog', do_catalog), ('gp', do_gp), ('conj', do_conj), ('taiwan', do_taiwan)):
-        if (only and name not in only) or (not only and name in ('gp', 'conj', 'taiwan')):
+    for name, fn in (('launches', do_launches), ('locations', do_locations), ('astronauts', do_astronauts), ('stats', do_stats), ('catalog', do_catalog), ('gp', do_gp), ('conj', do_conj), ('taiwan', do_taiwan), ('rocketcounts', do_rocketcounts)):
+        if (only and name not in only) or (not only and name in ('gp', 'conj', 'taiwan', 'rocketcounts')):
             continue
         try:
             print('==', name)

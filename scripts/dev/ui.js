@@ -71,6 +71,7 @@ export async function sweep(shot = async () => { }) {
   await until(() => satMap.size > 50); select(null); left(false); await at('home');
   for (const p of ['sat', 'sky', 'filter', 'obs', 'launch', 'more', 'view']) { left(true); showPane(p); await at('left-' + p, p === 'sky' ? 3500 : 900); }
   for (const t of ['previous', 'sites', 'astro']) { showPane('launch'); document.querySelector(`.tab[data-tab="${t}"]`).click(); await at('launch-' + t); }
+  document.querySelector('#tabBody .astro').click(); left(!mob); await wait(1500); if (mob) document.querySelector('#info .ux-min')?.click(); await at('astro-card'); document.querySelector('#closeInfo').click(); left(true); showPane('launch');
   document.querySelector('.tab[data-tab="upcoming"]').click(); await wait(300); document.querySelector('#tabBody .item').click(); left(!mob); await wait(1500); if (mob) document.querySelector('#info .ux-min')?.click(); await at('launch-card');
   select(satMap.get('25544')); await wait(2500); await at('sat-mini'); if (mob) document.querySelector('#info .ux-min')?.click(); await at('sat-card');
   document.querySelector('#keyPass')?.click(); await wait(300); document.querySelector('#info .btn.look')?.click(); await at('look', 1500); lookStop(true); await wait(500);

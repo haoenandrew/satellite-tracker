@@ -1,33 +1,17 @@
 /* 「從發射到現在」:分段動態變速與行星際電影導演系統(太陽系模式)
- * 流程:真實地球發射序幕(CesiumJS,可選) → DEPART(貼身回望地球與月球縮小遠去)
+ * 流程:DEPART(貼身回望地球與月球縮小遠去)
  *   → 交替 CRUISE(拉遠看太陽系相對位置、軌跡與目標) ↔ ENCOUNTER(絕不死停格,大幅減速連續演出飛掠/入軌/採樣/撞擊/近日點)
- *   → OUTBOUND(拉遠面對整個太陽系遠離) → FINALE(運作中拉近回當下 3D 特寫回望太陽系 + LIVE 光時脈衝條;著陸任務無縫交接 landing.js)。
+ *   → OUTBOUND(拉遠面對整個太陽系遠離) → FINALE(運作中拉近回當下 3D 特寫回望太陽系 + LIVE 光時脈衝條)。
  * 全部位置與遙測數值皆即時由星曆(solProbeAt)計算;節奏、取景距離與動畫淨化為電影化導覽。 */
 'use strict';
 
 const FF = { on: false, bar: null, S: null };
 
 function ffAvail(m) { const ent = SOL.byTag && SOL.byTag.get(m.launch_tag); return !!(ent && ent.p); }
-function ffInfoHtml(m) {
-  if (!ffAvail(m)) return '';
-  const live = m.status === 'active', pro = typeof jrnProStart === 'function' && !(typeof JRN_CFG !== 'undefined' && JRN_CFG[m.launch_tag]);
-  return `<div class="sol-sub">${L('任務時間軸快轉', 'Mission time-lapse')}</div>`
-    + (pro ? `<button class="sol-cta" id="ffPlay1">${ic('play')}${L(live ? '發射 → 現在:含發射序幕' : '發射 → 任務結束:含發射序幕', live ? 'Launch → now (with launch scene)' : 'Launch → end (with launch scene)')}</button>` : '')
-    + `<button class="sol-cta${pro ? ' sec' : ''}" id="ffPlay2">${ic('play')}${L(live ? '直接快轉到現在' : '直接快轉到任務結束', live ? 'Fast-forward to now' : 'Fast-forward to the end')}</button>`
-    + `<div class="sol-src">${L('時間軸跟著真實星曆走,距離、光時、速度是即時算出的數值;發射序幕採用真實地球衛星影像與發射場,上升弧線與導演運鏡為示意。', 'The timeline follows the real ephemeris with live distance, light time and speed; launch uses real Earth imagery and pads while ascent arc and camera pacing are illustrative.')}</div>`;
-}
-function ffBind(ex, s) {
-  const a = ex.querySelector('#ffPlay1'), b = ex.querySelector('#ffPlay2');
-  if (a) a.onclick = () => ffStart(s.k, true);
-  if (b) b.onclick = () => ffStart(s.k, false);
-}
-
 const FF_AU = (a, b) => Math.hypot(a[0] - b.x, a[1] - b.y, a[2] - b.z);
 const ffEase = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
 // 過境段 S 曲線:兩端順滑加速,最近點(u = 0.5)明顯放慢但不靜止
 const ffEncFrac = (u) => { const s = 2 * Math.min(1, Math.max(0, u)) - 1; return 0.5 + 0.5 * (0.34 * s + 0.66 * s * s * s); };
-function ffInv(f) { let lo = 0, hi = 1; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (ffEase(m) < f) lo = m; else hi = m; } return (lo + hi) / 2; }
-
 function ffEndMs(m, p) {
   const pEnd = (p.j0 + p.dt * (p.n - 1) - 2440587.5) * 864e5;
   if (m.status === 'active') return Math.min(Date.now(), pEnd);
@@ -56,12 +40,11 @@ const FF_CLASS_B = new Set(['1989-084', '1997-061', '2004-030', '2007-043', '201
 const FF_CLASS_C = new Set(['1990-090', '2018-065', '2020-010']);
 const FF_CLASS_F = new Set(['1998-061', '1999-003', '2003-019', '2005-001', '2014-076', '2016-055', '2021-093', '2021-110', '2023-157']);
 const FF_CLASS_H = new Set(['1965-105', '2003-038', '2006-047', '2009-011', '2018-017']);
-function ffClassify(tag, m, hasLndNext) {
+function ffClassify(tag, m) {
   if (FF_CLASS_A.has(tag)) return 'A';
   if (FF_CLASS_C.has(tag)) return 'C';
   const tgts = (m.targets || []).map((t) => String(t.body || ''));
   if (tgts.some((b) => /\bL[12]\b/.test(b))) return 'G';
-  if (hasLndNext && !FF_CLASS_B.has(tag)) return 'E';
   if (FF_CLASS_F.has(tag)) return 'F';
   if (FF_CLASS_H.has(tag)) return 'H';
   if (FF_CLASS_B.has(tag)) return 'B';
@@ -130,7 +113,7 @@ function ffEncounterMeta(S, x, cls) {
     smallBody: isSmall,
     plume: (e.type === 'orbit' || e.type === 'arrival'),
     burst: (e.type === 'impact' || e.type === 'sample') ? e.type : null,
-    halfMs: halfH * 3600e3,
+    halfMs: (isSmall && evRelHalf(S.p, e, x.ms)) || halfH * 3600e3,
     dur,
     bodyName: b,
   };
@@ -138,7 +121,7 @@ function ffEncounterMeta(S, x, cls) {
 
 /* ---------- 分段動態腳本編譯器 ---------- */
 function ffBuildSegments(S) {
-  const { tag, m, t0, t1, cls, evs, hasLndNext } = S;
+  const { tag, m, t0, t1, cls, evs } = S;
   const segs = [];
   const banners = [];
   const spanD = Math.max(1, (t1 - t0) / 864e5);
@@ -215,7 +198,6 @@ function ffBuildSegments(S) {
     if (cls === 'A') { outMode = 'outbound_solar'; outDur = tag === '1977-076' ? 7.5 : 6.6; }
     else if (cls === 'G') { outMode = 'l1l2_local'; outDur = Math.min(6.0, Math.max(4.5, outDur)); }
     else if (tag === '1990-090' && lastBody === 'Jupiter') { outMode = 'polar_solar'; outDur = 6.5; }
-    else if (hasLndNext) { outMode = 'approach_lnd'; outDur = Math.min(6.8, Math.max(4.8, outDur)); }
     else if (cls === 'H') { outMode = 'cruise_helio'; outDur = Math.min(7.5, Math.max(5.5, 4.0 + Math.log10(spanD + 1) * 1.2)); }
     else if (tailMs > 30 * 864e5 && cls !== 'B' && cls !== 'D') { outMode = 'cruise'; }
     segs.push({
@@ -223,19 +205,9 @@ function ffBuildSegments(S) {
       tStart: cur, tEnd: t1,
       dur: outDur,
       prevBody: lastBody,
-      body: hasLndNext ? (S.lndBody || '') : (lastBody || 'Sun'),
+      body: lastBody || 'Sun',
       camMode: outMode,
-      targetBody: hasLndNext ? (S.lndBody || '') : '',
-    });
-  } else if (hasLndNext) {
-    segs.push({
-      kind: 'outbound',
-      tStart: cur, tEnd: t1,
-      dur: 3.4,
-      prevBody: lastBody,
-      body: S.lndBody || '',
-      camMode: 'approach_lnd',
-      targetBody: S.lndBody || '',
+      targetBody: '',
     });
   }
 
@@ -260,21 +232,14 @@ function ffSegAt(S, gt) {
 }
 
 /* ---------- 啟停與介面 ---------- */
-function ffStart(tag, withPro) {
+function ffStart(tag) {
   const ent = SOL.byTag.get(tag); if (!ent || !ent.p || !SOL.ready) return;
   if (FF.on) ffStop(true);
-  const go = () => { Promise.resolve(typeof evLoad === 'function' ? evLoad() : 0).then(() => ffRun(tag)); };
-  if (withPro && typeof jrnProStart === 'function') {
-    if (typeof evStop === 'function') evStop(false);
-    if (typeof LND !== 'undefined' && LND.on) lndStop(true);
-    jrnProStart(ent.m, go);
-  } else go();
+  Promise.resolve(evLoad()).then(() => ffRun(tag));
 }
 function ffRun(tag) {
   const ent = SOL.byTag.get(tag), p = ent.p, m = ent.m;
   if (typeof evStop === 'function') evStop(false);
-  if (typeof LND !== 'undefined' && LND.on) lndStop(true);
-  if (typeof JRN !== 'undefined' && JRN.on) jrnStop(true);
   if (typeof S5 !== 'undefined' && S5.hist) solHistStop(false);
   if (typeof S5 !== 'undefined' && S5.tool) solTool(null);
   if (typeof FREE !== 'undefined' && FREE.on && typeof solFreeToggle === 'function') solFreeToggle(false);
@@ -284,22 +249,16 @@ function ffRun(tag) {
   if (typeof solEnsureModel === 'function') solEnsureModel(tag);
   const pStart = (p.j0 - 2440587.5) * 864e5, launch = Date.parse(m.launch + 'T00:00:00Z');
   const t0 = Math.max(pStart + 3600e3, isFinite(launch) ? launch : 0);
-  const hasLndNext = !!(SOL.theatre && SOL.theatre.tag === tag && SOL.theatre.q[0] === 'lnd');
   const rawEvs = (typeof evList === 'function' ? evList(tag) : []).map((e) => ({ e, ms: evMs(e) })).sort((a, b) => a.ms - b.ms);
-  const lndEv = rawEvs.find((x) => x.e.type === 'landing' && x.ms >= t0);
-  let t1 = (hasLndNext && lndEv) ? Math.min(ffEndMs(m, p), lndEv.ms) : ffEndMs(m, p);
-  if (hasLndNext && p.land && p.land.from) {
-    const lm = Date.parse(p.land.from);
-    if (isFinite(lm)) t1 = Math.min(t1, lm - 1800e3);
-  }
-  const live = !hasLndNext && m.status === 'active' && Math.abs(t1 - Date.now()) < 86400e3 * 2;
-  const evs = rawEvs.filter((x) => x.ms >= t0 && x.ms <= t1 + 1000 && x.e.type !== 'launch' && x.e.type !== 'end' && (!hasLndNext || x.e.type !== 'landing'));
-  const cls = ffClassify(tag, m, hasLndNext);
+  const t1 = ffEndMs(m, p);
+  const live = m.status === 'active' && Math.abs(t1 - Date.now()) < 86400e3 * 2;
+  const evs = rawEvs.filter((x) => x.ms >= t0 && x.ms <= t1 + 1000 && x.e.type !== 'launch' && x.e.type !== 'end');
+  const cls = ffClassify(tag, m);
   const earth0 = solPos('Earth', new Date(t0)), cruiseTgt = solMap(earth0);
   const S = {
-    tag, p, m, cls, t0, t1, live, evs, hasLndNext, lndBody: (lndEv && lndEv.e.body) || null,
+    tag, p, m, cls, t0, t1, live, evs,
     gt: 0, segIdx: -1, paused: false, userUntil: 0, hudAt: 0, prevMode, finished: false,
-    preLndHold: 0, d: 0, cruiseTgt, cinSmooth: null, transFrom: null, transKey: '',
+    d: 0, cruiseTgt, cinSmooth: null, transFrom: null, transKey: '',
     finaleShot: null, finaleT: 0, finale: '', lastCap: '', lastBanner: null,
   };
   S.segs = ffBuildSegments(S);
@@ -337,7 +296,7 @@ function ffBar() {
   d.innerHTML = `<div class="ev-top"><b id="ffTitle"></b><span class="ev-ctl"><button id="ffRe" title="${esc(L('從頭重播', 'Restart'))}">${ic('restart')}</button><button id="ffPause" title="${esc(L('暫停 / 繼續', 'Pause / resume'))}">${ic('pause')}</button><button id="ffNext" title="${esc(L('跳到下一個里程碑', 'Next milestone'))}">${ic('next')}</button><button id="ffX" title="${esc(L('離開', 'Exit'))}">${ic('close')}</button></span></div>
     <div class="ev-now" id="ffNow"></div><div class="ev-hud" id="ffHud"></div><div class="ev-prog" id="ffProg"><i id="ffFill"></i></div>`;
   SOL.el.appendChild(d); FF.bar = d;
-  d.querySelector('#ffX').onclick = () => { if (typeof solTheatreCancel === 'function') solTheatreCancel(); ffStop(false); };
+  d.querySelector('#ffX').onclick = () => { ffStop(false); };
   d.querySelector('#ffPause').onclick = () => { const S = FF.S; if (!S || S.finished) return; S.paused = !S.paused; icPlay(d.querySelector('#ffPause'), S.paused); };
   d.querySelector('#ffNext').onclick = () => {
     const S = FF.S; if (!S) return;
@@ -376,7 +335,7 @@ function ffHooks() {
   if (_ffh) return; _ffh = true;
   const f = () => { if (FF.on && FF.S) FF.S.userUntil = performance.now() + 5000; };
   for (const k of ['wheel', 'pointerdown']) SOL.el.addEventListener(k, (e) => { if (e.target === SOL.r.domElement) f(); }, { capture: true, passive: true });
-  document.addEventListener('keydown', (e) => { if (FF.on && e.key === 'Escape') { if (typeof solTheatreCancel === 'function') solTheatreCancel(); ffStop(false); } }, true);
+  document.addEventListener('keydown', (e) => { if (FF.on && e.key === 'Escape') { ffStop(false); } }, true);
 }
 
 /* ---------- 數值與字幕格式 ---------- */
@@ -410,12 +369,11 @@ function ffSegCaption(S, sg) {
   }
   if (sg.kind === 'depart') return `<b>${esc(dStr)}</b> ${esc(L('離開地球 · 正在飛離地球與月球', 'Leaving Earth — pulling away from Earth and the Moon'))}`;
   if (sg.kind === 'encounter' && sg.ev) {
-    const x = sg.ev, sch = (sg.spec && sg.spec.smallBody) ? L(' · 小天體外形與近距位置為示意重現', ' · schematic small-body close-up') : '';
+    const x = sg.ev, sch = (sg.spec && sg.spec.smallBody) ? evNeedLocalBody(S.tag, x.e, S.p.pos) ? L(' · 小天體外形與近距位置為示意重現', ' · schematic small-body close-up') : L(' · 小天體的位置與大小照 JPL 資料', ' · body position and size follow JPL data') : '';
     return `<b>${esc(evDate(x.e))}</b> ${esc(L(EV_NAME[x.e.type][0], EV_NAME[x.e.type][1]) + ': ')}${esc(evText(x.e) + sch)}`;
   }
   if (sg.kind === 'outbound') {
     if (sg.camMode === 'outbound_solar') return `<b>${esc(dStr)}</b> ${esc(L('離開太陽系 · 正飛越外行星軌道，朝星際空間前進', 'Leaving the Solar System — heading out into interstellar space'))}`;
-    if (sg.camMode === 'approach_lnd') return `<b>${esc(dStr)}</b> ${esc(L('接近目標天體 · 準備切換至著陸過程動畫…', 'Approaching target body — transitioning to landing sequence…'))}`;
     if (sg.camMode === 'polar_solar') return `<b>${esc(dStr)}</b> ${esc(L('極地繞日軌道 · 垂直飛越太陽南北極', 'Polar solar orbit — looping over the Sun poles'))}`;
     if (sg.camMode === 'l1l2_local') return `<b>${esc(dStr)}</b> ${esc(L('日地拉格朗日點軌道 · 呈現相對地球與太陽的位置', 'Sun-Earth Lagrange orbit — local view relative to Earth'))}`;
     if (sg.camMode === 'cruise_helio') return `<b>${esc(dStr)}</b> ${esc(L('繞日運行 · 沿地球軌道相對漂移', 'Heliocentric orbit — drifting relative to Earth'))}`;
@@ -488,16 +446,6 @@ function ffCruiseGoal(S, sg, st) {
     const rP = Math.max(pp.length(), 1.5 * SOL_UNIT);
     return { tgt: new THREE.Vector3(0, 0, 0), dist: Math.max(rP * 2.3, 4.5 * SOL_UNIT), azWant: Math.atan2(-pp.z, -pp.x) + 1.2, elWant: 0.18 };
   }
-  if (sg.camMode === 'approach_lnd') {
-    const ref = ffBodyRef(S.lndBody);
-    const lp = (ref && ref.pos) ? ref.pos : pp;
-    const baseD = Math.max(1.1 * SOL_UNIT, Math.max(st ? st.dS : 1.0, 1.0) * 2.2 * SOL_UNIT);
-    const endD = Math.max(ref ? ref.r * 3.1 : 2e-5, 2e-5);
-    const w = ffEase(Math.min(1, Math.max(0, (sg.uNow - 0.30) / 0.65)));
-    const tgt = new THREE.Vector3(0, 0, 0).lerp(pp, 0.25).lerp(lp, w);
-    const dist = Math.exp(Math.log(baseD) + (Math.log(endD) - Math.log(baseD)) * w);
-    return { tgt, dist, azWant: Math.atan2(-lp.z, -lp.x) + 0.25, elWant: 0.42 - 0.14 * w };
-  }
   if (sg.camMode === 'cruise_helio') {
     const rS = Math.max(st ? st.dS : 1.0, 1.0);
     return { tgt: new THREE.Vector3().lerp(earth, 0.18), dist: rS * 2.65 * SOL_UNIT, azWant: null, elWant: 0.64 };
@@ -527,20 +475,14 @@ function ffEncounterShot(S, sg, u, dt) {
   const tp = (sp.mode === 'lookback') ? new THREE.Vector3() : ((ref && ref.pos) ? ref.pos.clone() : new THREE.Vector3());
   const rb = (sp.mode === 'lookback') ? solBodyR(SOL_SUN) : (ref ? ref.r : 0);
   if (typeof COM !== 'undefined') COM.evTarget = (ref && ref.comId) ? ref.comId : null;
-  return solCinemaCompute(pp, tp, rb, rm, { mode: sp.mode, fov: sp.fov || 0, driftT: u * sg.dur, showOrbits: !!sp.showOrbits });
+  const near = sp.smallBody && rb > 0;   // 真實比例的小天體:長鏡頭
+  return solCinemaCompute(pp, tp, rb, rm, { mode: near ? 'flyby' : sp.mode, fov: near ? Math.min(40, Math.max(4, 573 * Math.atan2(rb, pp.distanceTo(tp)))) : sp.fov || 0, driftT: u * sg.dur, showOrbits: !!sp.showOrbits });
 }
 
 /* ---------- 1) 時間軸推進(於 solSync 之前執行) ---------- */
 function ffFrame(dt) {
   const S = FF.S; if (!FF.on || !S) return; dt = Math.min(dt, 0.1);
   if (S.finished) {
-    if (S.hasLndNext) {
-      if (!S.paused) {
-        S.preLndHold -= dt;
-        if (S.preLndHold <= 0) { const tg = S.tag; ffStop(true); if (typeof solTheatreAdvance === 'function') solTheatreAdvance(tg); }
-      }
-      return;
-    }
     if (S.live) { SOL.playing = true; SOL.speed = 1; }
     S.d += dt;
     const now = performance.now();
@@ -600,33 +542,28 @@ function ffFrame(dt) {
     S.finished = true; SOL.t = S.live ? Date.now() : S.t1; SOL.playing = !!S.live; SOL.speed = 1;
     solUi(); solRebuildOrbits(); solSync(true);
     FF.bar.querySelector('#ffFill').style.width = '100%'; S.hudAt = 0; S.finale = '';
-    if (S.hasLndNext) {
-      S.preLndHold = 1.2;
-      FF.bar.querySelector('#ffNow').innerHTML = `<b>${esc(new Date(SOL.t).toISOString().slice(0, 10))}</b> ${esc(L('抵達目標天體!切換至著陸過程動畫…', 'Arrived at destination! Switching to landing theatre…'))}`;
-    } else {
-      const pb = FF.bar.querySelector('#ffPause'); pb.innerHTML = ic(S.live ? 'dot' : 'play'); pb.title = S.live ? 'LIVE' : '';
-      if (typeof solEnsureModel === 'function') solEnsureModel(S.tag);
-      const tgts = (S.m.targets || []).map((t) => t.body);
-      const isOuter = S.cls === 'A' || tgts.includes('interstellar');
-      const mainPl = tgts.find((b) => ffBodyRef(b));
-      const spec = isOuter
-        ? { mode: 'lookback', targetPos: new THREE.Vector3(0, 0, 0), rb: solBodyR(SOL_SUN), fov: 30, showOrbits: true, highlightBodies: ['Sun', 'Earth', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'] }
-        : (S.tag === '2018-065')
-          ? { mode: 'parker', bodyName: 'Sun', rb: solBodyR(SOL_SUN), fov: 46 }
-          : (S.cls === 'G')
-            ? { mode: 'flyby', bodyName: 'Earth', rb: solBodyR(SOL.bodies[2].def), fov: 36, showOrbits: false, targetBody: 'Earth' }
-            : mainPl
-              ? { mode: 'flyby', bodyName: mainPl, rb: ffBodyRef(mainPl).r, targetBody: mainPl }
-              : { mode: 'lookback', targetPos: new THREE.Vector3(0, 0, 0), rb: solBodyR(SOL_SUN), fov: 34, showOrbits: true };
-      S.finaleT = 0; S.cinSmooth = null;
-      S.finaleShot = {
-        spec,
-        fromPos: SOL.cam.position.clone(),
-        fromLook: SOL.view.target.clone(),
-        fromDist: Math.max(1e-12, SOL.cam.position.distanceTo(SOL.view.target)),
-        fromFov: SOL.cam.fov || 45,
-      };
-    }
+    const pb = FF.bar.querySelector('#ffPause'); pb.innerHTML = ic(S.live ? 'dot' : 'play'); pb.title = S.live ? 'LIVE' : '';
+    if (typeof solEnsureModel === 'function') solEnsureModel(S.tag);
+    const tgts = (S.m.targets || []).map((t) => t.body);
+    const isOuter = S.cls === 'A' || tgts.includes('interstellar');
+    const mainPl = tgts.find((b) => ffBodyRef(b));
+    const spec = isOuter
+      ? { mode: 'lookback', targetPos: new THREE.Vector3(0, 0, 0), rb: solBodyR(SOL_SUN), fov: 30, showOrbits: true, highlightBodies: ['Sun', 'Earth', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'] }
+      : (S.tag === '2018-065')
+        ? { mode: 'parker', bodyName: 'Sun', rb: solBodyR(SOL_SUN), fov: 46 }
+        : (S.cls === 'G')
+          ? { mode: 'flyby', bodyName: 'Earth', rb: solBodyR(SOL.bodies[2].def), fov: 36, showOrbits: false, targetBody: 'Earth' }
+          : mainPl
+            ? { mode: 'flyby', bodyName: mainPl, rb: ffBodyRef(mainPl).r, targetBody: mainPl }
+            : { mode: 'lookback', targetPos: new THREE.Vector3(0, 0, 0), rb: solBodyR(SOL_SUN), fov: 34, showOrbits: true };
+    S.finaleT = 0; S.cinSmooth = null;
+    S.finaleShot = {
+      spec,
+      fromPos: SOL.cam.position.clone(),
+      fromLook: SOL.view.target.clone(),
+      fromDist: Math.max(1e-12, SOL.cam.position.distanceTo(SOL.view.target)),
+      fromFov: SOL.cam.fov || 45,
+    };
   }
 }
 
@@ -634,19 +571,6 @@ function ffFrame(dt) {
 function ffCamFrame(dt) {
   const S = FF.S; if (!FF.on || !S) return; dt = Math.min(dt, 0.1);
   if (S.finished) {
-    if (S.hasLndNext) {
-      const ref = ffBodyRef(S.lndBody);
-      if (ref && ref.pos && performance.now() > S.userUntil) {
-        S.cruiseTgt.lerp(ref.pos, 1 - Math.exp(-dt * 4));
-        const v = SOL.view, sunAz = Math.atan2(-ref.pos.z, -ref.pos.x);
-        let da = sunAz - v.az; da = Math.atan2(Math.sin(da), Math.cos(da));
-        v.az += da * Math.min(1, dt * 3.0);
-        v.el += (0.28 - v.el) * Math.min(1, dt * 3.0);
-        const want = Math.max(ref.r * 3.0, 2e-5);
-        v.dist = Math.exp(Math.log(v.dist) + (Math.log(want) - Math.log(v.dist)) * (1 - Math.exp(-dt * 3.2)));
-      }
-      return;
-    }
     if (S.finaleShot && S.p && S.p.on && typeof solCinemaCompute === 'function') {
       const sp = S.finaleShot.spec, pp = S.p.pos.clone();
       const inst = SOLM.inst[S.tag], rm = (inst && inst.userData && inst.userData.radius) || 6e-11;

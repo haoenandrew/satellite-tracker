@@ -26,12 +26,16 @@ def main():
     missions = {m['launch_tag']: m for m in json.load(open(D('data', 'missions.json'), encoding='utf-8'))['missions']}
     auto = json.load(open(D('data', 'mission_events_auto.json'), encoding='utf-8'))['missions'] if os.path.exists(D('data', 'mission_events_auto.json')) else {}
     manual = json.load(open(D('scripts', 'solar', 'events_manual.json'), encoding='utf-8'))
+    near = json.load(open(D('scripts', 'solar', 'near.json'), encoding='utf-8')) if os.path.exists(D('scripts', 'solar', 'near.json')) else {}   # 小天體事件的真實時刻(build_event_rel.py)
     out, report = {}, []
     for tag, m in missions.items():
         ev = []
         if m.get('launch'):
             ev.append({'t': m['launch'], 'type': 'launch', 'body': 'Earth', 'd': 1})
         man = [dict(x, d=1 if len(x['t']) == 10 else 0) for x in manual.get(tag, [])]
+        for x in man:
+            n = near.get(f"{tag}|{x['t'][:10]}|{x['type']}")
+            if n and x['d'] == 1: x.update(t=n['t'], d=0, calc=1, **({'dist_km': n['dist_km']} if x['type'] == 'flyby' else {}))
         # 手動已有「進入軌道 / 著陸」的天體:自動偵測的最近點只用來補距離(著陸器的星曆會在地表附近產生假飛掠)
         owned = {x['body'] for x in man if x['type'] in ('orbit', 'landing')}
         for a in auto.get(tag, []):

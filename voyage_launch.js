@@ -129,10 +129,10 @@ async function lvStage(o) {
   const eb = SOL.bodies[2]; G.eg = eb.mesh.geometry; eb.mesh.geometry = new THREE.SphereGeometry(1, 360, 180); G.ro = eb.mesh.renderOrder; eb.mesh.renderOrder = -25;
   /* 發射台 */
   const C = L0.C; if (C.pad !== 'tower') { G.pad = add(fProp(C.pad, 0.3, false)); G.padS = VLM; } else {
-  const pc = (G.pad = add(jrnPadComplex({}, null))); pc.children.slice(0, 2).concat(pc.children.slice(-4)).forEach((x) => (x.visible = false));   // 只留發射台、導流槽、勤務塔;地面用衛星影像
+  const pc = (G.pad = add(fPadTower()));   // 地面用衛星影像
   pc.traverse((x) => { if (x.isMesh) { x.frustumCulled = false; if (x.material.metalness > 0.3) { x.material.metalness = 0.1; x.material.roughness = 0.8; x.material.color.set(0x7d4a34); } if (x.material.envMapIntensity != null) x.material.envMapIntensity = 0.25; } }); G.padS = VKM; }
   /* 火箭:每節一個群組,原點都在底部中心 */
-  const veh = (G.veh = add(new THREE.Group())), part = (n, f) => { const g = new THREE.Group(); for (const [k, r] of f) { const q = fProp(k, 0.55, false); q.rotation.y = r; q.traverse((x) => { if (x.isMesh) { x.material.envMap = JRN.env; } }); g.add(q); } veh.add(g); return (G[n] = g); };
+  const veh = (G.veh = add(new THREE.Group())), part = (n, f) => { const g = new THREE.Group(); for (const [k, r] of f) { const q = fProp(k, 0.55, false); q.rotation.y = r; q.traverse((x) => { if (x.isMesh) { x.material.envMap = FILM.env; } }); g.add(q); } veh.add(g); return (G[n] = g); };
   const fire = (n, r, l, x, y, z, op) => { const p = fPlume(r, l, op); p.position.set(x, y, z); const w = fGlow(op.b, r * (op.vac ? 7 : 11), op.vac ? 0.5 : 0.75); w.position.y = op.vac ? -r : -r * 2.4; w.renderOrder = 7; p.add(w); (G[n] = G[n] || []).push(p); return p; };   // 噴口的光暈:直接出圖沒有後製光暈,用一片柔光代替
   C.build(G, part, fire, veh);
   if (C.trail) { G.tr = fPuff({ tex: true, n: 210, mode: 'cone', axis: [0, -1, 0], life: 3.4, v: 190, spread: 0.05, drag: 0.25, s0: 5, s1: 30, c0: 0xffe2bd, c1: 0xdedbd6, a: 0.7, k0: 1.1, rad: C.trail[3] }); G.tr.position.y = C.trail[2]; veh.add(G.tr); }

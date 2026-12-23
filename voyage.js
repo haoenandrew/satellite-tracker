@@ -162,7 +162,7 @@ function voyShots(tag, plan) {
   /* 飛掠時的「上」可以是軌道面法線的任一側:選拉近、拉遠時轉動較少的那一側 */
   L0.forEach((s, i) => { if (s.k !== 'fly') return; const a0 = L0[i - 1], b0 = L0[i + 1], near = a0 && a0.k === 'hop' ? null : L0.slice(0, i).reverse().find((x) => x.W), far = b0 && b0.k === 'hop' ? null : L0.slice(i + 1).find((x) => x.W), pv = a0 && a0.k === 'hop' ? voyNear(a0.A, s.t0, 1).Q : near ? voyWide(near.W, s.t0 - 3e9).Q : null, cost = () => Math.max(pv ? voyNear(s, s.t0, -1).Q.angleTo(pv) : 0, far ? voyNear(s, s.t1, 1).Q.angleTo(voyWide(far.W, s.t1 + 3e9).Q) : 0), a = cost(); s.E.up.negate(); s.E.sg *= -1; if (cost() > a) { s.E.up.negate(); s.E.sg *= -1; } });
   voyRound(); voyTracks(L0); VOY.orbs = L0.filter((s) => s.k === 'orb' || s.orbLine); for (const s of VOY.orbs) s.L = voyOrbLine(s);
-  return L0.map((s) => { if (!s.k) return s; const sh = { set: 'solar', d: s.d, via: s.via || 'cut', vd: s.vd, tm: s.tm, m: [s.tm(0), s.tm(s.d)], caps: s.caps, ch: s.ch, at: s.at, title: s.title, endcard: s.endcard, mus: s.mus, snd: s.snd, voy: s, body: s.body }; return sh; });
+  return L0.map((s) => { if (!s.k) return s; const sh = { d: s.d, via: s.via || 'cut', vd: s.vd, tm: s.tm, m: [s.tm(0), s.tm(s.d)], caps: s.caps, ch: s.ch, at: s.at, title: s.title, endcard: s.endcard, mus: s.mus, snd: s.snd, voy: s, body: s.body }; return sh; });
 }
 /* 某一幕第 x 秒的鏡頭 */
 const voyNear = (s, ms, sd) => (s.k === 'ld' ? ldPose(s, sd < 0 ? 0 : s.d, Math.round(s.tm(sd < 0 ? 0 : s.d))) : s.k === 'rec' ? voyRec(s, ms, sd < 0 ? 0 : s.d) : s.k === 'xb' ? smNear(s, ms, sd) : s.k === 'part' || s.k === 'rig' ? voyPart(s, ms, sd < 0 ? 0 : s.d) : voyClose(s.E, ms, s.q ? s.q(sd < 0 ? 0 : s.d) : sd));
@@ -300,7 +300,6 @@ function voyRoundOff() { for (const [m, g] of VOY.geo || []) m.geometry = g; if 
 function voyFxClear() { for (const g of Object.values(VOY.fx || {})) { SOL.scene.remove(g); g.traverse((q) => { if (q.isMesh || q.isPoints) { q.geometry.dispose(); [].concat(q.material).forEach((m) => m.dispose()); } }); if (g.lab) g.lab.remove(); } VOY.fx = null; }
 
 /* ---------- 畫一格 ---------- */
-FILM.defs.solar = () => ({ scene: SOL.scene, solar: true, noEnv: true, reset() {}, all: [], M: {} });
 function voyDraw(sh, x) {
   const S = FILM.S, s = sh.voy, c = SOL.cam, v = SOL.view, X = F_cl(x, 0, s.d), ms = Math.round(s.tm(X)), P = voyPose(s, X, ms), W = SOL.r.domElement.width, H = SOL.r.domElement.height, L1 = s.k === 'lv', T = L1 ? (ms - VOY.lv.t0) / 1000 : 0;
   /* nat = 1:和太陽系模式原本的畫面完全相同(開頭從使用者的畫面接手、結尾交還) */
@@ -344,7 +343,7 @@ function voyWarm(i) {
 /* 等待載入時:太陽系模式照常運作 */
 function voyIdle() { for (const o of Object.values(VOY.x || {})) { o.visible = false; o.lab.style.display = 'none'; } SOL.cinema = null; SOL.voyMix = null; for (const x of [VOY.big, VOY.pip, VOY.blue, ...(VOY.orbs || []).map((s) => s.L), ...Object.values(VOY.fx || {}), ...((VOY.lv && VOY.lv.G && VOY.lv.G.all) || []), ...VOY.lds.flatMap((D) => D.all || [])]) if (x) x.visible = false; if (typeof COM !== 'undefined' && COM.root) COM.root.visible = true; if (VOY.lv && VOY.lv.G) lvRest(); solSync(true); }
 /* 目前是不是在太陽系裡(solFrame 用來決定要不要排標籤) */
-const voyOn = () => { const S = FILM.S; return !!(FILM.on && S && !S.wait && S.def.solar && S.shots[S.i].set === 'solar'); };
+const voyOn = () => { const S = FILM.S; return !!(FILM.on && S && !S.wait); };
 function voyEnter() { VOY.keep = { t: SOL.t, playing: SOL.playing, speed: SOL.speed, az: SOL.view.az, el: SOL.view.el, dist: SOL.view.dist, target: SOL.view.target.clone(), follow: SOL.view.follow }; }
 /* 正式開始前一刻:記下使用者眼前的鏡頭,第一幕從這裡出發 */
 function voyFrom() { const c = SOL.cam, v = SOL.view; Object.assign(VOY.keep, { t: SOL.t, az: v.az, el: v.el, dist: v.dist, target: v.target.clone() }); VOY.from = { A: v.target.clone(), Q: c.quaternion.clone(), q: [0, 0], dist: v.dist, fov: 45, t: SOL.t }; SOL.playing = false; }
@@ -357,7 +356,7 @@ function voyLeave(stay) {
   SOL.last = 0; solRebuildOrbits(); solUi(); solSync(true);
 }
 /* 停在這裡(按鈕、播完、或使用者去點別的東西):不回劇場、不還原畫面 */
-function voyQuit(silent) { const S = FILM.S; if (!S || !S.def.solar) return; if (typeof TH !== 'undefined') { clearInterval(TH.watch); TH.sol = false; } solTheatreCancel(); if (S.wait || (S.shots[S.i].voy || {}).k === 'lv') { filmStop(silent); return; } { const q = S.shots[S.i].voy || {}; VOY.endBody = q.k === 'now' && q.on === 'body' && q.body !== 'Sun' ? q.body : null; } S.stay = (S.shots[S.i].voy || {}).k === 'now' ? 'end' : true; filmStop(silent); }   // 已結束的任務停在結束那一刻,時間照 1 倍速走
+function voyQuit(silent) { const S = FILM.S; if (!S) return; if (typeof TH !== 'undefined') { clearInterval(TH.watch); TH.sol = false; } if (S.wait || (S.shots[S.i].voy || {}).k === 'lv') { filmStop(silent); return; } { const q = S.shots[S.i].voy || {}; VOY.endBody = q.k === 'now' && q.on === 'body' && q.body !== 'Sun' ? q.body : null; } S.stay = (S.shots[S.i].voy || {}).k === 'now' ? 'end' : true; filmStop(silent); }   // 已結束的任務停在結束那一刻,時間照 1 倍速走
 /* 播放列上的文字:日期與時間流速 */
 function voyNow() {
   const S = FILM.S, s = S.shots[S.i].voy; if (!s) return ''; const ms = s.tm(F_cl(S.t, 0, s.d)), d = new Date(ms), r = s.k === 'now' && (!s.date || VOY.p.v2) ? 1 : Math.abs(s.tm(Math.min(s.d, S.t + 0.2)) - s.tm(Math.max(0, S.t - 0.2))) / (Math.min(s.d, S.t + 0.2) - Math.max(0, S.t - 0.2)) / 1000, z = (n) => String(n).padStart(2, '0');
@@ -365,7 +364,7 @@ function voyNow() {
   const sp = s.k === 'now' && s.date && VOY.p.v2 ? L('任務結束', 'End of mission') : s.k === 'now' && !s.date ? L('即時', 'Live') : r < 1.5 ? L('實際速度', 'Real time') : r < 90 ? L(`${Math.round(r)} 倍速`, `${Math.round(r)}× speed`) : r < 5400 ? L(`每秒 ${Math.round(r / 60)} 分鐘`, `${Math.round(r / 60)} min per second`) : r < 1.3e5 ? L(`每秒 ${(r / 3600).toFixed(r < 36000 ? 1 : 0)} 小時`, `${(r / 3600).toFixed(r < 36000 ? 1 : 0)} h per second`) : r < 86400 * 400 ? L(`每秒 ${Math.round(r / 86400)} 天`, `${Math.round(r / 86400)} days per second`) : L(`每秒 ${(r / 31557600).toFixed(1)} 年`, `${(r / 31557600).toFixed(1)} years per second`); return `${day}${hm} · ${sp}`;
 }
 /* key = 任務標籤,或「標籤:名稱」(同一任務的第二支,例如惠更斯號) */
-const voyFilm = (key, zh, en, need, plan, opt = {}) => { const tag = key.split(':')[0]; FILM.films[key] = { name: [zh, en], solar: true, need, opt, pre: () => { VOY.opt = opt; return voyLoad(tag, key); }, make: () => { voyE2(); return voyShots(tag, plan()); }, ready: () => Promise.all([VOY.site[key] ? lvStage(VOY.site[key]) : null, ...(opt.land || []).map((k) => ldStage(k))]) }; };
+const voyFilm = (key, zh, en, need, plan, opt = {}) => { const tag = key.split(':')[0]; FILM.films[key] = { name: [zh, en], need, opt, pre: () => { VOY.opt = opt; return voyLoad(tag, key); }, make: () => { voyE2(); return voyShots(tag, plan()); }, ready: () => Promise.all([VOY.site[key] ? lvStage(VOY.site[key]) : null, ...(opt.land || []).map((k) => ldStage(k))]) }; };
 
 /* ---------- 旅行者 2 號 ---------- */
 VOY.rec = { p: [0.94, -3.44, -4.25], n: [1, 0, 0], d: 1.35 };   // NASA 模型側面的金唱片(公尺)

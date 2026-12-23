@@ -32,7 +32,8 @@ function astInfo(c, q, earth, row, km) {
     extra += `<div class="sol-sub">${L('造訪它的探測器', 'Visited by')}</div><div class="sol-chips">${c.missions.map((tag) => { const x = SOL.byTag.get(tag); return x ? `<a data-tag="${esc(tag)}">${esc(L(x.m.name_zh || x.m.name, x.m.name))}</a>` : ''; }).join('')}</div>`;
   }
   const sh = astShapeOf(c);
-  if (sh && sh.arro) extra += `<button class="sol-cta" id="astShape">${ic('telescope')}${L('飛近看它的外形(3D)', 'Fly in to see its shape (3D)')}</button><div class="sol-src">${L('外形依新視野號公布的尺寸製作(兩塊壓扁的天體,全長約 36 公里);表面起伏與自轉相位為示意。', 'Shape built from the dimensions published by New Horizons (two flattened lobes, about 36 km long); surface relief and rotation phase are illustrative.')}</div>`;
+  if (sh && sh.mesh) extra += `<button class="sol-cta" id="astShape">${ic('telescope')}${L('飛近看它的真實外形(3D)', 'Fly in to see its real shape (3D)')}</button><div class="sol-src">${L('外形:' + (sh.mesh === 'eros' ? 'NASA PDS(R. Gaskell,依尼爾號影像重建)' : 'JAXA 等(Watanabe 2019,依隼鳥 2 號影像重建)') + ';顏色為示意。', 'Shape: ' + (sh.mesh === 'eros' ? 'NASA PDS (R. Gaskell, from NEAR images)' : 'JAXA et al. (Watanabe 2019, from Hayabusa2 images)') + '; colour is illustrative.')}</div>`;
+  else if (sh && sh.arro) extra += `<button class="sol-cta" id="astShape">${ic('telescope')}${L('飛近看它的外形(3D)', 'Fly in to see its shape (3D)')}</button><div class="sol-src">${L('外形依新視野號公布的尺寸製作(兩塊壓扁的天體,全長約 36 公里);表面起伏與自轉相位為示意。', 'Shape built from the dimensions published by New Horizons (two flattened lobes, about 36 km long); surface relief and rotation phase are illustrative.')}</div>`;
   else if (sh && sh.proc) extra += `<button class="sol-cta" id="astShape">${ic('telescope')}${L('飛近看示意外形(3D,非真實形狀)', 'Fly in to a schematic shape (3D, not real)')}</button><div class="sol-src">${L('這顆小行星沒有公開的形狀模型,畫面是依直徑與編號隨機產生的「示意形狀」:大小對,但凹凸、長短軸比例都是假的,不是它真實的樣子。自轉速度取自小行星資料。', 'No public shape model exists for this asteroid. The body shown is a procedurally generated schematic: the size is right, but lumps and axis ratios are made up. Spin rate is from the asteroid data.')}</div>`;
   else if (sh) extra += `<button class="sol-cta" id="astShape">${ic('telescope')}${L('飛近看它的真實外形(3D)', 'Fly in to see its real shape (3D)')}</button><div class="sol-src">${L('外形:', 'Shape: ')}${esc(sh.credit)}${L('。已壓成經緯度半徑格近似(抹掉懸垂與凹洞,保留整體輪廓與大型地形);自轉軸方向為示意,轉速取自小行星資料。', '. Reduced to a latitude-longitude radius grid (overhangs and pits are smoothed out; overall outline and large relief are kept); spin axis direction is illustrative, spin rate is from the asteroid data.')}</div>`;
   if (ap) extra += `<button class="sol-cta" id="astAppr" data-jd="${ap.jd}">${ic('clock')}${L('跳到最接近地球的那一刻', 'Jump to the closest approach')}</button>`;
@@ -75,11 +76,13 @@ function astBindList(el) {
 /* ---------- 3D 外形(真實形狀模型壓成經緯度半徑格;data/shapes/,由 scripts/solar/build_shapes.py 產生) ---------- */
 const AST_SH = { real: false, idx: null, mesh: null, des: null, loading: null, k: SOL_UNIT / AU_KM };
 fetch('data/shapes/index.json').then((r) => (r.ok ? r.json() : null)).then((j) => { AST_SH.idx = j; }).catch(() => {});
-const astShapeOf = (c) => (c && c.ast && ((AST_SH.real && AST_SH.idx && AST_SH.idx.shapes[c.des]) || (c.diam_km > 0 ? astProc(c) : null))) || null;
+const AST_MESH = { 433: ['eros', 17000], 162173: ['ryugu', 500], '67P': ['c67p', 2600] }, COM_NUC = { '9P': 6, '81P': 4 };   // 真實三角網格 [檔名, 最大半徑公尺];沒有網格的彗核用公布的平均直徑(公里)畫示意外形
+const astMeshOf = (c) => { const k = AST_MESH[c.des] || AST_MESH[c.id]; return k ? { mesh: k[0], rmax_m: k[1] } : null; };
+const astShapeOf = (c) => (c && (astMeshOf(c) || (COM_NUC[c.id] && astProc(c)))) || (c && c.ast && ((AST_SH.real && AST_SH.idx && AST_SH.idx.shapes[c.des]) || (c.diam_km > 0 ? astProc(c) : null))) || null;
 function astRng(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); } return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
 function astProc(c) {   // 依直徑與編號產生固定的示意參數(同一顆每次都長一樣)
   if (c._proc) return c._proc; if (c.des === '486958') return (c._proc = { proc: true, arro: true, rmax_m: 18200 });   // 阿羅科斯:用航程導覽依公開尺寸做的雙葉外形(voyage.js)
-  const rnd = astRng('ast' + c.des), D = c.diam_km, big = D > 400, mid = D > 100;
+  const rnd = astRng('ast' + c.des), D = c.diam_km || COM_NUC[c.id], big = D > 400, mid = D > 100;
   const el = big ? 1 + rnd() * 0.05 : mid ? 1.05 + rnd() * 0.2 : 1.1 + rnd() * 0.6, fl = big ? 1 + rnd() * 0.04 : 1 + rnd() * 0.3;
   const a = D / 2 * Math.cbrt(el * fl) , b = a / el, cc = b / fl;   // 體積約等於同直徑球
   const amp = big ? 0.015 : mid ? 0.05 : 0.09, waves = [], craters = [];
@@ -96,9 +99,10 @@ function astProcR(P, x, y, z) {   // 單位方向 → 半徑(km)
 }
 function astShapeR(k) { const c = COM.byId && COM.byId.get(k), sh = astShapeOf(c); return sh ? sh.rmax_m / 1000 * AST_SH.k * 1.0 : 0; }   // 最大半徑(場景單位)
 async function astShapeBuild(c, sh) {
-  AST_SH.loading = c.des; const drop = () => { const o = AST_SH.mesh; if (o) { SOL.scene.remove(o); o.traverse((q) => { if (q.isMesh) { q.geometry.dispose(); q.material.dispose(); } }); } };
+  AST_SH.loading = c.des || c.id; const drop = () => { const o = AST_SH.mesh; if (o) { SOL.scene.remove(o); o.traverse((q) => { if (q.isMesh) { q.geometry.dispose(); q.material.dispose(); } }); } };
   try {
-    if (sh.arro) { await lateLoad(); const g = voyArrokoth(); g.scale.setScalar(AST_SH.k); g.visible = false; g.traverse((q) => { q.frustumCulled = false; }); SOL.scene.add(g); drop(); AST_SH.mesh = g; AST_SH.des = c.des; AST_SH.loading = null; return; }
+    if (sh.mesh) { await lateLoad(); await smLoad([sh.mesh]); const g = new THREE.Mesh(SMG.geo[sh.mesh].clone(), new THREE.MeshStandardMaterial({ color: sh.mesh === 'eros' ? 0x9b8a72 : 0x6a655f, roughness: 1, metalness: 0 })); g.scale.setScalar(AST_SH.k / 1000); g.visible = false; g.frustumCulled = false; SOL.scene.add(g); drop(); AST_SH.mesh = g; AST_SH.des = c.des || c.id; AST_SH.loading = null; return; }
+    if (sh.arro) { await lateLoad(); const g = voyArrokoth(); g.scale.setScalar(AST_SH.k); g.visible = false; g.traverse((q) => { q.frustumCulled = false; }); SOL.scene.add(g); drop(); AST_SH.mesh = g; AST_SH.des = c.des || c.id; AST_SH.loading = null; return; }
     const nla = sh.proc ? 60 : AST_SH.idx.nlat, nlo = sh.proc ? 120 : AST_SH.idx.nlon, r = sh.proc ? null : new Uint16Array(await (await fetch('data/shapes/' + sh.file)).arrayBuffer());
     const pos = new Float32Array(nla * nlo * 3), idx = [];
     for (let i = 0; i < nla; i++) {
@@ -114,8 +118,8 @@ async function astShapeBuild(c, sh) {
     const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x77706a, roughness: 1, metalness: 0 }));
     m.scale.setScalar(AST_SH.k); m.frustumCulled = false; m.visible = false; SOL.scene.add(m);
     drop();
-    AST_SH.mesh = m; AST_SH.des = c.des;
-  } catch (e) { console.warn('shape load failed', e); AST_SH.des = c.des; }
+    AST_SH.mesh = m; AST_SH.des = c.des || c.id;
+  } catch (e) { console.warn('shape load failed', e); AST_SH.des = c.des || c.id; }
   AST_SH.loading = null;
 }
 function astShapeFrame() {
@@ -123,7 +127,7 @@ function astShapeFrame() {
   const tid = (typeof COM !== 'undefined' && COM.evTarget) ? COM.evTarget : (s && s.t === 'c' ? s.k : null);
   const c = tid && COM.byId ? COM.byId.get(tid) : null, sh = astShapeOf(c);
   if (!sh || SOL.mode !== 'real') { if (m) m.visible = false; return; }
-  if (AST_SH.des !== c.des) { if (!AST_SH.loading) astShapeBuild(c, sh); if (m) m.visible = false; return; }
+  if (AST_SH.des !== (c.des || c.id)) { if (!AST_SH.loading) astShapeBuild(c, sh); if (m) m.visible = false; return; }
   if (!m) return;
   const d = SOL.cam.position.distanceTo(c.pos), rSh = astShapeR(c.id);
   m.visible = d < Math.max(2e-4, rSh * 600);

@@ -14,7 +14,7 @@ Object.assign(I18N.zh, {
   stat_codes_note: '(此統計包含同一發射場代碼下的所有發射台)',
   astro_tab: '太空人', astro_title: '目前在太空的人:{n} 位', astro_days: '在太空 {n} 天', astro_flights: '{n} 次飛行',
   astro_src: '資料:Launch Library 2、Open Notify(預先抓取)', astro_none: '目前沒有資料', astro_other: '其他 / 不明',
-  craft_ISS: '國際太空站 (ISS)', craft_Tiangong: '天宮太空站', astro_click: '點一位太空人可飛到他所在的太空站',
+  craft_ISS: '國際太空站 (ISS)', craft_Tiangong: '天宮太空站', astro_click: '點一位看他是誰、搭哪艘船上去',
   astro_updated: '更新於 {t}',
   ld_back: '← {n}', ld_net: '預定發射(NET)', ld_window: '發射窗口', ld_provider: '發射服務商', ld_rocket: '火箭', ld_mission: '任務',
   ld_purpose: '用途', ld_orbit: '目標軌道', ld_pad: '發射台', ld_prob: '發射機率', ld_program: '計畫', ld_fail: '失敗原因',
@@ -39,7 +39,7 @@ Object.assign(I18N.en, {
   stat_codes_note: '(Includes every pad under this launch-site code)',
   astro_tab: 'Astronauts', astro_title: 'People in space now: {n}', astro_days: '{n} days in space', astro_flights: '{n} flights',
   astro_src: 'Data: Launch Library 2, Open Notify (prefetched)', astro_none: 'No data available', astro_other: 'Other / unknown',
-  craft_ISS: 'International Space Station (ISS)', craft_Tiangong: 'Tiangong space station', astro_click: 'Click a person to fly to their station',
+  craft_ISS: 'International Space Station (ISS)', craft_Tiangong: 'Tiangong space station', astro_click: 'Tap a person to see who they are and how they got there',
   astro_updated: 'Updated {t}',
   ld_back: '← {n}', ld_net: 'Launch time (NET)', ld_window: 'Launch window', ld_provider: 'Provider', ld_rocket: 'Rocket', ld_mission: 'Mission',
   ld_purpose: 'Purpose', ld_orbit: 'Target orbit', ld_pad: 'Pad', ld_prob: 'Launch probability', ld_program: 'Program', ld_fail: 'Failure reason',
@@ -739,25 +739,47 @@ function astroTabHtml() {
   const upd = A.updated ? new Date(A.updated).toLocaleString(locale(), { hour12: false }) : '';
   return `<div class="muted small">${esc(t('astro_title', { n: ppl.length }))} · ${esc(t('astro_click'))}</div>` + names.map((c) => `
     <div class="astro-g"><h4>${esc(c === '_' ? t('astro_other') : (I18N[lang]['craft_' + c] || c))} (${groups[c].length})</h4>
-    ${groups[c].map((p) => `<div class="item astro" data-craft="${esc(c)}" data-wiki="${esc(p.wiki || '')}">
+    ${groups[c].map((p) => `<div class="item astro" data-id="${esc(String(p.id))}">
       ${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '<span class="ph"></span>'}
       <div><b>${esc(p.name)}</b><small>${esc([p.agency_abbrev || p.agency, tr(LL_COUNTRY_ZH, p.nationality)].filter(Boolean).join(' · '))}</small>
       <small>${esc(t('astro_days', { n: isoDays(p.time_in_space) }))}${p.flights_count ? ' · ' + esc(t('astro_flights', { n: p.flights_count })) : ''}</small></div></div>`).join('')}</div>`).join('') +
     `<div class="muted small">${esc(t('astro_src'))}${upd ? ' · ' + esc(t('astro_updated', { t: upd })) : ''}</div>`;
 }
 function bindAstro(el) {
-  el.querySelectorAll('.astro').forEach((it) => (it.onclick = async () => {
-    const id = CRAFT_SAT[it.dataset.craft];
-    if (!id) return;
-    let s = satMap.get(id);
-    if (!s) { try { s = await loadSingle(id); } catch {} }
+  el.querySelectorAll('.astro').forEach((it) => (it.onclick = () => { const p = (PC.astro.people || []).find((x) => String(x.id) === it.dataset.id); if (p) showAstro(p); }));
+}
+/* 太空人資訊卡:照片、這次的任務、搭哪艘船、經歷;資料由 prefetch.py 每小時從 Launch Library 更新 */
+function showAstro(p, keep) {
+  const info = $('#info'), craft = p.craft || (/^(CNSA|CMSA)$/.test(p.agency_abbrev) ? 'Tiangong' : 'ISS'), day = (x) => (x ? new Date(x).toLocaleDateString(locale(), { year: 'numeric', month: 'numeric', day: 'numeric' }) : '');
+  const [rk, ms] = String(p.mission || '').split(' | '), since = p.mission_net ? Math.max(0, Math.floor((Date.now() - Date.parse(p.mission_net)) / 864e5)) : null, same = !p.ship || !ms || ms.includes(p.ship) || !/^(Shenzhou|Soyuz)/.test(p.ship);
+  const row = (k, v) => (v || v === 0 ? `<dt>${esc(k)}</dt><dd>${esc(String(v))}</dd>` : '');
+  if (!keep) prepInfoSwitch();
+  infoCtx = { kind: 'astro', p };
+  info.innerHTML = `
+    <button class="close" id="closeInfo" aria-label="${esc(tx('關閉', 'Close'))}">${ic('close')}</button>
+    <h2>${esc(p.name)}</h2>
+    <span class="tag" style="background:#f48fb1">${esc([p.agency_abbrev || p.agency, tr(LL_COUNTRY_ZH, p.nationality)].filter(Boolean).join(' · '))}</span>
+    ${p.photo || p.image ? `<div class="photo as-ph"><img src="${esc(p.photo || p.image)}" alt="${esc(p.name)}" referrerpolicy="no-referrer" onerror="this.parentElement.remove()">${p.credit ? `<div class="cap">${esc(p.credit)}</div>` : ''}</div>` : ''}
+    <div class="sec"><h3>${esc(tx('現在的任務', 'Current mission'))}</h3>
+      <dl>${row(tx('人在', 'Where'), I18N[lang]['craft_' + craft] || craft)}${row(tx('任務', 'Mission'), ms || p.mission)}${row(tx('升空', 'Launched'), p.mission_net && day(p.mission_net) + (since != null ? tx(`(已經 ${since} 天)`, ` (${since} days ago)`) : ''))}${row(tx('火箭', 'Rocket'), ms && rk)}${row(same ? tx('太空船', 'Spacecraft') : tx('預定搭乘返回', 'Return craft'), p.ship)}</dl>
+      <button type="button" class="btn" id="asGo">${esc(tx('飛到' + (I18N.zh['craft_' + craft] || craft).replace(/ \(.*/, ''), 'Fly to the ' + (I18N.en['craft_' + craft] || craft).replace(/ \(.*/, '')))}</button></div>
+    <div class="sec"><h3>${esc(tx('經歷', 'Career'))}</h3>
+      <dl>${row(tx('累計在太空', 'Total time in space'), t('astro_days', { n: isoDays(p.time_in_space) }).replace(/^在太空 /, ''))}${row(tx('飛行次數', 'Flights'), p.flights_count)}${row(tx('太空漫步', 'Spacewalks'), p.spacewalks ? tx(p.spacewalks + ' 次', p.spacewalks) : tx('還沒有', 'none yet'))}${row(tx('第一次上太空', 'First flight'), day(p.first_flight))}${row(tx('年齡', 'Age'), p.age)}</dl>
+      ${p.bio ? '<div class="ldesc" id="asBio"></div>' : ''}${p.wiki ? `<a class="lnk" target="_blank" rel="noopener" href="${esc(p.wiki)}">Wikipedia</a>` : ''}</div>
+    <div class="muted small">${esc(tx('資料與照片:Launch Library 2', 'Data and photo: Launch Library 2'))}</div>`;
+  info.classList.remove('hidden');
+  $('#closeInfo').onclick = () => { infoCtx = null; info.classList.add('hidden'); };
+  $('#asGo').onclick = async () => {
+    const id = CRAFT_SAT[craft]; let s = id && satMap.get(id); if (id && !s) { try { s = await loadSingle(id); } catch { } }
     if (s) { if (!s.vis) { layerState.stations.on = true; await loadLayer('stations'); applyVisibility(); } select(s); }
-  }));
+  };
+  const bio = $('#asBio'); if (!bio) return; bio.textContent = p.bio;
+  if (lang === 'zh') translateToZh(p.bio).then((z) => { if (z && z !== p.bio && infoCtx?.kind === 'astro' && infoCtx.p === p && bio.isConnected) { bio.textContent = z; bio.insertAdjacentHTML('afterend', `<div class="muted small">${esc(t('sm_mt'))}</div>`); } }).catch(() => {});
 }
 
 function phaseCLangChanged() {
   initStatsUI();
-  if (infoCtx?.kind === 'launch') showLaunchPanel(infoCtx.l, true);
+  if (infoCtx?.kind === 'launch') showLaunchPanel(infoCtx.l, true); else if (infoCtx?.kind === 'astro') showAstro(infoCtx.p, true);
 }
 
 Object.assign(I18N.zh, {

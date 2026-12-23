@@ -1,5 +1,5 @@
 /* theatre.js — 故事劇場:把散在各處的動畫集中成一頁(故事導覽、登月旅程、著陸過程、深空任務全程)。
- * 只負責選片與播放前後的切換,動畫本身在 tours.js / journey.js / landing.js / ffwd.js / events.js。
+ * 只負責選片與播放前後的切換,動畫本身在 tours.js / voyage_*.js(航程導覽)/ ffwd.js / events.js。
  * 入口:左欄橫幅、收起面板時的按鈕、太陽系工具列(都呼叫 thOpen,本檔晚載,先 await lateLoad())。
  * 播完或按離開會回到劇場;關掉劇場時,如果太陽系是劇場打開的就一起關掉,回到原本的畫面。 */
 const TH = { open: false, el: null, sol: false, watch: 0, focus: null };
@@ -8,7 +8,20 @@ const TH_MOON = [
   ['1972-096', '最後一次登月', 'The last crewed landing'], ['2026-069', '載人繞月', 'Crew around the Moon'], ['2022-156', '獵戶座無人繞月測試', 'Uncrewed Orion test'],
   ['1969-043', '登月前的總預演', 'Dress rehearsal'], ['1969-099', '降落在風暴洋', 'Ocean of Storms'], ['1971-008', '降落在弗拉毛羅', 'Fra Mauro'], ['1971-063', '第一次開月球車', 'First lunar rover'], ['1972-031', '降落在笛卡兒高地', 'Descartes Highlands'],
 ];
-const TH_LAND = ['2011-070', '2020-052', '1996-068', '2003-027', '2003-032', '2007-034', '2018-042', '2020-049', '1997-061', '2004-006', '1996-008'];
+/* 標籤、降落年份、名稱、地點 */
+const TH_LAND = [
+  ['2011-070', '2012', '好奇號', 'Curiosity', '蓋爾撞擊坑', 'Gale crater'],
+  ['2020-052', '2021', '毅力號', 'Perseverance', '傑澤羅撞擊坑', 'Jezero crater'],
+  ['1996-068', '1997', '火星探路者號', 'Mars Pathfinder', '阿瑞斯谷', 'Ares Vallis'],
+  ['2003-027', '2004', '勇氣號', 'Spirit', '古謝夫撞擊坑', 'Gusev crater'],
+  ['2003-032', '2004', '機會號', 'Opportunity', '子午線高原', 'Meridiani Planum'],
+  ['2007-034', '2008', '鳳凰號', 'Phoenix', '火星北極平原', 'Martian northern plains'],
+  ['2018-042', '2018', '洞察號', 'InSight', '伊利西姆平原', 'Elysium Planitia'],
+  ['2020-049', '2021', '天問一號(祝融號)', 'Tianwen-1 (Zhurong)', '烏托邦平原', 'Utopia Planitia'],
+  ['1997-061', '2005', '惠更斯號', 'Huygens', '土衛六', 'Titan'],
+  ['2004-006', '2014', '菲萊著陸器(羅塞塔號)', 'Philae (Rosetta)', '67P/楚留莫夫-格拉希門克彗核', 'Comet 67P/Churyumov-Gerasimenko'],
+  ['1996-008', '2001', 'NEAR Shoemaker', 'NEAR Shoemaker', '愛神星', '433 Eros'],
+];
 const TH_DEEP = [
   ['1977-076', '在太陽系裡跟著它走:四顆巨行星,一路到今天', 'Ride along through the solar system: four giants, all the way to today'],
   ['1977-084', '飛出太陽圈,至今仍在通訊', 'Beyond the heliosphere, still in contact'], ['2006-001', '九年半飛到冥王星', 'Nine and a half years to Pluto'], ['2018-065', '一次次衝進太陽外圍', 'Diving toward the Sun'],
@@ -28,15 +41,15 @@ function thPhotos() {
 const thCard = (kind, k, icon, title, sub, w) => `<button type="button" class="thc${w ? ' thc-hero' : ''}" data-kind="${kind}" data-k="${esc(k)}"><span class="thc-p">${ic(icon)}${kind === 'story' ? '' : thPoster(k, w || 330)}<i class="thc-play">${ic('play')}</i></span><span class="thc-t"><b>${esc(title)}</b><small>${esc(sub)}</small></span></button>`;
 function thHtml() {
   const by = new Map((SOL.missions0 || []).map((m) => [m.launch_tag, m])), y = (tag) => tag.slice(0, 4), nm = (tag) => { const m = by.get(tag); return m ? tx(m.name_zh || m.name, m.name) : tag; };
-  const jn = (tag) => { const c = JRN_CFG[tag]; return c ? tx(c.name[0], c.name[1]) : nm(tag); };
+  const jn = (tag) => tx(...FILM.films[tag].name);
   const sec = (id, h, p, cards) => `<section id="thS-${id}"><h2>${esc(h)}</h2><p>${esc(p)}</p><div class="th-grid">${cards.join('')}</div></section>`;
-  const moon = TH_MOON.filter(([t]) => JRN_CFG[t]), land = TH_LAND.filter((t) => LND_CFG[t]), deep = TH_DEEP.filter(([t]) => by.has(t));
+  const deep = TH_DEEP.filter(([t]) => by.has(t));
   const S = [['moon', tx('登月旅程', 'To the Moon')], ['land', tx('降落瞬間', 'Landings')], ['deep', tx('深空遠征', 'Deep space')], ['story', tx('互動故事', 'Guided stories')]];
   return `<header class="thh"><h1>${ic('theatre')}<span>${esc(t('tour_btn'))}</span></h1><nav>${S.map(([k, n]) => `<button type="button" data-go="${k}">${esc(n)}</button>`).join('')}</nav><button type="button" class="th-x" id="thX" aria-label="${esc(tx('關閉', 'Close'))}">${ic('close')}</button></header>
   <div class="th-body"><div class="th-top">${thCard('moon', '1969-059', 'moon', tx('阿波羅 11 號:從發射到登月', 'Apollo 11: launch to landing'), tx('從佛羅里達升空、降落寧靜海,再回到地球。', 'Lift off from Florida, land on the Sea of Tranquility and come home.'), 500)}
     <div class="th-side">${thCard('land', '2011-070', 'land', tx('好奇號:天空起重機', 'Curiosity: the sky crane'), tx('用纜繩把車子放到火星上', 'Lowered to Mars on cables'), 500)}${thCard('deep', '1977-084', 'planet', tx('旅行者 1 號:飛得最遠', 'Voyager 1: the farthest'), tx('從 1977 年發射一路跟到現在', 'From the 1977 launch to today'), 500)}</div></div>
-  ${sec('moon', S[0][1], tx('從發射台一路飛到月球,再回到地球。', 'From the launch pad to the Moon and back.'), moon.map(([k, zh, en]) => thCard('moon', k, 'moon', jn(k), `${y(k)} · ${tx(zh, en)}`)))}
-  ${sec('land', S[1][1], tx('穿過大氣、減速,最後碰到地面。', 'Through the atmosphere, slowing down, touching the ground.'), land.map((k) => { const c = LND_CFG[k]; return thCard('land', k, 'land', tx(c.name[0], c.name[1]), `${c.date.slice(0, 4)} · ${tx(c.site[0], c.site[1])}`); }))}
+  ${sec('moon', S[0][1], tx('從發射台一路飛到月球,再回到地球。', 'From the launch pad to the Moon and back.'), TH_MOON.map(([k, zh, en]) => thCard('moon', k, 'moon', jn(k), `${y(k)} · ${tx(zh, en)}`)))}
+  ${sec('land', S[1][1], tx('穿過大氣、減速,最後碰到地面。', 'Through the atmosphere, slowing down, touching the ground.'), TH_LAND.map(([k, yr, zh, en, sz, se]) => thCard('land', k, 'land', tx(zh, en), `${yr} · ${tx(sz, se)}`)))}
   ${sec('deep', S[2][1], tx('跟著探測器走一趟,軌跡與距離來自真實星曆。', 'Follow the spacecraft. Trajectories and distances come from real ephemerides.'), deep.map(([k, zh, en]) => thCard('deep', k, 'planet', nm(k), `${y(k)} · ${tx(zh, en)}`)))}
   ${sec('story', S[3][1], tx('約 1 分鐘,鏡頭自動移動並配上解說。', 'About a minute each; the camera moves on its own with captions.'), TOURS.map((s, i) => thCard('story', String(i), s.ic, tx(s.zh, s.en), tx(s.dz, s.de))))}
   <p class="th-foot">${esc(tx('場景是依公開照片與紀錄重建的示意;深空軌跡來自 JPL Horizons,登月與降落依公開時刻、高度與速度計算。海報為公有領域影像(維基共享資源)。', 'Scenes are reconstructions based on published photos and records. Deep-space trajectories come from JPL Horizons; lunar and landing data are computed from published times, altitudes and speeds. Posters are public-domain images from Wikimedia Commons.'))}</p></div>`;
@@ -66,7 +79,7 @@ function thClose(keep) {
   TH.last = null; if (TH.sol && SOL.open) solClose(); TH.sol = false;
   if (TH.focus && TH.focus.isConnected) TH.focus.focus({ preventScroll: true });
 }
-const thBusy = () => !!(FILM.on || TOUR.cur || JRN.on || LND.on || FF.on || EV.rp || SOL.theatre);
+const thBusy = () => !!(FILM.on || TOUR.cur || FF.on || EV.rp);
 async function thPlay(kind, k) {
   TH.last = `.thc[data-kind="${kind}"][data-k="${k}"]`; thClose(true);
   if (kind === 'story') { if (SOL.open) { solClose(); TH.sol = false; } tourStart(TOURS[+k]); thWatch(); return; }

@@ -147,8 +147,9 @@ function cometSync(jd) {
   const sel = SOL.sel && SOL.sel.t === 'c' ? SOL.sel.k : null, log = SOL.mode === 'log', hp = [];
   const thOn = (typeof FF !== 'undefined' && FF.on) || (typeof EV !== 'undefined' && !!EV.rp);
   const cinOn = !!(SOL.cinema && SOL.cinema.on), TO = SOL.view.target, hideFarLines = cinOn || SOL.view.dist < 0.025;
+  const RN = typeof evRelNow === 'function' && evRelNow();   // 探測器正在造訪的那一顆:用 JPL 的相對位置
   for (const c of COM.list) {
-    const q = comXY(c, jd), r = Math.hypot(q.x, q.y, q.z); c.r = r; c.q = q; c.pos.copy(solMap(q));
+    const q = comXY(c, jd), r = Math.hypot(q.x, q.y, q.z); c.r = r; c.q = q; c.pos.copy(solMap(q)); if (RN && RN.id === c.id) c.pos.lerp(RN.pos, RN.w);
     if (thOn) c.vis = (c.id === COM.evTarget);
     else c.vis = COM.mode === 'off' ? (c.id === sel || c.id === COM.evTarget) : c.ast ? (COM.mode === 'all' || (COM.mode === 'ast' && c.group !== 'main') || (c.id === sel || c.id === COM.evTarget)) : (COM.mode === 'all' || r < 5 || (c.id === sel || c.id === COM.evTarget));
     c.line.visible = c.vis && (!hideFarLines || (c.id === sel && !cinOn));

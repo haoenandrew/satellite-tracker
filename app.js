@@ -588,6 +588,7 @@ function renderInfo() {
   if (!infoCtx) return;
   if (infoCtx.kind === 'sat') showSatPanel(infoCtx.s);
   else if (infoCtx.kind === 'launch') showLaunchPanel(infoCtx.l, true);
+  else if (infoCtx.kind === 'astro') showAstro(infoCtx.p, true);
   else showSitePanel(infoCtx.s, true);
 }
 

@@ -14,7 +14,7 @@
     { on: () => mob() && SOL.open && SOL.sel, off: () => solSelect(null) },
     { on: () => mob() && SOL.open && el('#solList.open'), off: () => el('#solList').classList.remove('open') },
     { on: () => BV.open, off: () => bodyClose(false) },
-    { on: () => FILM.on || JRN.on || LND.on || FF.on || EV.rp, off: () => el(FILM.on ? '#fX' : JRN.on ? '#jrnX' : LND.on ? '#lndX' : FF.on ? '#ffX' : '#evX').click() },
+    { on: () => FILM.on || FF.on || EV.rp, off: () => el(FILM.on ? '#fX' : FF.on ? '#ffX' : '#evX').click() },
     { on: () => EX.open, off: () => exoClose() },
     { on: () => RK.open, off: () => rocketsClose() },
     { on: () => mob() && RK.open && RK.sel, off: () => rkSelect(null) },
