@@ -237,7 +237,7 @@ function filmTone(m, t, a, h, r, g, type = 'sine', lp = 1200, dst) { const s = F
 function filmSndShot(sh) {
   const s = FILM.snd; if (!s) return; const now = s.c.currentTime; if (sh.mus != null && sh.mus !== s.mood) { s.mood = sh.mus; s.next = now + 0.05; s.k = 0; }
   const S = sh.snd || {}; for (const b of [].concat(S.beep ?? [])) { const o = filmTone(97.5, now + b, 0.005, 0.24, 0.02, 0.035, 'sine', 4000, s.out); o.frequency.value = 2525; }   // 阿波羅通話的 Quindar 提示音
-  for (const b of [].concat(S.boom ?? [])) { const v = sh.voy; if (v && v.k === 'ld' && v.tm && [...ldEvs(v.D), [0]].some(([q]) => Math.abs((v.tm(b) - v.D.td) / 1000 - q) < 1.6)) continue;   /* 分離與觸地的聲音跟著時刻響(ldSep) */ filmBoom(s, now + b); }
+  for (const b of [].concat(S.boom ?? [])) { const v = sh.voy; if (v && v.k === 'ld' && v.tm && [...ldEvs(v.D), 0].some((q) => Math.abs((v.tm(b) - v.D.td) / 1000 - q) < 1.6)) continue;   /* 分離不出聲;觸地的聲音跟著時刻響(ldTouch) */ filmBoom(s, now + b); }
 }
 /* 低沉的撞擊聲 */
 function filmBoom(s, t) {

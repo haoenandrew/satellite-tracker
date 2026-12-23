@@ -241,22 +241,13 @@ function lvSndState(mic, T, dist) {
   const lv = p * (mic === 'pad' ? at : mic === 'body' ? 0.5 + 0.4 * rho : 0.34 + 0.6 * rho), cut = mic === 'pad' ? 9000 / (1 + far / 500) + 500 : mic === 'body' ? F_mix(800, 6500, rho) : F_mix(620, 9000, rho);   // 真空中只剩結構傳來的悶響
   return { master: 0.9, cut, low: lv * 0.2, mid: lv * 1.25, crk: lv * (mic === 'body' ? 0.8 : 1.5) * (0.35 + 0.65 * rho), hi: lv * 0.5 * rho, wind: q * (mic === 'body' ? 0.55 : 0.18), duck: F_cl(lv * 1.1) };
 }
-/* 分離:爆炸螺栓的「喀」一聲 + 金屬餘音,低頻只留一點點(使用者要求清脆) */
-function lvThud(c, out, t, rho, big = 1) {
-  const o = c.createOscillator(), g = c.createGain(), b = c.createBuffer(1, Math.floor(c.sampleRate * 0.5), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (c.sampleRate * 0.05));
-  o.type = 'triangle'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(60, t + 0.16); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.3 * big, t + 0.004); g.gain.exponentialRampToValueAtTime(0.001, t + 0.24); o.connect(g).connect(out); o.start(t); o.stop(t + 0.3);
-  const k = F_mix(0.8, 1, rho), hit = (t1, v, hp) => { const n2 = c.createBufferSource(), f2 = c.createBiquadFilter(), e = c.createGain(); n2.buffer = b; f2.type = 'highpass'; f2.frequency.value = hp; e.gain.setValueAtTime(0.0001, t1); e.gain.linearRampToValueAtTime(v, t1 + 0.001); e.gain.exponentialRampToValueAtTime(0.0008, t1 + 0.07); n2.connect(f2).connect(e).connect(out); n2.start(t1); n2.stop(t1 + 0.09); }; hit(t, 1.15 * big * k, 1700); hit(t + 0.034, 0.5 * big * k, 2300); hit(t + 0.085, 0.3 * big * k, 2900);
-  for (const [q, v, d2] of [[1240, 0.24, 0.36], [2070, 0.21, 0.28], [3350, 0.15, 0.2], [5120, 0.09, 0.12]]) { const s = c.createOscillator(), e = c.createGain(); s.type = 'sine'; s.frequency.value = q * (0.97 + 0.06 * Math.random()); e.gain.setValueAtTime(0.0001, t); e.gain.linearRampToValueAtTime(v * big * k, t + 0.002); e.gain.exponentialRampToValueAtTime(0.0005, t + d2); s.connect(e).connect(out); s.start(t); s.stop(t + d2 + 0.02); }
-}
-const lvSndEv = () => LV_C.ev();
-/* 降落途中的分離(巡航級、隔熱盾、後殼、開傘、割繩、登月艙起飛):時間經過那一刻響一聲 */
-const LD_EV = [['csep', 1], ['chute', 0.8], ['dro', 0.6], ['mn', 0.7], ['hs', 1], ['bs', 1], ['cut', 0.9]];
-const ldEvs = (D) => [...LD_EV.filter(([k]) => D.ev[k] != null && !(k === 'chute' && D.ev.dro != null) && !(k === 'bs' && D.o.fin === 'bag')).map(([k, b]) => [D.ev[k], b]), ...(D.o.fin === 'sky' ? [[1.2, 0.9]] : []), ...(D.tu ? [[D.tu, 1]] : [])];
-function ldSep(s, v, S, now) { if (!v || v.k !== 'ld') { s.ldT = null; return; } const t = (v.tm(F_cl(S.t, 0, v.d)) - v.D.td) / 1000; if (s.ldT != null && t > s.ldT && t - s.ldT < 20) for (const [q, b] of ldEvs(v.D)) if (s.ldT < q && t >= q) lvThud(s.c, s.out, now + 0.01, 0.6, b); if (s.ldT != null && s.ldT < 0 && t >= 0 && t < 20) filmBoom(s, now + 0.01); s.ldT = t; }
+/* 降落途中的分離時刻(巡航級、開傘、隔熱盾、後殼、割繩、登月艙起飛)。使用者要求分離不要有音效,這裡只用來略過這些時刻的撞擊聲;觸地才響 */
+const LD_EV = ['csep', 'chute', 'dro', 'mn', 'hs', 'bs', 'cut'];
+const ldEvs = (D) => [...LD_EV.map((k) => D.ev[k]), D.o.fin === 'sky' ? 1.2 : null, D.tu].filter((q) => q != null);
+function ldTouch(s, v, S, now) { if (!v || v.k !== 'ld') { s.ldT = null; return; } const t = (v.tm(F_cl(S.t, 0, v.d)) - v.D.td) / 1000; if (s.ldT != null && s.ldT < 0 && t >= 0 && t < 20) filmBoom(s, now + 0.01); s.ldT = t; }
 /* 每格呼叫(filmSndTick):把狀態送進混音 */
 function lvSnd() {
-  const s = FILM.snd, S = FILM.S, v = S.shots[S.i].voy, on = v && v.k === 'lv' && VOY.lv && VOY.lv.G, now = s.c.currentTime; ldSep(s, v, S, now); if (!on) { if (s.lv) { s.lv.master.gain.setTargetAtTime(0, now, 0.25); s.mus.gain.setTargetAtTime(0.55, now, 0.8); s.lvT = null; } return; }
+  const s = FILM.snd, S = FILM.S, v = S.shots[S.i].voy, on = v && v.k === 'lv' && VOY.lv && VOY.lv.G, now = s.c.currentTime; ldTouch(s, v, S, now); if (!on) { if (s.lv) { s.lv.master.gain.setTargetAtTime(0, now, 0.25); s.mus.gain.setTargetAtTime(0.55, now, 0.8); } return; }
   const T = (SOL.t - VOY.lv.t0) / 1000; if (T < -30 || (v.dive && S.t < v.d * 0.9)) return; if (!s.lv) s.lv = lvSndMake(s.c, s.out); const N = s.lv, d = v.mic === 'pad' ? SOL.cam.position.distanceTo(lvFrame(T).O) / VLM : 0, st = lvSndState(v.mic, T, d), set = (p, x, k = 0.07) => p.setTargetAtTime(x, now, k);
   set(N.master.gain, st.master); set(N.air.frequency, st.cut); for (const k of ['low', 'mid', 'crk', 'hi', 'wind']) set(N[k].gain, st[k]); set(s.mus.gain, 0.55 * (1 - 0.65 * st.duck), 0.4);
-  if (s.lvT != null && T > s.lvT && T - s.lvT < 60) for (const [t, b] of lvSndEv()) if (s.lvT < t && T >= t) lvThud(s.c, s.out, now + 0.01, Math.exp(-VOY.lv.alt(T) / 8), b); s.lvT = T;
 }
