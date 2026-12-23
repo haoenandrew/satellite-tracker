@@ -17395,10 +17395,10 @@
    ],
    "status": "active",
    "end_date": null,
-   "end_reason": "still operating (Mercury arrival phase)",
-   "naif_id": null,
-   "summary_en": "BepiColombo is a joint ESA-JAXA mission carrying two orbiters, MPO and Mio, to Mercury via Earth, Venus and Mercury flybys. Mercury orbit insertion was planned for late 2026.",
-   "summary_zh": "貝比科倫坡號是ESA與JAXA合作的水星任務，攜帶MPO與Mio兩顆軌道器，經地球、金星與水星飛掠前往水星，預定2026年底入軌。",
+   "end_reason": "still operating (in Mercury orbit)",
+   "naif_id": -121,
+   "summary_en": "BepiColombo is a joint ESA-JAXA mission carrying two orbiters, MPO and Mio. After Earth, Venus and Mercury flybys it entered Mercury orbit on 21 November 2026, and the two orbiters separated in December. The science phase is planned for 2027.",
+   "summary_zh": "貝比科倫坡號是ESA與JAXA合作的水星任務，攜帶MPO與Mio兩顆軌道器。經過地球、金星與水星的多次飛掠，2026年11月21日進入水星軌道，12月兩顆軌道器分離，預定2027年開始科學觀測。",
    "links": {
     "wikipedia_en": "https://en.wikipedia.org/wiki/BepiColombo",
     "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2018-080A"
@@ -18322,9 +18322,9 @@
      "role": "flyby"
     }
    ],
-   "status": "unknown",
+   "status": "active",
    "end_date": null,
-   "end_reason": "still operating",
+   "end_reason": "still operating (reached the Trojan region in October 2026)",
    "naif_id": -49,
    "summary_en": "NASA mission launched 16 Oct 2021 to visit a main-belt asteroid and several Jupiter Trojan asteroids, including the Patroclus-Menoetius binary, between 2023 and 2033.",
    "summary_zh": "美國太空總署任務，2021年10月16日發射，於2023至2033年間造訪一顆主帶小行星與多顆木星特洛伊小行星，包括帕特羅克洛斯-墨諾提俄斯雙小行星。",
@@ -20157,12 +20157,12 @@
      "role": "observe"
     }
    ],
-   "status": "unknown",
+   "status": "active",
    "end_date": null,
-   "end_reason": "still operating",
+   "end_reason": "still operating (at Didymos)",
    "naif_id": -91,
-   "summary_en": "ESA planetary-defence mission to the Didymos binary asteroid to survey the effects of NASA's DART impact, carrying the Juventas and Milani CubeSats.",
-   "summary_zh": "歐洲太空總署的行星防禦任務，前往雙小行星迪迪莫斯，調查NASA雙小行星重定向測試（DART）撞擊的結果，並攜帶Juventas與Milani立方衛星。",
+   "summary_en": "ESA planetary-defence mission that reached the Didymos binary asteroid in early November 2026 to survey the effects of NASA's DART impact, carrying the Juventas and Milani CubeSats.",
+   "summary_zh": "歐洲太空總署的行星防禦任務，2026年11月初抵達雙小行星迪迪莫斯，調查NASA雙小行星重定向測試（DART）撞擊的結果，並攜帶Juventas與Milani立方衛星。",
    "links": {
     "wikipedia_en": "https://en.wikipedia.org/wiki/Hera_(space_mission)",
     "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2024-180A"
@@ -20624,7 +20624,7 @@
    "status": "active",
    "end_date": null,
    "end_reason": "still operating",
-   "naif_id": -231,
+   "naif_id": -43,
    "summary_en": "IMAP maps the heliosphere's boundary and studies particle acceleration from the Sun-Earth L1 point; it launched on 24 Sep 2025 alongside Carruthers and SWFO-L1.",
    "summary_zh": "IMAP自日地第一拉格朗日點測繪太陽圈邊界並研究粒子加速，2025年9月24日與卡魯瑟斯與SWFO-L1共同發射。",
    "links": {
@@ -20710,7 +20710,7 @@
    "status": "active",
    "end_date": null,
    "end_reason": "still operating (en route to Mars)",
-   "naif_id": null,
+   "naif_id": -9,
    "summary_en": "ESCAPADE is a NASA twin-spacecraft mission launched on New Glenn in November 2025 to study how the solar wind strips Mars' magnetosphere and atmosphere. After a loiter near Sun-Earth L2 the pair made an Earth flyby in November 2026 to head to Mars.",
    "summary_zh": "ESCAPADE是美國太空總署的雙衛星任務，2025年11月由New Glenn火箭發射，研究太陽風如何剝蝕火星磁層與大氣。兩顆衛星先在日地L2附近滯留，於2026年11月飛掠地球後前往火星。",
    "links": {

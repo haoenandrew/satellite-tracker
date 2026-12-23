@@ -161,6 +161,7 @@ body.nv-home #home{display:flex}
 #solInfo .th-note{margin-top:8px}
 #solInfo.sol-min .ic-lead b{font-size:var(--f6)!important}
 #solar .sol-freehint{top:calc(var(--nh) + 66px)}
+#solar .fx-zone{color:var(--c-g4);pointer-events:none;font-weight:400}
 /* 事件重播、快轉播放時沒有導覽:工具列與清單也收起(原本的規則),下方控制列不變 */
 
 /* ---------- 不要框中框:面板裡的小區塊只用淡底色或留白分開,不再加外框 ---------- */
@@ -252,3 +253,10 @@ body.nv-home #home .hm-c{animation:navIn var(--t3) var(--ease) backwards}body.nv
 }
 /* 播動畫時資訊卡、清單的位置與尺寸由原本的規則決定 */
 body[data-mode=film] #solar .sol-bar{visibility:visible}
+/* 標題固定在卡片最上方時要有底色,內容才不會從字後面透出來 */
+#solar #solInfo.sol-info:not(.sol-min) .sol-ih{margin:-22px -24px 0!important;padding:22px 24px 8px!important;top:-22px!important;background:var(--c-g8)!important;border-radius:var(--r-l) var(--r-l) 0 0}
+@media (max-width:760px){#solar #solInfo.sol-info:not(.sol-min) .sol-ih{margin:-18px -22px 0!important;padding:18px 22px 8px!important;top:-18px!important}}
+/* 卡片只留一顆白色主按鈕,其餘灰底 */
+#solInfo .ic-acts>.sol-cta~.sol-cta,#solInfo .ic-acts>.th-box~.sol-cta{background:rgba(159,173,198,.22)!important;color:var(--c-g1)!important}
+/* 英文的工具列比較長:視窗不夠寬時,右側卡片往下讓開 */
+@media (min-width:1101px) and (max-width:1440px){html[lang=en] #solar .sol-info{top:calc(var(--nh) + 68px)!important;max-height:calc(100vh - var(--nh) - 160px)!important}}

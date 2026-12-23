@@ -59,6 +59,22 @@
  ],
  "1989-084": [
   {
+   "t": "1991-10-29",
+   "type": "flyby",
+   "body": "A951",
+   "zh": "飛掠加斯普拉:第一次近看小行星",
+   "en": "Flies past Gaspra: the first close look at an asteroid",
+   "src": "https://en.wikipedia.org/wiki/951_Gaspra"
+  },
+  {
+   "t": "1993-08-28",
+   "type": "flyby",
+   "body": "A243",
+   "zh": "飛掠艾達,發現它有自己的衛星",
+   "en": "Flies past Ida and finds it has a moon",
+   "src": "https://en.wikipedia.org/wiki/243_Ida"
+  },
+  {
    "t": "1995-12-07",
    "type": "orbit",
    "body": "Jupiter",
@@ -87,6 +103,14 @@
    "body": "interstellar",
    "zh": "穿越日鞘層頂,成為第一個進入星際空間的人造物",
    "en": "Crosses the heliopause — first human-made object in interstellar space"
+  },
+  {
+   "t": "2026-11-18T10:16Z",
+   "type": "special",
+   "body": "interstellar",
+   "zh": "離地球一光日:電波要走整整 24 小時",
+   "en": "One light-day from Earth: a radio signal takes a full 24 hours",
+   "src": "https://www.jpl.nasa.gov/news/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/"
   }
  ],
  "1977-076": [
@@ -195,14 +219,62 @@
  ],
  "2011-040": [
   {
+   "t": "2013-10-09",
+   "type": "flyby",
+   "body": "Earth",
+   "zh": "飛掠地球借重力,飛向木星",
+   "en": "Earth gravity assist toward Jupiter",
+   "src": "https://ssd.jpl.nasa.gov/horizons/"
+  },
+  {
    "t": "2016-07-05T03:53Z",
    "type": "orbit",
    "body": "Jupiter",
    "zh": "進入木星極軌道",
    "en": "Jupiter orbit insertion into a polar orbit"
+  },
+  {
+   "t": "2021-06-07",
+   "type": "flyby",
+   "body": "Ganymede",
+   "zh": "近距離飛掠木衛三",
+   "en": "Close flyby of Ganymede",
+   "src": "https://ssd.jpl.nasa.gov/horizons/"
+  },
+  {
+   "t": "2022-09-29",
+   "type": "flyby",
+   "body": "Europa",
+   "zh": "近距離飛掠木衛二",
+   "en": "Close flyby of Europa",
+   "src": "https://ssd.jpl.nasa.gov/horizons/"
+  },
+  {
+   "t": "2023-12-30",
+   "type": "flyby",
+   "body": "Io",
+   "zh": "近距離飛掠木衛一",
+   "en": "Close flyby of Io",
+   "src": "https://ssd.jpl.nasa.gov/horizons/"
   }
  ],
  "2004-006": [
+  {
+   "t": "2008-09-05",
+   "type": "flyby",
+   "body": "A2867",
+   "zh": "飛掠小行星斯坦因斯",
+   "en": "Flies past asteroid Šteins",
+   "src": "https://ssd.jpl.nasa.gov/horizons/"
+  },
+  {
+   "t": "2010-07-10",
+   "type": "flyby",
+   "body": "A21",
+   "zh": "飛掠小行星盧特西亞",
+   "en": "Flies past asteroid Lutetia",
+   "src": "https://en.wikipedia.org/wiki/21_Lutetia"
+  },
   {
    "t": "2014-08-06",
    "type": "orbit",
@@ -227,6 +299,14 @@
  ],
  "2014-076": [
   {
+   "t": "2015-12-03",
+   "type": "flyby",
+   "body": "Earth",
+   "zh": "飛掠地球借重力,轉往龍宮",
+   "en": "Earth gravity assist toward Ryugu",
+   "src": "https://ssd.jpl.nasa.gov/horizons/"
+  },
+  {
    "t": "2018-06-27",
    "type": "orbit",
    "body": "Ryugu",
@@ -246,6 +326,14 @@
    "body": "Earth",
    "zh": "樣本艙返回地球(澳洲)",
    "en": "Sample capsule returns to Earth in Australia"
+  },
+  {
+   "t": "2026-07-05T09:30Z",
+   "type": "flyby",
+   "body": "A98943",
+   "zh": "延伸任務:從鳥船(Torifune)表面上方約 400 公尺飛過",
+   "en": "Extended mission: flies about 400 m above the surface of Torifune",
+   "src": "https://global.jaxa.jp/press/2026/07/20260730-1_e.html"
   }
  ],
  "2016-055": [
@@ -310,9 +398,25 @@
    "body": "9P/Tempel 1",
    "zh": "撞擊器撞上坦普爾 1 號彗星",
    "en": "The impactor hits comet Tempel 1"
+  },
+  {
+   "t": "2010-11-04",
+   "type": "flyby",
+   "body": "103P/Hartley 2",
+   "zh": "延伸任務:飛掠哈特雷 2 號彗星",
+   "en": "Extended mission: flies past comet Hartley 2",
+   "src": "https://en.wikipedia.org/wiki/103P/Hartley"
   }
  ],
  "1999-003": [
+  {
+   "t": "2002-11-02",
+   "type": "flyby",
+   "body": "A5535",
+   "zh": "飛掠小行星安妮法蘭克",
+   "en": "Flies past asteroid Annefrank",
+   "src": "https://en.wikipedia.org/wiki/5535_Annefrank"
+  },
   {
    "t": "2004-01-02",
    "type": "flyby",
@@ -370,6 +474,14 @@
   }
  ],
  "1996-008": [
+  {
+   "t": "1997-06-27",
+   "type": "flyby",
+   "body": "A253",
+   "zh": "飛掠小行星瑪蒂爾德",
+   "en": "Flies past asteroid Mathilde",
+   "src": "https://ssd.jpl.nasa.gov/horizons/"
+  },
   {
    "t": "2000-02-14",
    "type": "orbit",
@@ -489,11 +601,27 @@
  ],
  "2021-093": [
   {
+   "t": "2022-10-16",
+   "type": "flyby",
+   "body": "Earth",
+   "zh": "第一次飛掠地球借重力",
+   "en": "First Earth gravity assist",
+   "src": "https://ssd.jpl.nasa.gov/horizons/"
+  },
+  {
    "t": "2023-11-01",
    "type": "flyby",
    "body": "A152830",
    "zh": "飛掠丁金內什,發現它是一對接觸雙小行星",
    "en": "Flies past Dinkinesh and finds a contact-binary moon"
+  },
+  {
+   "t": "2024-12-13",
+   "type": "flyby",
+   "body": "Earth",
+   "zh": "第二次飛掠地球借重力,飛向特洛伊群",
+   "en": "Second Earth gravity assist, toward the Trojans",
+   "src": "https://ssd.jpl.nasa.gov/horizons/"
   },
   {
    "t": "2025-04-20",
@@ -510,6 +638,14 @@
    "body": "Mars",
    "zh": "飛掠火星,借重力加速",
    "en": "Mars gravity-assist flyby"
+  },
+  {
+   "t": "2026-12-03",
+   "type": "flyby",
+   "body": "Earth",
+   "zh": "飛掠地球借重力,飛向木星",
+   "en": "Earth gravity assist toward Jupiter",
+   "src": "https://ssd.jpl.nasa.gov/horizons/"
   }
  ],
  "2001-013": [
@@ -519,6 +655,224 @@
    "body": "Mars",
    "zh": "進入火星軌道,任務至今仍在進行",
    "en": "Mars orbit insertion — still operating today"
+  }
+ ],
+ "2018-080": [
+  {
+   "t": "2020-04-10",
+   "type": "flyby",
+   "body": "Earth",
+   "zh": "飛掠地球借重力",
+   "en": "Earth gravity assist",
+   "src": "https://www.esa.int/Science_Exploration/Space_Science/BepiColombo"
+  },
+  {
+   "t": "2026-11-21T18:24Z",
+   "type": "orbit",
+   "body": "Mercury",
+   "zh": "開始點火,進入水星軌道;點火提早結束,先進到繞一圈 75 小時的軌道(原定 58 小時)",
+   "en": "Burn begins and it enters Mercury orbit; the burn ended early, leaving a 75-hour orbit instead of the planned 58",
+   "src": "https://www.esa.int/Science_Exploration/Space_Science/BepiColombo/Latest_updates_BepiColombo_s_arrival_at_Mercury"
+  },
+  {
+   "t": "2026-12-09",
+   "type": "special",
+   "body": "Mercury",
+   "zh": "Mio 與 MPO 兩顆軌道器分離",
+   "en": "The two orbiters, Mio and MPO, separate",
+   "src": "https://www.esa.int/Science_Exploration/Space_Science/BepiColombo/Latest_updates_BepiColombo_s_arrival_at_Mercury"
+  }
+ ],
+ "2025-114": [
+  {
+   "t": "2026-07-04",
+   "type": "special",
+   "body": "A469219",
+   "zh": "與卡莫奧阿萊瓦會合",
+   "en": "Rendezvous with Kamoʻoalewa",
+   "src": "https://en.wikipedia.org/wiki/Tianwen-2"
+  },
+  {
+   "t": "2026-12-05",
+   "type": "sample",
+   "body": "A469219",
+   "zh": "接觸表面採樣,是第一次從地球的準衛星取樣",
+   "en": "Touches the surface and collects a sample, the first from a quasi-satellite of Earth",
+   "src": "https://www.planetary.org/articles/tianwen-2-has-collected-asteroid-samples-from-kamooalewa"
+  }
+ ],
+ "2024-180": [
+  {
+   "t": "2026-11-04",
+   "type": "orbit",
+   "body": "A65803",
+   "zh": "抵達迪迪莫斯雙小行星",
+   "en": "Arrives at the Didymos binary asteroid",
+   "src": "https://en.wikipedia.org/wiki/Hera_(space_mission)"
+  }
+ ],
+ "2023-157": [
+  {
+   "t": "2026-05-15",
+   "type": "flyby",
+   "body": "Mars",
+   "zh": "飛掠火星借重力,轉往靈神星",
+   "en": "Mars gravity assist toward asteroid Psyche",
+   "src": "https://ssd.jpl.nasa.gov/horizons/"
+  }
+ ],
+ "2023-053": [
+  {
+   "t": "2024-08-19",
+   "type": "flyby",
+   "body": "Moon",
+   "zh": "飛掠月球:史上第一次月球加地球的連續重力助推",
+   "en": "Lunar flyby: first half of the first-ever Moon-Earth double gravity assist",
+   "src": "https://ssd.jpl.nasa.gov/horizons/"
+  },
+  {
+   "t": "2024-08-20",
+   "type": "flyby",
+   "body": "Earth",
+   "zh": "飛掠地球,減速轉往金星",
+   "en": "Earth flyby, slowing down toward Venus",
+   "src": "https://ssd.jpl.nasa.gov/horizons/"
+  },
+  {
+   "t": "2025-08-31",
+   "type": "flyby",
+   "body": "Venus",
+   "zh": "飛掠金星借重力",
+   "en": "Venus gravity assist",
+   "src": "https://ssd.jpl.nasa.gov/horizons/"
+  },
+  {
+   "t": "2026-09-28",
+   "type": "flyby",
+   "body": "Earth",
+   "zh": "第二次飛掠地球借重力",
+   "en": "Second Earth gravity assist",
+   "src": "https://ssd.jpl.nasa.gov/horizons/"
+  }
+ ],
+ "1998-061": [
+  {
+   "t": "1999-07-29",
+   "type": "flyby",
+   "body": "A9969",
+   "zh": "飛掠小行星布萊葉",
+   "en": "Flies past asteroid Braille",
+   "src": "https://en.wikipedia.org/wiki/9969_Braille"
+  }
+ ],
+ "1964-077": [
+  {
+   "t": "1965-07-15",
+   "type": "flyby",
+   "body": "Mars",
+   "zh": "第一次近距離拍到火星",
+   "en": "First close-up pictures of Mars",
+   "src": "https://en.wikipedia.org/wiki/Mariner_4"
+  }
+ ],
+ "1971-051": [
+  {
+   "t": "1971-11-14",
+   "type": "orbit",
+   "body": "Mars",
+   "zh": "進入火星軌道:第一艘環繞其他行星的太空船",
+   "en": "Enters Mars orbit: the first spacecraft to orbit another planet",
+   "src": "https://en.wikipedia.org/wiki/Mariner_9"
+  }
+ ],
+ "1973-085": [
+  {
+   "t": "1974-03-29",
+   "type": "flyby",
+   "body": "Mercury",
+   "zh": "第一次飛掠水星",
+   "en": "First flyby of Mercury",
+   "src": "https://en.wikipedia.org/wiki/Mariner_10"
+  }
+ ],
+ "1970-060": [
+  {
+   "t": "1970-12-15",
+   "type": "landing",
+   "body": "Venus",
+   "zh": "降落金星:第一次從其他行星表面傳回資料",
+   "en": "Lands on Venus: first data sent from the surface of another planet",
+   "src": "https://en.wikipedia.org/wiki/Venera_7"
+  }
+ ],
+ "1975-050": [
+  {
+   "t": "1975-10-22",
+   "type": "landing",
+   "body": "Venus",
+   "zh": "著陸艙降落金星,傳回第一張其他行星表面的照片",
+   "en": "The lander reaches Venus and returns the first picture from the surface of another planet",
+   "src": "https://en.wikipedia.org/wiki/Venera_9"
+  }
+ ],
+ "1975-075": [
+  {
+   "t": "1976-07-20",
+   "type": "landing",
+   "body": "Mars",
+   "zh": "降落火星克里斯平原",
+   "en": "Lands in Chryse Planitia, Mars",
+   "src": "https://en.wikipedia.org/wiki/Viking_1"
+  }
+ ],
+ "1975-083": [
+  {
+   "t": "1976-09-03",
+   "type": "landing",
+   "body": "Mars",
+   "zh": "降落火星烏托邦平原",
+   "en": "Lands in Utopia Planitia, Mars",
+   "src": "https://en.wikipedia.org/wiki/Viking_2"
+  }
+ ],
+ "1978-051": [
+  {
+   "t": "1978-12-04",
+   "type": "orbit",
+   "body": "Venus",
+   "zh": "進入金星軌道",
+   "en": "Enters Venus orbit",
+   "src": "https://en.wikipedia.org/wiki/Pioneer_Venus_Orbiter"
+  }
+ ],
+ "1978-079": [
+  {
+   "t": "1985-09-11",
+   "type": "flyby",
+   "body": "21P/Giacobini–Zinner",
+   "zh": "穿過賈科比尼-津納彗星的彗尾:第一次造訪彗星",
+   "en": "Passes through the tail of comet Giacobini-Zinner: the first comet visit",
+   "src": "https://en.wikipedia.org/wiki/International_Cometary_Explorer"
+  }
+ ],
+ "1985-056": [
+  {
+   "t": "1986-03-14",
+   "type": "flyby",
+   "body": "1P/Halley",
+   "zh": "飛掠哈雷彗星,第一次拍到彗核",
+   "en": "Flies past Halley and takes the first images of a comet nucleus",
+   "src": "https://en.wikipedia.org/wiki/Giotto_(spacecraft)"
+  }
+ ],
+ "1989-033": [
+  {
+   "t": "1990-08-10",
+   "type": "orbit",
+   "body": "Venus",
+   "zh": "進入金星軌道,用雷達描繪地形",
+   "en": "Enters Venus orbit to map the surface by radar",
+   "src": "https://en.wikipedia.org/wiki/Magellan_(spacecraft)"
   }
  ]
 }

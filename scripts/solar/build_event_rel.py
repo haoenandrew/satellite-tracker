@@ -9,11 +9,12 @@ import datetime, json, os, re, sys, time, urllib.parse, urllib.request
 from build_event_ephem import API, OUT, ROOT, jd_of
 
 CENTER = {'A433': '2000433', '81P/Wild 2': '1000107', '67P/Churyumov–Gerasimenko': '1000012', '9P/Tempel 1': '1000093', 'Arrokoth': '2486958', 'Vesta': '2000004', 'Ceres': '2000001',
-          'Bennu': '2101955', 'A152830': '20152830', 'A52246': '20052246', 'A65803': '920065803'}
-SUBTRACT = {'Ryugu': '162173;'}
+          'Bennu': '2101955', 'A152830': '20152830', 'A52246': '20052246', 'A65803': '920065803', 'A951': '2000951', 'A243': '2000243', 'A253': '2000253', 'A2867': '2002867', '103P/Hartley 2': '1000041'}
+SUBTRACT = {'Ryugu': '162173;', 'A9969': '9969;', 'A5535': '5535;', 'A21': '21;', 'A98943': '98943;'}
 HALF, STEP = 0.55, 2
 # 菲萊著陸時,有星曆的是留在 20 公里外的羅塞塔號本體,最近點不是著陸時刻
-SKIP = {'2004-006|2014-11-12|landing'}
+# 布萊葉、鳥船:Horizons 的探測器星曆在這兩次飛掠不夠準(算出 102 公里、4 公里,公布值是約 26 公里、離表面約 0.4 公里),不採用算出的距離
+SKIP = {'2004-006|2014-11-12|landing', '1998-061|1999-07-29|flyby', '2014-076|2026-07-05|flyby'}
 NEAR = os.path.join(ROOT, 'scripts', 'solar', 'near.json')
 
 

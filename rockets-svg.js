@@ -13,7 +13,7 @@ const RKS = {
   STAGE_COLORS: ['#e8edf4', '#b9c4d6', '#8fa3c0', '#d8b04a'],
 };
 
-/* 70 款火箭個別構型、真實整流罩直徑、尾翼、級間桁架與已驗證塗裝特徵。
+/* 74 款火箭個別構型、真實整流罩直徑、尾翼、級間桁架與已驗證塗裝特徵。
    不再給全場塞虛構棋盤格；僅真實照片可核對的環帶 (stripes) 與測距滾轉棋盤格 (checks) 才會繪製。 */
 const RK_SKIN = {
   // ── 美國 ──
@@ -120,6 +120,16 @@ const RK_SKIN = {
     scheme: 'athena', nose: 'fairing', fairingD: 2.36,
     stageColors: ['#eef1f5', '#e6ebf0'], fairingColor: '#f2f5f8',
     stripes: [[0.72, 0.5, '#1f4a82']],
+  },
+  'pegasus-xl': {
+    scheme: 'pegasus', nose: 'cone', fairingD: 1.28,
+    stageColors: ['#f0f2f6', '#f0f2f6', '#f3f5f8'], fairingColor: '#f5f7fa',
+    stripes: [[0.30, 0.3, '#1d4f91']], fins: { span: 1.5, h: 2.6, drop: 0, color: '#d9dee6' },
+  },
+  alpha: {
+    scheme: 'alpha', nose: 'fairing', material: 'carbon', fairingD: 2.2,
+    stageColors: ['#1d2126', '#1d2126'], fairingColor: '#f2f4f7',
+    stripes: [[0.60, 0.4, '#e2662b']],
   },
   'taurus-xl': {
     scheme: 'taurus', nose: 'fairing', fairingD: 2.36,
@@ -229,6 +239,13 @@ const RK_SKIN = {
     stripes: [[0.75, 0.8, '#203a60']],
   },
 
+  // ── 德國(歐洲)──
+  spectrum: {
+    scheme: 'spectrum', nose: 'fairing', fairingD: 2,
+    stageColors: ['#f2f4f7', '#f2f4f7'], fairingColor: '#f6f7f9',
+    stripes: [[0.62, 0.45, '#15181d']],
+  },
+
   // ── 中國 ──
   'cz-1': {
     scheme: 'longmarch', nose: 'cone',
@@ -269,6 +286,11 @@ const RK_SKIN = {
     scheme: 'longmarch', nose: 'fairing', fairingD: 4.2, boosterType: 'slanted',
     stageColors: ['#f1f4f8', '#f3f6fa'], boosterColor: '#f2f5f9', fairingColor: '#f5f7fb',
     stripes: [[0.70, 0.55, '#1f569c']],
+  },
+  'zhuque-3': {
+    scheme: 'zhuque', nose: 'fairing', fairingD: 5.2, material: 'metal',
+    stageColors: ['#c3c9d2', '#c3c9d2'], fairingColor: '#eef1f5',
+    landingGear: true, gridFins: true,
   },
   'zhuque-2': {
     scheme: 'zhuque', nose: 'fairing', fairingD: 3.35,

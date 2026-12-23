@@ -23,8 +23,8 @@ MON = {m: i + 1 for i, m in enumerate('JAN FEB MAR APR MAY JUN JUL AUG SEP OCT N
 NOW = dt.datetime.now(dt.timezone.utc).date()
 
 
-# Horizons 的編號對不上任務名稱的:-231 在 Horizons 是 SWFO-L1,不是 IMAP(同一枚火箭發射,但不是同一艘)
-SKIP = {'2025-215'}
+# Horizons 的編號對不上任務名稱、要跳過的標籤
+SKIP = set()
 
 
 def parse_date(s):

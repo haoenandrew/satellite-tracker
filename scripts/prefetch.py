@@ -171,7 +171,7 @@ def do_astronauts():
 ROCKET_CFG = {
     'atlas-v': r'^Atlas V ', 'falcon-9': r'^Falcon 9 ', 'falcon-heavy': r'^Falcon Heavy', 'electron': r'^Electron', 'sls': r'^Space Launch System', 'vulcan': r'^Vulcan ', 'new-glenn': r'^New Glenn',
     'starship': r'^Starship V', 'proton-m': r'^Proton-M', 'soyuz-2-1b': r'^Soyuz 2\.1b', 'angara-a5': r'^Angara A5', 'vega-c': r'^Vega-C', 'ariane-6': r'^Ariane 6\d', 'cz-2c': r'^Long March 2C', 'cz-4c': r'^Long March 4C',
-    'cz-3b': r'^Long March 3B', 'cz-2f': r'^Long March 2F', 'cz-5': r'^Long March 5(?!B)', 'cz-7': r'^Long March 7(?!A)', 'cz-8': r'^Long March 8(?!A)', 'zhuque-2': r'^Zhuque-2', 'h3': r'^H3-', 'pslv': r'^PSLV',
+    'cz-3b': r'^Long March 3B', 'cz-2f': r'^Long March 2F', 'cz-5': r'^Long March 5(?!B)', 'cz-7': r'^Long March 7(?!A)', 'cz-8': r'^Long March 8(?!A)', 'zhuque-2': r'^Zhuque-2', 'zhuque-3': r'^Zhuque-3', 'alpha': r'^Firefly Alpha', 'spectrum': r'^Spectrum', 'h3': r'^H3-', 'pslv': r'^PSLV',
     'lvm3': r'^Launch Vehicle Mark-3', 'sslv': r'^SSLV', 'shavit': r'^Shavit', 'nuri': r'^KSLV-2 Nuri', 'safir': r'^Safir'}
 
 

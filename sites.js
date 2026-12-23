@@ -28,6 +28,8 @@ const SITES = [
     desc: '四川。地球同步軌道、北斗導航衛星。', descEn: 'Sichuan. Geosynchronous and BeiDou navigation satellites.' },
   { name: '文昌航天發射場', nameEn: 'Wenchang Space Launch Site', country: '中國', countryEn: 'China', lat: 19.6145, lon: 110.9510,
     desc: '海南。長征五號、七號,空間站補給任務。', descEn: 'Hainan. Long March 5 and 7, space-station resupply.' },
+  { name: '海南商業航天發射場', nameEn: 'Hainan Commercial Space Launch Site', country: '中國', countryEn: 'China', lat: 19.5973, lon: 110.9308,
+    desc: '海南文昌。中國第一座商業發射場,2024 年 11 月 30 日首次發射(長征十二號)。', descEn: 'Wenchang, Hainan. China’s first commercial launch site; first launch 30 November 2024 (Long March 12).' },
   { name: '薩迪什·達萬太空中心', nameEn: 'Satish Dhawan Space Centre', country: '印度', countryEn: 'India', lat: 13.7199, lon: 80.2304,
     desc: '斯里哈里科塔。ISRO PSLV、GSLV、月船/曼加里安。', descEn: 'Sriharikota. ISRO PSLV, GSLV, Chandrayaan, Mangalyaan.' },
   { name: '種子島宇宙中心', nameEn: 'Tanegashima Space Center', country: '日本', countryEn: 'Japan', lat: 30.4001, lon: 130.9700,

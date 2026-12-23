@@ -15,9 +15,17 @@ const FX_MOONS = [
   ['木衛二', 'Europa', 'Jupiter', 1560.8, 671100, 3.551181, 0xd9d0c2, 0.47, 0.0094, 'europa.webp', 'USGS(Voyager + Galileo)', '冰殼下可能藏著液態海洋,是尋找外星生命的熱門目標;歐羅巴快艇預計 2030 年抵達木星系。', 'A subsurface ocean may lie under its ice shell — a prime target in the search for life. Europa Clipper is due at Jupiter in 2030.'],
   ['木衛三', 'Ganymede', 'Jupiter', 2634.1, 1070400, 7.154553, 0x9d9384, 0.2, 0.0011, 'ganymede.webp', 'USGS(Voyager + Galileo 彩色鑲嵌圖)', '太陽系最大的衛星,比水星還大,也是唯一有自己磁場的衛星。', 'The largest moon in the solar system — bigger than Mercury — and the only moon with its own magnetic field.'],
   ['木衛四', 'Callisto', 'Jupiter', 2410.3, 1882700, 16.689017, 0x625a52, 0.19, 0.0074, 'callisto.webp', 'USGS(Voyager + Galileo,緯度 ±70° 以外以平均色填補)', '表面是太陽系中隕石坑最密集、最古老的地方之一。', 'One of the most heavily cratered and oldest surfaces in the solar system.'],
+  ['土衛一', 'Mimas', 'Saturn', 198.2, 186037, 0.947, 0xb9b6b0, 1.58, 0.022, '', '', '有一個佔直徑三分之一的大隕石坑「赫雪爾」,看起來像電影裡的死星。', 'Its giant crater Herschel is a third as wide as the moon itself, giving it a Death Star look.'],
+  ['土衛三', 'Tethys', 'Saturn', 531.1, 294976, 1.892, 0xd6d3cc, 1.09, 0.001, '', '', '幾乎全是水冰;一條大峽谷繞了它四分之三圈。', 'Almost pure water ice, with a canyon that runs three quarters of the way around it.'],
+  ['土衛四', 'Dione', 'Saturn', 561.4, 377646, 2.74, 0xc9c5be, 0.03, 0.002, '', '', '冰質衛星,背面有大片明亮的冰崖。', 'An icy moon with bright ice cliffs across its trailing side.'],
+  ['土衛八', 'Iapetus', 'Saturn', 734.3, 3558612, 79.27, 0x8d7f6d, 15.8, 0.029, '', '', '一半黑、一半白,赤道上還有一道高達 20 公里的山脊。', 'One half is dark and the other bright, and a ridge up to 20 km high follows its equator.'],
   ['土衛六', 'Titan', 'Saturn', 2574.7, 1221870, 15.945421, 0xdba84e, 0.33, 0.0288, 'titan.webp', 'NASA/JPL(Cassini ISS 全球鑲嵌圖;實際從太空看被橙色霧霾遮住)', '唯一有濃厚大氣與液態甲烷湖的衛星;2005 年惠更斯號著陸,蜻蜓號預計 2034 年抵達。', 'The only moon with a thick atmosphere and methane lakes; Huygens landed in 2005 and Dragonfly is due in 2034.'],
   ['土衛二', 'Enceladus', 'Saturn', 252.1, 238020, 1.370218, 0xf1f4f7, 0.02, 0.0047, 'enceladus.webp', 'NASA/JPL-Caltech/SSI(Cassini)', '南極的裂縫噴出冰粒水柱,地底有海洋;卡西尼號曾穿過它的噴流。', 'Geysers at its south pole vent ice from a subsurface ocean; Cassini flew through the plumes.'],
   ['土衛五', 'Rhea', 'Saturn', 763.8, 527108, 4.5175, 0xbcb7af, 0.35, 0.001, 'rhea.webp', 'NASA/JPL-Caltech/SSI(Cassini)', '土星第二大衛星,表面佈滿隕石坑。', 'Saturn second-largest moon, heavily cratered.'],
+  ['天衛五', 'Miranda', 'Uranus', 235.8, 129872, 1.414, 0xb4b1ac, 4.4, 0.001, '', '', '表面像拼湊起來的,有一座高約 20 公里的懸崖「維羅納」。', 'A patchwork surface with Verona Rupes, a cliff about 20 km high.'],
+  ['天衛一', 'Ariel', 'Uranus', 578.9, 190941, 2.521, 0xbfbab4, 0.02, 0.0005, '', '', '天王星最亮的衛星,表面佈滿峽谷。', 'The brightest moon of Uranus, crossed by canyons.'],
+  ['天衛二', 'Umbriel', 'Uranus', 584.7, 266010, 4.145, 0x6b6865, 0.08, 0.003, '', '', '天王星五大衛星中最暗的一顆。', 'The darkest of the five large moons of Uranus.'],
+  ['天衛四', 'Oberon', 'Uranus', 761.4, 583434, 13.46, 0x9b8f87, 0.19, 0.002, '', '', '天王星第二大衛星,離天王星最遠的大衛星。', 'The second largest moon of Uranus and the outermost of the large ones.'],
   ['天衛三', 'Titania', 'Uranus', 788.4, 435910, 8.705872, 0xa59c93, 0.08, 0.0011, 'titania.webp', 'NASA/JPL/USGS(Voyager 2,只拍到約一半表面,其餘以平均色填補)', '天王星最大的衛星;1986 年航海家 2 號飛掠時只有朝陽的半邊被拍到。', 'Uranus largest moon; Voyager 2 imaged only the sunlit half in 1986.'],
   ['海衛一', 'Triton', 'Neptune', 1353.4, 354759, 5.876854, 0xcfc2b4, 157.3, 0.00002, 'triton.webp', 'NASA/JPL/LPI(Voyager 2,Paul Schenk 製圖;無影像區以平均色填補)', '海王星最大的衛星,逆著海王星自轉方向繞行(可能是被捕獲的柯伊伯帶天體),有氮冰噴泉。', 'Neptune largest moon orbits backwards — likely a captured Kuiper-belt object — and has nitrogen geysers.'],
   ['冥衛一', 'Charon', 'Pluto', 606, 19596, 6.38723, 0x8d8379, 0, 0.0002, 'charon.webp', 'NASA/JHUAPL/SwRI/USGS(New Horizons;無日照的南半球以平均色填補)', '冥王星最大的衛星,直徑約冥王星的一半;兩者互相潮汐鎖定,永遠以同一面相對。', 'Pluto largest moon, about half its diameter; the two are mutually tidally locked.'],
@@ -100,7 +108,7 @@ function fxSky() {
 }
 function solFxInit() {
   if (FX.ready || !SOL.bodies) return;
-  FX.ready = true; fxSky();
+  FX.ready = true; fxSky(); fxZones();
   // 大氣光暈
   SOL.bodies.forEach((b) => {
     const p = FX_ATM[b.def[2]]; if (!p) return;
@@ -256,8 +264,26 @@ function solFxSync(date, jd) {
   }
   if (FX.sunU) FX.sunU.uOn.value = low ? 0 : 1;
 }
+/* 柯伊伯帶(30–50 AU,示意點)與日球層頂(約 120 AU,示意圓;旅行者 1 號 2012 年在約 122 AU、2 號 2018 年在約 119 AU 穿過)。拉遠才出現,播動畫時不畫 */
+function fxZones() {
+  const P = []; for (let i = 0; i < 2600; i++) { const r = (39 + (Math.random() + Math.random() - 1) * 10) * SOL_UNIT, a = Math.random() * 6.2832; P.push(r * Math.cos(a), (Math.random() + Math.random() - 1) * 7 * SOL_UNIT, r * Math.sin(a)); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: 0x8fa6c8, size: 1.4, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false }));
+  const c = []; for (let i = 0; i < 256; i++) { const a = (i / 256) * 6.2832; c.push(120 * SOL_UNIT * Math.cos(a), 0, 120 * SOL_UNIT * Math.sin(a)); }
+  const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(c, 3));
+  const ring = new THREE.LineLoop(rg, new THREE.LineBasicMaterial({ color: 0x6f86b4, transparent: true, opacity: 0, depthWrite: false })); SOL.scene.add(pts, ring);
+  const lab = () => { const d = document.createElement('div'); d.className = 'sol-lab fx-zone'; SOL.el.querySelector('#solLabels').appendChild(d); return d; };
+  FX.zones = { pts, ring, k: lab(), h: lab(), kp: new THREE.Vector3(-41 * SOL_UNIT * 0.77, 0, 41 * SOL_UNIT * 0.64), hp: new THREE.Vector3(-120 * SOL_UNIT * 0.77, 0, 120 * SOL_UNIT * 0.64) };
+}
+function fxZonesFrame(put) {
+  const Z = FX.zones, d = SOL.cam.position.length(), on = !navIs(() => FILM.on) && SOL.mode === 'real', f = (a, b) => (on ? Math.min(1, Math.max(0, (d - a) / (b - a))) : 0), kk = f(45, 95), hh = f(170, 300);
+  Z.pts.material.opacity = 0.42 * kk; Z.pts.visible = kk > 0.01; Z.ring.material.opacity = 0.5 * hh; Z.ring.visible = hh > 0.01;
+  if (kk > 0.5) { Z.k.textContent = L('柯伊伯帶(示意)', 'Kuiper Belt (illustrative)'); put(Z.k, Z.kp); } else Z.k.style.display = 'none';
+  if (hh > 0.5) { Z.h.textContent = L('日球層頂 約 120 AU(示意)', 'Heliopause ~120 AU (illustrative)'); put(Z.h, Z.hp); } else Z.h.style.display = 'none';
+}
 function solFxFrame(put) {
   if (!FX.ready) return;
+  fxZonesFrame(put);
   for (const m of FX.moons) {
     if (!m.on) { m.lab.style.display = 'none'; continue; }
     const isSel = !!SOL.sel && SOL.sel.t === 'b' && SOL.sel.k === m.d[1];

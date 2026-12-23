@@ -2044,5 +2044,104 @@
     "en": "2022 second-stage first flight test"
    }
   ]
+ },
+ "zhuque-3": {
+  "zh": "朱雀三號是藍箭航天的可回收火箭,箭體用不鏽鋼打造,燒液氧甲烷。2025 年 12 月首飛就入軌,但第一節降落失敗;2026 年 8 月第二次飛行,第一節用著陸腿降落成功,隨後起火傾倒,是中國民營公司第一次讓軌道級火箭落地。",
+  "en": "Zhuque-3 is LandSpace’s reusable launcher, built from stainless steel and burning methane. It reached orbit on its first flight in December 2025 but lost the booster; on the second flight, in August 2026, the booster landed on its legs before a fire toppled it, the first landing of an orbital-class booster by a Chinese commercial company.",
+  "flights": 2,
+  "successes": 2,
+  "flights_asof": "2026-12",
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": {
+   "zh": "第一節以著陸腿降落回收",
+   "en": "Booster lands on legs"
+  },
+  "sites": [
+   "Jiuquan Satellite Launch Center"
+  ],
+  "missions": [
+   {
+    "zh": "2025 首飛入軌",
+    "en": "Reached orbit on its first flight (2025)"
+   },
+   {
+    "zh": "2026 第一節首次降落",
+    "en": "First booster landing (2026)"
+   }
+  ]
+ },
+ "alpha": {
+  "zh": "Firefly Alpha 是美國螢火蟲航太的小型火箭,箭體用碳纖維製成。2023 年的 VICTUS NOX 任務,接到美國太空軍的發射命令後 27 小時就升空。",
+  "en": "Firefly Alpha is a small American launcher with a carbon-composite body. For the 2023 VICTUS NOX mission it lifted off 27 hours after the Space Force gave the order.",
+  "flights": 7,
+  "successes": 3,
+  "flights_asof": "2026-12",
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Vandenberg SLC-2W"
+  ],
+  "missions": [
+   {
+    "zh": "2023 VICTUS NOX 快速應變發射",
+    "en": "VICTUS NOX rapid-response launch (2023)"
+   },
+   {
+    "zh": "2026 第七次飛行,Block I 最後一枚",
+    "en": "Flight 7, the last Block I vehicle (2026)"
+   }
+  ]
+ },
+ "pegasus-xl": {
+  "zh": "飛馬座是第一款由民間公司研發的軌道火箭,掛在改裝客機的肚子底下帶到約 12 公里高空,丟下後才點火,靠一對三角翼爬升。1990 年到 2026 年共飛 46 次,最後一枚載著救援任務去抬高雨燕天文台的軌道。次數包含早期的標準型。",
+  "en": "Pegasus was the first orbital rocket developed privately. An airliner carries it to about 12 km, drops it, and it ignites and climbs on a delta wing. It flew 46 times from 1990 to 2026; the last one launched a mission to raise the orbit of the Swift observatory. The count includes the earlier standard version.",
+  "flights": 46,
+  "successes": 41,
+  "flights_asof": "2026-12",
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Air launch (L-1011 Stargazer)"
+  ],
+  "missions": [
+   {
+    "zh": "2019 ICON 電離層衛星",
+    "en": "ICON ionosphere satellite (2019)"
+   },
+   {
+    "zh": "2026 雨燕天文台救援任務",
+    "en": "Swift observatory rescue mission (2026)"
+   }
+  ]
+ },
+ "spectrum": {
+  "zh": "光譜號由德國新創公司 Isar Aerospace 研發,燒液氧與丙烷。2025 年 3 月從挪威安島首飛,約 30 秒內就失控墜海;2026 年 9 月第二次飛行成功入軌,是第一次從歐洲大陸把衛星送上軌道。",
+  "en": "Spectrum comes from the German start-up Isar Aerospace and burns propane with liquid oxygen. Its first flight from Andøya, Norway, in March 2025 lost control within half a minute; the second, in September 2026, reached orbit, the first orbital launch success from continental Europe.",
+  "flights": 2,
+  "successes": 1,
+  "flights_asof": "2026-12",
+  "gto_kg": null,
+  "tli_kg": null,
+  "apogee_km": null,
+  "recovery": null,
+  "sites": [
+   "Andøya Spaceport"
+  ],
+  "missions": [
+   {
+    "zh": "2025 首飛,起飛後失控",
+    "en": "First flight, lost shortly after liftoff (2025)"
+   },
+   {
+    "zh": "2026 第一次從歐洲大陸入軌",
+    "en": "First orbit from continental Europe (2026)"
+   }
+  ]
  }
 }

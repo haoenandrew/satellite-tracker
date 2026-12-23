@@ -94,7 +94,7 @@ export async function sweep(shot = async () => { }) {
   for (const t of ['dist', 'dsn']) { solTool(t); await at('solar-' + t, 1500); } solTool(null);
   solFreeToggle(true); await at('solar-free'); solFreeToggle(false); solHistStart(); await at('solar-hist', 2500); solHistStop(false);
   // 著陸點卡片要配到對的任務:發射日在降落日之前、相隔不到三年
-  const bad = {}; for (const b in BODY_SITES) for (const [en, , , , date] of BODY_SITES[b]) { const m = bodyMission(en), d = m && (Date.parse(date) - Date.parse(m.launch)) / 864e5; if (!(d > 0 && d < 1100)) bad[en] = m ? `配到 ${m.name},發射 ${m.launch},降落 ${date}` : '找不到任務'; }
+  const bad = {}; for (const b in BODY_SITES) for (const [en, , , , date, , , solo] of BODY_SITES[b]) { if (solo) continue; const m = bodyMission(en), d = m && (Date.parse(date) - Date.parse(m.launch)) / 864e5; if (!(d > 0 && d < 1100)) bad[en] = m ? `配到 ${m.name},發射 ${m.launch},降落 ${date}` : '找不到任務'; }
   if (Object.keys(bad).length) { R['landing-sites'] = { data: bad }; await shot('landing-sites', R['landing-sites']); }
   bodyOpen('Moon'); await at('moon', 5000); bodyClose(false); await wait(300); solClose();
   // 開場:重看一次 → 開始探索 → 太陽系開場(土星 → 全景,清單收起)

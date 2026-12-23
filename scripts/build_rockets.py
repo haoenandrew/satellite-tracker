@@ -98,6 +98,12 @@ A(R('athena-i', 'Athena I', '雅典娜一號', 'US', 'Lockheed Martin', 'retired
 A(R('taurus-xl', 'Taurus XL', '金牛座 XL', 'US', 'Orbital Sciences', 'retired', 1994, 2011, 27.9, 2.36, 73, None, 1320, 'Taurus (rocket)',
     '全固體小型火箭,發射過福衛二號。', 'An all-solid-fuel small rocket that launched FORMOSAT-2.',
     [('第一節 Castor 120', 13.0, 2.36, '固體', '固體'), ('第二節', 9.0, 2.36, '固體', '固體')], 'fairing', 5.9, colors=(W, K, W), tw=('福衛二號',), approx=('h',)))
+A(R('pegasus-xl', 'Pegasus XL', '飛馬座 XL', 'US', 'Orbital Sciences / Northrop Grumman', 'retired', 1990, 2026, 17.6, 1.28, 23.1, 726, 450, 'Northrop Grumman Pegasus',
+    '從飛機肚子底下丟出來再點火的火箭。', 'A winged rocket dropped from an airliner before ignition.',
+    [('第一節 Orion 50SXL', 10.3, 1.28, 'Orion 50SXL × 1', '固體'), ('第二節 Orion 50XL', 3.1, 1.28, 'Orion 50XL × 1', '固體'), ('第三節 Orion 38', 1.3, 0.97, 'Orion 38 × 1', '固體')], 'fairing', 2.1, colors=(W, '#1d4f91', W)))
+A(R('alpha', 'Firefly Alpha', '螢火蟲 阿爾法', 'US', 'Firefly Aerospace', 'active', 2021, None, 29, 1.82, 54, 736, 1030, 'Firefly Alpha',
+    '碳纖維箭體的小型火箭,接到通知 27 小時內就能發射。', 'A carbon-composite small launcher that once flew 27 hours after getting the order.',
+    [('第一節', 18.0, 1.82, 'Reaver × 4', '煤油 / 液氧'), ('第二節', 6.0, 1.82, 'Lightning × 1', '煤油 / 液氧')], 'fairing', 5.0, colors=('#20252c', '#e2662b', W)))
 # ───────────── 蘇聯 / 俄羅斯 ─────────────
 A(R('sputnik-8k71ps', 'Sputnik 8K71PS', '衛星號 (8K71PS)', 'RU', 'OKB-1', 'retired', 1957, 1957, 29.2, 2.95, 267, 3900, 500, 'Sputnik (rocket)',
     '史普尼克一號的發射火箭,由 R-7 洲際飛彈改造,開啟太空時代。', 'Launched Sputnik 1 in 1957 — an R-7 ICBM modified to open the Space Age.',
@@ -162,6 +168,9 @@ A(R('ariane-6', 'Ariane 6 (A64)', '阿麗安 6', 'EU', 'ESA / ArianeGroup', 'act
     '歐洲新一代主力火箭,可點燃兩次的第二節支援多衛星任務。', 'Europe\'s new workhorse with a restartable upper stage for multi-satellite missions.',
     [('第一節', 33.0, 5.4, 'Vulcain 2.1 × 1', '液氫 / 液氧'), ('第二節', 11.0, 5.4, 'Vinci × 1', '液氫 / 液氧')], 'fairing', 19.0, boosters=dict(n=4, h=22.0, d=3.4, engines='P120C 固體', nose=1.5), colors=(W, '#1f4fa3', W), approx=('mass',)))
 # ───────────── 中國 ─────────────
+A(R('spectrum', 'Spectrum', '光譜號', 'EU', 'Isar Aerospace', 'active', 2025, None, 28, 2, None, 675, 1000, 'Spectrum (small-lift rocket)',
+    '德國新創公司的小型火箭,2026 年從挪威把衛星送上軌道。', 'A small launcher from a German start-up that reached orbit from Norway in 2026.',
+    [('第一節', 17.5, 2.0, 'Aquila × 9', '丙烷 / 液氧'), ('第二節', 5.5, 2.0, 'Aquila Vac × 1', '丙烷 / 液氧')], 'fairing', 5.0, colors=(W, K, W)))
 A(R('cz-1', 'Long March 1', '長征一號', 'CN', 'CALT', 'retired', 1970, 1971, 29.5, 2.25, 81.6, None, 300, 'Long March 1',
     '1970 年把東方紅一號送上軌道,中國成為世界第五個自力發射衛星的國家。', 'Launched Dongfanghong-1 in 1970, making China the fifth nation to orbit its own satellite.',
     [('第一節', 17.0, 2.25, 'YF-2A × 4', '偏二甲肼 / 四氧化二氮'), ('第二節', 7.0, 2.25, 'YF-3', '偏二甲肼 / 四氧化二氮'), ('第三節 (固體)', 2.5, 0.77, '固體', '固體')], 'cone', 3.0, colors=(W, '#c0392b', W)))
@@ -189,6 +198,9 @@ A(R('cz-8', 'Long March 8', '長征八號', 'CN', 'CALT', 'active', 2020, None, 
 A(R('zhuque-2', 'Zhuque-2', '朱雀二號', 'CN', 'LandSpace', 'active', 2022, None, 49.5, 3.35, 216, None, None, 'Zhuque-2',
     '2023 年成為全球第一枚入軌的液氧甲烷火箭。', 'In 2023 became the world\'s first methane-LOX rocket to reach orbit.',
     [('第一節', 30.0, 3.35, 'TQ-12 × 4', '甲烷 / 液氧'), ('第二節', 10.0, 3.35, 'TQ-12 + TQ-11', '甲烷 / 液氧')], 'fairing', 9.5, colors=(W, '#c0392b', S)))
+A(R('zhuque-3', 'Zhuque-3', '朱雀三號', 'CN', 'LandSpace', 'active', 2025, None, 65.9, 4.5, 550, 7200, 11800, 'Zhuque-3',
+    '不鏽鋼箭體的液氧甲烷火箭,第一節可以降落回收。', 'A stainless-steel methane rocket with a first stage that lands for reuse.',
+    [('第一節', 43.0, 4.5, 'TQ-12A × 9', '甲烷 / 液氧'), ('第二節', 12.0, 4.5, 'TQ-15A × 1', '甲烷 / 液氧')], 'fairing', 10.9, colors=('#c9ced6', K, S), reusable=True))
 # ───────────── 日本 ─────────────
 A(R('lambda-4s', 'Lambda-4S', '拉姆達 4S', 'JP', 'ISAS (Tokyo Univ.)', 'retired', 1966, 1970, 16.5, 0.74, 9.4, None, 26, 'Lambda-4S',
     '1970 年把大隅號送上軌道,日本成為第四個自力發射衛星的國家。', 'Orbited Ohsumi in 1970, making Japan the fourth nation to launch its own satellite.',
@@ -231,7 +243,7 @@ A(R('black-arrow', 'Black Arrow', '黑箭', 'UK', 'Royal Aircraft Establishment'
 A(R('shavit', 'Shavit', '沙維特', 'IL', 'IAI', 'active', 1988, None, 26.4, 1.35, 70, None, 350, 'Shavit',
     '以色列的衛星運載火箭,朝西往地中海發射(逆向以避開鄰國)。', 'Israel\'s satellite launcher, flown westward over the Mediterranean (retrograde) to avoid neighbours.',
     [('第一節', 10.0, 1.35, '固體', '固體'), ('第二節', 8.0, 1.35, '固體', '固體'), ('第三節', 4.0, 1.35, '固體', '固體')], 'fairing', 4.4, colors=(W, '#1f4fa3', W), approx=('h', 'mass', 'leo')))
-A(R('safir', 'Safir', '使者號', 'IR', 'Iranian Space Agency', 'active', 2008, None, 22, 1.25, 26, None, 50, 'Safir (rocket)',
+A(R('safir', 'Safir', '使者號', 'IR', 'Iranian Space Agency', 'retired', 2008, 2019, 22, 1.25, 26, None, 50, 'Safir (rocket)',
     '伊朗第一枚入軌火箭,2009 年發射歐米德衛星。', 'Iran\'s first orbital rocket; launched Omid in 2009.',
     [('第一節', 15.0, 1.25, '液體', '常溫推進劑'), ('第二節', 4.0, 1.25, '液體', '常溫推進劑')], 'cone', 3.0, colors=(W, K, W), approx=('h', 'leo', 'mass')))
 A(R('unha-3', 'Unha-3', '銀河三號', 'KP', 'NADA', 'active', 2012, None, 30, 2.4, 91, None, 100, 'Unha',
@@ -400,6 +412,8 @@ def apply_patch(r):
 
 def main():
     photos = '--no-photos' not in sys.argv
+    # 已經有照片的沿用,只替新的火箭找;要全部重找加 --refresh-photos
+    had = {} if '--refresh-photos' in sys.argv or not os.path.exists(DEST) else {r['id']: r['photo'] for r in json.load(open(DEST, encoding='utf-8'))['rockets'] if r.get('photo')}
     out = []
     for r in L:
         h = r['h']; n = r['nose_h'] or 0
@@ -410,7 +424,9 @@ def main():
             for s in r['stages']:
                 s['h'] = round(s['h'] * k, 2)
         r['era'] = next(e for a, b, e in ERAS if a <= r['first'] <= b)
-        if photos:
+        if r['id'] in had:
+            r['photo'] = had[r['id']]
+        elif photos:
             ph = photo(r['wiki'], r['lang'])
             if not (ph and ph.get('url')):
                 ph = commons_search(r)

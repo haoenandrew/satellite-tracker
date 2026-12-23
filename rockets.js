@@ -101,7 +101,7 @@ function rkEntryButtons() {
   const pane = document.querySelector('.pane[data-pane="launch"]');
   if (pane && !$('#rkCard')) {
     const c = document.createElement('button'); c.id = 'rkCard'; c.className = 'rk-card';
-    c.innerHTML = `<span class="rk-card-i">${ic('rocket')}</span><span><b>${rkEsc(RK_L('各國火箭圖鑑', 'Rocket encyclopedia'))}</b><small>${rkEsc(RK_L('70 款火箭同比例比大小,含台灣篇', '70 rockets to scale, incl. a Taiwan chapter'))}</small></span><span class="rk-go">›</span>`;
+    c.innerHTML = `<span class="rk-card-i">${ic('rocket')}</span><span><b>${rkEsc(RK_L('各國火箭圖鑑', 'Rocket encyclopedia'))}</b><small>${rkEsc(RK_L('74 款火箭同比例比大小,含台灣篇', '74 rockets to scale, incl. a Taiwan chapter'))}</small></span><span class="rk-go">›</span>`;
     c.onclick = () => rocketsOpen(); pane.insertBefore(c, pane.firstChild);
   }
 }
@@ -493,7 +493,7 @@ function rkPostcard() {
 }
 function rkEntryRefresh() {
   const b = $('#rocketsBtn'); if (b) { b.title = RK_L('各國火箭圖鑑', 'Rocket encyclopedia'); const sp = b.querySelector('span'); if (sp) sp.textContent = RK_L('火箭圖鑑', 'Rockets'); }
-  const c = $('#rkCard'); if (c) { c.querySelector('b').textContent = RK_L('各國火箭圖鑑', 'Rocket encyclopedia'); c.querySelector('small').textContent = RK_L('70 款火箭同比例比大小,含台灣篇', '70 rockets to scale, incl. a Taiwan chapter'); }
+  const c = $('#rkCard'); if (c) { c.querySelector('b').textContent = RK_L('各國火箭圖鑑', 'Rocket encyclopedia'); c.querySelector('small').textContent = RK_L('74 款火箭同比例比大小,含台灣篇', '74 rockets to scale, incl. a Taiwan chapter'); }
 }
 function rocketsInit() {
   rkEntryButtons();

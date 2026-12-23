@@ -9,10 +9,10 @@
 
 | | |
 |---|---|
-| ![地球模式:國際太空站與發射資訊](docs/images/earth.webp) | ![太陽系模式:土星](docs/images/solar.webp) |
+| ![地球模式:即時雲層、晝夜與下一次發射](docs/images/earth.webp) | ![太陽系模式:土星](docs/images/solar.webp) |
 | **地球模式** 衛星即時位置與發射資訊 | **太陽系模式** 真實比例、真實時間 |
 | ![火箭圖鑑:各國火箭同比例並排](docs/images/rockets.webp) | ![系外行星:以太陽為中心的星空](docs/images/exoplanets.webp) |
-| **火箭圖鑑** 70 款火箭同比例並排 | **系外行星** 已確認的行星在星空中的位置 |
+| **火箭圖鑑** 74 款火箭同比例並排 | **系外行星** 已確認的行星在星空中的位置 |
 
 > **In English** — A free, browser-based 3D explorer: live satellites around Earth, 277 deep-space missions in a true-scale solar system, 33 guided mission journeys from launch to landing, a to-scale rocket gallery and an exoplanet map. No install, no account. Switch the interface to English with the **EN** button. Plain HTML and JavaScript; all data comes from free public sources listed below.
 
@@ -27,8 +27,8 @@
 - 相撞預警、衛星比較、星鏈專區、台灣的衛星
 
 ### 太陽系
-- 行星、衛星、30 顆彗星、56 顆小行星與 **277 個深空任務**,距離、大小與時間都是真的
-- 65 個探測器有 JPL 星曆,可以看它現在在哪、走過哪條路,也能重播飛掠、入軌、採樣等事件
+- 行星、衛星、37 顆彗星、68 顆小行星與矮行星與 **277 個深空任務**,距離、大小與時間都是真的
+- 68 個探測器有 JPL 星曆,可以看它現在在哪、走過哪條路,也能重播飛掠、入軌、採樣等事件
 - 自由飛行、太空探索史快轉、深太空網路(DSN)此刻正在和誰通訊
 - 靠近月球與火星,看真實地表影像、著陸點與環繞的軌道器
 

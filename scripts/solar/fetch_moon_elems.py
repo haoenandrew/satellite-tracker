@@ -7,7 +7,8 @@ import json, os, re, time, datetime, urllib.parse, urllib.request
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 DEST = os.path.join(ROOT, 'data', 'moon_elems.json')
 API = 'https://ssd.jpl.nasa.gov/api/horizons.api'
-MOONS = {'Titan': ('606', '699'), 'Enceladus': ('602', '699'), 'Rhea': ('605', '699'), 'Titania': ('703', '799'),
+MOONS = {'Mimas': ('601', '699'), 'Tethys': ('603', '699'), 'Dione': ('604', '699'), 'Iapetus': ('608', '699'), 'Miranda': ('705', '799'), 'Ariel': ('701', '799'), 'Umbriel': ('702', '799'), 'Oberon': ('704', '799'),
+         'Titan': ('606', '699'), 'Enceladus': ('602', '699'), 'Rhea': ('605', '699'), 'Titania': ('703', '799'),
          'Triton': ('801', '899'), 'Charon': ('901', '999'), 'Phobos': ('401', '499'), 'Deimos': ('402', '499')}
 STEP = 10
 

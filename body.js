@@ -18,7 +18,7 @@ const BODY_DEF = {
     credit: 'NASA Trek · Viking MDIM 2.1 Color Mosaic',
   },
 };
-/* 著陸點:[英文名, 中文名, 緯度 °N, 經度 °E, 降落日期]。坐標取自公開資料,為近似值(誤差約數公里內)。 */
+/* 著陸點:[英文名(要對得到任務), 中文名, 緯度 °N, 經度 °E, 降落日期, 地面這台的停止日期, 英文顯示名, 1 = 任務庫沒有獨立一筆]。坐標取自公開資料,為近似值(誤差約數公里內);撞擊與墜毀寫在名稱裡。 */
 const BODY_SITES = {
   Moon: [
     ['Luna 9', '月球9號', 7.08, -64.37, '1966-02-03'], ['Surveyor 1', '測量員1號', -2.47, -43.34, '1966-06-02'],
@@ -34,6 +34,10 @@ const BODY_SITES = {
     ['Chandrayaan-3', '月船3號', -69.37, 32.32, '2023-08-23'], ['SLIM', 'SLIM', -13.32, 25.25, '2024-01-19'],
     ['IM-1 (Odysseus)', '奧德修斯號(IM-1)', -80.13, 1.44, '2024-02-22'], ["Chang'e 6", '嫦娥六號', -41.64, -153.99, '2024-06-01'],
     ['Blue Ghost Mission 1', '藍幽靈1號', 18.56, 61.81, '2025-03-02'], ['IM-2 Athena', '雅典娜號(IM-2)', -84.79, 29.19, '2025-03-06'],
+    ['Luna 13', '月球13號', 18.87, -62.05, '1966-12-24'], ['Luna 2', '月球2號(撞擊)', 29.1, 0, '1959-09-13', '', 'Luna 2 (impact)'],
+    ['Beresheet', '創世紀號(墜毀)', 32.60, 19.35, '2019-04-11', '', 'Beresheet (crashed)'], ['Chandrayaan-2', '月船2號維克拉姆(墜毀)', -70.88, 22.78, '2019-09-06', '2019-09-06', 'Chandrayaan-2 Vikram (crashed)'],
+    ['Hakuto-R Mission 1', '白兔-R 1號(墜毀)', 47.58, 44.09, '2023-04-25', '', 'Hakuto-R M1 (crashed)'], ['Luna 25', '月球25號(墜毀)', -57.87, 61.36, '2023-08-19', '', 'Luna 25 (crashed)'],
+    ['Resilience', '白兔-R 2號堅毅號(墜毀)', 60.5, -4.6, '2025-06-05', '', 'Hakuto-R M2 Resilience (crashed)', 1],
   ],
   Mars: [
     ['Mars 3', '火星3號', -45.0, -158.0, '1971-12-02'], ['Viking 1', '維京1號', 22.27, -47.95, '1976-07-20'],
@@ -42,6 +46,8 @@ const BODY_SITES = {
     ['Phoenix', '鳳凰號', 68.22, -125.75, '2008-05-25'], ['Curiosity', '好奇號', -4.59, 137.44, '2012-08-06'],
     ['InSight', '洞察號', 4.50, 135.62, '2018-11-26'], ['Perseverance', '毅力號', 18.44, 77.45, '2021-02-18'],
     ['Zhurong', '祝融號', 25.07, 109.93, '2021-05-14', '2022-05'],
+    ['Mars 2', '火星2號(墜毀)', -45, -30, '1971-11-27', '', 'Mars 2 (crashed)'], ['Mars 6', '火星6號(墜毀)', -23.9, -19.42, '1974-03-12', '', 'Mars 6 (crashed)'],
+    ['Mars Express', '小獵犬2號(失聯)', 11.53, 90.43, '2003-12-25', '2003-12-25', 'Beagle 2 (lost)'], ['ExoMars 2016', '斯基亞帕雷利(墜毀)', -2.07, -6.22, '2016-10-19', '2016-10-19', 'Schiaparelli (crashed)'],
   ],
 };
 const bL = (zh, en) => (lang === 'zh' ? zh : en);
@@ -128,16 +134,16 @@ function bodyOpen(body) {
 
   BV.list = [];
   // 著陸點
-  for (const [en, zh, lat, lon, date, end] of BODY_SITES[body]) {
-    let m = bodyMission(en); if (m && end) m = { ...m, status: 'ended', end_date: end };   // 軌道器還在運作,但地面這台已經停止(祝融號 2022 年 5 月休眠後沒有再醒來)
+  for (const [en, zh, lat, lon, date, end, show, solo] of BODY_SITES[body]) {
+    let m = solo ? null : bodyMission(en); if (m && end) m = { ...m, status: 'ended', end_date: end };   // 軌道器還在運作,但地面這台已經停止(祝融號 2022 年 5 月休眠後沒有再醒來)
     const e = v.entities.add({
       position: C.Cartesian3.fromDegrees(lon, lat, 0.3, ell),
       point: { pixelSize: 8, color: C.Color.fromCssColorString('#ffcf5a'), outlineColor: C.Color.BLACK, outlineWidth: 1.5, disableDepthTestDistance: Number.POSITIVE_INFINITY },
-      label: { text: bL(zh, en), font: '13px "Noto Sans TC", sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.BLACK, outlineWidth: 3,
+      label: { text: bL(zh, show || en), font: '13px "Noto Sans TC", sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.BLACK, outlineWidth: 3,
         style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(10, -10), horizontalOrigin: C.HorizontalOrigin.LEFT,
         disableDepthTestDistance: Number.POSITIVE_INFINITY },   // 往鏡頭方向推一點,文字才不會被附近地表切掉
     });
-    e.bv = { kind: 'site', en, zh, lat, lon, date, m };
+    e.bv = { kind: 'site', en: show || en, zh, lat, lon, date, m };
     BV.list.push(e);
   }
   // 軌道器(二體傳播,只在狀態向量時刻前後 20 天內畫)
@@ -241,7 +247,7 @@ function bodyInfo(e) {
   let title, rows = '', m = b.m;
   if (b.kind === 'site') {
     title = bL(b.zh, b.en);
-    rows = row(bL('降落日期', 'Landed'), esc(b.date)) + row(bL('位置', 'Location'), `${Math.abs(b.lat).toFixed(2)}°${b.lat >= 0 ? 'N' : 'S'}, ${Math.abs(b.lon).toFixed(2)}°${b.lon >= 0 ? 'E' : 'W'}`);
+    rows = row(/墜毀|撞擊/.test(b.zh) ? bL('撞上地表', 'Impact') : bL('降落日期', 'Landed'), esc(b.date)) + row(bL('位置', 'Location'), `${Math.abs(b.lat).toFixed(2)}°${b.lat >= 0 ? 'N' : 'S'}, ${Math.abs(b.lon).toFixed(2)}°${b.lon >= 0 ? 'E' : 'W'}`);
   } else {
     title = bL(m.name_zh || m.name, m.name);
     const T = b.k.period / 3600, rp = b.k.a * (1 - b.k.e) - BODY_DEF[BV.body].radius / 1000, ra = b.k.a * (1 + b.k.e) - BODY_DEF[BV.body].radius / 1000;

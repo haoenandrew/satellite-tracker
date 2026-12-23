@@ -286,8 +286,13 @@ async function idbSet(k, v) {
 }
 const expandSc = (sc) => (sc?.rows || []).map((row) => Object.fromEntries(sc.cols.map((c, i) => [c, row[i]])));
 
+const GP_SPLIT = { kuiper: /^KUIPER/, qianfan: /^QIANFAN/, hulianwang: /^HULIANWANG/ };
 async function fetchGroup(g) {
   if (g === 'taiwan') return taiwanGroup();   // 台灣的衛星:由預抓檔 taiwan.json 組成
+  if (GP_SPLIT[g]) {   // 網路星座:從「全部活躍衛星」的預抓檔依名稱挑出來
+    const all = await fetchGroup('active'), L = all.tle.split(/\r?\n/), out = []; for (let i = 0; i + 2 < L.length; i += 3) if (GP_SPLIT[g].test(L[i])) out.push(L[i], L[i + 1], L[i + 2]);
+    return { tle: out.join('\n'), cat: all.cat || [] };
+  }
   const hit = await idbGet('grp_' + g);
   if (hit && Date.now() - hit.t < 2 * 3600e3) return hit.d;
   let stale = null, res = null;
@@ -756,7 +761,7 @@ function satIcon(s) {
     : ty === 'R/B' ? 'rocket' : ty === 'DEB' ? 'debris'
     : ['gps-ops', 'galileo', 'beidou', 'glo-ops'].some((k) => g.has(k)) ? 'nav'
     : ['weather', 'resource', 'science'].some((k) => g.has(k)) ? 'eo'
-    : ['starlink', 'oneweb', 'geo'].some((k) => g.has(k)) ? 'comms' : 'generic';
+    : ['starlink', 'oneweb', 'kuiper', 'qianfan', 'hulianwang', 'geo'].some((k) => g.has(k)) ? 'comms' : 'generic';
   const panel = (x, y, w = 62, h = 34) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#1e3a8a" stroke="#60a5fa"/>` +
     [1, 2, 3].map((i) => `<line x1="${x + (w * i) / 4}" y1="${y}" x2="${x + (w * i) / 4}" y2="${y + h}" stroke="#60a5fa" stroke-width=".6"/>`).join('');
   const stars = [[20, 20], [60, 150], [110, 30], [250, 24], [290, 140], [210, 160], [160, 12], [300, 70], [30, 100]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="#cbd5e1"/>`).join('');
