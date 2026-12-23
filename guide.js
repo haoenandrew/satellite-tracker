@@ -12,9 +12,9 @@ const guideVis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle
 const guideQ = (s) => [...document.querySelectorAll(s)].find(guideVis) || null;
 
 const GUIDE_STEPS = [
-  { when: () => document.body.classList.contains('left-closed'), el: '#uxOpenLeft', done: () => !document.body.classList.contains('left-closed'),
-    zh: ['打開面板', '搜尋、模式切換和設定都收在這裡。點一下左上角的選單。'], en: ['Open the panel', 'Search, modes and settings live here. Tap the menu button.'] },
-  { el: '#left .searchbox', ev: 'click', enter: () => showPane('sat'),
+  { when: () => !guideVis(document.querySelector('#nav .searchbox')), el: '#nvFind', done: () => NAV.el.classList.contains('find-on'),
+    zh: ['打開搜尋', '衛星、任務、火箭都能從這裡找。點一下放大鏡。'], en: ['Open search', 'Find satellites, missions and rockets here. Tap the magnifier.'] },
+  { el: '#nav .searchbox', ev: 'click',
     zh: ['搜尋衛星', '點一下搜尋框,我們來找國際太空站。'], en: ['Search', 'Tap the search box — let us find the International Space Station.'],
     leave: () => { const q = $('#search'); q.value = 'ISS'; q.dispatchEvent(new Event('input')); if (guideMob()) q.blur(); } },
   { el: '#results [data-i]', done: () => typeof selected !== 'undefined' && !!selected,
@@ -22,17 +22,15 @@ const GUIDE_STEPS = [
   { when: guideMob, el: () => guideQ('#info.mini-card .ux-min'), done: () => !$('#info').classList.contains('mini-card'),
     zh: ['展開資訊卡', '手機上資訊卡會先縮小。點箭頭把它展開。'], en: ['Expand the card', 'On phones the card starts small. Tap the arrow to expand it.'] },
   { el: '#info .sat-key', info: true,
-    zh: ['看重點數字', '這裡是它現在的高度、速度,以及下次飛過你頭上的時間。之後按「設定位置」選你的城市,就會算出過境時間。'],
+    zh: ['看重點數字', '大字是它現在的高度,下面是速度、繞一圈要多久,以及下次飛過你頭上的時間。之後按「設定位置」選你的城市,就會算出過境時間。'],
     en: ['Key numbers', 'Its altitude and speed right now, and when it next passes over you. Use “Set location” later to pick your city.'] },
-  { el: '#tlSlider', ev: 'change',
+  { el: '#tlSlider', ev: 'change', enter: () => { if (guideMob()) $('#info').classList.add('mini-card'); },
     zh: ['拖動時間', '把圓點往右拖,看太空站未來會飛到哪裡。'], en: ['Move time', 'Drag the dot to the right to see where the station will go.'] },
   { el: '#tlNow', ev: 'click',
     zh: ['回到現在', '看完未來,按「現在」就回到即時位置。'], en: ['Back to now', 'Press “Now” to return to live positions.'] },
-  { when: () => document.body.classList.contains('left-closed'), el: '#uxOpenLeft', done: () => !document.body.classList.contains('left-closed'),
-    zh: ['再打開面板', '接下來去太陽系。先打開面板。'], en: ['Open the panel again', 'Next stop: the solar system. Open the panel first.'] },
-  { el: '#solarBtn', done: () => SOL.open,
+  { el: '[data-k="solar"]', done: () => SOL.open, enter: () => { if (guideMob()) $('#info').classList.add('mini-card'); },
     zh: ['切換到太陽系', '這一排可以切換不同的世界。點「太陽系」。'], en: ['Switch to the solar system', 'This row switches between worlds. Tap “Solar”.'] },
-  { when: guideMob, el: '#solListBtn', wait: 45000, done: () => !!document.querySelector('#solList.open'),
+  { when: () => guideMob() || SOL.el?.classList.contains('list-min'), el: '#solListBtn', wait: 45000, done: () => (guideMob() ? !!document.querySelector('#solList.open') : !SOL.el.classList.contains('list-min')),
     zh: ['打開任務清單', '277 個深空任務都在清單裡。點「清單」。'], en: ['Open the mission list', 'All 277 deep-space missions are in this list. Tap “List”.'] },
   { el: '#solItems .sol-it[data-k="1977-084"]', wait: 45000, done: () => !!SOL.sel && SOL.sel.k === '1977-084',
     enter: () => guideSolQ('1977-084'), leave: () => setTimeout(() => guideSolQ(''), 300),
@@ -40,12 +38,12 @@ const GUIDE_STEPS = [
   { when: guideMob, el: () => guideQ('#solInfo.sol-min #solMin'), done: () => !!guideQ('#solInfo:not(.sol-min)'),
     zh: ['展開探測器資訊', '點箭頭,看它現在離我們多遠。'], en: ['Expand the details', 'Tap the arrow to see how far away it is.'] },
   { el: '#solInfo', info: true,
-    zh: ['探測器資訊與動畫', '這裡有它現在的距離和光走過來要多久。很多任務還有「播放完整任務劇場」,可以從發射一路看到現在。'],
-    en: ['Probe details and animations', 'See how far it is and how long its signal takes. Many missions also have a full mission theatre from launch to today.'] },
-  { el: '#solBack', done: () => !SOL.open,
-    zh: ['回到地球', '點「回到地球」。手機的返回鍵也能一層一層退回來。'], en: ['Back to Earth', 'Tap “Back to globe”. The Back button also closes one layer at a time.'] },
-  { el: () => { const a = guideQ('#uxTour'), b = guideQ('#thPill'); return guideVis(a) ? a : b; }, info: true,
-    zh: ['故事劇場', '登月、火星降落、飛出太陽系,所有動畫都集中在這裡。有空時點進來看。'], en: ['Space Stories', 'Moon landings, Mars touchdowns, deep-space flights: every animation is collected here.'] },
+    zh: ['探測器資訊與動畫', '這裡有它現在的距離和光走過來要多久。很多任務還有「播放這次任務的完整旅程」,可以從發射一路看到現在。'],
+    en: ['Probe details and animations', 'See how far it is and how long its signal takes. Many missions also have a full journey from launch to today.'] },
+  { el: '[data-k="earth"]', done: () => !SOL.open,
+    zh: ['回到地球', '點「地球」。手機的返回鍵也能一層一層退回來。'], en: ['Back to Earth', 'Tap “Earth”. The Back button also closes one layer at a time.'] },
+  { el: '[data-k="theatre"]', info: true,
+    zh: ['任務旅程', '登月、火星降落、飛出太陽系,所有動畫都集中在這裡。有空時點進來看。'], en: ['Missions', 'Moon landings, Mars touchdowns, deep-space flights: every animation is collected here.'] },
 ];
 /* 導覽只示範旅行者 1 號:把清單先篩到它,離開這一步再還原 */
 function guideSolQ(tag) {
@@ -72,8 +70,8 @@ function guideHint() {
 function guideFinish() {
   const it = (icon, a, b) => `<li>${ic(icon)}<span><b>${esc(a)}</b><small>${esc(b)}</small></span></li>`;
   guideModal(`<h2 id="gdH">${esc(tx('你已經會用了', 'You are all set'))}</h2>
-    <p class="onb-p">${esc(tx('面板裡還有這些可以逛:', 'More to explore from the panel:'))}</p>
-    <ul class="gd-list">${it('rocket', tx('火箭圖鑑', 'Rockets'), tx('70 款火箭同比例並排,點火箭看詳情', '70 rockets to scale; tap one for details'))}${it('telescope', tx('系外行星', 'Exoplanets'), tx('其他恆星旁的行星世界', 'Worlds around other stars'))}${it('dash', tx('儀表板', 'Dashboard'), tx('發射、軌道與各國衛星的統計', 'Launch, orbit and country statistics'))}${it('eye', tx('今晚看什麼', 'What to see tonight'), tx('在面板最上面設定城市,就知道今晚幾點、往哪裡看', 'Set your city at the top of the panel to see when and where to look'))}${it('moon', tx('天象', 'Sky'), tx('今晚的月亮與行星、日食月食、流星雨', 'Moon, planets, eclipses and meteor showers'))}</ul>
+    <p class="onb-p">${esc(tx('還有這些可以逛:', 'More to explore:'))}</p>
+    <ul class="gd-list">${it('rocket', tx('火箭圖鑑', 'Rockets'), tx('70 款火箭同比例並排,點火箭看詳情', '70 rockets to scale; tap one for details'))}${it('telescope', tx('系外行星', 'Exoplanets'), tx('其他恆星旁的行星世界', 'Worlds around other stars'))}${it('dash', tx('儀表板', 'Dashboard'), tx('發射、軌道與各國衛星的統計', 'Launch, orbit and country statistics'))}${it('eye', tx('今晚看什麼', 'What to see tonight'), tx('在首頁左下的小卡設定城市,就知道今晚幾點、往哪裡看', 'Set your city from the card on the home view to see when and where to look'))}${it('moon', tx('天象', 'Sky'), tx('今晚的月亮與行星、日食月食、流星雨', 'Moon, planets, eclipses and meteor showers'))}</ul>
     <div class="gd-acts"><button type="button" class="gd-main" id="gdOk">${esc(tx('開始探索', 'Start exploring'))}</button></div>`,
   (el) => { const x = () => el.remove(); el.querySelector('#gdOk').onclick = x; el.onclick = (e) => { if (e.target === el) x(); }; });
 }

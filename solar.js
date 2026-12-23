@@ -830,9 +830,31 @@ function solPhotoHtml(m) {
   else if (inst) h += `<div class="sol-src">${L('畫面中的 3D 模型來自 NASA 3D Resources(依公開資料縮放)。', 'The 3D model in the scene comes from NASA 3D Resources (scaled from public data).')}</div>`;
   return h;
 }
+/* 卡片最上面的一個大數字與三個次要數字:從下面算好的資料列裡挑,沒有星曆的任務用發射年 */
+function solLead(R, s) {
+  const by = (l) => R.find((r) => r[0] === l), used = new Set(); let lead = null;
+  for (const l of [L('離地球', 'From Earth'), L('離太陽', 'From Sun')]) {
+    const r = by(l), x = r && String(r[1]).replace(/,/g, ''), big = x && /\(([\d.]+) (?:百萬公里|M km)\)/.exec(x), km = x && /^([\d.]+) (?:公里|km)/.exec(x); if (!big && !km) continue;
+    const k = big ? big[1] * 1e6 : +km[1], zh = k >= 1e8 ? [(k / 1e8).toFixed(k >= 1e10 ? 0 : 1), '億公里'] : k >= 1e4 ? [(k / 1e4).toFixed(k >= 1e7 ? 0 : 1), '萬公里'] : [fmt(Math.round(k)), '公里'], en = k >= 1e9 ? [(k / 1e9).toFixed(2), 'billion km'] : k >= 1e6 ? [(k / 1e6).toFixed(k >= 1e8 ? 0 : 1), 'million km'] : [fmt(Math.round(k)), 'km'];
+    used.add(l); lead = [...(lang === 'zh' ? zh : en), l === L('離地球', 'From Earth') ? L('離地球的距離', 'from Earth') : L('離太陽的距離', 'from the Sun')]; break;
+  }
+  const y = by(L('發射', 'Launched'));
+  if (!lead && y) { used.add(y[0]); lead = [String(y[1]).slice(0, 4), L('年', ''), L('發射年份', 'launch year')]; }
+  const short = { [L('光時(到地球)', 'Light time (to Earth)')]: L('光走過來', 'light travel'), [L('相對太陽速度', 'Speed vs Sun')]: L('公里 / 秒', 'km per second'), [L('軌道速度', 'Orbital speed')]: L('公里 / 秒', 'km per second') }, plain = (v) => String(v).replace(/<[^>]*>/g, '').trim(), three = [];
+  const take = (r) => { if (!r || used.has(r[0]) || three.length > 2) return; let v = plain(r[1]).replace(/ km\/s$/, '').replace('分鐘', '分').replace('小時', '時'); if (r[0] === L('發射', 'Launched')) v = L(v.slice(0, 4) + ' 年', v.slice(0, 4)); if (v.length > (lang === 'zh' ? 11 : 13)) return; used.add(r[0]); three.push([v, short[r[0]] || (r[0] === L('發射', 'Launched') ? L('發射', 'launched') : r[0])]); };
+  [L('光時(到地球)', 'Light time (to Earth)'), L('光時', 'Light time'), L('相對太陽速度', 'Speed vs Sun'), L('公轉週期', 'Orbital period'), L('自轉週期', 'Rotation'), L('下次過近日點', 'Next perihelion'), L('發射', 'Launched'), L('狀態', 'Status')].forEach((l) => take(by(l))); R.forEach(take);
+  return `${lead ? `<div class="ic-lead"><b>${lead[0]}</b><em>${lead[1]}</em><small>${lead[2]}</small></div>` : ''}${three.length ? `<div class="ic-three">${three.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>` : ''}`;
+}
+/* 其餘內容:播放與進入按鈕放最前面,其他依小標題收成一行一行 */
+function solFold(ex) {
+  const N = [...ex.childNodes], top = document.createElement('div'), box = document.createElement('div'); top.className = 'ic-acts'; let title = L('介紹', 'About'), cur = [];
+  const end = () => { if (cur.some((n) => n.nodeType === 1 || n.textContent.trim())) foldMake(box, title, cur, false); cur = []; };
+  for (const n of N) { if (n.nodeType === 1 && n.matches('.th-box,.sol-cta')) top.append(n); else if (n.nodeType === 1 && n.matches('.sol-sub')) { end(); title = n.textContent.trim(); n.remove(); } else cur.push(n); }
+  end(); ex.append(top, box);
+}
 function solInfoRender() {
-  const s = SOL.sel; if (!s) return;
-  const info = SOL.el.querySelector('#solInfo'), date = new Date(SOL.t), row = (a, v) => `<div class="sol-r"><span>${a}</span><b>${v}</b></div>`;
+  const s = SOL.sel; if (!s) return; const R = [];
+  const info = SOL.el.querySelector('#solInfo'), date = new Date(SOL.t), row = (a, v) => { R.push([a, v]); return `<div class="sol-r"><span>${a}</span><b>${v}</b></div>`; };
   const earth = solPos('Earth', date), km = (au) => au < 0.02 ? `${fmt(Math.round(au * AU_KM))} ${L('公里', 'km')}` : `${au.toFixed(au < 1 ? 4 : 3)} AU (${fmt(Math.round(au * AU_KM / 1e6 * 10) / 10)} ${L('百萬公里', 'M km')})`;
   let title, rows = '', extra = '';
   if (s.t === 'p' || s.t === 'm') {
@@ -892,7 +914,7 @@ function solInfoRender() {
   if (innerWidth < 760 && info.dataset.t !== title) info.classList.add('sol-min');
   info.dataset.t = title;
   if (!info.querySelector('#solIRows')) {
-    info.innerHTML = `<div class="sol-ih"><b id="solITitle"></b><span class="sol-ibtns"><button type="button" class="sol-imin" id="solMin"></button><a id="solX" role="button">${ic('close')}</a></span></div><div id="solIBody"><div id="solIRows"></div><div id="solIExtra"></div></div>`;
+    info.innerHTML = `<div class="sol-ih"><b id="solITitle"></b><span class="sol-ibtns"><button type="button" class="sol-imin" id="solMin"></button><a id="solX" role="button">${ic('close')}</a></span></div><div id="solIBody"><div id="solILead"></div><div id="solIExtra"></div><details class="fold" id="solIMore"><summary></summary><div id="solIRows"></div></details></div>`;
     info.querySelector('#solX').onclick = (e) => { e.stopPropagation(); solSelect(null); };
     const tog = (e) => { if (e) e.stopPropagation(); info.classList.toggle('sol-min'); syncSolMin(); };
     info.querySelector('#solMin').onclick = tog;
@@ -902,12 +924,13 @@ function solInfoRender() {
   const xLbl = L('關閉', 'Close');
   const xb = info.querySelector('#solX'); xb.title = xLbl; xb.setAttribute('aria-label', xLbl);
   syncSolMin();
+  info.querySelector('#solILead').innerHTML = solLead(R, s); info.querySelector('#solIMore summary').textContent = L('詳細數據', 'All figures');
   info.querySelector('#solIRows').innerHTML = rows;
   const eKey = `${s.t}:${s.k}:${lang}:${title}:${typeof EV !== 'undefined' && EV.data ? 1 : 0}:${typeof fxAccKey === 'function' ? fxAccKey(s) : ''}`;   // 事件資料載入後要重畫 extra
   if (info.dataset.ek !== eKey) {
     info.dataset.ek = eKey;
     const ex = info.querySelector('#solIExtra');
-    ex.innerHTML = extra;
+    ex.innerHTML = extra; solFold(ex);
     bindModelButtons(ex, title);
     const bb = ex.querySelector('#solBody'); if (bb) bb.onclick = () => bodyOpen(s.k);
     const be = ex.querySelector('#solEarth'); if (be) be.onclick = () => solClose();
@@ -1216,7 +1239,7 @@ function solFrame(now) {
   const di = SOL.el.querySelector('#solDate'); if (document.activeElement !== di) di.value = new Date(SOL.t).toISOString().slice(0, 10);
   SOL.el.querySelector('#solClock').textContent = new Date(SOL.t).toISOString().slice(11, 19) + ' UTC';
   const lv = SOL.el.querySelector('#solLive'), live = SOL.playing && SOL.speed === 1 && Math.abs(SOL.t - Date.now()) < 5000;
-  if (lv.dataset.l !== String(live)) { lv.dataset.l = live; lv.textContent = live ? L('即時', 'LIVE') : L('非即時', 'NOT LIVE'); lv.classList.toggle('off', !live); }
+  if (lv.dataset.l !== lang + live) { lv.dataset.l = lang + live; lv.textContent = live ? L('即時', 'LIVE') : L('非即時', 'NOT LIVE'); lv.classList.toggle('off', !live); }
   if (Math.abs(SOL.t - SOL.orbitsAt) > 86400e3 * 3 && Math.abs(SOL.speed) >= 86400 && now - (SOL.rbAt || 0) > 400) { SOL.rbAt = now; solRebuildOrbits(); }   // 快轉時最多每 0.4 秒重算一次軌道線
   solSync(false);
   solS5Frame();

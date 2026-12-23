@@ -31,17 +31,7 @@
     btn.title = T('篩選與排序', 'Filters & sort') + (n ? ` (${n})` : '');
     const rs = flt.querySelector('.sol-freset'); if (rs) rs.textContent = T('清除篩選', 'Clear filters');
   }
-  // 左欄標題區用 CSS order 排版;DOM 順序也排成一樣,Tab 才會照畫面走
-  function headOrder() {
-    const lh = document.querySelector('#left .lhead'), bar = lh && lh.querySelector('.quick'), hb = lh && lh.querySelector('.hbtns');
-    if (!bar || !hb || !document.getElementById('uxHelp') || lh.contains(document.activeElement)) return;
-    [[hb, ['langBtn', 'themeBtn', 'uxCollapse']], [bar, ['homeBtn', 'solarBtn', 'exoBtn', 'rocketsBtn', 'dashBtn', 'nowBtn', 'shareBtn', 'uxTour', 'uxPass', 'uxHelp']]].forEach(([box, ids]) => {
-      const want = ids.map((id) => document.getElementById(id)).filter(Boolean);
-      if (want.some((e, i) => box.children[i] !== e)) want.forEach((e, i) => box.insertBefore(e, box.children[i] || null));
-    });
-  }
   function tick() {
-    headOrder();
     const l = document.getElementById('solList'); if (!l) return;
     if (!l.dataset.ui2) wrap(l);
     const flt = l.querySelector('.sol-flt');

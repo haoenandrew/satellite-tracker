@@ -30,19 +30,21 @@
 <link rel="preload" as="image" href="assets/opening/earth_m.webp" media="(max-width:760px)" fetchpriority="high">
 <script>window.HASH0=location.hash</script>
 <script>try{var __t=localStorage.getItem("theme");if(__t)document.documentElement.setAttribute("data-theme",__t)}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=517">
-<link rel="stylesheet" href="theme-pro.css?v=517">
-<link rel="stylesheet" href="ux.css?v=517">
-<link rel="stylesheet" href="rockets.css?v=517">
-<link rel="stylesheet" href="exo.css?v=517">
-<link rel="stylesheet" href="ui2.css?v=517">
-<link rel="stylesheet" href="opening.css?v=517">
-<script src="icons.js?v=517"></script>
-<script src="ux.js?v=517"></script>
+<link rel="stylesheet" href="style.css?v=526">
+<link rel="stylesheet" href="theme-pro.css?v=526">
+<link rel="stylesheet" href="ux.css?v=526">
+<link rel="stylesheet" href="rockets.css?v=526">
+<link rel="stylesheet" href="exo.css?v=526">
+<link rel="stylesheet" href="ui2.css?v=526">
+<link rel="stylesheet" href="opening.css?v=526">
+<link rel="stylesheet" href="nav.css?v=526">
+<script src="icons.js?v=526"></script>
+<script src="ux.js?v=526"></script>
 </head>
 <body>
 <script>if(innerWidth<=760)document.body.classList.add("left-closed")</script>
-<script src="opening.js?v=517"></script>
+<script src="opening.js?v=526"></script>
+<script src="nav.js?v=526"></script>
 <button id="uxOpenLeft" class="ux-fab" data-ic="menu" aria-label="Menu"></button>
 <div id="cesiumContainer"></div>
 
@@ -176,14 +178,14 @@
       <div class="chkgrid">
         <label class="chk"><input type="checkbox" id="optTrails" checked> <span data-i18n="trails"></span></label>
         <label class="chk"><input type="checkbox" id="optLight" checked> <span data-i18n="lighting"></span></label>
-        <label class="chk"><input type="checkbox" id="optSites" checked> <span data-i18n="sites_chk"></span></label>
+        <label class="chk"><input type="checkbox" id="optSites"> <span data-i18n="sites_chk"></span></label>
         <label class="chk"><input type="checkbox" id="optFootprint" checked> <span data-i18n="footprint"></span></label>
         <label class="chk"><input type="checkbox" id="optClouds"> <span data-i18n="clouds"></span></label>
         <label class="chk"><input type="checkbox" id="optAurora"> <span data-i18n="aurora"></span></label>
         <label class="chk"><input type="checkbox" id="optModel" checked> <span data-i18n="models3d"></span></label>
       </div>
       <label class="inline"><span data-i18n="trail_mode"></span>
-        <select id="trailMode"><option value="faded" data-i18n="tm_faded"></option><option value="all" data-i18n="tm_all"></option><option value="sel" data-i18n="tm_sel"></option></select>
+        <select id="trailMode"><option value="sel" data-i18n="tm_sel"></option><option value="faded" data-i18n="tm_faded"></option><option value="all" data-i18n="tm_all"></option></select>
       </label>
       <div id="spaceWx" class="obsinfo"></div>
       <div class="row">
@@ -239,34 +241,34 @@
 <script>if (location.protocol === "file:") document.getElementById("fileWarn").classList.remove("hidden");</script>
 <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/cesium@1.114.0/Build/Cesium/Cesium.js"></script>
 <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js"></script>
-<script src="i18n.js?v=517"></script>
-<script src="catalog.js?v=517"></script>
-<script src="sites.js?v=517"></script>
-<script src="observer.js?v=517"></script>
-<script src="phasec.js?v=517"></script>
-<script src="dashboard.js?v=517"></script>
-<script src="satmission.js?v=517"></script>
-<script src="phasee.js?v=517"></script>
-<script src="beginner.js?v=517"></script>
-<script src="fun.js?v=517"></script>
-<script src="tours.js?v=517"></script>
-<script src="phased.js?v=517"></script>
-<script src="body.js?v=517"></script>
-<script src="earthmodels.js?v=517"></script>
-<script src="models.js?v=517"></script>
-<script src="solar5.js?v=517"></script>
-<script src="solar.js?v=517"></script>
-<script src="comets.js?v=517"></script>
-<script src="asteroids.js?v=517"></script>
-<script src="planets_fx.js?v=517"></script>
-<script src="events.js?v=517"></script>
-<script src="perf.js?v=517"></script>
-<script src="meteors.js?v=517"></script>
-<script src="sky.js?v=517"></script>
-<script src="tonight.js?v=517"></script>
-<script src="guide.js?v=517"></script>
-<script src="app.js?v=517"></script>
-<script src="ui2.js?v=517"></script>
-<script src="back.js?v=517"></script>
+<script src="i18n.js?v=526"></script>
+<script src="catalog.js?v=526"></script>
+<script src="sites.js?v=526"></script>
+<script src="observer.js?v=526"></script>
+<script src="phasec.js?v=526"></script>
+<script src="dashboard.js?v=526"></script>
+<script src="satmission.js?v=526"></script>
+<script src="phasee.js?v=526"></script>
+<script src="beginner.js?v=526"></script>
+<script src="fun.js?v=526"></script>
+<script src="tours.js?v=526"></script>
+<script src="phased.js?v=526"></script>
+<script src="body.js?v=526"></script>
+<script src="earthmodels.js?v=526"></script>
+<script src="models.js?v=526"></script>
+<script src="solar5.js?v=526"></script>
+<script src="solar.js?v=526"></script>
+<script src="comets.js?v=526"></script>
+<script src="asteroids.js?v=526"></script>
+<script src="planets_fx.js?v=526"></script>
+<script src="events.js?v=526"></script>
+<script src="perf.js?v=526"></script>
+<script src="meteors.js?v=526"></script>
+<script src="sky.js?v=526"></script>
+<script src="tonight.js?v=526"></script>
+<script src="guide.js?v=526"></script>
+<script src="app.js?v=526"></script>
+<script src="ui2.js?v=526"></script>
+<script src="back.js?v=526"></script>
 </body>
 </html>

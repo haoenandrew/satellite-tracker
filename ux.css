@@ -33,7 +33,7 @@ body.tl-closed .ux-tltoggle .ic{transform:rotate(180deg)}
 #timebar{bottom:28px}
 #info .ux-min{position:absolute;top:8px;right:40px;background:none;border:0;color:var(--mute);cursor:pointer;padding:4px;border-radius:6px;display:flex}
 #info .ux-min .ic{width:16px;height:16px}
-#info.mini-card>*:not(h2):not(.close):not(.ux-min):not(.sat-key){display:none!important}
+#info.mini-card>*:not(h2):not(.close):not(.ux-min):not(.sat-key):not(.ic-lead){display:none!important}
 #info.mini-card{max-height:none}
 
 /* 搜尋結果:分組與命中原因 */

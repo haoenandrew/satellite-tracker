@@ -41,12 +41,14 @@ const DEFAULT_GROUPS = ['stations', 'visual'];
 const MAX_ZOOM = 3e8, HIDE_SAT_H = 2.7e8, HIDE_SITE_H = 4e7;
 // 各軌道類型:鏡頭高度超過此值就隱藏(低軌最早消失,同步軌道最晚)
 const HIDE_BY_ORBIT = { LEO: 5.5e7, MEO: 2e8, GEO: 2.2e8, HEO: 2.7e8 };
+/* 發射場的橘點:平常不畫,看發射相關的東西時才出現;在「顯示」勾選後一直顯示 */
+const sitesOn = () => $('#optSites').checked || (!document.body.classList.contains('left-closed') && !$('#left .pane[data-pane="launch"]').classList.contains('hidden')) || !!(infoCtx && (infoCtx.kind === 'site' || infoCtx.kind === 'launch'));
 let satsHidden = false, sitesHidden = false, zoomFactorNow = 5;
 const FADE_START = 0.5; // 從門檻的 60% 開始逐漸變淡,到門檻時完全消失
 const orbAlpha = { LEO: 1, MEO: 1, GEO: 1, HEO: 1 };
 const farHidden = (s) => orbAlpha[s.cls] <= 0 && s !== selected;
-let trailMode = 'faded';                // faded=未選取的淡化顯示(預設) / all=全部完整 / sel=只顯示選取的
-try { trailMode = localStorage.getItem('trailMode') || 'faded'; } catch {}
+let trailMode = 'sel';                  // sel=只顯示選取的(預設) / faded=未選取的淡化顯示 / all=全部完整
+try { trailMode = localStorage.getItem('trailMode') || 'sel'; } catch {}
 const trailColor = (s) => s.color.withAlpha(0.55 * (s === selected ? 1 : orbAlpha[s.cls] * (trailMode === 'faded' ? 0.22 : 1)));
 const satColor = (s) => (orbAlpha[s.cls] < 1 ? s.color.withAlpha(orbAlpha[s.cls]) : s.color);
 const TYPE_COLORS = { PAY: C.Color.fromCssColorString('#4fc3f7'), 'R/B': C.Color.fromCssColorString('#ffb74d'), DEB: C.Color.fromCssColorString('#ef5350'), UNK: C.Color.fromCssColorString('#bdbdbd') };
@@ -157,6 +159,7 @@ async function init() {
   applyLang();
   buildUI();
   uxInit();
+  navInit();
   emInit();
   perfInit();
   $('#colorMode').value = colorMode;
@@ -513,7 +516,7 @@ function updateFarVisibility() {
   const zt = Math.min(1, Math.max(0, Math.log(h / 1e7) / Math.log(5)));
   const zf = 5 - 2.5 * zt;
   if (Math.abs(zf - zoomFactorNow) > 0.05) { zoomFactorNow = zf; viewer.scene.screenSpaceCameraController._zoomFactor = zf; }
-  const hs = h > HIDE_SAT_H, hp = h > HIDE_SITE_H || OP.on;
+  const hs = h > HIDE_SAT_H, hp = h > HIDE_SITE_H || OP.on || !sitesOn();
   if (hs !== satsHidden) { satsHidden = hs; satPoints.show = !hs; lines.show = !hs; }
   const changed = new Set();
   for (const k in HIDE_BY_ORBIT) {
@@ -531,7 +534,7 @@ function updateFarVisibility() {
     }
     lastTrail = 0; // 讓軌跡在下一次更新時重建/移除
   }
-  if (hp !== sitesHidden) { sitesHidden = hp; const on = $('#optSites').checked; sites.forEach((x) => (x.entity.show = on && !hp)); }
+  if (hp !== sitesHidden) { sitesHidden = hp; sites.forEach((x) => (x.entity.show = !hp)); padsShow(!hp); }
   if (hs) selLabel.show = false; else if (selected) selLabel.show = true;
 }
 
@@ -600,6 +603,7 @@ function sizeLabel(rcs) {
 }
 
 let satTechOpen = false;            // 「軌道與識別資料」展開狀態:換一顆衛星時沿用
+const satLap = (s) => { const m = (2 * Math.PI) / s.rec.no; return m < 180 ? tx(`${Math.round(m)} 分`, `${Math.round(m)} min`) : tx(`${(m / 60).toFixed(1)} 時`, `${(m / 60).toFixed(1)} h`); };
 function showSatPanel(s) {
   const n = s.rec.no / 60, a = Math.cbrt(MU / (n * n));
   const peri = a * (1 - s.rec.ecco) - RE, apo = a * (1 + s.rec.ecco) - RE;
@@ -618,17 +622,18 @@ function showSatPanel(s) {
   ].join('') : `<dt></dt><dd class="muted">${t('p_no_meta')}</dd>`;
   $('#info').innerHTML = `
     <button class="close" id="closeInfo" aria-label="${esc(tx('關閉', 'Close'))}">${ic('close')}</button>
-    <h2>${esc(s.name)}</h2>
-    <span class="tag" style="background:${COLORS[s.cls].toCssColorString()}">${t('o_' + s.cls)}</span>
+    <h2>${esc(tnName(s))}</h2>
+    <p class="ic-sub"><i style="background:${COLORS[s.cls].toCssColorString()}"></i>${t('o_' + s.cls)}${tnName(s) !== s.name ? ' · ' + esc(s.name) : ''}</p>
     <div class="sat-key">
-      <div><small>${t('p_alt')}</small><b id="lv-alt">–</b></div>
-      <div><small>${t('p_spd')}</small><b id="lv-spd">–</b></div>
-      ${nextPassTile(s)}
+      <div class="ic-lead"><b id="lv-alt">–</b><em>${esc(tx('公里', 'km'))}</em><small>${esc(tx('離地面的高度', 'above the ground'))}</small></div>
+      <div class="ic-three"><div><b id="lv-spd">–</b><small>${esc(tx('公里 / 秒', 'km per second'))}</small></div>
+      <div><b>${esc(satLap(s))}</b><small>${esc(tx('繞地球一圈', 'per orbit'))}</small></div>
+      ${nextPassTile(s)}</div>
     </div>
     ${age > 30 ? `<div class="warn">${ic('warn', 'tiny')} ${t('tle_old')}</div>` : ''}
     <div class="row sat-acts">
-      <button class="btn" id="flyBtn">${t('fly')}</button>
       <button class="btn${following ? ' on' : ''}" id="followBtn">${following ? t('unfollow') : t('follow')}</button>
+      <button class="btn" id="flyBtn">${t('fly')}</button>
     </div>
     ${satMissionHtml()}
     ${passSectionHtml(s)}
@@ -791,8 +796,8 @@ function updateSelected(date, gmst) {
   const set = (id, tx) => { const e = $(id); if (e) e.textContent = tx; };
   set('#lv-lat', Math.abs(lat).toFixed(3) + '° ' + (lat >= 0 ? 'N' : 'S'));
   set('#lv-lon', Math.abs(lon).toFixed(3) + '° ' + (lon >= 0 ? 'E' : 'W'));
-  set('#lv-alt', (g.height < 1e4 ? g.height.toFixed(1) : Math.round(g.height).toLocaleString(locale())) + ' km');
-  set('#lv-spd', Math.hypot(v.x, v.y, v.z).toFixed(2) + ' km/s');
+  set('#lv-alt', (g.height < 1e4 ? g.height.toFixed(1) : Math.round(g.height).toLocaleString(locale())));
+  set('#lv-spd', Math.hypot(v.x, v.y, v.z).toFixed(2));
   selLabel.position = s.cart;
   observerSelected(s, g, satellite.eciToEcf(pv.position, gmst));
 }
@@ -858,7 +863,7 @@ function addSite(d) {
   d.launches = d.launches || [];
   d.id = id;
   d.entity = viewer.entities.add({
-    id, position: C.Cartesian3.fromDegrees(d.lon, d.lat), show: $('#optSites').checked && !sitesHidden,
+    id, position: C.Cartesian3.fromDegrees(d.lon, d.lat), show: !sitesHidden,
     point: { pixelSize: 9, color: C.Color.ORANGE, outlineColor: C.Color.BLACK, outlineWidth: 2, scaleByDistance: new C.NearFarScalar(1e6, 1.3, 4e7, 0.7) },
     label: {
       text: pick(d, 'name'), font: '13px sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.BLACK, outlineWidth: 3,
@@ -928,6 +933,7 @@ function showSitePanel(s, keepCtx) {
     <button class="close" id="closeInfo" aria-label="${esc(tx('關閉', 'Close'))}">${ic('close')}</button>
     <h2>${esc(pick(s, 'name'))}</h2>
     <span class="tag" style="background:#ffa726">${t('site_tag')}</span>
+    <div class="ic-lead"><b>${up.length}</b><em>${esc(tx('次', up.length === 1 ? 'launch' : 'launches'))}</em><small>${esc(tx('已排定的發射', 'scheduled'))}</small></div>
     <div id="photo" class="photo"></div>
     <dl><dt>${t('country')}</dt><dd>${esc(pick(s, 'country'))}</dd>
         <dt>${t('coords')}</dt><dd>${s.lat.toFixed(3)}°, ${s.lon.toFixed(3)}°</dd></dl>
@@ -1118,7 +1124,7 @@ function buildUI() {
   };
   $('#nowBtn').onclick = () => { viewer.clock.currentTime = C.JulianDate.now(); viewer.clock.multiplier = 1; $('#speed').value = '1'; update(true); scheduleHash(); };
   $('#optLight').onchange = (e) => { viewer.scene.globe.enableLighting = e.target.checked; if (nightLayer) nightLayer.show = e.target.checked; };
-  $('#optSites').onchange = (e) => { sites.forEach((s) => (s.entity.show = e.target.checked && !sitesHidden)); padsShow(e.target.checked); };
+  $('#optSites').onchange = () => updateFarVisibility();
   $('#optTrails').onchange = () => update(true);
   const tmSel = $('#trailMode');
   if (tmSel) { tmSel.value = trailMode; tmSel.onchange = () => { trailMode = tmSel.value; try { localStorage.setItem('trailMode', trailMode); } catch {} update(true); }; }

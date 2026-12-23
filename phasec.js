@@ -47,7 +47,7 @@ Object.assign(I18N.en, {
   sp_sso: 'SSO capacity', sp_thrust: 'Liftoff thrust', sp_stages: 'Stages', sp_reuse: 'Reusable', sp_flights: 'Total launches', sp_first: 'Maiden flight',
   yes: 'Yes', no: 'No', ld_desc: 'Mission description', ld_mt: 'machine translated', ld_orig: 'Show original', ld_trans: 'Show translation',
   ld_translating: 'Translating…', ld_tr_fail: 'Could not translate; showing the original:', ld_links: 'Webcast & links', ld_live: 'LIVE', ld_webcast: 'Webcast',
-  ld_fly_pad: 'Fly to pad', ld_ascent: 'Play ascent illustration', ld_ascent_note: 'Illustration: azimuth from the target orbit, timeline from the typical flight of this rocket type (stage separation, orbit insertion); altitude and speed are estimates, not live telemetry.',
+  ld_fly_pad: 'Fly to pad', ld_ascent: 'Play ascent', ld_ascent_note: 'Illustration: azimuth from the target orbit, timeline from the typical flight of this rocket type (stage separation, orbit insertion); altitude and speed are estimates, not live telemetry.',
   ld_wx: 'Weather at the pad', ld_wx_note: 'Forecast for reference only; not an official launch-weather assessment.', ld_cd: 'Countdown', ld_launched: 'Launched {t} ago', ld_tbd: 'Time TBD',
   ld_ago_d: '{n} d', ld_ago_h: '{n} h', ld_ago_m: '{n} min', ld_src_static: 'Data updated {t} (prefetched)', ld_src_live: 'Data from Launch Library 2 (live)',
   wx_temp: 'Temperature', wx_wind: 'Wind', wx_gust: 'Gusts', wx_cloud: 'Cloud cover', wx_rain: 'Precipitation', wx_now: 'Now', wx_at: 'At launch time',
@@ -155,7 +155,7 @@ function applyLocations(locs) {
       const id = 'pad-' + p.id;
       if (PC.padById[id]) continue;
       const e = viewer.entities.add({
-        id, position: C.Cartesian3.fromDegrees(+p.lon, +p.lat), show: $('#optSites').checked,
+        id, position: C.Cartesian3.fromDegrees(+p.lon, +p.lat), show: !sitesHidden,
         point: { pixelSize: 6, color: p.active ? C.Color.fromCssColorString('#ffd54f') : C.Color.fromCssColorString('#9e9e9e'), outlineColor: C.Color.BLACK, outlineWidth: 1,
           distanceDisplayCondition: new C.DistanceDisplayCondition(0, 1.5e6) },
         label: { text: p.name, font: '11px sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.BLACK, outlineWidth: 3, style: C.LabelStyle.FILL_AND_OUTLINE,
@@ -411,13 +411,15 @@ function startCountdown(l) {
   const tick = () => {
     const el = $('#cd');
     if (!el || infoCtx?.kind !== 'launch' || infoCtx.l !== l) { clearInterval(cdTimer); return; }
-    if (!net) { el.textContent = t('ld_tbd'); return; }
+    const show = (a, b, c) => (el.innerHTML = `<b${a.length > 8 ? ' class="long"' : ''}>${esc(a)}</b><em>${esc(b)}</em><small>${esc(c)}</small>`);
+    if (!net) { show(t('ld_tbd'), '', t('ld_cd')); return; }
     const d = net - Date.now();
     if (d > 0) {
       const sec = Math.floor(d / 1000), dd = Math.floor(sec / 86400), hh = Math.floor((sec % 86400) / 3600), mm = Math.floor((sec % 3600) / 60), ss = sec % 60;
-      el.innerHTML = `<small>${esc(t('ld_cd'))}</small> T-${dd > 0 ? dd + t('d') + ' ' : ''}${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+      const z = (x) => String(x).padStart(2, '0');
+      if (dd > 0) show(String(dd), tx(`天 ${z(hh)}:${z(mm)}:${z(ss)}`, `d ${z(hh)}:${z(mm)}:${z(ss)}`), tx('距離升空', 'to liftoff')); else show(`${z(hh)}:${z(mm)}:${z(ss)}`, '', tx('距離升空', 'to liftoff'));
     } else {
-      el.textContent = t('ld_launched', { t: durText(-d) });
+      el.innerHTML = `<b class="long">${esc(t('ld_launched', { t: durText(-d) }))}</b>`;
       // 倒數結束 → 自動播放示意動畫(1 倍速,和真實時間同步);發射後飛行時間內才打開面板也會從對應的 T+ 開始
       const pad = l.pad;
       if (ascent && ascent.l !== l) stopAscent();
@@ -460,11 +462,19 @@ function showLaunchPanel(l, keepCtx) {
   $('#info').innerHTML = `
     <button class="close" id="closeInfo" aria-label="${esc(tx('關閉', 'Close'))}">${ic('close')}</button>
     ${s ? `<button class="back" id="ldBack">${esc(t('ld_back', { n: pick(s, 'name') }))}</button>` : ''}
-    <h2>${esc(l.name)}</h2>
+    <h2>${esc(String(l.name).split(' | ')[1] || l.name)}</h2>
+    <p class="ic-sub">${esc([cfg.full_name || cfg.name, prov.name].filter(Boolean).join(' · '))}</p>
     <span class="tag st-${statusClass(l.status)}">${esc(llStatus(l.status))}</span>${l.webcast_live ? ` <span class="tag st-bad">● ${esc(t('ld_live'))}</span>` : ''}
-    <div class="cd" id="cd"></div>
+    <div class="ic-lead" id="cd"></div>
+    ${infoThree([[net ? net.toLocaleDateString(locale(), { month: 'numeric', day: 'numeric' }) : '', tx('日期', 'date')], [net && !/DAY|WEEK|MONTH|QUARTER|YEAR|H[12]$/i.test(precision || '') ? net.toLocaleTimeString(locale(), { hour12: false, hour: '2-digit', minute: '2-digit' }) : '', tx('你的當地時間', 'your local time')], [l.probability != null ? l.probability + '%' : '', tx('天氣適合機率', 'weather go')], [mi?.orbit ? (typeof mi.orbit === 'object' ? mi.orbit.abbrev : '') || '' : '', tx('目標軌道', 'orbit')]])}
+    <div class="btnrow ic-btns">
+      ${pad.latitude != null ? `<button class="btn" id="ldAscent">${ic('play', 'tiny')} ${esc(t('ld_ascent'))}</button><button class="btn" id="ldFly">${esc(t('ld_fly_pad'))}</button>` : ''}
+    </div>
+    <div class="ld-spd muted small">${esc(t('ld_ascent_note'))} <select id="ldAscSpd"><option value="1">1×</option><option value="10">10×</option><option value="30" selected>30×</option></select></div>
+    <div id="ldHud" class="ld-hud hidden"></div>
+    ${mi?.description ? `<div class="sec"><h3>${esc(t('ld_desc'))}</h3><div id="ldDesc" class="ldesc"></div></div>` : ''}
     ${img ? `<div class="photo"><img src="${esc(img)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></div>` : ''}
-    <dl>
+    <div class="sec"><h3>${esc(tx('詳細資料', 'Details'))}</h3><dl>
       ${kv('ld_net', net ? esc(dt(net)) + (precision && precision !== 'MIN' ? ` <small>(${esc(precision)})</small>` : '') : esc(t('ld_tbd')))}
       ${ws && we && +ws !== +we ? kv('ld_window', esc(dt(ws)) + ' → ' + esc(we.toLocaleTimeString(locale(), { hour12: false }))) : ''}
       ${kv('ld_provider', provTxt)}
@@ -476,15 +486,9 @@ function showLaunchPanel(l, keepCtx) {
       ${kv('ld_prob', l.probability != null ? esc(l.probability + '%') : '')}
       ${kv('ld_program', (l.program || []).length ? esc(l.program.map(nameOf).join(' / ')) : '')}
       ${kv('ld_fail', l.failreason ? esc(l.failreason) : '')}
-    </dl>
-    <div class="btnrow">
-      ${pad.latitude != null ? `<button class="btn" id="ldFly">${esc(t('ld_fly_pad'))}</button><button class="btn" id="ldAscent">${ic('play', 'tiny')} ${esc(t('ld_ascent'))}</button>` : ''}
-    </div>
-    <div class="ld-spd muted small">${esc(t('ld_ascent_note'))} <select id="ldAscSpd"><option value="1">1×</option><option value="10">10×</option><option value="30" selected>30×</option></select></div>
-    <div id="ldHud" class="ld-hud hidden"></div>
+    </dl></div>
     ${ytId(l) ? `<div class="sec"><h3>${esc(t('lw_title'))}</h3><div id="ldWeb"><button class="btn" id="ldWebBtn">${ic('play', 'tiny')} ${esc(t('lw_play'))}</button></div></div>` : ''}
     ${net && Date.now() > +net - 3 * 86400e3 && Date.now() < +net + 30 * 86400e3 && pad.latitude != null ? `<div class="sec"><h3>${esc(t('lo_title'))}</h3><div id="ldOrb" class="muted small">…</div></div>` : ''}
-    ${mi?.description ? `<div class="sec"><h3>${esc(t('ld_desc'))}</h3><div id="ldDesc" class="ldesc"></div></div>` : ''}
     ${pad.latitude != null ? `<div class="sec"><h3>${esc(t('ld_wx'))}</h3><div id="ldWx" class="wx">…</div><div class="muted small">${esc(t('ld_wx_note'))}</div></div>` : ''}
     ${spec ? `<div class="sec"><h3>${esc(t('ld_spec'))}</h3><dl>${spec}</dl></div>` : ''}
     ${links.length ? `<div class="sec"><h3>${esc(t('ld_links'))}</h3>${links.map(([n, u]) => `<a class="lnk" target="_blank" rel="noopener" href="${esc(u)}">${esc(n)}</a>`).join('')}</div>` : ''}
@@ -759,6 +763,8 @@ function showAstro(p, keep) {
     <button class="close" id="closeInfo" aria-label="${esc(tx('關閉', 'Close'))}">${ic('close')}</button>
     <h2>${esc(p.name)}</h2>
     <span class="tag" style="background:#f48fb1">${esc([p.agency_abbrev || p.agency, tr(LL_COUNTRY_ZH, p.nationality)].filter(Boolean).join(' · '))}</span>
+    ${since != null ? `<div class="ic-lead"><b>${since}</b><em>${esc(tx('天', 'days'))}</em><small>${esc(tx('這次已經在太空', 'in space on this mission'))}</small></div>` : ''}
+    ${infoThree([[isoDays(p.time_in_space) ? isoDays(p.time_in_space) + tx(' 天', ' d') : '', tx('累計在太空', 'total in space')], [p.flights_count || '', tx('飛行次數', 'flights')], [p.spacewalks ?? '', tx('太空漫步', 'spacewalks')]])}
     ${p.photo || p.image ? `<div class="photo as-ph"><img src="${esc(p.photo || p.image)}" alt="${esc(p.name)}" referrerpolicy="no-referrer" onerror="this.parentElement.remove()">${p.credit ? `<div class="cap">${esc(p.credit)}</div>` : ''}</div>` : ''}
     <div class="sec"><h3>${esc(tx('現在的任務', 'Current mission'))}</h3>
       <dl>${row(tx('人在', 'Where'), I18N[lang]['craft_' + craft] || craft)}${row(tx('任務', 'Mission'), ms || p.mission)}${row(tx('升空', 'Launched'), p.mission_net && day(p.mission_net) + (since != null ? tx(`(已經 ${since} 天)`, ` (${since} days ago)`) : ''))}${row(tx('火箭', 'Rocket'), ms && rk)}${row(same ? tx('太空船', 'Spacecraft') : tx('預定搭乘返回', 'Return craft'), p.ship)}</dl>

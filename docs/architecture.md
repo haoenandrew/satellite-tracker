@@ -13,8 +13,8 @@
 另有數據儀表板(`dashboard.js`)。
 
 ## 載入順序
-1. `icons.js`、`ux.js`(`<head>`)→ `opening.js`(`<body>` 開頭,先出現畫面)→ Cesium、satellite.js(CDN)→ `i18n.js` … `app.js` → `ui2.js`、`back.js`(見 `index.html` 底部)。`app.js` 的 `init()` 啟動全站,並呼叫各模組的 `initXxx()`。
-2. 晚載(`perf.js` 的 `LATE`):快轉、火箭圖鑑、系外行星、航程導覽、故事劇場。地球出現後才載入;提前要用時先 `await lateLoad()`。
+1. `icons.js`、`ux.js`(`<head>`)→ `opening.js`、`nav.js`(`<body>` 開頭,先出現畫面)→ Cesium、satellite.js(CDN)→ `i18n.js` … `app.js` → `ui2.js`、`back.js`(見 `index.html` 底部)。`app.js` 的 `init()` 啟動全站,並呼叫各模組的 `initXxx()`。
+2. 晚載(`perf.js` 的 `LATE`):快轉、火箭圖鑑、系外行星、航程導覽、任務旅程頁(`theatre.js`,舊名故事劇場)。地球出現後才載入;提前要用時先 `await lateLoad()`。
 3. Three.js 與 astronomy-engine:第一次進太陽系模式(或背景預載)才下載。
 
 ## 每一格怎麼畫
@@ -79,6 +79,7 @@
 | `sky.js` | 「天象」分頁(`data-pane=sky`):月相、今晚行星、三晚觀星條件、日食月食(8 年)與地球上的可見範圍圖 `skyMap()`、一年天象行事曆;全部由 astronomy-engine 在瀏覽器算(`skyLib()`,與太陽系模式共用),分段執行;位置改變由 `renderObserver()` 觸發 |
 | `meteors.js` / `data/fireballs.json` | 「天象」分頁的流星雨行事曆(`MET_LIST`:IMO 工作清單,極大時刻由太陽黃經換算,每年適用)與 NASA CNEOS 火球;`metLineHtml()` 供今晚看什麼卡片使用;火球由 `scripts/solar/fetch_fireballs.py` 每日更新 |
 | `opening.js` / `opening.css` / `assets/opening/` | 開場。放在 `<body>` 最前面,不等 3D 就先顯示標題與同角度靜態圖。`opSpot()` 用太陽位置從 `OP_SPOTS` 挑「天快亮或剛天黑、看得到城市燈光」的地區;`opPose()`(擺鏡頭)、`opStage()`(載入完成)由 `app.js` 的 `init()` 呼叫,`opRise()` 拉起到地球全景,`opHome()` = 全景鏡頭(當地是黑夜時往有陽光的一側偏;經度取到 10 度,不透露位置)。`OP.mode`:`full` 第一次來(`localStorage.opened`)或 `#intro=1`、`quick` 來過的人(介面立刻可用,只有靜態圖墊底)、`none` 分享連結與重新整理。點左上角網站名稱可重看。後半 `ops*` 是太陽系的開場(土星 → 全景,每次造訪一次,任何操作就跳過),只有 `solOpen({ intro: true })` 會播;播完桌機的任務清單收起(`list-min`)。旅行者 1 號距離用 JPL 位置與速度外推(`opVoyager`)。改了開場鏡頭要重拍靜態圖,兩者角度要一致 |
+| `nav.js` / `nav.css` | 全站導覽(電腦上方一條 `#nav`、手機底部 `#navTabs`)、「更多」選單 `#navMore`、首頁兩張小卡 `#home`、資訊卡版型。`navMode()` 每 150 毫秒看各模組開關,寫到 `body[data-mode]`(opening / film / view / earth / solar / theatre / rockets / exo / body / data),`nav.css` 依它排版;`navGo()` 切換畫面、`navDo()` 是選單動作。`--nh` / `--th` = 上方導覽 / 手機分頁的高度,整頁畫面要用它們讓出位置。資訊卡 = `.ic-lead`(一個大數字)+ `.ic-three`(三個次要數字,`infoThree()`)+ 按鈕 + `cardFold()` 收起的各段;太陽系用 `solLead()`、`solFold()`(solar.js)。`nav.css` 最後載入,會蓋過前面各檔對同一批元素的樣式。舊按鈕(`#homeBtn #solarBtn #dashBtn #shareBtn #themeBtn #langBtn #uxPass`)只是藏起來,仍由程式觸發,不要刪 |
 | `guide.js` | 互動導覽(`localStorage.onboarded`);第一次來時只在下方出現一行提示 `guideHint()`,按了才開始:`GUIDE_STEPS` 逐步打亮目標,使用者真的按下去才前進;改動被指到的按鈕 id 時要同步改這裡。重看:面板「?」 |
 | `back.js` | 返回鍵關閉最上層:輪詢 `LAYERS`(由下到上的開啟狀態)同步瀏覽紀錄 `history.state.lay`,popstate 時關最上層;新增全螢幕頁面要在 `LAYERS` 加一筆,任何 `replaceState` 都要傳 `history.state` |
 | `icons.js` | 內嵌 SVG 圖示 `ic('name')` |
@@ -104,6 +105,6 @@
 - `LEGENDS`(fun.js)的 NORAD 已對 SATCAT 驗證,已再入大氣的(Swift、Starlink-1007)已移除;新增前請先查是否仍在軌。
 - 影像清晰度:Cesium 設 `useBrowserRecommendedResolution=false` + `resolutionScale`;Three.js pixel ratio ≤ 2,效能不足自動降級。
 - ISS 直播是 NASA 頻道串流,不保證是 ISS 的畫面。
-- 還原點:tag `v514-before-opening` = v514(2026-12-23,整站檢查全數通過),高級感升級第一階段之前。
+- 還原點:tag `v514-before-opening` = v514(2026-12-23,整站檢查全數通過),高級感升級第一階段之前;tag `v517-before-simplify` = v517(2026-12-24),第二階段(介面做減法)之前。
 - 退回舊版:用 git 歷史找該版本的 commit(訊息裡有 vNNN);很早期的還原點有 tag `v-before-review`、`v-before-review2`。舊的旅程劇場、著陸示意與發射序幕在 v508。
 - 線上看到舊版:Ctrl+F5;程式檔靠 `?v=NNN` 換新,`sw.js` 也依它判斷。
