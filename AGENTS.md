@@ -5,7 +5,7 @@
 - 線上版:<https://haoenandrew.github.io/satellite-tracker/>(GitHub Pages,repo `haoenandrew/satellite-tracker`,分支 `main`)
 - 純靜態網站:HTML + 原生 JavaScript(**無建置步驟、無 npm、無框架**)。部署 = `git push`,約 1 分鐘後生效(看到舊版請 Ctrl+F5)。
 - 只用**免費**資料來源,不要引入需要付費 / 金鑰的服務。
-- 功能說明見 `README.md`;早期規劃見 `PLAN.md`、`PLAN-SOLAR.md`。
+- 功能說明見 `README.md`;早期規劃見 `docs/PLAN.md`、`docs/PLAN-SOLAR.md`。
 
 ## 三個模式
 1. **地球模式**:CesiumJS 1.114 + satellite.js 5.0.0(CDN),即時衛星位置、軌跡、過境預測、發射資訊。
@@ -86,23 +86,21 @@
 - 新 UI 字串同時給 zh/en;用 `tx(zh,en)` 或 I18N 鍵。
 - 手機版斷點 760px(`@media (max-width:760px)`):左側面板是底部抽屜、資訊卡自動收合。
 - 不要把使用者個資、金鑰寫進程式或 commit。
-- 未追蹤、**不要 commit**:`.claude/`、`*.mp4` 錄影、`*.docx`、評估報告 `.md`、`satellite-postcard-*.png`、`__pycache__`。
+- **不要 commit**(多數已寫在 `.gitignore`):`.claude/`、錄影、`*.docx`、評估報告(放 `舊報告/`,只留在本機,內容多已過時)、`satellite-postcard-*.png`、`__pycache__`、`graphify-out/`、`sweep-out/`。新的報告也放 `舊報告/`,不要放最外層。
 
-## 目前狀態(2026-12-09)
-最新 commit:`cbf7ee5`(Review round 2 phase 3b)。「網站優化與趣味化建議報告.md」的四個階段已全部完成:
-1. Phase 1 修正(單行時間列、工具列位置、英文標題間距、折疊「更多」等)
-2. Phase 2 新手友善(淡出軌跡預設、快速情境、名詞提示、白話風險、過境天空圖)
-3. Phase 3a 趣味(隨機探索、窗外視角、太空明信片、ISS 直播)
-4. Phase 3b 故事劇場與護照
+## 目前狀態(2026-12-23,v513)
+- 33 支航程導覽全部在太陽系模式裡播放;旅程劇場、著陸示意與發射序幕已刪除(v508 之前的 git 歷史還找得到)。
+- 每次推送都會用真的瀏覽器走過全站並播完 33 支動畫(`sweep.yml`)。
+- 使用者決定不做:仰望模式對位找星星、動畫分享連結;太空人不用中文名。
 
-**回滾點**(git tag):`v-before-review2`(本輪之前)、`v-before-review`(更早)。
+**回滾點**(git tag):`v-before-review2`、`v-before-review`(都很早);一般回滾直接找該版本的 commit。
 
 ## 尚未驗證 / 待辦
-- 手機實機未測(僅用瀏覽器模擬);導覽卡與護照在 ≤760px 的版面只寫了 CSS 沒看過。
+- 手機實機未測(只用瀏覽器模擬)。
+- 火箭發射次數的每日更新(05:47 UTC)寫好後還沒有完整連網跑過一次,要看排程第一次執行的結果。
 - 發射動畫自動播放(倒數歸零)要等真實發射才能實測。
-- ISS 直播是 NASA 頻道串流,不保證是 ISS 畫面。明信片沒有 QR code。
-- 次要:狀態列與收合鈕偶爾重疊;太陽系模式在 1280×800 有少數面板重疊。
-- 導覽測試提醒:連續/重疊執行導覽腳本會互相干擾(太陽系 DOM 被關掉),測試請一次一條、重新整理後再測。
+- ISS 直播是 NASA 頻道串流,不保證是 ISS 畫面。
 
-## 驗證流程建議
-改完後本機起 server → 重新整理 → 看 console 有無錯誤 → 實際操作該功能(地球 / 太陽系 / 手機寬度 375×812)→ `git add` 指定檔案 → commit → `git pull --rebase --autostash` → `git push`。
+## 驗證流程
+改完 → 全部 `?v=` 加 1 → 本機跑 `python scripts/dev/ci_sweep.py --chrome desktop mobile light`(還有 `tablet`、`english`、`films1`~`films3`;需要 playwright)→ 實際看畫面 → `git add` 指定檔案 → commit。
+**使用者說「推送」才 push**(push main = 上線);推送前先 `git pull --rebase --autostash`。

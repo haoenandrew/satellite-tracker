@@ -1,6 +1,6 @@
 # 太陽系人造物件全覽 — 規劃書
 
-> **S0 已完成**:`data/missions.json` 有 **277 個深空任務**(比原先估計的 150 個多),資料來源 GCAT + Horizons + 逐筆查證;複查清單見 [docs/missions-report.md](docs/missions-report.md)。查證品質與限制也寫在那份報告裡。
+> **S0 已完成**:`data/missions.json` 有 **277 個深空任務**(比原先估計的 150 個多),資料來源 GCAT + Horizons + 逐筆查證;複查清單見 [missions-report.md](missions-report.md)。查證品質與限制也寫在那份報告裡。
 
 > 版本:v1.0 ‧ 日期:2026-12-01 ‧ 原則:**全部使用免費資料來源**,不需要註冊(和 PLAN.md 相同)。
 > 目標一句話:**把人類送上天的所有東西——從近地軌道的衛星,到月球、火星、小行星、旅行者號——放進同一個可以拖曳時間的畫面裡。**

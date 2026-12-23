@@ -1,2 +1,14 @@
 data/raw/
 sweep-out/
+# 工具產物與暫存(可重新產生)
+__pycache__/
+graphify-out/
+scripts/solar/.events_cache.json
+scripts/missions/.photos_cache.json
+# 只留在本機
+.claude/
+/舊報告/
+/2026-*_升級計畫_*.md
+*.mp4
+*.docx
+satellite-postcard-*.png
