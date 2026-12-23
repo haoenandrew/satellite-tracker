@@ -124,7 +124,7 @@ function apPlan(o) {
   if (e.loi) {
     add({ k: 'fly', body: 'Moon', tcAt: I(e.loi - 4e5), d: 13, H: [7, 0.01], fmin: 30, lit: 0.16, ch: ['月球', 'The Moon'], mus: 'awe', ...C('arr') });
     add({ k: 'xb', body: 'Moon', date: I(e.loi - 21e4), d: 11, rate: 6, foc: 'probe', up: 'rad', side: true, az: [-0.35 * sg, 0.3 * sg], el: [0.2, 0.06], r: [30, 38], mus: 'tense', snd: { rum: 0.3 }, ch: ['煞車', 'Braking'], ...C('loi') });
-    add({ k: 'orb', body: 'Moon', from: I(Math.max(e.loi + 4e5, (E.undock || TEI) - 9e5 - 142e5)) /* 只看最後兩圈:時間太快會一直繞、看起來在抖 */, to: I((E.undock || TEI) - 9e5), d: 17, dIn: 8.4, R: [2500, 2050], az: [0.5 * sg, 1.1 * sg], el: [0.35, 0.5], hard: true, ch: ['環繞月球', 'In lunar orbit'], mus: 'awe', ...C('orb') }); ex('orb');
+    add({ k: 'orb', body: 'Moon', from: I(Math.max(e.loi + 4e5, (E.undock || TEI) - 9e5 - 80e5)) /* 只看最後一圈多:時間太快會一直繞、看起來在抖 */, to: I((E.undock || TEI) - 9e5), d: 17, dIn: 8.4, R: [2500, 2050], az: [0.5 * sg, 1.1 * sg], el: [0.35, 0.5], hard: true, ch: ['環繞月球', 'In lunar orbit'], mus: 'awe', ...C('orb') }); ex('orb');
   }
   if (E.undock) { add({ k: 'xb', body: 'Moon', date: I(E.undock - 5e3), d: 12, rate: 14, foc: 'probe', up: 'rad', side: true, az: [0.35 * sg, -0.35 * sg], el: [0.08, 0.2], r: [32, 44], off: 3, ch: ['分開', 'Undocking'], mus: 'calm', ...C('und') }); ex('und'); }
   if (e.td) {
