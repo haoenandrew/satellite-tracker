@@ -80,7 +80,7 @@ export async function sweep(shot = async () => { }) {
   document.querySelector('#dashBtn').click(); await at('dash', 3000);
   if (mob) for (const b of [...document.querySelectorAll('#dash .dtabs button, #dash nav button, #dash nav a')]) { b.click(); await at('dash-' + b.innerText, 700); }
   closeDash(); await lateLoad();
-  rocketsOpen(); await at('rockets', 2500); rkSelect('saturn-v'); await at('rocket-card', 900); rkSelect(null); rocketsClose();
+  await rocketsOpen(); await at('rockets', 2500); rkSelect('saturn-v'); await at('rocket-card', 900); rkSelect(null); rocketsClose();
   exoOpen(); await at('exo', 4000); for (const k of ['sys', 'tl']) { const b = document.querySelector(`#exPage [data-tab="${k}"]`); if (b) { b.click(); await at('exo-' + k, 1500); } } exoClose();
   thOpen(); await at('theatre', 2000); thClose();
   await solOpen(); await until(() => SOL.ready && SOL.byTag); await at('solar', 2500);

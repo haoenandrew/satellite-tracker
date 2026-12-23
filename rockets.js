@@ -25,14 +25,12 @@ const rkShort = (r) => rkName(r).replace(/\s*[(（][^)）]*[)）]\s*/g, ' ').tri
 const rkTxt = (r) => (lang === 'zh' ? r.zh : r.en);
 const rkEsc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const RK_VER = ((document.currentScript && /v=(\d+)/.exec(document.currentScript.src)) || [])[1] || '0';
-/* 現役火箭的發射次數:data/rocket_counts.json 每天由 prefetch.py 從 Launch Library 更新;抓不到就用 rockets.json 裡整理時的數字 */
-async function rkCounts(list) {
-  try {
-    const j = await (await fetch('data/rocket_counts.json')).json(), d = String(j.updated).slice(0, 10);
-    for (const r of list) { const c = j.counts[r.id]; if (c && c.n >= (r.flights || 0)) { r.flights = c.n; r.successes = c.ok; r.flights_asof = d; r.live = true; } }
-  } catch { }
+/* 現役火箭的發射次數:data/rocket_counts.json 每天由 prefetch.py 從 Launch Library 更新;抓不到或超過 2 秒就用 rockets.json 裡整理時的數字,不擋圖鑑打開 */
+function rkCounts(list, j) {
+  if (!j || !j.counts) return; const d = String(j.updated).slice(0, 10);
+  for (const r of list) { const c = j.counts[r.id]; if (c && c.n >= (r.flights || 0)) { r.flights = c.n; r.successes = c.ok; r.flights_asof = d; r.live = true; } }
 }
-function rkLoad() { return (RK.loading = RK.loading || fetch('data/rockets.json?v=' + RK_VER).then((r) => r.json()).then(async (j) => { await rkCounts(j.rockets); return (RK.data = j.rockets); }).catch(() => (RK.data = []))); }
+function rkLoad() { return (RK.loading = RK.loading || Promise.all([fetch('data/rockets.json?v=' + RK_VER).then((r) => r.json()), Promise.race([fetch('data/rocket_counts.json').then((r) => r.json()).catch(() => null), new Promise((ok) => setTimeout(ok, 2000))])]).then(([j, n]) => { rkCounts(j.rockets, n); return (RK.data = j.rockets); }).catch(() => (RK.data = []))); }
 const rocketsDataP = rkLoad;
 const rkNum = (v) => (v >= 1000 ? Math.round(v).toLocaleString() : v < 1 ? String(+v.toFixed(3)) : String(+v.toFixed(v < 10 ? 2 : 1)));
 const rkFmt = (v, u, approx) => (v == null ? '—' : (approx ? '≈ ' : '') + rkNum(v) + ' ' + u);
