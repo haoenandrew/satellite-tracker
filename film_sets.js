@@ -127,10 +127,11 @@ function fPlume(r, len, o = {}) {
   const M = new THREE.Mesh(G, m); M.frustumCulled = false; M.renderOrder = 6; M.u = u; M.at = (t, p = 1) => { u.t.value = t; u.p.value = p; M.visible = p > 0.01; return M; }; return M;
 }
 /* 再入電漿:包住鈍頭(朝 −Y),r = 物體半徑 */
-function fPlasma(r) {
-  const pts = []; for (let i = 0; i <= 40; i++) { const x = i / 40; pts.push(new THREE.Vector2(r * (0.02 + 1.18 * Math.sqrt(x) + x * x * 1.1), -r * 0.42 + x * x * r * 7)); } const G = new THREE.LatheGeometry(pts, 64), u = { t: { value: 0 }, h: { value: 1 } };
+/* 外形 = 貼著隔熱盾的一層(nd = 盾面往前突出的深度 / 半徑)+ 往後拖的尾流;原點在隔熱盾邊緣 */
+function fPlasma(r, nd = 0.45) {
+  const pts = []; for (let i = 0; i <= 14; i++) { const p = i / 14; pts.push(new THREE.Vector2(r * (0.005 + 1.065 * p), r * (-nd - 0.05 + (nd + 0.11) * Math.pow(p, 1.7)))); } for (let i = 1; i <= 40; i++) { const x = i / 40; pts.push(new THREE.Vector2(r * (1.07 + 0.3 * Math.sqrt(x) + x * x), r * (0.06 + 0.5 * x + x * x * 6))); } const G = new THREE.LatheGeometry(pts, 64), u = { t: { value: 0 }, h: { value: 1 }, R: { value: r } };
   const m = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: F_LD.vp + 'varying vec2 vu;varying vec3 n,vv,o;void main(){vu=uv;o=position;vec4 mv=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);vv=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;' + F_LD.v + '}',
-    fragmentShader: F_LD.fp + F_GLSL_NOISE + `uniform float t,h;varying vec2 vu;varying vec3 n,vv,o;void main(){${F_LD.f} float y=clamp(vu.y,0.,1.),e=abs(dot(normalize(n),normalize(vv)));float a=atan(o.z,o.x);float s=fbm(vec3(cos(a)*2.4,sin(a)*2.4,y*9.-t*11.)),s2=fbm(vec3(cos(a)*7.,sin(a)*7.,y*24.-t*26.));float f=pow(1.-y,2.4)*(.35+1.1*s*s2*2.2);float rim=mix(1.-e*.6,1.,.35);vec3 c=mix(vec3(1.,.2,.05),mix(vec3(1.,.5,.15),vec3(1.,.93,.8),pow(1.-y,7.)),clamp(pow(1.-y,2.)*1.2,0.,1.));gl_FragColor=vec4(c*f*rim*h*3.4,1.);}` });
+    fragmentShader: F_LD.fp + F_GLSL_NOISE + `uniform float t,h,R;varying vec2 vu;varying vec3 n,vv,o;void main(){${F_LD.f} float y=clamp(vu.y,0.,1.),e=abs(dot(normalize(n),normalize(vv)));float a=atan(o.z,o.x);float s=fbm(vec3(cos(a)*2.4,sin(a)*2.4,y*9.-t*11.)),s2=fbm(vec3(cos(a)*7.,sin(a)*7.,y*24.-t*26.));float Y=o.y/R,cap=1.-smoothstep(-.32,.75,Y),wk=exp(-max(Y,0.)/1.7)*(1.-smoothstep(3.5,6.6,Y));float f=(cap*.24+wk*.5*smoothstep(-.2,.45,Y))*(.3+1.1*s*s2*2.2);float rim=smoothstep(0.,.55,e);vec3 c=mix(vec3(1.,.2,.05),mix(vec3(1.,.5,.15),vec3(1.,.74,.42),cap*cap),clamp(wk*1.1,0.,1.));gl_FragColor=vec4(c*f*rim*h*2.7,1.);}` });
   const M = new THREE.Mesh(G, m); M.frustumCulled = false; M.renderOrder = 6; M.u = u; M.at = (t, h) => { u.t.value = t; u.h.value = h; M.visible = h > 0.01; return M; }; return M;
 }
 

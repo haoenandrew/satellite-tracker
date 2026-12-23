@@ -77,6 +77,14 @@ def rows(f, a, b, dt):
     n = max(2, int(math.ceil((b - a) * 86400 / dt))); o = []
     for i in range(n + 1): t = a + (b - a) * i / n; p = f(t); e = .5 / 86400; v = (f(t + e) - f(t - e)); o.append((t, list(p), list(v)))
     return o
+def tail(rows, m1, v):
+    """掛在主降落傘下的最後一段:以 v 公尺/秒等速下降、只隨風飄一點點;之前的路徑平順接上"""
+    F = rows[-1]; T0 = rows[0][0]; sm = lambda x: (lambda u: u * u * (3 - 2 * u))(min(1, max(0, x))); i0 = min(range(len(rows)), key=lambda i: abs(rows[i][0] - m1)); off = [(rows[i0][k] - F[k]) for k in (1, 2)]; up = v * -m1 + 400 - rows[i0][3]; out = []
+    for t, la, lo, h in rows:      # 開主傘時比等速線高 400 公尺,18 秒內減到等速
+        if t >= m1: h = v * -t + 400 * (1 - min(1, (t - m1) / 18)) ** 3; la = F[1] + (la - F[1]) * .12; lo = F[2] + (lo - F[2]) * .12
+        else: w = sm((t - T0) / (m1 - T0)) * .88; la -= off[0] * w; lo -= off[1] * w; h += up * sm((t - m1 + 150) / 150)
+        out.append([t, round(la, 6), round(lo, 6), round(max(0, h), 1)])
+    return out
 def main(tag):
     c = C[tag]; print(tag, c['k']); g = lambda s: get(c, s); tl, te = g(c['tli'][0]), g(c['ei'][0]); E = Eph(tl, te); T = c['tli'][1:]; r = 6378.137 * (1 - .00335281 * math.sin(D(T[2])) ** 2) + T[0] * NMI; y0 = state(earthM(tl), T[2], T[3], r, T[1] * FT, T[4], T[5])
     e = c['ei']; q0 = state(earthM(te), e[2], e[3], 6378.137 * (1 - .00335281 * math.sin(D(e[2])) ** 2) + 121.92, e[1] * FT, e[4], e[5]); near = lambda f, lo: (lambda p: max(lo, f * sum(x * x for x in p) ** .5)); J = {'v': 2, 'src': '推算:NASA SP-4029 狀態 + 三體積分', 'rel': [], 'moons': [], 'extra': [], 'ev': {}}
@@ -154,6 +162,7 @@ def main(tag):
     for i in range(1, N + 1): m = (tt[i] + tt[i - 1]) / 2; st = tt[i] - tt[i - 1]; dh = (hf2(tt[i]) - hf2(tt[i - 1])) / st; ds.append(ds[-1] + math.sqrt(max(0, vf2(m) ** 2 - dh ** 2)) * st * RE / (RE + hf2(m)))
     print('  重返航程 %.0f km(公布的落點距離 %.0f)' % (ds[-1], an * RE)); J.setdefault('rows', {}); J['rows']['splash'] = iso(tz); J['rows']['drogue'] = round(d1, 1); J['rows']['mains'] = round(m1, 1); J['rows']['ent'] = []
     for t, d in zip(tt, ds): u = d / ds[-1]; q = (a0 * math.sin((1 - u) * an) + b0 * math.sin(u * an)) / math.sin(an); J['rows']['ent'].append([round(float(t), 2), round(math.degrees(math.asin(q[2])), 5), round(math.degrees(math.atan2(q[1], q[0])), 5), round(float(hf2(t)) * 1000, 1)])
+    J['rows']['ent'] = tail(J['rows']['ent'], m1, 9.2)
     for body, a, b, dt, f in L: q, n = seg(body, rows(f, a, b, dt), near(5e-6, .06 if body == 'Moon' else .05)); J['rel'].append(q); print('  ', body, '節點', n, '約', round(np.linalg.norm(q['K'][1:4])), '→', round(np.linalg.norm(q['K'][-6:-3])), 'km')
     p = lambda t: next(f(t) + (E.m(t - E.r) if body == 'Moon' else 0) for body, a, b, dt, f in L if t <= b + 1e-9)
     f = os.path.join(os.environ.get('OUT') or os.path.join(ROOT, 'data', 'voyage'), tag + '.json'); json.dump(J, open(f, 'w'), separators=(',', ':')); print('  寫入', os.path.getsize(f) // 1024, 'KB')

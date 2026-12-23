@@ -1099,7 +1099,8 @@ function solSync(force) {
       p.orb.ring.visible = !cinHide && !!(cb && fresh);
       if (cb && fresh) { p.pos.copy(cb.pos).add(solKmToScene(solKeplerAt(p.orb.k, jd))); p.orb.ring.position.copy(cb.pos); p.on = true; p.mode = 'orbit'; }
     }
-    if (!log && p.land) {                                  // 著陸器:固定在地表(隨行星自轉)
+    if (!log && p.land && !(SOL.voyMix != null && SOL.voyMix < 1 && p === VOY.p)) {   // 播任務動畫時位置由動畫決定(資料只寫到日期,會提早幾小時把它放到地面)
+                                                           // 著陸器:固定在地表(隨行星自轉)
       const L = p.land, t0 = Date.parse(L.from) / 86400000 + 2440587.5, t1 = L.to ? Date.parse(L.to) / 86400000 + 2440587.5 : 1e9;
       const cb = SOL.bodies.find((b) => b.def[2] === L.w);
       if (cb && jd >= t0 && jd <= t1) {
@@ -1117,7 +1118,7 @@ function solSync(force) {
       for (const p of SOL.probes) {
         const TN = Math.max(12, Math.min(SOL_TRAIL_N, Math.ceil((SOL_TRAIL_DAYS / p.dt) * 2)));
         if (SOL.sel && SOL.sel.t === 'p' && SOL.sel.k === p.m.launch_tag) continue;
-        if (solModelNear(p)) continue;
+        if (solModelNear(p) || (SOL.voyMix != null && p === VOY.p)) continue;
         const col = probeColor(p).map((x) => x * solModelFade(p)); let prev = null;
         for (let i = 0; i <= TN; i++) {
           const a = solProbeAt(p, jd - SOL_TRAIL_DAYS * (1 - i / TN), tmp2);
@@ -1295,6 +1296,7 @@ function solFrame(now) {
   const thTag = (typeof EV !== 'undefined' && EV.rp && EV.rp.tag) || (typeof FF !== 'undefined' && FF.on && FF.S && FF.S.tag) || (voy && VOY.tag) || null;
   const camP = SOL.cam.position, occ = [[new THREE.Vector3(), solBodyR(SOL_SUN) * 0.98, 'Sun']];
   for (const b of SOL.bodies) { const rb = solBodyR(b.def); if (camP.distanceTo(b.pos) < rb * 150) occ.push([b.pos, rb * 0.98, b.def[2]]); }
+  if (SOL.mode === 'real' && SOL.moon.mesh) { const rb = 1737.4 / AU_KM * SOL_UNIT; if (camP.distanceTo(SOL.moon.pos) < rb * 150) occ.push([SOL.moon.pos, rb * 0.98, 'Moon']); }
   const occHide = (vec, selfK) => {
     const dx = vec.x - camP.x, dy = vec.y - camP.y, dz = vec.z - camP.z, L = Math.hypot(dx, dy, dz);
     if (!(L > 1e-12)) return false;
@@ -1329,7 +1331,7 @@ function solFrame(now) {
   }
   for (const p of SOL.probes) {
     const isSel = !!sel && sel.t === 'p' && sel.k === p.m.launch_tag;
-    if (!p.on || (cinOn && SOL.cinema.hideProbeLabel && p.m.launch_tag === thTag)) { p.lab.style.display = 'none'; continue; }
+    if (!p.on || (voy && p === VOY.p && VOY.close) || (cinOn && SOL.cinema.hideProbeLabel && p.m.launch_tag === thTag)) { p.lab.style.display = 'none'; continue; }
     p.lab.textContent = p.labName ? L(...p.labName) : L(p.m.name_zh || p.m.name, p.m.name);
     p.lab.classList.toggle('sel', isSel);
     put(p.lab, p.pos, isSel);

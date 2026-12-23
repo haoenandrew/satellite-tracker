@@ -237,7 +237,11 @@ function filmTone(m, t, a, h, r, g, type = 'sine', lp = 1200, dst) { const s = F
 function filmSndShot(sh) {
   const s = FILM.snd; if (!s) return; const now = s.c.currentTime; if (sh.mus != null && sh.mus !== s.mood) { s.mood = sh.mus; s.next = now + 0.05; s.k = 0; }
   const S = sh.snd || {}; for (const b of [].concat(S.beep ?? [])) { const o = filmTone(97.5, now + b, 0.005, 0.24, 0.02, 0.035, 'sine', 4000, s.out); o.frequency.value = 2525; }   // 阿波羅通話的 Quindar 提示音
-  for (const b of [].concat(S.boom ?? [])) { const t = now + b, n = s.c.createBufferSource(), f = s.c.createBiquadFilter(), g = s.c.createGain(); n.buffer = s.nb; f.type = 'lowpass'; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(60, t + 1.6); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(1.5, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 2.4); n.connect(f).connect(g).connect(s.out); g.connect(s.rev); n.start(t); n.stop(t + 2.5); }
+  for (const b of [].concat(S.boom ?? [])) { const v = sh.voy; if (v && v.k === 'ld' && v.tm && [...ldEvs(v.D), [0]].some(([q]) => Math.abs((v.tm(b) - v.D.td) / 1000 - q) < 1.6)) continue;   /* 分離與觸地的聲音跟著時刻響(ldSep) */ filmBoom(s, now + b); }
+}
+/* 低沉的撞擊聲 */
+function filmBoom(s, t) {
+  { const n = s.c.createBufferSource(), f = s.c.createBiquadFilter(), g = s.c.createGain(); n.buffer = s.nb; f.type = 'lowpass'; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(60, t + 1.6); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(1.5, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 2.4); n.connect(f).connect(g).connect(s.out); g.connect(s.rev); n.start(t); n.stop(t + 2.5); }
 }
 function filmSndTick() {
   const s = FILM.snd, S = FILM.S; if (!s || S.paused) return; const sh = S.shots[S.i], q = sh.snd || {}, u = F_cl(S.t / sh.d), now = s.c.currentTime, v = (x) => (typeof x === 'function' ? x(u, S.t) : x || 0);
