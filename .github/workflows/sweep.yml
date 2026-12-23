@@ -1,0 +1,43 @@
+# 每次推送後,用真的瀏覽器把全站走一遍(桌機 / 平板 / 手機 / 英文 / 淺色)並把 33 支動畫播完;有問題就亮紅燈,截圖在該次執行的 Artifacts。
+# 規則與本機用法見 scripts/dev/ci_sweep.py。每小時的資料更新(prefetch 只動 data/)不觸發。
+name: sweep
+on:
+  push:
+    branches: [main, 'ci-**']
+    paths: ['*.js', '*.css', 'index.html', 'assets/**', 'data/missions.json', 'data/voyage/**', 'data/rockets.json', 'scripts/dev/**', '.github/workflows/sweep.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sweep-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [desktop, tablet, mobile, english, light, films1, films2, films3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 安裝瀏覽器
+        run: |
+          pip install -q playwright==1.66.1
+          playwright install --with-deps chromium
+          sudo apt-get install -y -q fonts-noto-cjk
+      - name: 走一遍(${{ matrix.view }})
+        env:
+          PYTHONUTF8: '1'
+        run: python scripts/dev/ci_sweep.py --limit 1200 ${{ matrix.view }}
+      - name: 保留有問題的截圖
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sweep-${{ matrix.view }}
+          path: sweep-out/
+          if-no-files-found: ignore
+          retention-days: 14

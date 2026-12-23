@@ -59,12 +59,13 @@
 | `back.js` | 返回鍵關閉最上層:輪詢 `LAYERS`(由下到上的開啟狀態)同步瀏覽紀錄 `history.state.lay`,popstate 時關最上層;新增全螢幕頁面要在 `LAYERS` 加一筆,任何 `replaceState` 都要傳 `history.state` |
 | `icons.js` | 內嵌 SVG 圖示 `ic('name')` |
 
-腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 507)。
+腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 508)。
 
 ## 資料管線(GitHub Actions,`.github/workflows/`)
 - `prefetch.yml`:每小時抓即將發射(Launch Library 2)與太空人;每日抓發射場與統計 → 寫入 `data/*.json`。
 - `prefetch-gp.yml`:每 3 小時抓 CelesTrak GP,發佈到 **`gpdata` 分支**(前端從那裡讀,避免被 CelesTrak 限流)。
 - `ephem.yml`:每日軌道狀態、每週完整星曆(含系外行星 `exo.json`)。
+- `sweep.yml`:推送程式後用真的瀏覽器走過全站(桌機 / 平板 / 手機 / 英文 / 淺色)並播完 33 支動畫,有問題亮紅燈,截圖在該次執行的 Artifacts;規則在 `scripts/dev/ui.js`,執行檔 `scripts/dev/ci_sweep.py`(本機可用 `--chrome`)。新增畫面時記得加進 `sweep()`。
 - `check.yml`:每次推送的不連網檢查(JS 語法、資料 JSON、任務事件稽核)。
 - `scripts/prefetch.py`、`scripts/solar/*`、`scripts/missions/*` 為資料產生腳本(任務資料由 `build_missions.py` 等產生 `data/missions.json`,277 筆)。
 - 排程提交的 commit 訊息是 `chore: ...`,拉取時常有衝突 → 用 `git pull --rebase --autostash`。

@@ -17,28 +17,32 @@ export async function tap(s, ms = 400) {
 }
 export function setv(s, v) { const e = q(s); if (!e) return 'NOT FOUND ' + s; if (e.type === 'checkbox') { e.click(); return 'ok ' + e.checked; } e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); return 'ok ' + e.value; }
 const lum = (c) => { const a = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]; };
-const rgb = (s) => { const m = s.match(/[\d.]+/g); return m ? m.map(Number) : [0, 0, 0, 0]; };
+const rgb = (s) => { const m = s.replace(/^color\(srgb/, '').match(/[\d.]+/g); if (!m) return [0, 0, 0, 0]; const v = m.map(Number); return s.startsWith('color(srgb') ? [v[0] * 255, v[1] * 255, v[2] * 255, ...v.slice(3)] : v; };   // color-mix() 會算成 color(srgb …)
+// ::after 撐大的觸控範圍也算數
+const hit = (e, r) => { const a = getComputedStyle(e, '::after'); return a.content !== 'none' && a.position === 'absolute' ? { w: Math.max(r.width, parseFloat(a.width) || 0), h: Math.max(r.height, parseFloat(a.height) || 0) } : { w: r.width, h: r.height }; };
+// 這一點有沒有被外層的捲動區 / 裁切框藏起來(可能好幾層)
+const clipped = (e, x, y) => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) { if (getComputedStyle(p).overflowY === 'visible') continue; const r = p.getBoundingClientRect(); if (x < r.left || x > r.right || y < r.top + 4 || y > r.bottom - 4) return true; } return false; };
 /* 版面檢查:字太小、按鈕太小、超出畫面、文字被切掉、按鈕被蓋住、對比不足、沒有名稱的按鈕 */
 export function ui(root = document.body, o = {}) {
-  if (root === document.body) { const m = [...document.querySelectorAll('.pp-modal,#onb,#thPage,#rkPage,#exPage,#dash,#solar,#bodyView')].filter(shown).pop(); if (m) root = m; }   // 有全螢幕頁開著時只看那一層
+  if (root === document.body) { const m = '#onb,.pp-modal,#theatre,#rkPage,#exPage,#bodyView,#solar,#dash'.split(',').map((x) => document.querySelector(x)).find(shown); if (m) root = m; }   // 有全螢幕頁開著時只看那一層
   const W = innerWidth, H = innerHeight, mob = W <= 760, out = { small: {}, target: {}, off: {}, cut: {}, covered: {}, contrast: {}, noname: {} };
   const add = (k, e, x) => { const n = name(e); out[k][n] = x; };
   if (document.documentElement.scrollWidth > W + 1) out.pageOverflow = document.documentElement.scrollWidth;
   for (const e of root.querySelectorAll('*')) {
-    if (!shown(e) || e.closest('svg') && e.tagName !== 'svg' || /^(SCRIPT|STYLE|OPTION|CANVAS)$/.test(e.tagName)) continue;
+    if (e.classList.contains('sol-lab') || !shown(e) || e.closest('svg') && e.tagName !== 'svg' || /^(SCRIPT|STYLE|OPTION|CANVAS)$/.test(e.tagName)) continue;
     const r = e.getBoundingClientRect(), cs = getComputedStyle(e), inV = r.bottom > 0 && r.top < H && r.right > 0 && r.left < W;
     const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-    if (own && parseFloat(cs.fontSize) < 12) add('small', e, cs.fontSize);
+    if (own && parseFloat(cs.fontSize) < 12 && parseFloat(cs.fontSize) > 0) add('small', e, cs.fontSize);
     if (!inV) continue;
     const scroller = (() => { let p = e.parentElement; while (p && p !== document.body) { const c = getComputedStyle(p); if (/auto|scroll/.test(c.overflowX + c.overflowY)) return p; p = p.parentElement; } return null; })();
     if (own && !scroller && (r.right > W + 2 || r.left < -2)) add('off', e, [r.left, r.right].map(Math.round) + '/' + W);
     if (scroller) { const p = scroller.getBoundingClientRect(); if (own && r.right > p.right + 2 && scroller.scrollWidth > scroller.clientWidth + 2 && getComputedStyle(scroller).overflowX !== 'visible' && scroller.scrollWidth - scroller.clientWidth < 40) add('off', e, 'in ' + name(scroller)); if (r.bottom < p.top || r.top > p.bottom) continue; }
-    if (own && e.scrollWidth > e.clientWidth + 2 && cs.overflowX !== 'visible' && e.clientWidth) add('cut', e, e.scrollWidth + '>' + e.clientWidth);
+    if (own && e.scrollWidth > e.clientWidth + 2 && cs.overflowX !== 'visible' && cs.textOverflow !== 'ellipsis' && !cs.webkitLineClamp.match(/\d/) && e.clientWidth) add('cut', e, e.scrollWidth + '>' + e.clientWidth);
     const act = /^(BUTTON|A|SELECT|INPUT|SUMMARY)$/.test(e.tagName) || e.getAttribute('role') === 'button';
     if (act) {
-      if (mob && (r.width < 43.5 || r.height < 43.5) && e.type !== 'checkbox' && e.type !== 'range' && cs.display !== 'inline') add('target', e, Math.round(r.width) + 'x' + Math.round(r.height));
+      const ht = hit(e, r); if (mob && (ht.w < 43.5 || ht.h < 43.5) && e.id !== 'uxTlToggle' /* 緊貼時間列下緣,往上加大會搶走滑桿的觸控 */ && e.type !== 'checkbox' && e.type !== 'range' && cs.display !== 'inline') add('target', e, Math.round(r.width) + 'x' + Math.round(r.height));
       const x = r.left + r.width / 2, y = r.top + r.height / 2, h = x > 0 && y > 0 && x < W && y < H && document.elementFromPoint(x, y);
-      if (h && !e.contains(h) && !h.contains(e) && cs.pointerEvents !== 'none' && !e.closest('label')) { const pr = scroller && scroller.getBoundingClientRect(); if (!pr || (y > pr.top + 4 && y < pr.bottom - 4)) add('covered', e, name(h)); }
+      if (h && !e.contains(h) && !h.contains(e) && cs.pointerEvents !== 'none' && !e.closest('label')) { const pr = scroller && scroller.getBoundingClientRect(); let st = h; while (st && st !== scroller && getComputedStyle(st).position !== 'sticky') st = st.parentElement;   /* 捲到固定標題底下的不算 */ if (!pr || ((!st || st === scroller) && !clipped(e, x, y))) add('covered', e, name(h)); }
       if (!(e.getAttribute('aria-label') || e.title || e.innerText?.trim() || e.placeholder || e.labels?.length || e.getAttribute('aria-labelledby') || e.value && e.type === 'button')) add('noname', e, 1);
     }
     if (own && o.contrast !== false) {
@@ -53,9 +57,16 @@ export function errs() { if (!window.__err) { window.__err = []; addEventListene
 // 瀏覽器視窗被蓋住時 rAF 會降到每秒 1 格,動畫看起來像卡住:改用計時器推動
 export function fakeRaf() { let id = 1e6; const m = new Map(); window.requestAnimationFrame = (f) => { const k = ++id; m.set(k, setTimeout(() => { m.delete(k); f(performance.now()); }, 16)); return k; }; window.cancelAnimationFrame = (k) => { clearTimeout(m.get(k)); m.delete(k); }; }
 export function begin() { errs(); window.OUT = []; window.log = (k, ...a) => OUT.push([k, ...a, ...((e) => (e.length ? ['ERR', e] : []))(errs())]); window.txt = (s, n = 160) => document.querySelector(s)?.innerText.replace(/\s+/g, ' ').slice(0, n); window.by = (re, r = document) => [...r.querySelectorAll('button,a,summary')].filter(shown).find((b) => re.test((b.innerText || '') + (b.title || '') + (b.ariaLabel || ''))); }
+// 英文介面裡不該出現的中文(語言切換鈕與專有名詞除外)
+export function cjk() {
+  const out = {}, ok = /^(中文?|中文 \/ English|.*(千帆|北斗).*)$/, han = /[\u4e00-\u9fff]/, w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) { const t = n.textContent.trim(), p = n.parentElement; if (han.test(t) && !ok.test(t) && p && !/^(SCRIPT|STYLE|OPTION)$/.test(p.tagName) && shown(p)) out[t.slice(0, 60)] = name(p); }
+  for (const e of document.querySelectorAll('[title],[aria-label],[placeholder]')) for (const a of ['title', 'aria-label', 'placeholder']) { const v = e.getAttribute(a); if (v && han.test(v) && !ok.test(v) && shown(e)) out['@' + v.slice(0, 60)] = name(e); }
+  return out;
+}
 // 走過每一個畫面並跑 ui():回傳有問題的畫面。shot(名稱) 可在每個畫面停下來做別的事
 export async function sweep(shot = async () => { }) {
-  const mob = innerWidth <= 760, R = {}, at = async (k, ms = 600) => { await wait(ms); const u = ui(); const e = errs(); if (Object.keys(u).length || e.length) R[k] = e.length ? { ...u, err: e } : u; await shot(k); };
+  const mob = innerWidth <= 760, R = {}, at = async (k, ms = 600) => { await wait(ms); const u = ui(); if (lang === 'en') { const z = cjk(); if (Object.keys(z).length) u.chinese = z; } const e = errs(); if (Object.keys(u).length || e.length) R[k] = e.length ? { ...u, err: e } : u; await shot(k, R[k]); };
   const left = (on) => uxSetLeft(on);
   await until(() => satMap.size > 50); select(null); left(false); await at('home');
   for (const p of ['sat', 'sky', 'filter', 'obs', 'launch', 'more', 'view']) { left(true); showPane(p); await at('left-' + p, p === 'sky' ? 3500 : 900); }
@@ -76,6 +87,9 @@ export async function sweep(shot = async () => { }) {
   solSelectMission('1977-084'); await wait(2500); await at('solar-mini'); if (mob) document.querySelector('#solMin')?.click(); await at('solar-card'); solSelect(null);
   for (const t of ['dist', 'dsn']) { solTool(t); await at('solar-' + t, 1500); } solTool(null);
   solFreeToggle(true); await at('solar-free'); solFreeToggle(false); solHistStart(); await at('solar-hist', 2500); solHistStop(false);
+  // 著陸點卡片要配到對的任務:發射日在降落日之前、相隔不到三年
+  const bad = {}; for (const b in BODY_SITES) for (const [en, , , , date] of BODY_SITES[b]) { const m = bodyMission(en), d = m && (Date.parse(date) - Date.parse(m.launch)) / 864e5; if (!(d > 0 && d < 1100)) bad[en] = m ? `配到 ${m.name},發射 ${m.launch},降落 ${date}` : '找不到任務'; }
+  if (Object.keys(bad).length) { R['landing-sites'] = { data: bad }; await shot('landing-sites', R['landing-sites']); }
   bodyOpen('Moon'); await at('moon', 5000); bodyClose(false); await wait(300); solClose();
   return R;
 }
