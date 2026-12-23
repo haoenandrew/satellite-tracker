@@ -157,7 +157,7 @@ async function exSky(st) {
       <div class="ex-hint" id="exHint" ${EX.hint ? '' : 'hidden'}><span>${exEsc(EXL(`中間的黃點是<b>太陽(我們在這)</b>。周圍每個亮點是一顆「已確認有行星繞著它」的恆星,共 ${EX.hosts.length.toLocaleString()} 顆;顏色越藍越燙、越紅越冷。點亮點看細節。`, `The yellow dot is the <b>Sun (we are here)</b>. Each point is a star with confirmed planets (${EX.hosts.length.toLocaleString()} total); bluer = hotter, redder = cooler. Click a point.`).replace(/<\/?b>/g, ''))}</span><button id="exHintX" aria-label="${exEsc(EXL('關閉', 'Close'))}">${ic('close')}</button></div>
       <div class="ex-hud" id="exHud"></div><div class="ex-pv" id="exPv" hidden></div></div>
     <div class="ex-ctl"><span class="ex-seg" role="group"><button data-log="1" class="${EX.log ? 'on' : ''}">${exEsc(EXL('展開近處(好找)', 'Spread the near (easy)'))}</button><button data-log="0" class="${EX.log ? '' : 'on'}">${exEsc(EXL('真實太空距離', 'True distance'))}</button></span><button class="ex-chip" id="exHome">${ic('sun', 'tiny')} ${exEsc(EXL('回到太陽中心', 'Back to the Sun'))}</button><span id="exSkyN"></span></div>`;
-  const T = await exThree(); if (EX.tab !== 'sky') return;
+  const T = await exThree(); if (!EX.open || !st.isConnected || EX.tab !== 'sky') return;   // 載入途中可能已經切走
   const box = st.querySelector('#exSkyBox'); box.insertBefore(T.r.domElement, box.firstChild);
   if (!T.sky) T.sky = exBuildSky();
   const S = T.sky; exStar(); const resize = () => { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; T.r.setSize(w, h, false); T.r.domElement.style.width = w + 'px'; T.r.domElement.style.height = h + 'px'; S.cam.aspect = w / h; S.cam.updateProjectionMatrix(); S.w = w; S.h = h; };

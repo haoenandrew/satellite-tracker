@@ -4,7 +4,7 @@ const CDN = 'https://cdn.jsdelivr.net/npm/';
 export async function lint() {
   const { Linter } = await import(CDN + 'eslint-linter-browserify@8.57.0/linter.mjs');
   const { parse } = await import(CDN + 'acorn@8.11.3/dist/acorn.mjs');
-  const files = ('app asteroids back beginner body catalog comets dashboard earthmodels events exo ffwd film film_sets fun guide i18n icons meteors models observer opening perf phasec phased phasee planets_fx rockets-svg rockets satmission sites sky solar solar5 theatre tonight tours ui2 ux voyage voyage_deep voyage_land voyage_launch voyage_mars voyage_moon voyage_rockets voyage_small').split(' ');
+  const files = ('app asteroids back beginner body catalog comets dashboard earthmodels events exo ffwd film film_sets fun guide i18n icons meteors models nav observer opening perf phasec phased phasee planets_fx rockets-svg rockets satmission sites sky solar solar5 theatre tonight tours ui2 ux voyage voyage_deep voyage_land voyage_launch voyage_mars voyage_moon voyage_rockets voyage_small').split(' ');
   const src = {}, G = { Cesium: 'readonly', satellite: 'readonly', Astronomy: 'readonly', Translator: 'readonly' }, decl = {}, out = [];
   await Promise.all(files.map(async f => { src[f] = await (await fetch('/' + f + '.js')).text(); }));
   const names = (p, o) => {

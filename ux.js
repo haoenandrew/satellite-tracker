@@ -42,7 +42,7 @@ function uxOnboard(force) {
     const k = b.dataset.k; done();
     if (k === 'tour') { guideStart(); return; }
     if (!(k === 'solar' && innerWidth <= 760)) uxSetLeft(true);
-    if (k === 'search') { showPane('sat'); const s = $('#search'); s.focus(); s.value = 'ISS'; s.dispatchEvent(new Event('input')); }
+    if (k === 'search') { uxSetLeft(false); navFind(true); const s = $('#search'); s.value = 'ISS'; s.dispatchEvent(new Event('input')); }
     else if (k === 'pass') { showPane('obs'); $('#citySel').focus(); }
     else if (k === 'launch') showPane('launch');
     else if (k === 'solar') solOpen();
@@ -57,10 +57,10 @@ function uxSetLeft(open) {
     const info = document.getElementById('info');
     if (info && !info.classList.contains('hidden')) info.classList.add('mini-card');
   }
-  try { localStorage.setItem('leftOpen', open ? '1' : '0'); } catch {}
   const f = document.getElementById('uxOpenLeft');
-  if (f) { const want = open && innerWidth <= 760 ? 'close' : 'menu'; if (typeof ic === 'function' && (f.dataset.icDone !== want || !f.firstElementChild)) { f.dataset.ic = want; f.dataset.icDone = want; f.innerHTML = ic(want); } }
+  if (f) { const want = open && innerWidth <= 760 ? 'close' : 'menu'; if (typeof ic === 'function' && (f.dataset.icDone !== want || !f.firstElementChild)) { f.dataset.ic = want; f.dataset.icDone = want; f.innerHTML = ic(want) + `<span>${esc(tx('圖層與工具', 'Layers & tools'))}</span>`; } }
 }
+function uxOpenLabel() { const e = document.querySelector('#uxOpenLeft span'); if (e) e.textContent = tx('圖層與工具', 'Layers & tools'); }
 function uxFollowSync() {
   const b = document.getElementById('uxUnfollow'); if (!b) return;
   const on = typeof following !== 'undefined' && following && typeof selected !== 'undefined' && selected;
@@ -112,9 +112,7 @@ function uxInit() {
     else { uxSetLeft(true); showPane('obs'); setStatus(tx('還沒設定位置:選城市、在地圖上選點,或用目前位置', 'No location yet: pick a city, click the map, or use your location'), 6000); }
   };
   $('#uxTlToggle').onclick = () => document.body.classList.toggle('tl-closed');
-  let open = true; try { open = localStorage.getItem('leftOpen') !== '0'; } catch {}
-  if (innerWidth <= 760) open = false;               // 手機預設收起,先看到地球
-  uxSetLeft(open);
+  uxSetLeft(false);                                  // 先看到地球;要用時按「圖層與工具」
   uxLabels();
   uxGroupView();
   // 資訊卡:加一個收合鈕(只留標題列)
@@ -142,12 +140,12 @@ function uxInit() {
         };
       }
     }
-    uxSyncMin(info);
+    cardFold(info); uxSyncMin(info);
     uxLabels();
   }).observe(info, { childList: true });
   new MutationObserver(() => { if (info.classList.contains('hidden')) delete info.dataset.mseen; }).observe(info, { attributes: true, attributeFilter: ['class'] });
   // 手機:橫放轉回直向時自動收起底部抽屜;點上方地球空白處也收起
-  const mq = matchMedia('(max-width:760px)'); const onMq = (e) => { if (e.matches) uxSetLeft(false); else uxSetLeft(true); };
+  const mq = matchMedia('(max-width:760px)'); const onMq = () => uxSetLeft(false);
   mq.addEventListener ? mq.addEventListener('change', onMq) : mq.addListener(onMq);
   const cc = document.getElementById('cesiumContainer'); let dn = null;
   cc.addEventListener('pointerdown', (e) => { dn = { x: e.clientX, y: e.clientY }; }, true);
@@ -192,13 +190,14 @@ function uxLabels() {
     b.title = tip; b.setAttribute('aria-label', tip);
   });
   uxFollowSync(); if (typeof tourEntry === 'function') tourEntry();
+  if (document.documentElement.lang !== UX.lang) { UX.lang = document.documentElement.lang; uxOpenLabel(); navDraw(); }
   const info = document.getElementById('info'); if (info) uxSyncMin(info);
   document.querySelectorAll('#info .close').forEach((b) => { b.title = tx('關閉', 'Close'); b.setAttribute('aria-label', b.title); });
   document.querySelectorAll('button[title]:not([aria-label])').forEach((b) => b.setAttribute('aria-label', b.title));
 }
 document.addEventListener('keydown', (e) => {
   const typing = /^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || '');
-  if (e.key === '/' && !typing && !(typeof SOL !== 'undefined' && SOL.open)) { e.preventDefault(); uxSetLeft(true); showPane('sat'); $('#search').focus(); }
+  if (e.key === '/' && !typing && !(typeof SOL !== 'undefined' && SOL.open)) { e.preventDefault(); navFind(true); }
   if (e.key === 'Escape') {
     const o = document.getElementById('onb'); if (o) { try { localStorage.setItem('onboarded', '1'); } catch {} o.remove(); return; }
     if (document.body.classList.contains('immersive')) uxSetImmersive(false);

@@ -193,8 +193,8 @@ function tourExit(silent) {
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && TOUR.cur) { e.stopImmediatePropagation(); tourExit(false); } }, true);
 
 /* ================= 介面 ================= */
-Object.assign(I18N.zh, { tour_btn: '故事劇場', pass_btn: '太空觀測護照' });
-Object.assign(I18N.en, { tour_btn: 'Space Stories', pass_btn: 'Space Passport' });
+Object.assign(I18N.zh, { tour_btn: '任務旅程', pass_btn: '太空觀測護照' });
+Object.assign(I18N.en, { tour_btn: 'Missions', pass_btn: 'Space Passport' });
 /* 劇場入口:左欄橫幅(桌機)、面板收起時的按鈕(手機首頁)。太陽系工具列的在 solar.js */
 function toursInit() {
   const help = $('#uxHelp'); if (!help || $('#uxTour')) return;

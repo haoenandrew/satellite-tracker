@@ -66,9 +66,14 @@ export function cjk() {
 }
 // 走過每一個畫面並跑 ui():回傳有問題的畫面。shot(名稱) 可在每個畫面停下來做別的事
 export async function sweep(shot = async () => { }) {
-  const mob = innerWidth <= 760, R = {}, at = async (k, ms = 600) => { await wait(ms); const u = ui(); if (lang === 'en') { const z = cjk(); if (Object.keys(z).length) u.chinese = z; } const e = errs(); if (Object.keys(u).length || e.length) R[k] = e.length ? { ...u, err: e } : u; await shot(k, R[k]); };
+  const mob = innerWidth <= 760, R = {}, at = async (k, ms = 600, root) => { await wait(ms); const u = ui(root); if (lang === 'en') { const z = cjk(); if (Object.keys(z).length) u.chinese = z; } const e = errs(); if (Object.keys(u).length || e.length) R[k] = e.length ? { ...u, err: e } : u; await shot(k, R[k]); };
   const left = (on) => uxSetLeft(on);
   await until(() => satMap.size > 50 && !OP.on); await wait(2800); select(null); left(false); await at('home');
+  // 首頁只有兩張小卡,沒選東西時不畫發射場與軌道線;導覽每一頁都在
+  if (!document.body.classList.contains('nv-home') || !shown(document.querySelector('#hmSky')) || sites.some((s) => s.entity.show)) R['home-min'] = { data: '首頁小卡沒出現,或發射場沒隱藏' };
+  navMore(true); await at('nav-more', 300, document.querySelector('#navMore')); navMore(false); document.querySelector('#tlMore').click(); await at('time-more', 300); document.querySelector('#tlMore').click(); navFind(true); document.querySelector('#search').value = 'ISS'; document.querySelector('#search').dispatchEvent(new Event('input')); await at('nav-find', 1200, document.querySelector('#nav')); navFind(false);
+  await lateLoad(); OPS.done = true; for (const k of ['theatre', 'rockets', 'exo', 'data', 'solar', 'earth']) { await navGo(k); await until(() => navMode() === k); await wait(400); if (document.body.dataset.mode !== k || !shown(document.querySelector(mob ? '#navTabs' : '#nav nav'))) R['nav-' + k] = { data: '導覽沒切過去或看不到' }; }
+  await wait(600);
   for (const p of ['sat', 'sky', 'filter', 'obs', 'launch', 'more', 'view']) { left(true); showPane(p); await at('left-' + p, p === 'sky' ? 3500 : 900); }
   for (const t of ['previous', 'sites', 'astro']) { showPane('launch'); document.querySelector(`.tab[data-tab="${t}"]`).click(); await at('launch-' + t); }
   document.querySelector('#tabBody .astro').click(); left(!mob); await wait(1500); if (mob) document.querySelector('#info .ux-min')?.click(); await at('astro-card'); document.querySelector('#closeInfo').click(); left(true); showPane('launch');

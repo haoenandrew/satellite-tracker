@@ -142,7 +142,7 @@ function renderTimeLabel() {
   $('#tlClock').textContent = d.toISOString().slice(11, 19) + ' UTC';
   const dt = $('#tlDate'); if (document.activeElement !== dt) dt.value = d.toISOString().slice(0, 10);
   const live = viewer.clock.shouldAnimate && viewer.clock.multiplier === 1 && Math.abs(off) < 1, lv = $('#tlLive');
-  if (lv.dataset.l !== String(live)) { lv.dataset.l = live; lv.textContent = live ? tx('即時', 'LIVE') : tx('非即時', 'NOT LIVE'); lv.classList.toggle('off', !live); }
+  if (lv.dataset.l !== lang + live) { lv.dataset.l = lang + live; lv.textContent = live ? tx('即時', 'LIVE') : tx('非即時', 'NOT LIVE'); lv.classList.toggle('off', !live); }
   const sp = $('#tlSpeed'); if (sp && document.activeElement !== sp && sp.value !== String(viewer.clock.multiplier) && [...sp.options].some((o) => +o.value === viewer.clock.multiplier)) sp.value = String(viewer.clock.multiplier);
   const tp = $('#tlPlay'); tp.dataset.ic = viewer.clock.shouldAnimate ? 'pause' : 'play'; applyIcons(tp.parentNode);
   $('#tlClock').title = Math.abs(off) > 3 * 1440 ? t('tl_warn') : offTxt;

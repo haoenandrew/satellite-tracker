@@ -9,6 +9,8 @@
   const LAYERS = [
     { on: () => mob() && el('#info:not(.hidden)'), off: () => el('#closeInfo').click() },
     { on: () => mob() && !document.body.classList.contains('left-closed'), off: () => uxSetLeft(false) },
+    { on: () => mob() && NAV.el.classList.contains('more-on'), off: () => navMore(false) },
+    { on: () => mob() && NAV.el.classList.contains('find-on'), off: () => navFind(false) },
     { on: () => DB.open, off: () => closeDash() },
     { on: () => SOL.open, off: () => solClose() },
     { on: () => mob() && SOL.open && SOL.sel, off: () => solSelect(null) },
