@@ -56,33 +56,9 @@
 
 ## 操作
 
-| | 地球 | 太陽系 |
-|---|---|---|
-| 旋轉、縮放 | 拖曳、滾輪(手機雙指) | 同左 |
-| 選取 | 點衛星或發射場 | 點天體、探測器,或從清單選 |
-| 自由飛行 | — | 按 **F**,再用 WASD、Q / E、Shift |
-| 搜尋 | 按 **/** | 左側清單 |
+拖曳旋轉、滾輪縮放(手機用雙指),點衛星、天體或探測器就會飛過去看介紹。第一次進站有互動導覽,按左側面板的 **?** 可以重看。
 
-左側面板的 **?** 可以重看新手導覽。
-
-<details>
-<summary><b>分享連結的網址參數</b></summary>
-
-「分享」按鈕會把目前的畫面寫進網址,也可以自己組合(不會包含你的觀測位置)。
-
-| 參數 | 意思 | 例子 |
-|---|---|---|
-| `lang` | 語言 | `#lang=en` |
-| `g` | 顯示的衛星群組 | `#g=stations,visual` |
-| `sat` | 選取的衛星(NORAD 編號) | `#sat=25544`(國際太空站) |
-| `t`、`x` | 時間與倍速 | `#t=2026-12-25T00:00:00Z&x=60` |
-| `dash` | 數據儀表板 | `#dash=1` |
-| `rockets`、`exo` | 火箭圖鑑、系外行星 | `#rockets=1` |
-| `solar`、`solsel` | 太陽系與選取的對象 | `#solar=1&solsel=p:1977-084`(旅行者 1 號) |
-| `soltool` | 太陽系工具:`dist`、`dsn`、`hist` | `#solar=1&soltool=dsn` |
-| `body` | 近看月球或火星 | `#solar=1&body=Mars` |
-
-</details>
+每個功能怎麼用、快捷鍵、可以自己組合的網址參數與常見問題,見 **[使用手冊](docs/user-guide.md)**。
 
 ## 在自己的電腦上執行
 
@@ -104,6 +80,7 @@ python -m http.server 8123
 
 | 想看 | 文件 |
 |---|---|
+| 每個功能怎麼用 | [docs/user-guide.md](docs/user-guide.md) |
 | 架構與每個檔案的職責 | [docs/architecture.md](docs/architecture.md) |
 | 任務旅程的製作規則 | [docs/voyage-guide.md](docs/voyage-guide.md) |
 | 277 個任務的查證紀錄 | [docs/missions-report.md](docs/missions-report.md) |

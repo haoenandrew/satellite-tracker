@@ -61,7 +61,7 @@
 1. 動過任何 `.js` / `.css`:`python scripts/dev/bump.py`(把 `index.html` 的 `?v=` 全部加 1、更新這份的版本號,並檢查全域名稱有沒有重複)。
 2. 自動檢查:`python scripts/dev/ci_sweep.py --chrome desktop mobile light`;另有 `tablet`、`english`、`films1`、`films2`、`films3`,依第 4 節的表挑選(需要 `pip install playwright` 與電腦上的 Chrome)。動過任務事件資料再跑 `python scripts/solar/verify_events.py`。
 3. **自己看過畫面**:桌機和手機寬度(375×812)都要。「沒有錯誤訊息」不等於「畫面合理」。
-4. 文件同步:職責或架構變了改 `docs/architecture.md`;規則或使用者的決定變了改這份。
+4. 文件同步:職責或架構變了改 `docs/architecture.md`;功能或操作變了改 `docs/user-guide.md`;規則或使用者的決定變了改這份。
 5. `git add` 指定檔案(不要 `git add .`)→ commit。**停在這裡**,告訴使用者改了什麼、沒測到什麼、線上是哪一版、怎麼在本機看(雙擊 `start-local.bat` → <http://localhost:8123/>,不能直接開檔案)。
 6. 使用者說「推送」後:`git pull --rebase --autostash` → `git push` → 確認線上版本號與 GitHub 的 `sweep`、`check` 結果,並回報。排程會自動產生 `chore:` 開頭的 commit,所以推之前一定要先拉。
 
@@ -76,7 +76,7 @@
 |---|---|
 | 每個檔案的職責、依賴、資料管線、資料來源的坑 | `docs/architecture.md`(先搜尋檔名,不必整份讀) |
 | 做或改任務動畫 | `docs/voyage-guide.md`(**必讀**) |
-| 網站有哪些功能 | `README.md` |
+| 網站有哪些功能、怎麼操作 | `README.md`、`docs/user-guide.md` |
 | 早期規劃(歷史) | `docs/PLAN.md`、`docs/PLAN-SOLAR.md` |
 
 ## 9. 目前狀態
