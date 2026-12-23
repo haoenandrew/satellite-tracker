@@ -41,20 +41,21 @@ const BODY_SITES = {
     ['Spirit', '勇氣號', -14.57, 175.47, '2004-01-04'], ['Opportunity', '機會號', -1.95, -5.53, '2004-01-25'],
     ['Phoenix', '鳳凰號', 68.22, -125.75, '2008-05-25'], ['Curiosity', '好奇號', -4.59, 137.44, '2012-08-06'],
     ['InSight', '洞察號', 4.50, 135.62, '2018-11-26'], ['Perseverance', '毅力號', 18.44, 77.45, '2021-02-18'],
-    ['Zhurong', '祝融號', 25.07, 109.93, '2021-05-14'],
+    ['Zhurong', '祝融號', 25.07, 109.93, '2021-05-14', '2022-05'],
   ],
 };
 const bL = (zh, en) => (lang === 'zh' ? zh : en);
 const bNorm = (s) => String(s || '').toLowerCase().replace(/[^0-9a-z]+/g, '');
 function bodyMission(name) {            // 用名稱找 missions.json 的任務(前綴相符,且後面不是數字,避免 Apollo 1 對到 Apollo 11)
   const k = bNorm(name); if (!SOL.all) return null;
+  let best = null, bs = 9, bt = '';   // 名稱完全相同 > 別名相同 > 名稱開頭 > 別名開頭;同分取最早發射的(上升段、返回艙另有條目,發射日期是離開月面那天)
   for (const { m } of SOL.all) {
-    for (const n of [m.name, ...(m.aliases || [])]) {
-      const v = bNorm(n);
-      if (v === k || (v.startsWith(k) && !/[0-9]/.test(v[k.length]))) return m;
-    }
+    [m.name, ...(m.aliases || [])].forEach((n, i) => {
+      const v = bNorm(n), s = v === k ? (i ? 1 : 0) : v.startsWith(k) && !/[0-9]/.test(v[k.length]) ? (i ? 3 : 2) : 9;
+      if (s < bs || (s === bs && s < 9 && m.launch < bt)) { best = m; bs = s; bt = m.launch; }
+    });
   }
-  return null;
+  return best;
 }
 
 /* 黃道 J2000(km)→ 天體本體固定座標(m),用 IAU 轉軸 */
@@ -127,8 +128,8 @@ function bodyOpen(body) {
 
   BV.list = [];
   // 著陸點
-  for (const [en, zh, lat, lon, date] of BODY_SITES[body]) {
-    const m = bodyMission(en);
+  for (const [en, zh, lat, lon, date, end] of BODY_SITES[body]) {
+    let m = bodyMission(en); if (m && end) m = { ...m, status: 'ended', end_date: end };   // 軌道器還在運作,但地面這台已經停止(祝融號 2022 年 5 月休眠後沒有再醒來)
     const e = v.entities.add({
       position: C.Cartesian3.fromDegrees(lon, lat, 0.3, ell),
       point: { pixelSize: 8, color: C.Color.fromCssColorString('#ffcf5a'), outlineColor: C.Color.BLACK, outlineWidth: 1.5, disableDepthTestDistance: Number.POSITIVE_INFINITY },

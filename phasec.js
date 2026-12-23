@@ -7,7 +7,7 @@
 
 /* ---------------- 文字 ---------------- */
 Object.assign(I18N.zh, {
-  stats_title: '發射統計(歷年入軌發射次數)', stat_all: '全球', stat_g_owner: '依國家 / 組織', stat_g_site: '依發射場',
+  stats_title: '發射統計(歷年入軌發射次數)', stat_all: '全球', stat_g_owner: '依發射國家', stat_g_site: '依發射場',
   stat_30: '近 30 年', stat_full: '全部(1957 起)',
   stat_total: '共 {n} 次入軌發射({a}–{b});單年最多 {py} 年,{pn} 次', stat_none: '沒有資料',
   stat_note: '依 CelesTrak SATCAT 統計:同一次發射只算一次,未進入軌道的失敗發射不在內;今年尚未結束。',
@@ -32,7 +32,7 @@ Object.assign(I18N.zh, {
   wiki_zh_src: '維基百科(中文)', unit_days: '天',
 });
 Object.assign(I18N.en, {
-  stats_title: 'Launch statistics (orbital launches per year)', stat_all: 'World', stat_g_owner: 'By country / owner', stat_g_site: 'By launch site',
+  stats_title: 'Launch statistics (orbital launches per year)', stat_all: 'World', stat_g_owner: 'By launching country', stat_g_site: 'By launch site',
   stat_30: 'Last 30 years', stat_full: 'All (since 1957)',
   stat_total: '{n} orbital launches ({a}–{b}); peak {py} with {pn}', stat_none: 'No data',
   stat_note: 'From CelesTrak SATCAT: one count per launch; failed launches that never reached orbit are not included; this year is not over yet.',
@@ -62,7 +62,7 @@ const LL_STATUS_ZH = { Go: '確定發射', TBC: '待確認', TBD: '時間未定'
 const LL_MTYPE_ZH = {
   'Earth Science': '地球科學', 'Planetary Science': '行星科學', Astrophysics: '天文物理', Heliophysics: '太陽物理', 'Human Exploration': '載人探索',
   'Robotic Exploration': '無人探索', Communications: '通訊', Navigation: '導航', 'Test Flight': '測試飛行', Tourism: '太空旅遊', Resupply: '補給任務',
-  'Dedicated Rideshare': '共乘發射', 'Technology Development': '技術開發', 'Government/Top Secret': '政府 / 機密', Observatory: '太空望遠鏡',
+  'Dedicated Rideshare': '共乘發射', 'Technology Development': '技術開發', Technology: '技術驗證', 'Space Situational Awareness': '太空態勢感知', Biology: '生物', 'Lunar Lander': '月球著陸', 'Mission Extension': '衛星延壽', 'Materials Science': '材料科學', 'Lunar Orbit': '環月', 'Government/Top Secret': '政府 / 機密', Observatory: '太空望遠鏡',
   'Lunar Exploration': '月球探索', 'Space Station': '太空站', Suborbital: '次軌道', Military: '軍事', Reconnaissance: '偵察', Unknown: '未知',
   'Satellite Deployment': '衛星部署', Meteorology: '氣象', 'Solar Observation': '太陽觀測', 'Technology Demonstration': '技術驗證', Education: '教育',
 };
@@ -159,10 +159,11 @@ function applyLocations(locs) {
         point: { pixelSize: 6, color: p.active ? C.Color.fromCssColorString('#ffd54f') : C.Color.fromCssColorString('#9e9e9e'), outlineColor: C.Color.BLACK, outlineWidth: 1,
           distanceDisplayCondition: new C.DistanceDisplayCondition(0, 1.5e6) },
         label: { text: p.name, font: '11px sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.BLACK, outlineWidth: 3, style: C.LabelStyle.FILL_AND_OUTLINE,
-          pixelOffset: new C.Cartesian2(0, -12), distanceDisplayCondition: new C.DistanceDisplayCondition(0, 8e4) },
+          pixelOffset: new C.Cartesian2(0, -12), distanceDisplayCondition: new C.DistanceDisplayCondition(0, 2.5e4) },
       });
       PC.padById[id] = { p, loc: L, site: L.site, entity: e };
       PC.padEntities.push(e);
+      if (L.site.entity?.label) L.site.entity.label.distanceDisplayCondition = new C.DistanceDisplayCondition(2.5e4, 7e6);   // 靠近後換成各發射台的名字,不要疊在一起
     }
   }
   renderTab();
@@ -228,7 +229,7 @@ function initStatsUI() {
   if (!sel || !rg || !PC.stats) return;
   const S = PC.stats, keep = sel.value || 'all';
   const tot = (o) => Object.values(o).reduce((a, b) => a + b, 0);
-  const owners = Object.entries(S.byOwner).filter(([k]) => k !== 'UNK').sort((a, b) => tot(b[1]) - tot(a[1])).slice(0, 14);
+  const owners = Object.entries(launchNations(S)).sort((a, b) => tot(b[1]) - tot(a[1])).slice(0, 14);
   const stes = Object.entries(S.bySite).filter(([k]) => k !== 'UNK').sort((a, b) => tot(b[1]) - tot(a[1])).slice(0, 16);
   sel.innerHTML = `<option value="all">${t('stat_all')}</option>` +
     `<optgroup label="${esc(t('stat_g_owner'))}">${owners.map(([k]) => `<option value="o:${esc(k)}">${esc(pair(OWNERS, k))}</option>`).join('')}</optgroup>` +
@@ -245,7 +246,7 @@ function initStatsUI() {
 function renderStats() {
   const S = PC.stats, cv = $('#statCv'), info = $('#statInfo');
   if (!S || !cv) { if (info) info.textContent = t('stat_none'); return; }
-  const v = $('#statSel').value, ser = v === 'all' ? S.total : v.startsWith('o:') ? S.byOwner[v.slice(2)] : S.bySite[v.slice(2)];
+  const v = $('#statSel').value, ser = v === 'all' ? S.total : v.startsWith('o:') ? launchNations(S)[v.slice(2)] : S.bySite[v.slice(2)];
   const y1 = new Date().getUTCFullYear(), full = $('#statRange').value === '0', y0 = full ? 1957 : y1 - 29;
   drawBars(cv, ser || {}, y0, y1);
   const sm = seriesSummary(ser || {}, y0, y1);

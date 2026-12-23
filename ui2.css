@@ -549,3 +549,60 @@ small,.est{font-size:max(12px,.86em)}   /* 瀏覽器預設的 <small> 會縮到 
 #lvHud ol{display:flex;gap:4px;margin:5px 0 0;padding:0;list-style:none;justify-content:center;flex-wrap:wrap}#lvHud li{font-size:12px;line-height:20px;padding:0 9px;border-radius:99px;color:#c6d0e6;background:rgba(255,255,255,.1);white-space:nowrap}#lvHud li.x{color:#8792ab;background:none;text-decoration:line-through}#lvHud li.o{color:#fff;background:rgba(255,255,255,.26)}#lvHud li.f{color:#1b1406;background:#ffc46e}#lvHud li.n{flex-basis:100%;text-align:center;background:none;color:#a9b6d2;line-height:15px}
 @media (min-width:761px){#lvHud{width:620px;box-sizing:border-box}}
 @media (max-width:760px){#lvHud li.n{white-space:normal;text-align:center;line-height:1.35;border-radius:0;background:none;padding:2px 0 0}#lvHud{width:calc(100vw - 16px);box-sizing:border-box}#solar.voy-on #film{--bar:126px}.voy-on .f-ctl{width:calc(100vw - 16px);bottom:max(8px,env(safe-area-inset-bottom))}.voy-on .f-row{flex-wrap:wrap;justify-content:center}.voy-on #fChap{order:-1;min-width:0;width:100%;text-align:center;font-size:13px;padding:2px 0 0}#lvHud{bottom:124px;padding:7px 12px;width:calc(100vw - 16px);box-sizing:border-box}#lvHud .r{gap:8px}#lvHud .r>div{gap:4px}#lvHud .r small{display:none}#lvHud .r b{font-size:17px}#lvHud .r .t{font-size:19px}#lvHud li{padding:0 7px}.voy-on .lvh #cineCap{bottom:calc(var(--bar) + 112px)}}
+
+/* 時間列比兩側面板之間的空隙寬時,面板停在時間列上方,底部的按鈕才按得到 */
+@media (min-width:761px) and (max-width:1480px){body:not(.tl-closed):not(.immersive) #left,body:not(.tl-closed):not(.immersive) #info{max-height:calc(100vh - 100px)}}
+
+/* 太陽系右下角:來源收成一顆按鈕,點了才展開 */
+#solar .sol-credit{pointer-events:auto;right:14px!important;bottom:8px;max-width:none!important;z-index:6}
+.sol-crbtn{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 10px;border:1px solid var(--u-hair,#ffffff1f);border-radius:999px;background:rgba(10,14,24,.6);color:#9aa5bb;font:inherit;font-size:12px;cursor:pointer}
+.sol-crbtn:hover,.sol-crbtn[aria-expanded=true]{color:#e9edf5}
+.sol-crpop{position:absolute;right:0;bottom:36px;width:min(420px,calc(100vw - 28px));max-height:50vh;overflow:auto;padding:12px 14px;border-radius:14px;border:1px solid #ffffff24;background:#0d1220f2;color:#c2cbdc;font-size:12px;line-height:1.65;text-align:left}
+.sol-crpop p{margin:0}.sol-crpop p+p{margin-top:8px;color:#97a2b8}
+@media (min-width:761px){#solCrM{display:none}}
+@media (max-width:760px){#solCrM{align-self:flex-start;min-height:44px;flex:none}#solar .sol-credit:has(.sol-crpop:not(.hidden)){display:block;left:8px;right:8px!important;bottom:max(72px,calc(env(safe-area-inset-bottom,0px) + 64px));z-index:9}#solar .sol-crpop{position:static;width:auto;margin-bottom:6px}#solar .sol-credit .sol-crbtn{min-height:44px}}
+/* 窗外視角:資訊卡已藏起,右側工具列回到邊緣;按鈕在亮的地面上也要看得清楚 */
+@media (min-width:761px){body.win-view .ux-tools,body.sky-map .ux-tools{right:16px!important}}
+.win-hud .win-btns .btn{background:rgba(8,12,22,.72);color:#eef3fb;border-color:#ffffff33}
+.lhint{display:block}
+/* 發射資訊卡最上面的「← 發射場」:標題列的底色會往上延伸,別蓋住它 */
+#info .back{position:relative;z-index:4;max-width:calc(100% - 90px);text-align:left}
+/* 故事導覽:兩側面板停在字幕卡上方,不要互相蓋住 */
+@media (min-width:761px){body.touring:not(.immersive) #left,body.touring:not(.immersive) #info{max-height:calc(100vh - 236px)!important}body.touring .ux-tools,body.touring .look-hud{display:none}body.touring #solar .sol-list,body.touring #solar .sol-info{bottom:auto;max-height:calc(100vh - 236px - 84px)!important}}
+/* 距離、DSN 面板的內容要和標題對齊,不要貼著邊 */
+#bodyView .sol-credit{color:#8b97ad}
+#solar #solTool>*:not(.sol-ih){margin-left:18px;margin-right:18px}
+@media (min-width:761px) and (max-width:1320px){#solar .sol-zoom{max-width:calc(50vw - 285px);white-space:normal;line-height:1.35}}
+/* 平板直向(761–1000):兩側面板幾乎佔滿寬度,上方提示改放到時間列上面;太陽系上排只留圖示 */
+@media (min-width:761px) and (max-width:1000px){
+  .ux-unfollow,.look-hud{top:auto!important;bottom:84px!important}
+  body.following:not(.immersive) #left,body.following:not(.immersive) #info,body.look-view #left,body.look-view #info{max-height:calc(100vh - 146px)!important}
+  body.following .ux-tools,body.look-view .ux-tools{bottom:136px}
+  #solar .sol-credit{bottom:66px}
+  #solar .sol-top .dbtn:not(#solThBtn):not(#solBack) span{display:none}
+}
+/* 手機:觸控範圍補到 44px;仰望提示列不再被擠成「仰望…」 */
+@media (max-width:760px){
+  #lookHud{left:64px;right:8px;transform:none;max-width:none;justify-content:space-between}#lookHud span{white-space:normal;line-height:1.3}
+  #lookHud .btn,.win-hud .win-btns .btn,.ux-unfollow,#left .tab,#left .tn-loc,.tn-pill,#solFreeHint .sol-fbtns button{min-height:44px}
+  #left select,#left #search,#left input[type=number],#dash select{min-height:44px}
+  #solItems .sol-it,#bvItems .sol-it,#solTool .s5-dish{min-height:44px}
+  #info .back{min-height:44px;padding:0 8px 0 0}
+  #bvNow{min-width:44px}#solClock{min-width:88px}
+  .rk-tg .rk-chip{min-width:44px;height:44px}
+  .rk-add,.ux-tltoggle,.rk-grab{overflow:visible}.rk-add::after,.ux-tltoggle::after,.rk-grab::after{content:"";position:absolute;inset:-10px}.ux-tltoggle::after{inset:-14px -8px 0}
+}
+@media (max-width:760px){#solar .sol-info:not(.sol-min) .sol-ih{top:-14px!important;margin:-14px -16px 6px!important;padding:12px 12px 8px 16px;border-radius:16px 16px 0 0}#solar .sol-info{max-width:none}.ex-cmphint{display:none}}
+.sol-n{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.sol-jump{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:0 9px;border:1px solid var(--u-hair);border-radius:999px;background:var(--u-fill);color:var(--u-sub);font:500 12px/1 var(--font,inherit);letter-spacing:0;cursor:pointer}.sol-jump:hover{color:var(--u-text)}
+@media (max-width:760px){.sol-jump{min-height:44px;padding:0 12px}#bodyView .sol-info,#bodyView #bvInfo{max-width:none}}
+@media (min-width:761px) and (max-width:900px){#solFreeHint{white-space:normal!important}}
+/* 淺色主題:背景永遠是深色太空的畫面(系外行星頁、仰望與窗外視角的提示、狀態列)固定用深色變數,字才看得見 */
+:root[data-theme=light] .ex-page,:root[data-theme=light] #lookHud,:root[data-theme=light] #winHud,:root[data-theme=light] #skyHud{--fg:#e9edf5;--mute:#9aa4b8;--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.18);--pline:rgba(255,255,255,.1);--acc:#58a6ff;--field:#12161f;--surface2:#171c27;--surface3:#1f2634;--bg-solid:#0d1118;--ov1:rgba(255,255,255,.05);color-scheme:dark;color:var(--fg)}
+:root[data-theme=light] .ex-page select,:root[data-theme=light] .ex-page input{background-color:var(--field);color:var(--fg)}
+:root[data-theme=light] #lookHud .btn,:root[data-theme=light] #winHud .btn{background:rgba(255,255,255,.1);color:#eef3fb;border-color:#ffffff33}
+:root[data-theme=light] #winHud .btn{background:rgba(8,12,22,.72)}
+:root[data-theme=light] #status{color:#a9b3c6}
+:root[data-theme=light] #timebar #tlDate{color-scheme:light}
+:root[data-theme=light] .ins .n{color:#fff}
+:root[data-theme=light] #uxPassN{color:#8a5200}

@@ -194,14 +194,14 @@ function solBuild(missions, eph, orbits) {
         <button class="dbtn" id="solBack"></button>
       </div>
     </div>
-    <div id="solList" class="sol-list"><input id="solQ" type="search" autocomplete="off"><div class="sol-flt"><select id="solF"></select><select id="solC"></select><select id="solT"></select><select id="solK"></select><select id="solS"></select><label class="chk sol-livechk"><input type="checkbox" id="solOnlyLive"><span id="solOnlyLiveT"></span></label></div><div id="solN" class="sol-n"></div><div id="solItems"></div></div>
+    <div id="solList" class="sol-list"><input id="solQ" type="search" autocomplete="off"><div class="sol-flt"><select id="solF"></select><select id="solC"></select><select id="solT"></select><select id="solK"></select><select id="solS"></select><label class="chk sol-livechk"><input type="checkbox" id="solOnlyLive"><span id="solOnlyLiveT"></span></label></div><div id="solN" class="sol-n"></div><div id="solItems"></div><button type="button" class="sol-crbtn" id="solCrM"></button></div>
     <div id="solInfo" class="sol-info hidden"></div>
     <div id="solTool" class="sol-info sol-tool hidden"></div>
     <div id="solHist" class="sol-hist hidden"></div>
     <div id="solScaleNote" class="sol-note"></div>
     <div id="solZoom" class="sol-zoom"></div>
     <div id="solFreeHint" class="sol-freehint hidden"></div>
-    <div id="solCredit" class="sol-credit"></div>
+    <div id="solCredit" class="sol-credit"><div class="sol-crpop hidden" id="solCrPop"></div><button type="button" class="sol-crbtn" id="solCrBtn" aria-expanded="false" aria-controls="solCrPop"></button></div>
     <div class="sol-bar">
       <button class="mini" id="solPlay"></button>
       <span class="sol-live" id="solLive"></span>
@@ -664,7 +664,7 @@ function solControls(cv) {
     if (down) down.moved += Math.abs(dx) + Math.abs(dy);
     const lookK = innerWidth <= 760 ? 0.0036 : 0.002;
     if (FREE.on) { FREE.fly = null; FREE.yaw -= dx * lookK; FREE.pitch = Math.max(-1.55, Math.min(1.55, FREE.pitch + dy * lookK)); }   // 自由模式:拖曳轉向(畫面跟著滑鼠走)
-    else { v.az += dx * 0.0035; v.el = Math.max(-1.5, Math.min(1.5, v.el + dy * 0.0035)); }
+    else { v.aim = null; v.az += dx * 0.0035; v.el = Math.max(-1.5, Math.min(1.5, v.el + dy * 0.0035)); }
     pts.set(e.pointerId, e);
   };
   cv.onpointerup = cv.onpointercancel = (e) => {
@@ -714,6 +714,7 @@ function solPick(x, y) {
   }
   solSelect(best);
 }
+function solLive() { SOL.t = Date.now(); SOL.speed = 1; SOL.playing = true; solUi(); solRebuildOrbits(); solSync(true); }
 function solSelect(s) {
   if (typeof FILM !== 'undefined' && FILM.on && FILM.S.def.solar && s && !(s.t === 'p' && s.k === FILM.S.key.split(':')[0])) voyQuit(true);   // 播放中去選別的:停在這裡,接手
   const v0 = SOL.view;
@@ -722,6 +723,9 @@ function solSelect(s) {
     const pv = SOL.preview || { az: 0.6, el: 0.55, dist: 110 };
     v0.az = pv.az; v0.el = pv.el; v0.dist = pv.dist; SOL.preview = null;
   }
+  v0.aim = null;
+  // 上次點選已結束的任務時自動跳到它的年代;改看別的(或關掉卡片)就回到現在,使用者自己調過時間則不動
+  if (SOL.autoT != null && !(s && SOL.sel && s.k === SOL.sel.k)) { const same = SOL.t === SOL.autoT && !SOL.playing; SOL.autoT = null; if (same && !(typeof FILM !== 'undefined' && FILM.on)) solLive(); }
   const oldFollow = SOL.view.follow;   // 換選時,拉遠階段要繼續跟著「原本那顆」(它每秒移動十幾公里,不跟著就會立刻跑出 50 公尺寬的畫面)
   if (s && s.t === 'b') solTexHi(s.k);
   SOL.sel = s; SOL.view.follow = s; SOL.view.fly = null; SOL.view.spin = false; scheduleHash();
@@ -741,12 +745,20 @@ function solSelect(s) {
     if (!(typeof S5 !== 'undefined' && S5.hist)) SOL.el.querySelector('#solHist')?.classList.add('hidden');
   }
   info.classList.remove('hidden');
-  if (s.t === 'b') SOL.view.dist = Math.max(solSelRadius() * 4, solMinDist());
+  if (s.t === 'b') {
+    SOL.view.dist = Math.max(solSelRadius() * Math.max(4, 2.9 / (SOL.cam.aspect || 1.6)) * (s.k === 'Saturn' ? 1.5 : 1), solMinDist());   // 直式手機畫面窄:退遠一點才裝得下(土星還要算上環)
+    const P = solPosOf(s), sl = P && P.length();   // 鏡頭如果在背光面,慢慢轉到照得到太陽的那一側
+    if (sl > 1e-3 && !FREE.on) {
+      const sx = -P.x / sl, sy = -P.y / sl, sz = -P.z / sl, ce = Math.cos(v0.el);
+      if (ce * Math.cos(v0.az) * sx + Math.sin(v0.el) * sy + ce * Math.sin(v0.az) * sz < 0.45) v0.aim = { az: Math.atan2(sz, sx) + 0.6, el: Math.max(-1.2, Math.min(1.2, Math.asin(sy) + 0.2)) };
+    }
+  }
   else if (s.t === 'c') SOL.view.dist = 3;
   else if (s.t === 'p') {
     let pr = SOL.probes.find((x) => x.m.launch_tag === s.k);
     // 已結束 / 尚未發射的任務在目前時間沒有座標(p.pos = 太陽原點):自動將時間跳到其運作期間再對焦,絕不衝進太陽
-    if (pr && !pr.on) {
+    if (pr && !pr.on && solProbeAt(pr, solJD(Date.now()), [0, 0, 0])) solLive();   // 現在有位置的任務:回到現在,不要跳到舊事件
+    else if (pr && !pr.on) {
       let jumpMs = null;
       if (pr.land) {
         const tFrom = Date.parse(pr.land.from), tTo = pr.land.to ? Date.parse(pr.land.to) : Infinity;
@@ -761,7 +773,7 @@ function solSelect(s) {
         jumpMs = pEnd;
       }
       if (jumpMs != null && isFinite(jumpMs)) {
-        SOL.t = jumpMs; SOL.playing = false; solUi(); solRebuildOrbits(); solSync(true);
+        SOL.t = SOL.autoT = Math.round(jumpMs); SOL.playing = false; solUi(); solRebuildOrbits(); solSync(true);
         setStatus(L(`已切換至「${L(pr.m.name_zh || pr.m.name, pr.m.name)}」運作時期 (${new Date(jumpMs).toISOString().slice(0, 10)})`, `Jumped to ${pr.m.name} active era (${new Date(jumpMs).toISOString().slice(0, 10)})`), 5500);
       }
     }
@@ -1157,14 +1169,21 @@ function solUi() {
   const bkLbl = L('回到地球', 'Back to Earth');
   const bk = el.querySelector('#solBack');
   bk.innerHTML = ic('globe') + `<span>${esc(bkLbl)}</span>`; bk.title = bkLbl; bk.setAttribute('aria-label', bkLbl);
-  el.querySelector('#solScaleNote').textContent = SOL.mode === 'log'
+  const note = SOL.mode === 'log'
     ? L('示意比例:距離經過壓縮、天體也被放大,不是真實比例', 'Schematic: distances compressed and bodies enlarged — not to scale')
     : L('真實距離與真實大小(行星在這個尺度下小到看不見,以小點標示;選取後可放大看)', 'True distances and sizes (planets are tiny at this scale; marked by dots — select one to zoom in)');
-  el.querySelector('#solCredit').textContent = L('貼圖:地球 NASA GIBS Blue Marble · 月球/火星/水星 NASA Trek · 冥王星與冥衛一 NASA/JHUAPL/SwRI/USGS(新視野號實拍,依亮度上色;沒拍到的南半球為填補)· 金星、木星、土星、天王星、海王星 Solar System Scope(CC BY 4.0)· 太陽 threex.planets(J. Hastings-Trew)· 雲層 matteason(即時衛星合成)· 夜景 DMSP 城市燈光(NASA,公有領域)· 衛星 NASA/JPL/USGS(經 Wikimedia Commons)· 軌道 astronomy-engine · 探測器 JPL Horizons · 小天體外形 NASA/JAXA/ESA-Rosetta-MPS for OSIRIS Team-DLR · 惠更斯號影像 ESA/NASA/JPL/亞利桑那大學 · 月面 NASA/GSFC/亞利桑那州立大學(LROC、LOLA)· 3D 模型 NASA 3D Resources', 'Textures: Earth NASA GIBS Blue Marble · Moon/Mars/Mercury NASA Trek · Pluto and Charon NASA/JHUAPL/SwRI/USGS (New Horizons images, tinted by brightness; the unseen southern part is filled in) · Venus, Jupiter, Saturn, Uranus and Neptune: Solar System Scope (CC BY 4.0) · Sun threex.planets (J. Hastings-Trew) · clouds matteason (live satellite composite) · night lights DMSP (NASA, public domain) · moons NASA/JPL/USGS via Wikimedia Commons · orbits astronomy-engine · spacecraft JPL Horizons · small-body shapes NASA/JAXA/ESA-Rosetta-MPS for OSIRIS Team-DLR · Huygens images ESA/NASA/JPL/University of Arizona · Moon surface NASA/GSFC/Arizona State University (LROC, LOLA) · 3D models NASA 3D Resources');
+  el.querySelector('#solScaleNote').textContent = SOL.mode === 'log' ? note : '';
+  const crB = el.querySelector('#solCrBtn'), crP = el.querySelector('#solCrPop');
+  crB.innerHTML = ic('info', 'tiny') + `<span>${esc(L('比例與資料來源', 'Scale and sources'))}</span>`;
+  crB.onclick = () => crB.setAttribute('aria-expanded', String(!crP.classList.toggle('hidden')));
+  const crM = el.querySelector('#solCrM'); crM.innerHTML = crB.innerHTML; crM.onclick = () => { el.querySelector('#solList').classList.remove('open'); if (crP.classList.contains('hidden')) crB.click(); };   // 手機:入口在清單最下面
+  crP.innerHTML = '<p></p><p></p>'; crP.firstChild.textContent = note;
+  crP.lastChild.textContent = L('貼圖:地球 NASA GIBS Blue Marble · 月球/火星/水星 NASA Trek · 冥王星與冥衛一 NASA/JHUAPL/SwRI/USGS(新視野號實拍,依亮度上色;沒拍到的南半球為填補)· 金星、木星、土星、天王星、海王星 Solar System Scope(CC BY 4.0)· 太陽 threex.planets(J. Hastings-Trew)· 雲層 matteason(即時衛星合成)· 夜景 DMSP 城市燈光(NASA,公有領域)· 衛星 NASA/JPL/USGS(經 Wikimedia Commons)· 軌道 astronomy-engine · 探測器 JPL Horizons · 小天體外形 NASA/JAXA/ESA-Rosetta-MPS for OSIRIS Team-DLR · 惠更斯號影像 ESA/NASA/JPL/亞利桑那大學 · 月面 NASA/GSFC/亞利桑那州立大學(LROC、LOLA)· 3D 模型 NASA 3D Resources', 'Textures: Earth NASA GIBS Blue Marble · Moon/Mars/Mercury NASA Trek · Pluto and Charon NASA/JHUAPL/SwRI/USGS (New Horizons images, tinted by brightness; the unseen southern part is filled in) · Venus, Jupiter, Saturn, Uranus and Neptune: Solar System Scope (CC BY 4.0) · Sun threex.planets (J. Hastings-Trew) · clouds matteason (live satellite composite) · night lights DMSP (NASA, public domain) · moons NASA/JPL/USGS via Wikimedia Commons · orbits astronomy-engine · spacecraft JPL Horizons · small-body shapes NASA/JAXA/ESA-Rosetta-MPS for OSIRIS Team-DLR · Huygens images ESA/NASA/JPL/University of Arizona · Moon surface NASA/GSFC/Arizona State University (LROC, LOLA) · 3D models NASA 3D Resources');
   el.querySelector('#solPlay').innerHTML = ic(SOL.playing ? 'pause' : 'play');
   const plLbl = L(SOL.playing ? '暫停' : '播放', SOL.playing ? 'Pause' : 'Play');
   el.querySelector('#solPlay').title = plLbl; el.querySelector('#solPlay').setAttribute('aria-label', plLbl);
   const lv = el.querySelector('#solLive'); if (lv) lv.dataset.l = '';
+  el.querySelector('#solDate').setAttribute('aria-label', L('選日期', 'Pick a date'));
   const sp = el.querySelector('#solSpeed'), vals = [-86400 * 365.25, -86400 * 30, -86400, -3600, 1, 60, 3600, 86400, 864000, 86400 * 30, 86400 * 365.25, 86400 * 3652.5];
   if (sp.dataset.lang !== lang) { sp.innerHTML = vals.map((v) => `<option value="${v}">${v === 1 ? L('1× 即時', '1× Live') : solSpan(v)}</option>`).join(''); sp.dataset.lang = lang; }
   sp.querySelectorAll('option[data-tmp]').forEach((o) => o.remove());
@@ -1205,6 +1224,17 @@ function solResize() {
 }
 let _tgtDelta = null;
 const SOL_LAB_ORDER = ['Earth', 'Jupiter', 'Saturn', 'Mars', 'Venus', 'Mercury', 'Uranus', 'Neptune', 'Pluto'];   // 標籤重疊時優先保留的順序
+/* 手機展開資訊卡時,把畫面中心往上移到沒被卡片蓋住的那一塊,選到的天體才看得到 */
+function solViewShift(dt, off) {
+  const V = (SOL.shift ||= { y: 0, want: 0, at: 0 }), c = SOL.cam, now = performance.now();
+  if (now - V.at > 200) {
+    V.at = now; const i = SOL.el.querySelector('#solInfo');
+    V.want = off || innerWidth > 760 || !SOL.sel || FREE.on || i.classList.contains('hidden') || i.classList.contains('sol-min') || !i.offsetHeight ? 0 : Math.max(0, innerHeight / 2 - (i.getBoundingClientRect().top + 110) / 2);
+  }
+  if (!V.y && !V.want) return;
+  V.y += (V.want - V.y) * (1 - Math.exp(-dt * 8)); if (Math.abs(V.want - V.y) < 0.5) V.y = V.want;
+  if (V.y) c.setViewOffset(innerWidth, innerHeight, 0, V.y, innerWidth, innerHeight); else c.clearViewOffset();
+}
 function solFrame(now) {
   if (!_tgtDelta) _tgtDelta = new THREE.Vector3();
   if (!SOL.open) return;
@@ -1214,10 +1244,11 @@ function solFrame(now) {
     && !(typeof S5 !== 'undefined' && S5.hist) && SOL.view.target.distanceTo(SOL.view.prevTgt || SOL.view.target) < SOL.view.dist * 0.01;
   if (solIdle && now - (SOL.lastDraw || 0) < 1000 / 30 - 2) return;
   SOL.lastDraw = now; SOL.renders = (SOL.renders || 0) + 1;
-  const dt = Math.min(0.1, (now - (SOL.last || now)) / 1000); SOL.last = now;
+  const rdt = Math.min(2, (now - (SOL.last || now)) / 1000), dt = Math.min(0.1, rdt); SOL.last = now;
   const filmOn = typeof FILM !== 'undefined' && FILM.on && !(FILM.S.def.solar && FILM.S.wait), stageOn = filmOn || (typeof JRN !== 'undefined' && JRN.on) || (typeof LND !== 'undefined' && LND.on);
   const labWrap = SOL.el.querySelector('#solLabels');
   const voy = filmOn && typeof voyOn === 'function' && voyOn();   // 航程導覽:時間與鏡頭由 voyage.js 決定,標籤照常排
+  solViewShift(rdt, filmOn || stageOn);
   if (stageOn && !voy) {
     if (filmOn) filmFrame(dt);
     if (typeof JRN !== 'undefined' && JRN.on) jrnFrame(dt);
@@ -1265,7 +1296,7 @@ function solFrame(now) {
   const fkey = f ? f.t + ':' + f.k : '';
   if (f && v.prevKey === fkey && v.prevTgt) v.target.add(_tgtDelta.subVectors(tgt, v.prevTgt));
   v.prevKey = fkey; v.prevTgt = (v.prevTgt || new THREE.Vector3()).copy(tgt);
-  v.target.lerp(tgt, f ? 0.2 : 0.12);
+  v.target.lerp(tgt, 1 - Math.exp(-rdt * (f ? 13.4 : 7.7)));   // 依時間收斂:60 fps 時等於每格 0.2 / 0.12,幀率低的裝置才不會空等好幾秒
   if (f && v.target.distanceTo(tgt) < v.dist * 0.001) v.target.copy(tgt);
   if (SOL.cinema && SOL.cinema.on && SOL.cinema.camPos && SOL.cinema.lookAt) {
     v.target.copy(SOL.cinema.anchor || SOL.cinema.lookAt);
@@ -1281,6 +1312,7 @@ function solFrame(now) {
     else {
       solZoomSmooth(dt);
       v.dist = Math.max(v.dist, solMinDist());
+      if (v.aim) { const da = Math.atan2(Math.sin(v.aim.az - v.az), Math.cos(v.aim.az - v.az)), de = v.aim.el - v.el, k = Math.min(1, dt * 2.5); v.az += da * k; v.el += de * k; if (Math.abs(da) + Math.abs(de) < 0.01) v.aim = null; }
       if (v.spin && !v.fly && !(typeof EV !== 'undefined' && EV.rp)) v.az += dt * 0.1;   // 到達後畫面慢慢繞著探測器轉(約 60 秒一圈),一操作就停
       const ce = Math.cos(v.el);
       SOL.cam.position.set(v.target.x + v.dist * ce * Math.cos(v.az), v.target.y + v.dist * Math.sin(v.el), v.target.z + v.dist * ce * Math.sin(v.az));

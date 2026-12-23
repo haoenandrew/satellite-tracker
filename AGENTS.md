@@ -48,6 +48,7 @@
 | `voyage.js` / `voyage_launch.js` / `data/voyage/` / `scripts/solar/build_voyage_ephem.py` | **航程導覽(33 支;旅行者 1、2 號與新視野號使用者已認可,其餘 30 支 2026-12-23 完成,並依使用者第一輪回饋修正過,待再看;動手前先讀 `docs/voyage-guide.md`:驗收條件、分鏡、字幕寫法、段落種類、檢查清單)**:任務動畫直接在太陽系模式裡播,不開獨立畫面。播放時收起上排按鈕、左右面板與時間列(使用者要求),只留天體標籤、字幕、小播放列(日期與時間流速);載入中太陽系照常運作。整段是一個連續鏡頭:使用者眼前的畫面 → 時間倒轉 → 俯衝到真實發射台 → 發射逐節分離 → 停泊軌道 → 離開地球 → 拉遠/飛掠 … → 金唱片特寫(NASA 模型上的那片)→ 現在,結尾停在太陽系模式自己的取景(`voyNative`)後自動交還,沒有結束畫面。`voyFilm(標籤, 名稱, 道具, 行程)`,行程每段 `k`:`lv` 發射段(`LVS.dive/pad/body/chase/coast/free`)、`out`、`cruise`、`fly`(可以是衛星)、`hop`、`look`、`leave`、`rec`、`now`(`date` = 停在任務結束時刻)。自己的軌跡與衛星軌道線**只在拉遠時畫**(近景會抖,使用者要求)。飛掠位置 = 網站行星位置 + JPL 相對位置。**出圖直接畫到螢幕(`voyDraw`),不經過 film.js 的後製緩衝與畫質階梯**,畫質必須和太陽系模式完全相同(使用者要求;用 `lvCompare(幕,進度)` 放大並排比對);因此這裡用的 shader 結尾要有 `linearToOutputTexel`,沒有後製光暈。**一格之內只讀一次時間(`ms` 由 `voyDraw` 傳給 `voyPose`),時間一律取整數毫秒**(地球每毫秒走 30 公尺,差 1 毫秒就會抖)。`voyage_launch.js`:火箭設定 `LV_CFG`(titan3e、atlas551);`lvBuild` 由 JPL 最早的星曆反推入射雙曲線 → 停泊軌道 → 接回發射台(畫面標「推算」);時序 `LV_T` 取自 NASA Press Kit 77-136;地面 = Esri World Imagery 8 層(`lvTiles`)貼在同一顆地球上;天空、地平線大氣光、火焰、分離都在 `lvUpdate`;火箭音效 `lvSnd*`(即時合成,依引擎出力、鏡頭位置、空氣密度混音,`lvSndCheck()` 離線量測);離開時 `lvClear` 還原地球。`voyQuit` = 停在這裡(選別的天體也會呼叫)。檢查:先跑 `scripts/dev/go.js`,再用 `audit.js` 的 `audit(標籤)`(鏡頭在星球裡、主角不見、兩艘、被字幕擋住)、`auditText`(字幕數字與數據條)、`auditTouch`(著地字幕太早),`lv.js` 的 `sheet(標籤)` 看每一幕連同字幕;其餘 `lvStart()`、`lvPathCheck()`、`lvSeam('start'|'end')`、`lvShake()`(結尾抖動)、`lvShakeAll()`(全程找突跳),以及 `voy()`、`vat()`、`voySmooth()` |
 | `voyage_rockets.js` / `voyage_deep.js` / `voyage_land.js` / `voyage_mars.js` / `voyage_small.js` / `voyage_moon.js` | 航程導覽的其他部分:火箭清單 `lvGen`(13 款)、深空五支、著陸引擎(`VOY.land`、`LDV` 載具、`LDS` 鏡頭、真實地面 `data/ground.json`)、火星八支、小天體與返回艙(`VOY_X`、`smCam`、`data/shapes/*.mesh`)+惠更斯號、登月(`apPlan` 產生行程、`apStack` 太空船組合、農神 5 號與 SLS)。資料產生:`scripts/solar/build_voyage2.py`、`scripts/journey/build_apollo.py`、`build_artemis.py`、`build_ground.py`、`build_titan.py`、`scripts/solar/pack_shapes.py` |
 | `scripts/models/film_models.py` / `scripts/dev/` | 重播用道具 `assets/models/gen/f_*.glb`(不登錄到資料 JSON);`scripts/dev/` 是不需要 rAF 的檢查工具:`await import('/scripts/dev/boot.js')` 後用 `stills(鍵,{at,cols,rows})` 看分鏡表、`still(i,u)` 單格、`trk(i,u)` 軌跡視角、`play.js` 的 `playAll()` 跑完全部、`perf.js` 的 `filmPerf()` 量每幕時間 |
+| `scripts/dev/ui.js` / `scripts/dev/lint.js` | 介面回歸檢查:`Object.assign(window, await import('/scripts/dev/ui.js'))` 後 `await sweep()` 走過每個畫面,回報超出畫面、按鈕被蓋住、手機觸控小於 44px、對比不足、沒有名稱的按鈕、錯誤(手機 / 768 平板 / 英文 / 淺色主題各跑一次);`tap(選擇器)` 會先確認真的點得到;視窗被蓋住時先 `fakeRaf()`。`(await import('/scripts/dev/lint.js')).lint()` = 瀏覽器裡跑 ESLint + 缺翻譯 / 圖示檢查 |
 | `ffwd.js` | 「從發射到現在」任務時間軸快轉(有星曆的 65 個任務的資訊卡):可選發射序幕(`jrnProStart`)→ 用 `SOL.t` 直接驅動時間從發射日快轉到現在(運作中)或任務結束,鏡頭依離地球距離自動取景(近地以地球為中心、其餘以太陽為中心,使用者操作後 5 秒不自動取景),HUD 顯示離地球 / 離太陽 / 光時 / 相對太陽速度(皆由 `solProbeAt` 即時算),事件經過時顯示說明;終章運作中任務回即時(LIVE)並說明訊號單程時間。快轉節奏與發射序幕為示意 |
 | `ui2.css` / `ui2.js` | 介面 v4(最後載入、只覆寫):地球模式左欄標題區(`.head/.hbtns/.quick` 以 `display:contents` 拆開,用 `order` 排成 標題→搜尋→模式磚→工具列→分頁)、太陽系任務清單(篩選收進漏斗鈕,`ui2.js` 輪詢包裝)、太陽系探測器 / 地球衛星資訊卡、所有動畫下方控制板(`.ev-bar` / `.jrn-bar`)的質感樣式;`#solar`/`#bodyView` 不論主題固定深色變數。`ui2.js` 另以 MutationObserver 替有 `onclick` 的非按鈕元素補鍵盤操作(`data-uikb`:Tab、Enter/空白、上下鍵) |
 | `theatre.js` | 故事劇場(晚載,`theatreGo()` = `lateLoad()` 後 `thOpen()`):全頁選片,集中登月(`TH_MOON`)、著陸(`TH_LAND`)、深空(`TH_DEEP`)與互動故事(`TOURS`);播完或離開會回到劇場(`thWatch`),關掉劇場回到原畫面。入口三個:左欄橫幅 `#uxTour`、面板收起時 `#thPill`(皆在 `tours.js`)、太陽系工具列 `#solThBtn`。海報只用公有領域照片。新增動畫任務時記得加進清單 |
@@ -58,7 +59,7 @@
 | `back.js` | 返回鍵關閉最上層:輪詢 `LAYERS`(由下到上的開啟狀態)同步瀏覽紀錄 `history.state.lay`,popstate 時關最上層;新增全螢幕頁面要在 `LAYERS` 加一筆,任何 `replaceState` 都要傳 `history.state` |
 | `icons.js` | 內嵌 SVG 圖示 `ic('name')` |
 
-腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 488)。
+腳本以 `?v=NNN` 快取破壞;**改動任何 js/css 後把 `index.html` 全部 `?v=` 一起加 1**(目前 507)。
 
 ## 資料管線(GitHub Actions,`.github/workflows/`)
 - `prefetch.yml`:每小時抓即將發射(Launch Library 2)與太空人;每日抓發射場與統計 → 寫入 `data/*.json`。
@@ -73,6 +74,10 @@
 - **CelesTrak**:同一檔案短時間重複下載會被限流 → 用 `fetchCached`,並加 `withTimeout`(15 秒)。
 - 新發射衛星:SATCAT JSON `GROUP=last-30-days`(有 LAUNCH_DATE / OBJECT_ID)→ 以 `gp.php?INTDES=YYYY-NNN&FORMAT=json` 取 OMM → `ommToTle` 轉 TLE。**NORAD > 99999 沒有 TLE**,轉換時用 Alpha-5 編號(101527 → A1527);分享連結用 `satKey`/`a5num` 處理。satellite.js 5.0.0 沒有 `json2satrec`。
 - 發射後軌道配對用 `trackMinDist`(地面軌跡與發射台的最小距離,net−5…+25 分鐘)。
+- 搜尋還沒載入的衛星:`SAT_ALIAS`(catalog.js,中文俗名)+ gpdata 的 `names.json`(prefetch.py `do_names`)。
+- SATCAT 的 OWNER 是衛星主人,不是發射國;各國發射次數用 `launchNations()`(發射場 → 國家)。代碼表 `OWNERS`/`LSITES` 已依 CelesTrak 官方頁核對。
+- 觀測位置不能進網址:仰望模式不寫 `c`,飛到使用者位置的鏡頭座標取整數度。
+- 貼圖 `*_4k.webp` 一定要有同名 `*_2k.webp`(手機用);任務中文名的統一寫法在 `merge_missions.py` 的 `NAME_ZH`。
 - `LEGENDS`(fun.js)的 NORAD 已對 SATCAT 驗證,已再入大氣的(Swift、Starlink-1007)已移除;新增前請先查是否仍在軌。
 - 影像清晰度:Cesium 設 `useBrowserRecommendedResolution=false` + `resolutionScale`;Three.js pixel ratio ≤ 2,效能不足自動降級。
 

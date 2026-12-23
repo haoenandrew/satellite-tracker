@@ -28,7 +28,7 @@ const GUIDE_STEPS = [
     zh: ['拖動時間', '把圓點往右拖,看太空站未來會飛到哪裡。'], en: ['Move time', 'Drag the dot to the right to see where the station will go.'] },
   { el: '#tlNow', ev: 'click',
     zh: ['回到現在', '看完未來,按「現在」就回到即時位置。'], en: ['Back to now', 'Press “Now” to return to live positions.'] },
-  { when: () => guideMob() && document.body.classList.contains('left-closed'), el: '#uxOpenLeft', done: () => !document.body.classList.contains('left-closed'),
+  { when: () => document.body.classList.contains('left-closed'), el: '#uxOpenLeft', done: () => !document.body.classList.contains('left-closed'),
     zh: ['再打開面板', '接下來去太陽系。先打開面板。'], en: ['Open the panel again', 'Next stop: the solar system. Open the panel first.'] },
   { el: '#solarBtn', done: () => SOL.open,
     zh: ['切換到太陽系', '這一排可以切換不同的世界。點「太陽系」。'], en: ['Switch to the solar system', 'This row switches between worlds. Tap “Solar”.'] },

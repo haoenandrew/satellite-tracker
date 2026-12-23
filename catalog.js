@@ -37,6 +37,19 @@ const OWNERS = {
   GLOB: ['Globalstar', 'Globalstar'], IRID: ['Iridium', 'Iridium'], ORB: ['Orbcomm', 'Orbcomm'], O3B: ['O3b', 'O3b'],
   SING: ['新加坡', 'Singapore'], POL: ['波蘭', 'Poland'], UKR: ['烏克蘭', 'Ukraine'], EGYP: ['埃及', 'Egypt'],
   NIG: ['奈及利亞', 'Nigeria'], SAFR: ['南非', 'South Africa'], PAKI: ['巴基斯坦', 'Pakistan'], BGD: ['孟加拉', 'Bangladesh'],
+  // 以下依 CelesTrak 官方代碼表補齊(https://celestrak.org/satcat/sources.php)
+  EUR: ['歐洲(圭亞那)', 'Europe (Guiana)'], SKOR: ['南韓', 'South Korea'], AB: ['阿拉伯衛星組織', 'Arabsat'], ABS: ['亞洲廣播衛星 ABS', 'ABS'], AC: ['亞洲衛星 AsiaSat', 'AsiaSat'], IM: ['國際海事衛星 Inmarsat', 'Inmarsat'],
+  NATO: ['北約', 'NATO'], NICO: ['ICO 衛星', 'New ICO'], RASC: ['RascomStar(非洲)', 'RascomStar-QAF'], SEAL: ['海上發射公司', 'Sea Launch'], ESRO: ['歐洲太空研究組織', 'ESRO'], ISRO: ['印度', 'India (ISRO)'],
+  ALG: ['阿爾及利亞', 'Algeria'], ANG: ['安哥拉', 'Angola'], ARM: ['亞美尼亞', 'Armenia'], ASRA: ['奧地利', 'Austria'], AZER: ['亞塞拜然', 'Azerbaijan'], BEL: ['比利時', 'Belgium'], BELA: ['白俄羅斯', 'Belarus'],
+  BERM: ['百慕達', 'Bermuda'], BHR: ['巴林', 'Bahrain'], BHUT: ['不丹', 'Bhutan'], BOL: ['玻利維亞', 'Bolivia'], BUL: ['保加利亞', 'Bulgaria'], BWA: ['波札那', 'Botswana'], CHLE: ['智利', 'Chile'], COL: ['哥倫比亞', 'Colombia'],
+  CRI: ['哥斯大黎加', 'Costa Rica'], CZCH: ['捷克', 'Czechia'], DEN: ['丹麥', 'Denmark'], DJI: ['吉布地', 'Djibouti'], ECU: ['厄瓜多', 'Ecuador'], EST: ['愛沙尼亞', 'Estonia'], ETH: ['衣索比亞', 'Ethiopia'], FIN: ['芬蘭', 'Finland'],
+  GHA: ['迦納', 'Ghana'], GREC: ['希臘', 'Greece'], GUAT: ['瓜地馬拉', 'Guatemala'], HRV: ['克羅埃西亞', 'Croatia'], HUN: ['匈牙利', 'Hungary'], IRAQ: ['伊拉克', 'Iraq'], IRL: ['愛爾蘭', 'Ireland'], JOR: ['約旦', 'Jordan'],
+  KAZ: ['哈薩克', 'Kazakhstan'], KEN: ['肯亞', 'Kenya'], KWT: ['科威特', 'Kuwait'], LAOS: ['寮國', 'Laos'], LKA: ['斯里蘭卡', 'Sri Lanka'], LTU: ['立陶宛', 'Lithuania'], MA: ['摩洛哥', 'Morocco'], MCO: ['摩納哥', 'Monaco'],
+  MDA: ['摩爾多瓦', 'Moldova'], MMR: ['緬甸', 'Myanmar'], MNE: ['蒙特內哥羅', 'Montenegro'], MNG: ['蒙古', 'Mongolia'], MUS: ['模里西斯', 'Mauritius'], NPL: ['尼泊爾', 'Nepal'], PERU: ['秘魯', 'Peru'], POR: ['葡萄牙', 'Portugal'],
+  PRY: ['巴拉圭', 'Paraguay'], QAT: ['卡達', 'Qatar'], ROM: ['羅馬尼亞', 'Romania'], RP: ['菲律賓', 'Philippines'], RWA: ['盧安達', 'Rwanda'], SDN: ['蘇丹', 'Sudan'], SEN: ['塞內加爾', 'Senegal'], SLB: ['索羅門群島', 'Solomon Islands'],
+  SVK: ['斯洛伐克', 'Slovakia'], SVN: ['斯洛維尼亞', 'Slovenia'], SWED: ['瑞典', 'Sweden'], TUN: ['突尼西亞', 'Tunisia'], URY: ['烏拉圭', 'Uruguay'], VAT: ['梵蒂岡', 'Vatican City'], VENZ: ['委內瑞拉', 'Venezuela'], ZWE: ['辛巴威', 'Zimbabwe'],
+  CHBZ: ['中國/巴西', 'China / Brazil'], CHTU: ['中國/土耳其', 'China / Türkiye'], FGER: ['法國/德國', 'France / Germany'], FRIT: ['法國/義大利', 'France / Italy'], GRSA: ['希臘/沙烏地阿拉伯', 'Greece / Saudi Arabia'],
+  PRES: ['中國/歐洲太空總署', 'China / ESA'], SGJP: ['新加坡/日本', 'Singapore / Japan'], STCT: ['新加坡/台灣', 'Singapore / Taiwan'], TMMC: ['土庫曼/摩納哥', 'Turkmenistan / Monaco'], USBZ: ['美國/巴西', 'US / Brazil'],
   TBD: ['未定', 'TBD'], UNK: ['未知', 'Unknown'],
 };
 
@@ -52,16 +65,40 @@ const LSITES = {
   KSCUT: ['內之浦(日)', 'Uchinoura (Japan)'], NSC: ['羅老(南韓)', 'Naro (South Korea)'],
   SEMLS: ['塞姆南(伊朗)', 'Semnan (Iran)'], SEMLS2: ['塞姆南(伊朗)', 'Semnan (Iran)'], YAVNE: ['帕勒馬基姆(以)', 'Palmachim (Israel)'],
   RLLB: ['馬希亞(紐西蘭)', 'Mahia (New Zealand)'], SEAL: ['海上發射平台', 'Sea Launch'], SNMLP: ['聖馬可平台(肯亞)', 'San Marco (Kenya)'],
-  SUBL: ['潛艇發射', 'Submarine'], KYMSC: ['卡普斯京亞爾(俄)', 'Kapustin Yar (Russia)'], ERAS: ['空中發射', 'Air launch'],
+  SUBL: ['潛艇發射', 'Submarine'], KYMSC: ['卡普斯京亞爾(俄)', 'Kapustin Yar (Russia)'], ERAS: ['空中發射(美國東岸外海)', 'Air launch (US east coast)'],
   WOMRA: ['伍默拉(澳)', 'Woomera (Australia)'], HGSTR: ['哈馬吉爾(阿爾及利亞)', 'Hammaguir (Algeria)'],
-  TAISC: ['太原(中)', 'Taiyuan (China)'], DLS: ['東風(中)', 'Dongfeng (China)'], YSLA: ['海上發射(中)', 'Sea launch (China)'],
+  // 代碼依 CelesTrak 官方表核對(https://celestrak.org/satcat/launchsites.php)
+  TAISC: ['太原(中)', 'Taiyuan (China)'], XICLF: ['西昌(中)', 'Xichang (China)'], YSLA: ['黃海海上發射(中)', 'Yellow Sea launch area (China)'], SCSLA: ['南海海上發射(中)', 'South China Sea launch area (China)'],
+  SRILR: ['薩迪什·達萬(印)', 'Satish Dhawan (India)'], TANSC: ['種子島(日)', 'Tanegashima (Japan)'], SPKII: ['紀伊太空港(日)', 'Spaceport Kii (Japan)'], STARB: ['星際基地 Starbase(美)', 'Starbase (US)'],
+  DLS: ['多姆巴羅夫斯基(俄)', 'Dombarovskiy (Russia)'], SVOBO: ['斯沃博德內(俄)', 'Svobodny (Russia)'], SMTS: ['沙赫魯德(伊朗)', 'Shahrud (Iran)'], ANDSP: ['安島太空港(挪威)', 'Andøya Spaceport (Norway)'],
+  ALCLC: ['阿爾坎塔拉(巴西)', 'Alcântara (Brazil)'], BOS: ['鮑文軌道太空港(澳)', 'Bowen Orbital Spaceport (Australia)'], CAS: ['加那利群島空中發射', 'Canaries airspace'], WRAS: ['空中發射(美國西岸外海)', 'Air launch (US west coast)'],
+  JJSLA: ['濟州島海上發射(南韓)', 'Jeju sea launch area (South Korea)'], YUN: ['西海/東倉里(北韓)', 'Sohae (North Korea)'], UNK: ['未知', 'Unknown'],
 };
+
+// 發射場 → 哪一國發射的(用 OWNERS 的代碼)。SATCAT 的 OWNER 是衛星主人,不能拿來算「各國發射次數」
+const SITE_NATION = { AFETR: 'US', AFWTR: 'US', WLPIS: 'US', KODAK: 'US', KWAJ: 'US', STARB: 'US', ERAS: 'US', WRAS: 'US', CAS: 'US', TYMSC: 'CIS', PLMSC: 'CIS', VOSTO: 'CIS', KYMSC: 'CIS', DLS: 'CIS', SVOBO: 'CIS', SUBL: 'CIS',
+  JSC: 'PRC', TAISC: 'PRC', XICLF: 'PRC', WSC: 'PRC', YSLA: 'PRC', SCSLA: 'PRC', TANSC: 'JPN', KSCUT: 'JPN', SPKII: 'JPN', SRILR: 'IND', FRGUI: 'EUR', HGSTR: 'FR', SNMLP: 'IT', WOMRA: 'AUS', BOS: 'AUS', RLLB: 'NZ', NSC: 'SKOR', JJSLA: 'SKOR',
+  YUN: 'NKOR', SEMLS: 'IRAN', SMTS: 'IRAN', YAVNE: 'ISRA', ANDSP: 'NOR', ALCLC: 'BRAZ', SEAL: 'SEAL' };
+function launchNations(S) {
+  if (S.byNation) return S.byNation; const o = (S.byNation = {});
+  for (const [k, v] of Object.entries(S.bySite)) { const n = SITE_NATION[k]; if (!n) continue; const r = (o[n] ||= {}); for (const y in v) r[y] = (r[y] || 0) + v[y]; }
+  return o;
+}
 
 const OBJTYPES = { PAY: ['酬載(衛星)', 'Payload'], 'R/B': ['火箭本體', 'Rocket body'], DEB: ['碎片', 'Debris'], UNK: ['未知', 'Unknown'] };
 const OPSSTATUS = {
   '+': ['運作中', 'Operational'], '-': ['已停止運作', 'Non-operational'], P: ['部分運作', 'Partially operational'],
   B: ['備用', 'Backup / standby'], S: ['備品', 'Spare'], X: ['延長壽命', 'Extended mission'], D: ['已再入', 'Decayed'], '?': ['未知', 'Unknown'],
 };
+
+// 搜尋用的俗名:[NORAD, 中文(可用 | 分隔多個), English]
+const SAT_ALIAS = [
+  ['25544', '國際太空站|國際空間站', 'International Space Station|ISS'], ['48274', '天宮太空站(天和核心艙)|中國太空站', 'Tiangong space station (Tianhe)'], ['53239', '天宮太空站(問天艙)', 'Tiangong (Wentian)'], ['54216', '天宮太空站(夢天艙)', 'Tiangong (Mengtian)'],
+  ['20580', '哈伯太空望遠鏡|哈勃', 'Hubble Space Telescope'], ['25867', '錢卓拉 X 射線望遠鏡|錢德拉', 'Chandra X-ray Observatory'], ['25989', '牛頓 X 射線望遠鏡(XMM)', 'XMM-Newton'], ['33053', '費米伽瑪射線望遠鏡', 'Fermi Gamma-ray Space Telescope'], ['43435', 'TESS 系外行星巡天衛星', 'TESS exoplanet survey'],
+  ['42920', '福衛五號|福爾摩沙衛星五號', 'FORMOSAT-5'], ['44349', '福衛七號 1|福爾摩沙衛星七號', 'FORMOSAT-7 FM1'], ['44351', '福衛七號 2', 'FORMOSAT-7 FM2'], ['44343', '福衛七號 3', 'FORMOSAT-7 FM3'], ['44350', '福衛七號 4', 'FORMOSAT-7 FM4'], ['44358', '福衛七號 5', 'FORMOSAT-7 FM5'], ['44353', '福衛七號 6', 'FORMOSAT-7 FM6'], ['58017', '獵風者號|福衛七號 R', 'TRITON'], ['66666', '福衛八號 A(齊柏林衛星)|福爾摩沙衛星八號', 'FORMOSAT-8A'], ['28254', '福衛二號', 'FORMOSAT-2'],
+  ['5', '先鋒一號(最老的在軌衛星)', 'Vanguard 1 (oldest in orbit)'], ['40267', '向日葵 8 號|葵花 8', 'Himawari-8'], ['41836', '向日葵 9 號|葵花 9', 'Himawari-9'], ['39084', '大地衛星 8 號', 'Landsat 8'], ['49260', '大地衛星 9 號', 'Landsat 9'],
+  ['42758', '慧眼 X 射線望遠鏡', 'Huiyan (HXMT)'], ['41173', '悟空號 暗物質衛星', 'Wukong (DAMPE)'], ['58753', '愛因斯坦探針|天關衛星', 'Einstein Probe'], ['36395', '太陽動力學天文台 SDO', 'Solar Dynamics Observatory'], ['54754', 'SWOT 地表水衛星', 'SWOT surface water'], ['8820', '雷射地球動力衛星 LAGEOS', 'LAGEOS 1'],
+];
 
 // 預設城市(觀測點用)
 const CITIES = [

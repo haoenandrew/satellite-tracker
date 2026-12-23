@@ -108,7 +108,7 @@ function solDsnRow(m, row) {
 function solToolRender() {
   const box = SOL.el.querySelector('#solTool'); if (!box || !S5.tool) return;
   S5.toolAt = performance.now();
-  const head = (t, sub) => `<div class="sol-ih"><b>${t}</b><a id="solToolX">${ic('close')}</a></div>${sub ? `<div class="sol-sub" style="margin-top:0">${sub}</div>` : ''}`;
+  const head = (t, sub) => `<div class="sol-ih"><b>${t}</b><a id="solToolX" role="button" aria-label="${esc(L('關閉', 'Close'))}">${ic('close')}</a></div>${sub ? `<div class="sol-sub" style="margin-top:0">${sub}</div>` : ''}`;
   if (S5.tool === 'dist') {
     const date = new Date(SOL.t), jd = solJD(SOL.t), e = solPos('Earth', date), rows = [];
     const mv = Astronomy.GeoMoon(date);
@@ -140,7 +140,7 @@ function solToolRender() {
           const live = !!(d.down || d.up), t = d.targets[0];
           html += `<div class="s5-dish${live ? ' live' : ''}"${t && dsnMission(t.naif) ? ` data-tag="${esc(dsnMission(t.naif).m.launch_tag)}"` : ''}>
             <div class="s5-dt"><span>${esc(d.name)} ${t ? '→ <b>' + esc(dsnName(t)) + '</b>' : ''}</span><small>${live ? '●' : ''}</small></div>
-            <small>${t ? `${d.down ? '↓ ' + dsnRate(d.down.rate) + ' ' + esc(d.down.band || '') + ' · ' : ''}${t.rtlt > 0 ? L('來回光時 ', 'RTLT ') + solLight(t.rtlt * C_KMS / 2 * 2) : ''}` : esc(dsnAct(d.activity) || L('待命', 'Idle'))}</small></div>`;
+            <small>${t ? [d.down && `↓ ${dsnRate(d.down.rate)} ${esc(d.down.band || '')}`, t.rtlt > 0 && L('來回光時 ', 'RTLT ') + solLight(t.rtlt * C_KMS)].filter(Boolean).join(' · ') : esc(dsnAct(d.activity) || L('待命', 'Idle'))}</small></div>`;
         }
       }
       html += `<div class="sol-src">${L('資料:NASA DSN Now(eyes.nasa.gov/dsn)· 更新於 ', 'Data: NASA DSN Now · updated ')}${new Date(D.time || S5.dsnAt).toISOString().slice(11, 19)} UTC</div>`;

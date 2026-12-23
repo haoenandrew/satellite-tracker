@@ -39,7 +39,7 @@ function ppOpen(keep) {
     <div class="pp-grid">${BADGES.map((b) => `<div class="pp-b ${PP.includes(b.id) ? 'on' : ''}"><span class="pp-e">${ic(PP.includes(b.id) ? b.e : 'lock')}</span><b>${esc(tx(b.zh, b.en))}</b><small>${esc(tx(b.hz, b.he))}</small></div>`).join('')}</div>
     <div class="muted small">${esc(tx('徽章只存在這台裝置的瀏覽器裡,不會上傳。', 'Badges are stored only in this browser and never uploaded.'))}</div></div>`;
   $('#ppClose').onclick = () => m.classList.add('hidden');
-  if (!keep) m.onclick = (e) => { if (e.target === m) m.classList.add('hidden'); };
+  if (!keep) { m.onclick = (e) => { if (e.target === m) m.classList.add('hidden'); }; $('#ppClose').focus(); }
 }
 function ppPoll() {
   try {
@@ -111,9 +111,9 @@ const TOURS = [
         run: async () => {} },
     ] },
   { id: 'voyager', ic: 'planet', zh: '人類最遠的信使', en: "Humanity's farthest messenger",
-    dz: '航海家 1 號與 NASA 深空網路', de: 'Voyager 1 and NASA\'s Deep Space Network',
+    dz: '旅行者 1 號與 NASA 深空網路', de: 'Voyager 1 and NASA\'s Deep Space Network',
     steps: [
-      { zh: '我們進入太陽系模式。航海家 1 號(1977 年發射)是離地球最遠的人造物體,已經飛出太陽風層,進入星際空間。',
+      { zh: '我們進入太陽系模式。旅行者 1 號(1977 年發射)是離地球最遠的人造物體,已經飛出太陽風層,進入星際空間。',
         en: 'We enter solar-system mode. Voyager 1 (launched 1977) is the most distant human-made object, now beyond the heliosphere in interstellar space.',
         run: async () => { TOUR.usedSolar = true; await solOpen(); let n = 0; while (!(SOL.ready && SOL.byTag) && n++ < 60) await tourWait(300); const e = [...SOL.byTag.entries()].find(([, v]) => v.m && v.m.name === 'Voyager 1'); if (e) solSelectMission(e[0]); } },
       { zh: 'NASA 深空網路(DSN)在加州、馬德里、坎培拉的大型天線,輪流接收它微弱的訊號。這是 DSN 畫面。',
@@ -133,9 +133,7 @@ function tourCaption(st) {
     const pts = passPath(s, p);
     TOUR.lookPass = () => {
       const peak = pts.reduce((m, q) => (q[1] > m[1] ? q : m), pts[0]);
-      viewer.clock.currentTime = C.JulianDate.fromDate(new Date(peak[2]));
-      viewer.camera.setView({ destination: C.Cartesian3.fromDegrees(obs.lon, obs.lat, 15), orientation: { heading: peak[0] * D2R, pitch: Math.max(5, peak[1] * 0.8) * D2R, roll: 0 } });
-      update(true);
+      lookStart(obs.lon, obs.lat, peak[0], Math.max(8, peak[1] * 0.85), peak[2], s);   // 用正式的仰望模式:會先停止跟隨,不然鏡頭還黏在太空站上
     };
     const when = fmtT(p.rise), mx = Math.round(p.maxEl);
     return p.vis
@@ -169,6 +167,7 @@ async function tourGo(i) {
   if (i >= t0.steps.length) { earnBadge('tour'); tourExit(false); return; }
   TOUR.i = i; clearTimeout(TOUR.timer);
   const st = t0.steps[i], mine = t0;
+  if (st.dyn && typeof LOOK !== 'undefined' && LOOK.on) lookStop(false);   // 按「上一段」退回去
   $('#tcDots').innerHTML = t0.steps.map((_, k) => `<i class="${k === i ? 'on' : k < i ? 'done' : ''}"></i>`).join('');
   $('#tcText').textContent = tx('載入中…', 'Loading…');
   try { await st.run(); } catch (e) { console.warn(e); }
@@ -185,6 +184,7 @@ function tourExit(silent) {
   const was = TOUR.cur; TOUR.cur = null;
   $('#tourCard')?.remove(); document.body.classList.remove('touring');
   if (!was) return;
+  if (typeof LOOK !== 'undefined' && LOOK.on) { lookStop(false); viewer.clock.currentTime = C.JulianDate.now(); }   // 仰望那一段把時間跳到過境時刻,結束要回到現在
   if (TOUR.usedSolar && typeof SOL !== 'undefined' && SOL.open) { try { solClose(); } catch {} }
   TOUR.usedSolar = false;
   if (!silent && typeof restoreView === 'function') restoreView();
@@ -210,3 +210,4 @@ function tourEntry() {
   b.innerHTML = `<i class="thb-i">${ic('play')}</i><span><b>${esc(t('tour_btn'))}</b><small>${esc(tx('看登月、火星降落、飛出太陽系', 'Moon, Mars and deep space'))}</small></span>`;
   p.innerHTML = `${ic('play')}<span>${esc(t('tour_btn'))}</span>`;
 }
+document.addEventListener('keydown', (e) => { const m = document.getElementById('ppModal'); if (e.key === 'Escape' && m && !m.classList.contains('hidden')) { e.stopImmediatePropagation(); m.classList.add('hidden'); } }, true);

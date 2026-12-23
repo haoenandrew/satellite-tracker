@@ -29,6 +29,19 @@ LINKCACHE = os.path.join(ROOT, 'data', 'raw', 'linkcheck.json')
 UA = {'User-Agent': 'satellite-tracker-missions/1.0 (hobby project)'}
 
 
+# 同系列任務的中文名要一致(各來源譯法不同:Ranger 曾同時出現遊騎兵 / 漫遊者 / 徘徊者);鍵 = 英文名
+NAME_ZH = {
+    **{f'Ranger {i}': f'遊騎兵{i}號' for i in range(3, 10)}, 'Viking 2': '維京2號', 'Phobos 1': '福布斯1號', 'HEOS 2': 'HEOS 2號', 'Lunar Orbiter 3': '月球軌道器3號',
+    'Pioneer 6': '先驅者6號', 'Pioneer 8': '先驅者8號', 'Pioneer Venus Orbiter': '先驅者金星1號(軌道器)', 'Pioneer Venus Multiprobe': '先驅者金星2號(多重探測器)',
+    **{f'Surveyor {i}': f'測量員{i}號' for i in range(1, 8)}, 'Surveyor D-2 (Surveyor SD-2)': '測量員號動力模型 SD-2', 'Surveyor Model 3': '測量員號模型3',
+    **{f'Prognoz {i}': f'預報{i}號' for i in range(1, 11)}, 'Prognoz 9 (Relikt-2)': '預報9號', 'Vela 1A': '維拉1A', 'Vela 5B': '維拉5B', 'Vela 6A/6B': '維拉6A/6B',
+    'IMP-1 (Explorer 18)': 'IMP 1（探險者18號）', 'IMP-3 (Explorer 28)': 'IMP 3（探險者28號）', 'IMP 6': 'IMP 6（探險者43號）', 'IMP-7 (Explorer 47)': 'IMP 7（探險者47號）', 'IMP-8': 'IMP 8（探險者50號）',
+    'Kosmos 146': '宇宙146號', 'Zond 1964A': '探測器 1964A(發射失敗)', 'Luna E-3 No. 1 (failed launch)': '月球號 E-3 1號(發射失敗)', 'Radio Astronomy Explorer 2 (Explorer 49)': '無線電天文探險者2號（探險者49號）',
+    'Apollo 14 Lunar Module Antares': '阿波羅14號登月艙「心宿二號」', 'Apollo 16 Lunar Module Orion (ascent stage)': '阿波羅16號登月艙「獵戶座號」上升段', 'Apollo 17 Lunar Module Challenger (ascent stage)': '阿波羅17號登月艙「挑戰者號」上升段',
+    'Nozomi': '希望號(日本火星探測器)', 'Hope (Emirates Mars Mission)': '希望號(阿聯火星任務)', 'Peregrine Mission One': '遊隼號登月艙',
+}
+
+
 def url_ok(u):
     """網址真的打得開才算數(代理有時會「憑印象」拼出網址,必須實際檢查)。"""
     if not isinstance(u, str) or not u.startswith('http'):
@@ -225,6 +238,10 @@ def main():
             rec['corrections'] = r['corrections']
         if (rec['status'], rec['end_date']) != old:
             changes.append((rec['name'], old, (rec['status'], rec['end_date'])))
+    for x in out:
+        x['name_zh'] = NAME_ZH.get(x['name'], x['name_zh'])
+        for a, b in (('測量者', '測量員'), ('勘測者', '測量員'), ('南門二號', '心宿二號'), ('天蠍座登月艙', '「心宿二號」登月艙')):   # Antares 是心宿二
+            x['summary_zh'] = (x.get('summary_zh') or '').replace(a, b) or x.get('summary_zh')
     final = {'version': 1, 'generated': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'gcat_updated': doc.get('gcat_updated'), 'count': len(out),
              'sources': ['GCAT — Jonathan C. McDowell (CC BY 4.0)', 'JPL Horizons lookup API', 'NASA NSSDCA', 'Wikipedia (CC BY-SA)', 'agency pages'], 'missions': out}
     with open(OUT, 'w', encoding='utf-8') as f:

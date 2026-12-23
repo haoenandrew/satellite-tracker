@@ -108,7 +108,7 @@ function uxInit() {
   $('#uxImm').onclick = () => uxSetImmersive(!document.body.classList.contains('immersive'));
   $('#uxHome').onclick = () => $('#homeBtn').click();
   $('#uxMe').onclick = () => {
-    if (typeof obs !== 'undefined' && obs) viewer.camera.flyTo({ destination: C.Cartesian3.fromDegrees(obs.lon, obs.lat - 8, 4.0e6), duration: UX.reduced ? 0 : 1.6 });
+    if (typeof obs !== 'undefined' && obs) viewer.camera.flyTo({ destination: C.Cartesian3.fromDegrees(Math.round(obs.lon), Math.round(obs.lat) - 8, 4.0e6), duration: UX.reduced ? 0 : 1.6 });
     else { uxSetLeft(true); showPane('obs'); setStatus(tx('還沒設定位置:選城市、在地圖上選點,或用目前位置', 'No location yet: pick a city, click the map, or use your location'), 6000); }
   };
   $('#uxTlToggle').onclick = () => document.body.classList.toggle('tl-closed');

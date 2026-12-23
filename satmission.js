@@ -126,6 +126,10 @@ function satMissionHtml() {
 const fmtKg = (v) => (v >= 100 ? Math.round(v).toLocaleString(locale()) : String(+(+v).toFixed(1)));
 
 function smGenerated(s, gi) {
+  const lg = typeof LEGENDS !== 'undefined' && LEGENDS.find((x) => String(x[0]) === s.id);   // 有寫過冷知識的明星衛星:先講重點,再接規格
+  return (lg ? tx(lg[1], lg[2] + ' ') : '') + smSpec(s, gi);
+}
+function smSpec(s, gi) {
   const m = s.meta || {}, ty = m.OBJECT_TYPE;
   if (ty === 'R/B') return t('sm_rb');
   if (ty === 'DEB') return t('sm_deb');

@@ -5,6 +5,8 @@
  */
 'use strict';
 
+const LSP_NAME = { SpX: ['SpaceX', 'SpaceX'], RL: ['Rocket Lab', 'Rocket Lab'], CASC: ['中國航天科技集團', 'CASC (China)'], CHNR: ['中國火箭公司', 'China Rocket'], CAS: ['中科宇航', 'CAS Space'], EP: ['航天科工火箭(ExPace)', 'ExPace'], VKS: ['俄羅斯太空軍', 'Russian Space Forces'], RFSA: ['俄羅斯航太', 'Roscosmos'],
+  ULA: ['聯合發射聯盟 ULA', 'ULA'], MHI: ['三菱重工', 'Mitsubishi Heavy Industries'], ISRO: ['印度太空研究組織', 'ISRO'], ASA: ['亞利安太空', 'Arianespace'] };
 const DB = { open: false, el: null, cat: null, timer: null, yearSel: 'all', yearRange: 40, spy: null, tab: 'overview' };
 const dashMob = () => innerWidth <= 760;      // 手機:一次只顯示一個分類(DB.tab),桌機維持整頁捲動
 const L = (zh, en) => (lang === 'zh' ? zh : en);
@@ -208,7 +210,7 @@ function dashSections() {
   /* 發射 */
   const lc = [];
   if (S) {
-    const owners = Object.entries(S.byOwner).filter(([k]) => k !== 'UNK').sort((a, b) => Object.values(b[1]).reduce((x, y) => x + y, 0) - Object.values(a[1]).reduce((x, y) => x + y, 0)).slice(0, 12);
+    const owners = Object.entries(launchNations(S)).sort((a, b) => Object.values(b[1]).reduce((x, y) => x + y, 0) - Object.values(a[1]).reduce((x, y) => x + y, 0)).slice(0, 12);
     lc.push(dcard(L('歷年入軌發射次數', 'Orbital launches per year'), L('每年有多少次發射把東西送進軌道', 'How many launches put something into orbit each year'),
       `<div class="drow"><select id="dYsel"><option value="all">${L('全球', 'World')}</option>${owners.map(([k]) => `<option value="${esc(k)}" ${DB.yearSel === k ? 'selected' : ''}>${esc(pair(OWNERS, k))}</option>`).join('')}</select>
         <select id="dYrng"><option value="40">${L('近 40 年', 'Last 40 years')}</option><option value="0">${L('全部(1957 起)', 'All (since 1957)')}</option></select></div><canvas class="dcv" id="dcYear"></canvas>`, 'w2',
@@ -220,14 +222,14 @@ function dashSections() {
   if (S) {
     const sites = Object.entries(S.bySite).filter(([k]) => k !== 'UNK').map(([k, v]) => [k, Object.values(v).reduce((a, b) => a + b, 0)]).sort((a, b) => b[1] - a[1]).slice(0, 12);
     lc.push(dcard(L('各發射場累計入軌發射', 'All-time orbital launches by site'), L('1957 年至今', 'Since 1957'), hbars(sites.map(([k, v]) => ({ label: pair(LSITES, k), value: v, color: 'var(--warn)' })))));
-    const thisY = Object.entries(S.byOwner).map(([k, v]) => [k, v[Y] || 0]).filter(([k, v]) => v && k !== 'UNK').sort((a, b) => b[1] - a[1]).slice(0, 10);
-    lc.push(dcard(L(`${Y} 年各國 / 組織入軌發射`, `${Y} orbital launches by country / owner`), L('今年到目前為止', 'Year to date'), hbars(thisY.map(([k, v]) => ({ label: pair(OWNERS, k), value: v, color: 'var(--good)' })))));
+    const thisY = Object.entries(launchNations(S)).map(([k, v]) => [k, v[Y] || 0]).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    lc.push(dcard(L(`${Y} 年各國入軌發射`, `${Y} orbital launches by country`), L('今年到目前為止,依發射場所屬國家計算', 'Year to date, by the country running the launch site'), hbars(thisY.map(([k, v]) => ({ label: pair(OWNERS, k), value: v, color: 'var(--good)' })))));
   }
-  const prev = launches.previous;
+  const prev = launches.previous.filter((l) => !/^(Go|TBC|TBD|Hold|In Flight)$/i.test(l.status?.abbrev || ''));   // 還沒有結果的不列入成功率
   if (prev.length) {
     const st = {}; prev.forEach((l) => { const k = llStatus(l.status); st[k] = (st[k] || 0) + 1; });
     const ok = prev.filter((l) => l.status?.abbrev === 'Success').length, okName = llStatus({ abbrev: 'Success', name: 'Launch Successful' });
-    const provs = {}; launches.upcoming.forEach((l) => { const k = l.launch_service_provider?.abbrev || l.launch_service_provider?.name || '?'; provs[k] = (provs[k] || 0) + 1; });
+    const provs = {}; launches.upcoming.forEach((l) => { const p = l.launch_service_provider || {}, k = LSP_NAME[p.abbrev] ? tx(...LSP_NAME[p.abbrev]) : p.name || p.abbrev || '?'; provs[k] = (provs[k] || 0) + 1; });
     lc.push(dcard(L('近期發射結果', 'Recent launch outcomes'), L(`最近 ${prev.length} 次發射`, `Last ${prev.length} launches`), `<div class="big">${pct(ok, prev.length)}%<small> ${L('成功', 'success')}</small></div>` +
       hbars(Object.entries(st).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v, color: k === okName ? 'var(--good)' : 'var(--bad)' })))));
     lc.push(dcard(L('即將發射:各發射服務商', 'Upcoming launches by provider'), L('目前排程中的發射', 'Currently scheduled launches'), hbars(Object.entries(provs).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => ({ label: k, value: v, color: '#4dd0e1' })))));
@@ -302,7 +304,7 @@ function dashSections() {
 
 const DASH_NOTES = {
   overview: ['重點整理由下方數據自動產生。在軌物件來自 CelesTrak SATCAT(每天更新);年份以 UTC 計。', 'Highlights are generated from the data below. Objects in orbit come from CelesTrak SATCAT (daily); years are UTC.'],
-  launch: ['入軌發射以每次發射計(失敗也算一次);依 CelesTrak 目錄,今年的數字會隨時間增加。', 'Orbital launches are counted per launch attempt (failures included), from the CelesTrak catalog.'],
+  launch: ['一次發射不管帶幾顆衛星都只算一次;沒進入軌道的失敗發射不在 CelesTrak 目錄裡,所以不計入。', 'One count per launch however many satellites it carried; launches that failed to reach orbit are not in the CelesTrak catalog and are not counted.'],
   orbit: ['在軌物件 = 目錄中尚未再入大氣的物件;高度為近地點與遠地點的平均。', 'In orbit = catalogued objects that have not re-entered; altitude is the mean of perigee and apogee.'],
   country: ['依目錄的「擁有者」代碼分類;國際組織(例如歐洲太空總署)單獨列出。', 'Grouped by the catalog owner code; international organisations are listed separately.'],
   space: ['Kp 指數來自 NOAA SWPC;接近事件是 CelesTrak SOCRATES 依公開軌道資料的估算,不代表會相撞。', 'Kp from NOAA SWPC; close approaches are SOCRATES estimates from public orbit data, not collision predictions.'],
@@ -331,7 +333,7 @@ function dashDraw() {
     rg.value = String(DB.yearRange);
     const draw = () => {
       DB.yearSel = sel.value; DB.yearRange = +rg.value;
-      drawBars($('#dcYear'), DB.yearSel === 'all' ? S.total : S.byOwner[DB.yearSel] || {}, DB.yearRange ? Y - DB.yearRange + 1 : 1957, Y);
+      drawBars($('#dcYear'), DB.yearSel === 'all' ? S.total : launchNations(S)[DB.yearSel] || {}, DB.yearRange ? Y - DB.yearRange + 1 : 1957, Y);
     };
     sel.onchange = draw; rg.onchange = draw; draw();
   }

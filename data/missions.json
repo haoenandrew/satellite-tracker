@@ -330,7 +330,7 @@
   {
    "id": "luna-e-3-no-1-failed-launch-1960",
    "name": "Luna E-3 No. 1 (failed launch)",
-   "name_zh": null,
+   "name_zh": "月球號 E-3 1號(發射失敗)",
    "aliases": [
     "E-3 No. 1",
     "Luna 1960A",
@@ -595,7 +595,7 @@
   {
    "id": "ranger-4-1962",
    "name": "Ranger 4",
-   "name_zh": "漫遊者4號",
+   "name_zh": "遊騎兵4號",
    "aliases": [
     "Ranger-4"
    ],
@@ -740,7 +740,7 @@
   {
    "id": "ranger-5-1962",
    "name": "Ranger 5",
-   "name_zh": "徘徊者5號",
+   "name_zh": "遊騎兵5號",
    "aliases": [
     "Ranger Capsule 18"
    ],
@@ -963,7 +963,7 @@
   {
    "id": "vela-1a-1963",
    "name": "Vela 1A",
-   "name_zh": null,
+   "name_zh": "維拉1A",
    "aliases": [
     "Vela Hotel 1A"
    ],
@@ -1027,7 +1027,7 @@
   {
    "id": "imp-1-explorer-18-1963",
    "name": "IMP-1 (Explorer 18)",
-   "name_zh": null,
+   "name_zh": "IMP 1（探險者18號）",
    "aliases": [
     "Explorer 18",
     "IMP 1",
@@ -1082,7 +1082,7 @@
   {
    "id": "ranger-6-1964",
    "name": "Ranger 6",
-   "name_zh": "漫遊者6號",
+   "name_zh": "遊騎兵6號",
    "aliases": [
     "RA-6"
    ],
@@ -1150,7 +1150,7 @@
   {
    "id": "zond-1964a-1964",
    "name": "Zond 1964A",
-   "name_zh": null,
+   "name_zh": "探測器 1964A(發射失敗)",
    "aliases": [
     "3MV-1 No. 4",
     "Zond"
@@ -1280,7 +1280,7 @@
   {
    "id": "ranger-7-1964",
    "name": "Ranger 7",
-   "name_zh": null,
+   "name_zh": "遊騎兵7號",
    "aliases": [
     "Ranger-7"
    ],
@@ -1655,7 +1655,7 @@
   {
    "id": "ranger-9-1965",
    "name": "Ranger 9",
-   "name_zh": null,
+   "name_zh": "遊騎兵9號",
    "aliases": [
     "RA-9",
     "Ranger-9"
@@ -1811,7 +1811,7 @@
   {
    "id": "imp-3-explorer-28-1965",
    "name": "IMP-3 (Explorer 28)",
-   "name_zh": null,
+   "name_zh": "IMP 3（探險者28號）",
    "aliases": [
     "Explorer 28",
     "IMP 3",
@@ -2076,7 +2076,7 @@
   {
    "id": "surveyor-d-2-surveyor-sd-2-1965",
    "name": "Surveyor D-2 (Surveyor SD-2)",
-   "name_zh": null,
+   "name_zh": "測量員號動力模型 SD-2",
    "aliases": [
     "Surveyor D-2",
     "Surveyor Dynamic Model 2",
@@ -2458,7 +2458,7 @@
   {
    "id": "pioneer-6-1965",
    "name": "Pioneer 6",
-   "name_zh": "先鋒者6號",
+   "name_zh": "先驅者6號",
    "aliases": [
     "Pioneer A",
     "Pioneer-6"
@@ -3004,7 +3004,7 @@
   {
    "id": "surveyor-2-1966",
    "name": "Surveyor 2",
-   "name_zh": "勘測者2號",
+   "name_zh": "測量員2號",
    "aliases": [
     "Surveyor SC-2"
    ],
@@ -3026,7 +3026,7 @@
    "end_reason": "crashed on the Moon after failed midcourse correction",
    "naif_id": null,
    "summary_en": "Surveyor 2 lost control after one vernier engine failed during the midcourse correction, tumbled, and crashed near Copernicus crater on the Moon.",
-   "summary_zh": "勘測者2號在中途修正時一具微調發動機失效而失控翻滾，最終墜毀於月球哥白尼坑附近。",
+   "summary_zh": "測量員2號在中途修正時一具微調發動機失效而失控翻滾，最終墜毀於月球哥白尼坑附近。",
    "links": {
     "wikipedia_en": "https://en.wikipedia.org/wiki/Surveyor_2",
     "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1966-084A"
@@ -3129,7 +3129,7 @@
   {
    "id": "surveyor-model-3-1966",
    "name": "Surveyor Model 3",
-   "name_zh": "測量者號模型3",
+   "name_zh": "測量員號模型3",
    "aliases": [
     "SD-3",
     "Surveyor Dynamic Model",
@@ -3148,7 +3148,7 @@
    "end_reason": "reentered Earth atmosphere (per GCAT)",
    "naif_id": null,
    "summary_en": "Surveyor dynamic test model launched on an Atlas-Centaur to test the Centaur upper stage and a Surveyor-shaped payload; not a lunar mission.",
-   "summary_zh": "測量者號動力學測試模型，搭乘宇宙神-半人馬座火箭發射，用於測試半人馬座上節火箭，並非登月任務。",
+   "summary_zh": "測量員號動力學測試模型，搭乘宇宙神-半人馬座火箭發射，用於測試半人馬座上節火箭，並非登月任務。",
    "links": {
     "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1966-095A"
    },
@@ -3340,7 +3340,7 @@
   {
    "id": "lunar-orbiter-3-1967",
    "name": "Lunar Orbiter 3",
-   "name_zh": null,
+   "name_zh": "月球軌道器3號",
    "aliases": [
     "Lunar Orbiter C",
     "Lunar Orbiter III"
@@ -3410,7 +3410,7 @@
   {
    "id": "kosmos-146-1967",
    "name": "Kosmos 146",
-   "name_zh": null,
+   "name_zh": "宇宙146號",
    "aliases": [
     "7K-L1 No. 2P",
     "Cosmos 146",
@@ -3882,7 +3882,7 @@
   {
    "id": "surveyor-4-1967",
    "name": "Surveyor 4",
-   "name_zh": "測量者4號",
+   "name_zh": "測量員4號",
    "aliases": [
     "Surveyor SC-4"
    ],
@@ -3904,7 +3904,7 @@
    "end_reason": "contact lost seconds before touchdown; crashed in Sinus Medii",
    "naif_id": null,
    "summary_en": "Surveyor 4 was a NASA soft-lander for the Moon; radio contact was lost about 2.5 minutes before the planned touchdown in Sinus Medii on 17 July 1967 and the mission failed.",
-   "summary_zh": "測量者4號是美國太空總署的月球軟著陸器，1967年7月17日在預定於中央灣著陸前約2.5分鐘失去聯繫，任務失敗。",
+   "summary_zh": "測量員4號是美國太空總署的月球軟著陸器，1967年7月17日在預定於中央灣著陸前約2.5分鐘失去聯繫，任務失敗。",
    "links": {
     "wikipedia_en": "https://en.wikipedia.org/wiki/Surveyor_4",
     "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1967-068A"
@@ -4141,7 +4141,7 @@
   {
    "id": "surveyor-6-1967",
    "name": "Surveyor 6",
-   "name_zh": null,
+   "name_zh": "測量員6號",
    "aliases": [
     "Surveyor F",
     "Surveyor SC-6"
@@ -4164,7 +4164,7 @@
    "end_reason": "last contact after lunar night",
    "naif_id": null,
    "summary_en": "Surveyor 6 soft-landed in Sinus Medii on 10 November 1967, returned about 30,000 images, and on 17 November performed the first liftoff from the lunar surface, hopping about 2.5 m.",
-   "summary_zh": "測量者6號於1967年11月10日在中央灣軟著陸,傳回約3萬張影像,並於11月17日完成首次月面起飛,橫移約2.5公尺。",
+   "summary_zh": "測量員6號於1967年11月10日在中央灣軟著陸,傳回約3萬張影像,並於11月17日完成首次月面起飛,橫移約2.5公尺。",
    "links": {
     "wikipedia_en": "https://en.wikipedia.org/wiki/Surveyor_6",
     "nssdca": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1967-112A"
@@ -4210,7 +4210,7 @@
   {
    "id": "pioneer-8-1967",
    "name": "Pioneer 8",
-   "name_zh": "先鋒8號",
+   "name_zh": "先驅者8號",
    "aliases": [
     "Pioneer C",
     "Pioneer-8"
@@ -5187,7 +5187,7 @@
   {
    "id": "vela-5b-1969",
    "name": "Vela 5B",
-   "name_zh": null,
+   "name_zh": "維拉5B",
    "aliases": [
     "Vela 5A"
    ],
@@ -5829,7 +5829,7 @@
   {
    "id": "vela-6a-6b-1970",
    "name": "Vela 6A/6B",
-   "name_zh": null,
+   "name_zh": "維拉6A/6B",
    "aliases": [
     "Vela 11/12",
     "Vela 6A",
@@ -6390,7 +6390,7 @@
    "end_reason": "mission completed; splashdown",
    "naif_id": null,
    "summary_en": "Apollo 14 landed LM Antares at Fra Mauro on 5 Feb 1971 with Shepard and Mitchell, while Roosa orbited in CM Kitty Hawk; ALSEP experiments were deployed.",
-   "summary_zh": "阿波羅14號於1971年2月5日由謝潑德與米契爾駕天蠍座登月艙降落弗拉毛羅高地，羅薩在小鷹號指令艙中繞月，並部署ALSEP實驗裝置。",
+   "summary_zh": "阿波羅14號於1971年2月5日由謝潑德與米契爾駕「心宿二號」登月艙降落弗拉毛羅高地，羅薩在小鷹號指令艙中繞月，並部署ALSEP實驗裝置。",
    "links": {
     "wikipedia_en": "https://en.wikipedia.org/wiki/Apollo_14",
     "wikipedia_zh": "https://zh.wikipedia.org/wiki/阿波羅14號",
@@ -6466,7 +6466,7 @@
   {
    "id": "apollo-14-lunar-module-antares-1971",
    "name": "Apollo 14 Lunar Module Antares",
-   "name_zh": "阿波羅14號登月艙「南門二號」",
+   "name_zh": "阿波羅14號登月艙「心宿二號」",
    "aliases": [
     "Antares",
     "Apollo 14 LM",
@@ -6492,7 +6492,7 @@
    "end_reason": "ascent stage deliberately crashed onto the Moon",
    "naif_id": null,
    "summary_en": "Antares was the Apollo 14 lunar module that landed Alan Shepard and Edgar Mitchell in the Fra Mauro highlands on 5 February 1971. This entry is the ascent stage, launched from the Moon on 6 February and later crashed into the surface.",
-   "summary_zh": "南門二號是阿波羅14號登月艙，1971年2月5日載著雪帕德與米契爾降落於弗拉毛羅高地。此條目為上升段，2月6日自月面起飛，之後被撞向月面。",
+   "summary_zh": "心宿二號是阿波羅14號登月艙，1971年2月5日載著雪帕德與米契爾降落於弗拉毛羅高地。此條目為上升段，2月6日自月面起飛，之後被撞向月面。",
    "links": {
     "wikipedia_en": "https://en.wikipedia.org/wiki/Apollo_14",
     "official": "https://www.nasa.gov/mission/apollo-14/"
@@ -6536,7 +6536,7 @@
   {
    "id": "imp-6-1971",
    "name": "IMP 6",
-   "name_zh": "IMP-6",
+   "name_zh": "IMP 6（探險者43號）",
    "aliases": [
     "Explorer 43",
     "IMP-I"
@@ -7230,7 +7230,7 @@
   {
    "id": "heos-2-1972",
    "name": "HEOS 2",
-   "name_zh": "HEOS 2",
+   "name_zh": "HEOS 2號",
    "aliases": [
     "HEOS A2",
     "Highly Eccentric Orbit Satellite 2"
@@ -7589,7 +7589,7 @@
   {
    "id": "prognoz-1-1972",
    "name": "Prognoz 1",
-   "name_zh": null,
+   "name_zh": "預報1號",
    "aliases": [
     "Prognoz",
     "SO-M No. 501"
@@ -7790,7 +7790,7 @@
   {
    "id": "apollo-16-lunar-module-orion-ascent-stage-1972",
    "name": "Apollo 16 Lunar Module Orion (ascent stage)",
-   "name_zh": null,
+   "name_zh": "阿波羅16號登月艙「獵戶座號」上升段",
    "aliases": [
     "Apollo 16 LM-11",
     "LM 11 Ascent Stage",
@@ -7860,7 +7860,7 @@
   {
    "id": "prognoz-2-1972",
    "name": "Prognoz 2",
-   "name_zh": null,
+   "name_zh": "預報2號",
    "aliases": [
     "Prognoz-2",
     "SO-M No. 503"
@@ -7916,7 +7916,7 @@
   {
    "id": "imp-7-explorer-47-1972",
    "name": "IMP-7 (Explorer 47)",
-   "name_zh": null,
+   "name_zh": "IMP 7（探險者47號）",
    "aliases": [
     "Explorer 47",
     "IMP 7",
@@ -8096,7 +8096,7 @@
   {
    "id": "apollo-17-lunar-module-challenger-ascent-stage-1972",
    "name": "Apollo 17 Lunar Module Challenger (ascent stage)",
-   "name_zh": "挑戰者號登月艙",
+   "name_zh": "阿波羅17號登月艙「挑戰者號」上升段",
    "aliases": [
     "Challenger",
     "LM-12 Ascent Stage"
@@ -8261,7 +8261,7 @@
   {
    "id": "prognoz-3-1973",
    "name": "Prognoz 3",
-   "name_zh": null,
+   "name_zh": "預報3號",
    "aliases": [
     "Prognoz-3",
     "SO-M No. 502"
@@ -8388,7 +8388,7 @@
   {
    "id": "radio-astronomy-explorer-2-explorer-49-1973",
    "name": "Radio Astronomy Explorer 2 (Explorer 49)",
-   "name_zh": null,
+   "name_zh": "無線電天文探險者2號（探險者49號）",
    "aliases": [
     "Explorer 49",
     "RAE 2",
@@ -8726,7 +8726,7 @@
   {
    "id": "imp-8-1973",
    "name": "IMP-8",
-   "name_zh": null,
+   "name_zh": "IMP 8（探險者50號）",
    "aliases": [
     "Explorer 50",
     "IMP 8",
@@ -9316,7 +9316,7 @@
   {
    "id": "viking-2-1975",
    "name": "Viking 2",
-   "name_zh": "海盜2號",
+   "name_zh": "維京2號",
    "aliases": [
     "Viking Lander 2",
     "Viking Orbiter 2"
@@ -9399,7 +9399,7 @@
   {
    "id": "prognoz-4-1975",
    "name": "Prognoz 4",
-   "name_zh": null,
+   "name_zh": "預報4號",
    "aliases": [
     "Prognoz-4",
     "SO-M No. 504"
@@ -9666,7 +9666,7 @@
   {
    "id": "prognoz-5-1976",
    "name": "Prognoz 5",
-   "name_zh": null,
+   "name_zh": "預報5號",
    "aliases": [
     "Prognoz-5",
     "SO-M No. 505"
@@ -9868,7 +9868,7 @@
   {
    "id": "prognoz-6-1977",
    "name": "Prognoz 6",
-   "name_zh": "Prognoz 6",
+   "name_zh": "預報6號",
    "aliases": [
     "Prognoz-6",
     "SO-M No. 506"
@@ -9927,7 +9927,7 @@
   {
    "id": "pioneer-venus-orbiter-1978",
    "name": "Pioneer Venus Orbiter",
-   "name_zh": "先鋒者金星軌道器",
+   "name_zh": "先驅者金星1號(軌道器)",
    "aliases": [
     "Pioneer 12",
     "Pioneer Venus 1"
@@ -9996,7 +9996,7 @@
   {
    "id": "pioneer-venus-multiprobe-1978",
    "name": "Pioneer Venus Multiprobe",
-   "name_zh": "先驅者金星2號",
+   "name_zh": "先驅者金星2號(多重探測器)",
    "aliases": [
     "Large Probe",
     "Pioneer Venus 2",
@@ -10385,7 +10385,7 @@
   {
    "id": "prognoz-7-1978",
    "name": "Prognoz 7",
-   "name_zh": null,
+   "name_zh": "預報7號",
    "aliases": [
     "Prognoz-7",
     "SO-M No. 507"
@@ -10444,7 +10444,7 @@
   {
    "id": "prognoz-8-1980",
    "name": "Prognoz 8",
-   "name_zh": null,
+   "name_zh": "預報8號",
    "aliases": [
     "Prognoz 8 (Intercosmos)",
     "Prognoz-8",
@@ -11228,7 +11228,7 @@
   {
    "id": "prognoz-10-1985",
    "name": "Prognoz 10",
-   "name_zh": null,
+   "name_zh": "預報10號",
    "aliases": [
     "Intercosmos 23",
     "Intershock",
@@ -11402,7 +11402,7 @@
   {
    "id": "phobos-1-1988",
    "name": "Phobos 1",
-   "name_zh": null,
+   "name_zh": "福布斯1號",
    "aliases": [
     "1F No. 101",
     "Fobos 1",
@@ -12942,7 +12942,7 @@
   {
    "id": "nozomi-1998",
    "name": "Nozomi",
-   "name_zh": "希望號",
+   "name_zh": "希望號(日本火星探測器)",
    "aliases": [
     "PLANET-B",
     "Planet-B"
@@ -17843,7 +17843,7 @@
   {
    "id": "hope-emirates-mars-mission-2020",
    "name": "Hope (Emirates Mars Mission)",
-   "name_zh": "希望號",
+   "name_zh": "希望號(阿聯火星任務)",
    "aliases": [
     "Al-Amal",
     "EMM",
@@ -19442,7 +19442,7 @@
   {
    "id": "peregrine-mission-one-2024",
    "name": "Peregrine Mission One",
-   "name_zh": "隼號登月艙",
+   "name_zh": "遊隼號登月艙",
    "aliases": [
     "Peregrine"
    ],

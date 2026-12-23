@@ -8,7 +8,7 @@ const EX = { open: false, root: null, data: null, loading: null, hosts: [], byHo
 const EX_UNIT = { 'R⊕': ['1 R⊕ = 地球的半徑(約 6,371 公里)', '1 R⊕ = Earth radius (about 6,371 km)'], 'M⊕': ['1 M⊕ = 地球的質量', '1 M⊕ = one Earth mass'], AU: ['1 AU ≈ 地球到太陽的距離(約 1.5 億公里)', '1 AU ≈ Earth–Sun distance (about 150 million km)'], 'L☉': ['1 L☉ = 太陽的亮度', '1 L☉ = the Sun\'s luminosity'], 'R☉': ['1 R☉ = 太陽的半徑(約 69.6 萬公里)', '1 R☉ = Sun radius (about 696,000 km)'], Teq: ['平衡溫度:只算主星照射、不計大氣溫室效應的理論溫度', 'Equilibrium temperature: from starlight alone, ignoring any greenhouse effect'], ly: ['1 光年 = 光走一年的距離(約 9.46 兆公里)', '1 light-year = distance light travels in a year (about 9.46 trillion km)'] };
 const exUn = (s, label) => `<abbr class="ex-u" tabindex="0" data-tip="${exEsc(EXL(EX_UNIT[s][0], EX_UNIT[s][1]))}">${exEsc(label || s)}</abbr>`;
 const exTeq = (k) => { if (k == null) return '—'; const c = Math.round(k - 273.15); return `${k} K <small class="ex-c">${EXL('(約 ', '(≈ ')}${c}°C${k > 1300 ? EXL(' · 熔岩級', ' · molten-rock hot') : ''})</small>`; };
-const EX_ZH = { 'Proxima Cen': '比鄰星', 'TRAPPIST-1': 'TRAPPIST-1', '51 Peg': '飛馬座 51', '55 Cnc': '巨蟹座 55', 'eps Eri': '天苑四', 'tau Cet': '天倉五', 'Kepler-452': '克卜勒-452', 'Kepler-22': '克卜勒-22', 'Kepler-186': '克卜勒-186', 'Kepler-62': '克卜勒-62', 'Kepler-442': '克卜勒-442', 'Kepler-16': '克卜勒-16(雙太陽行星)', 'Kepler-1649': '克卜勒-1649', 'LHS 1140': 'LHS 1140', "Teegarden's Star": '提加登星', "Barnard's Star": '巴納德星', 'GJ 667 C': '格利澤 667 C', 'GJ 581': '格利澤 581', 'GJ 876': '格利澤 876', 'GJ 1214': '格利澤 1214', 'K2-18': 'K2-18', 'TOI-700': 'TOI-700', 'HD 209458': 'HD 209458(第一顆凌日行星)', 'HD 189733': 'HD 189733', 'HR 8799': 'HR 8799(直接成像四行星)', 'bet Pic': '繪架座 β', 'Fomalhaut': '北落師門', 'PSR B1257+12': '脈衝星 PSR B1257+12', '51 Eri': '波江座 51', '47 UMa': '大熊座 47', '70 Vir': '室女座 70', '14 Her': '武仙座 14', 'WASP-12': 'WASP-12', 'WASP-121': 'WASP-121', 'LTT 1445 A': 'LTT 1445 A', 'Ross 128': '羅斯 128', 'YZ Ceti': '鯨魚座 YZ', 'Wolf 1069': '沃爾夫 1069', 'GJ 3323': '格利澤 3323', 'HD 40307': 'HD 40307', 'CoRoT-7': 'CoRoT-7', 'Kepler-10': '克卜勒-10', 'Kepler-11': '克卜勒-11', 'Kepler-90': '克卜勒-90', 'Kepler-37': '克卜勒-37', 'Kepler-69': '克卜勒-69', 'upsilon And': '仙女座 υ', 'HD 10180': 'HD 10180', 'HD 219134': 'HD 219134', 'L 98-59': 'L 98-59' };
+const EX_ZH = { 'Proxima Cen': '比鄰星', 'TRAPPIST-1': 'TRAPPIST-1', '51 Peg': '飛馬座 51', '55 Cnc': '巨蟹座 55', 'eps Eri': '天苑四', 'tau Cet': '天倉五', 'Kepler-452': '克卜勒-452', 'Kepler-22': '克卜勒-22', 'Kepler-186': '克卜勒-186', 'Kepler-62': '克卜勒-62', 'Kepler-442': '克卜勒-442', 'Kepler-16': '克卜勒-16(雙太陽行星)', 'Kepler-1649': '克卜勒-1649', 'LHS 1140': 'LHS 1140', "Teegarden's Star": '提加登星', "Barnard's star": '巴納德星', 'eps Ind A': '印第安座 ε', 'YZ Cet': '鯨魚座 YZ', Kapteyn: '卡普坦星', 'Wolf 1061': '沃爾夫 1061', 'GJ 273': '魯坦星', 'GJ 411': '拉蘭德 21185', 'GJ 887': '拉卡伊 9352', '61 Vir': '室女座 61', 'AU Mic': '顯微鏡座 AU', 'HD 62509': '北河三', 'HD 20794': '波江座 82', 'GJ 667 C': '格利澤 667 C', 'GJ 581': '格利澤 581', 'GJ 876': '格利澤 876', 'GJ 1214': '格利澤 1214', 'K2-18': 'K2-18', 'TOI-700': 'TOI-700', 'HD 209458': 'HD 209458(第一顆凌日行星)', 'HD 189733': 'HD 189733', 'HR 8799': 'HR 8799(直接成像四行星)', 'bet Pic': '繪架座 β', 'Fomalhaut': '北落師門', 'PSR B1257+12': '脈衝星 PSR B1257+12', '51 Eri': '波江座 51', '47 UMa': '大熊座 47', '70 Vir': '室女座 70', '14 Her': '武仙座 14', 'WASP-12': 'WASP-12', 'WASP-121': 'WASP-121', 'LTT 1445 A': 'LTT 1445 A', 'Ross 128': '羅斯 128', 'YZ Ceti': '鯨魚座 YZ', 'Wolf 1069': '沃爾夫 1069', 'GJ 3323': '格利澤 3323', 'HD 40307': 'HD 40307', 'CoRoT-7': 'CoRoT-7', 'Kepler-10': '克卜勒-10', 'Kepler-11': '克卜勒-11', 'Kepler-90': '克卜勒-90', 'Kepler-37': '克卜勒-37', 'Kepler-69': '克卜勒-69', 'upsilon And': '仙女座 υ', 'HD 10180': 'HD 10180', 'HD 219134': 'HD 219134', 'L 98-59': 'L 98-59' };
 const EX_METHOD = { Transit: ['凌日', 'Transit', '#58a6ff'], 'Radial Velocity': ['徑向速度', 'Radial velocity', '#f0883e'], Microlensing: ['微重力透鏡', 'Microlensing', '#3fb950'], Imaging: ['直接成像', 'Imaging', '#f778ba'], 'Transit Timing Variations': ['凌日時間變化', 'Transit timing', '#a371f7'], 'Eclipse Timing Variations': ['食時間變化', 'Eclipse timing', '#d29922'], 'Orbital Brightness Modulation': ['軌道亮度調變', 'Brightness modulation', '#79c0ff'], 'Pulsar Timing': ['脈衝星計時', 'Pulsar timing', '#ff7b72'], Astrometry: ['天體測量', 'Astrometry', '#56d364'] };
 const exMeth = (m) => EX_METHOD[m] || [m || '?', m || '?', '#8b949e'];
 const EX_KINDS = { rock: ['岩質行星', 'Rocky planet', 0], lava: ['熔岩行星', 'Lava world', 1], gas: ['氣態巨行星', 'Gas giant', 2], hotjup: ['熱木星', 'Hot Jupiter', 2], ice: ['冰巨星 / 迷你海王星', 'Ice giant / mini-Neptune', 3], ocean: ['溫帶(宜居帶)類地行星', 'Temperate terrestrial', 4], eyeball: ['潮汐鎖定眼球行星(推測)', 'Tidally locked eyeball (inferred)', 5], frozen: ['冰封岩質行星', 'Frozen rocky world', 6], none: ['半徑未知', 'Radius unknown', -1] };
@@ -53,7 +53,7 @@ const exStarRGB = (t) => { t = (t || 5500) / 100; let r, g, b; r = t <= 66 ? 255
 
 /* ---------- 開關與版面 ---------- */
 function exHash(v) {
-  const parts = location.hash.replace(/^#/, '').split('&').filter((p) => p && !/^exo=/.test(p)).map((p) => (/^lang=/.test(p) ? 'lang=' + lang : p));
+  const parts = location.hash.replace(/^#/, '').split('&').filter((p) => p && !/^(rockets|exo)=/.test(p)).map((p) => (/^lang=/.test(p) ? 'lang=' + lang : p));
   if (v != null) parts.push('exo=' + v);
   history.replaceState(history.state, '', location.pathname + location.search + (parts.length ? '#' + parts.join('&') : ''));
 }
@@ -74,7 +74,7 @@ function exRender() {
   const tabs = [['sky', EXL('星空', 'Sky'), 'planet'], ['sys', EXL('恆星系統', 'System')], ['time', EXL('發現年表', 'Timeline')]];
   R.innerHTML = `<div class="ex-top"><h1>${ic('telescope')}<span>${exEsc(EXL('系外行星', 'Exoplanets'))}</span><small>${EX.data.rows.length.toLocaleString()} ${exEsc(EXL('顆', 'planets'))} · ${EX.hosts.length.toLocaleString()} ${exEsc(EXL('個恆星系統', 'systems'))}</small></h1>
     <div class="ex-tabs">${tabs.map((t) => `<button class="ex-tab ${EX.tab === t[0] ? 'on' : ''}" data-tab="${t[0]}">${exEsc(t[1])}</button>`).join('')}</div>
-    <button class="ex-x" aria-label="close">${exEsc(EXL('關閉', 'Close'))} ${ic('close')}</button></div>
+    <button class="ex-x" aria-label="${exEsc(EXL('關閉', 'Close'))}">${exEsc(EXL('關閉', 'Close'))} ${ic('close')}</button></div>
   <div class="ex-main"><aside class="ex-side ${EX.sideOpen ? 'open' : ''}"><button class="ex-pill" id="exPill" aria-expanded="${EX.sideOpen}"></button><div class="ex-fl"><input id="exQ" type="search" class="ex-q" placeholder="${exEsc(EXL('搜尋恆星或行星…(TRAPPIST、比鄰星)', 'Search star or planet…'))}" value="${exEsc(EX.q)}">
       <select id="exF">${[['all', '全部系統', 'All systems'], ['hab', '宜居帶內的類地行星', 'Habitable-zone small planets'], ['earth', '地球大小的行星', 'Earth-sized planets'], ['multi', '4 顆以上行星的系統', 'Systems with 4+ planets'], ['near', '離太陽 30 光年內', 'Within 30 light-years']].map((o) => `<option value="${o[0]}" ${EX.flt === o[0] ? 'selected' : ''}>${exEsc(EXL(o[1], o[2]))}</option>`).join('')}</select>
       <select id="exS">${[['dist', '由近到遠', 'Nearest first'], ['np', '行星數多到少', 'Most planets'], ['yr', '最新發現', 'Newest'], ['name', '名稱', 'Name']].map((o) => `<option value="${o[0]}" ${EX.sort === o[0] ? 'selected' : ''}>${exEsc(EXL(o[1], o[2]))}</option>`).join('')}</select></div>
@@ -122,7 +122,7 @@ function exFiltered() {
 function exList() {
   const el = EX.root && EX.root.querySelector('#exList'); if (!el) return;
   const a = exFiltered(), shown = a.slice(0, EX.lim);
-  const chip = EX.fac ? `<div class="ex-facchip"><span>${exEsc(EXL('只看 ' + EX_MIS[EX.fac].zh + ' 發現的', 'Found by ' + EX_MIS[EX.fac].en + ' only'))} · ${a.length.toLocaleString()}</span><button id="exFacX" aria-label="clear">${ic('close')}</button></div>` : '';
+  const chip = EX.fac ? `<div class="ex-facchip"><span>${exEsc(EXL('只看 ' + EX_MIS[EX.fac].zh + ' 發現的', 'Found by ' + EX_MIS[EX.fac].en + ' only'))} · ${a.length.toLocaleString()}</span><button id="exFacX" aria-label="${exEsc(EXL('清除', 'Clear'))}">${ic('close')}</button></div>` : '';
   el.innerHTML = chip + (a.length ? shown.map((h) => `<button class="ex-it ${EX.sel === h.name ? 'sel' : ''}" data-h="${exEsc(h.name)}"><b>${exEsc(exName(h))}</b><small>${h.nm} ${exEsc(EXL('顆行星', h.nm > 1 ? 'planets' : 'planet'))} · ${h.d != null ? exFmt(exLy(h.d), 1) + ' ' + exEsc(EXL('光年', 'ly')) : '—'}${h.hab ? ' · <i class="ex-hz">' + exEsc(EXL('宜居帶', 'HZ')) + '</i>' : ''}</small></button>`).join('') : `<p class="ex-none">${exEsc(EXL('沒有符合的系統', 'No matching systems'))}</p>`)
     + (a.length > shown.length ? `<button class="ex-more" id="exMore">${exEsc(EXL(`再顯示 150 個(共 ${a.length.toLocaleString()})`, `Show 150 more (${a.length.toLocaleString()} total)`))}</button>` : '');
   el.querySelectorAll('.ex-it').forEach((b) => (b.onclick = () => exSelect(b.dataset.h)));
@@ -154,7 +154,7 @@ const exRingR = (ly, log) => { const pc = ly / 3.26156; return log ? Math.log10(
 const exHostPos = (h, log) => { const ra = (h.ra || 0) * Math.PI / 180, de = (h.dec || 0) * Math.PI / 180, d = h.d || 1000, r = log ? Math.log10(1 + d) * 60 : Math.min(d, 1500) * 0.5; return [Math.cos(de) * Math.cos(ra) * r, Math.sin(de) * r, -Math.cos(de) * Math.sin(ra) * r]; };
 async function exSky(st) {
   st.innerHTML = `<div class="ex-cv" id="exSkyBox"><div class="ex-lbls" id="exLbls"></div>
-      <div class="ex-hint" id="exHint" ${EX.hint ? '' : 'hidden'}><span>${exEsc(EXL(`中間的黃點是<b>太陽(我們在這)</b>。周圍每個亮點是一顆「已確認有行星繞著它」的恆星,共 ${EX.hosts.length.toLocaleString()} 顆;顏色越藍越燙、越紅越冷。點亮點看細節。`, `The yellow dot is the <b>Sun (we are here)</b>. Each point is a star with confirmed planets (${EX.hosts.length.toLocaleString()} total); bluer = hotter, redder = cooler. Click a point.`).replace(/<\/?b>/g, ''))}</span><button id="exHintX" aria-label="close">${ic('close')}</button></div>
+      <div class="ex-hint" id="exHint" ${EX.hint ? '' : 'hidden'}><span>${exEsc(EXL(`中間的黃點是<b>太陽(我們在這)</b>。周圍每個亮點是一顆「已確認有行星繞著它」的恆星,共 ${EX.hosts.length.toLocaleString()} 顆;顏色越藍越燙、越紅越冷。點亮點看細節。`, `The yellow dot is the <b>Sun (we are here)</b>. Each point is a star with confirmed planets (${EX.hosts.length.toLocaleString()} total); bluer = hotter, redder = cooler. Click a point.`).replace(/<\/?b>/g, ''))}</span><button id="exHintX" aria-label="${exEsc(EXL('關閉', 'Close'))}">${ic('close')}</button></div>
       <div class="ex-hud" id="exHud"></div><div class="ex-pv" id="exPv" hidden></div></div>
     <div class="ex-ctl"><span class="ex-seg" role="group"><button data-log="1" class="${EX.log ? 'on' : ''}">${exEsc(EXL('展開近處(好找)', 'Spread the near (easy)'))}</button><button data-log="0" class="${EX.log ? '' : 'on'}">${exEsc(EXL('真實太空距離', 'True distance'))}</button></span><button class="ex-chip" id="exHome">${ic('sun', 'tiny')} ${exEsc(EXL('回到太陽中心', 'Back to the Sun'))}</button><span id="exSkyN"></span></div>`;
   const T = await exThree(); if (EX.tab !== 'sky') return;
@@ -242,7 +242,7 @@ function exSkyLabels(S, box) {   // 太陽與光年環的文字標籤(HTML 疊�
 function exPv() {   // 點星點後的迷你預覽卡
   const box = EX.root && EX.root.querySelector('#exPv'); if (!box) return; const h = EX.pv && EX.byHost.get(EX.pv);
   if (!h) { box.hidden = true; return; }
-  box.hidden = false; box.innerHTML = `<div><b>${exEsc(exName(h))}</b><small>${h.d != null ? exFmt(exLy(h.d), 1) + ' ' + exEsc(EXL('光年', 'ly')) : '—'} · ${h.nm} ${exEsc(EXL('顆行星', h.nm > 1 ? 'planets' : 'planet'))}${h.hab ? ' · <i class="ex-hz">' + exEsc(EXL('宜居帶有類地行星', 'HZ small planet')) + '</i>' : ''}</small></div><button class="sol-cta" id="exGo">${exEsc(EXL('進入這組恆星系統 →', 'Enter this system →'))}</button><button class="ex-pvx" aria-label="close">${ic('close')}</button>`;
+  box.hidden = false; box.innerHTML = `<div><b>${exEsc(exName(h))}</b><small>${h.d != null ? exFmt(exLy(h.d), 1) + ' ' + exEsc(EXL('光年', 'ly')) : '—'} · ${h.nm} ${exEsc(EXL('顆行星', h.nm > 1 ? 'planets' : 'planet'))}${h.hab ? ' · <i class="ex-hz">' + exEsc(EXL('宜居帶有類地行星', 'HZ small planet')) + '</i>' : ''}</small></div><button class="sol-cta" id="exGo">${exEsc(EXL('進入這組恆星系統 →', 'Enter this system →'))}</button><button class="ex-pvx" aria-label="${exEsc(EXL('關閉', 'Close'))}">${ic('close')}</button>`;
   box.querySelector('#exGo').onclick = () => exSelect(h.name); box.querySelector('.ex-pvx').onclick = () => { EX.pv = null; exPv(); };
 }
 function exSkyInput(cv, S) {
@@ -269,7 +269,7 @@ function exSystem(st) {
   if (!EX.pl || !h.pl.includes(EX.pl)) EX.pl = h.pl[0];
   const sp = h.sp ? ` · ${exEsc(h.sp)}` : '';
   st.innerHTML = `<div class="ex-sys"><div class="ex-hd"><h2>${exEsc(exName(h))}</h2><span>${h.d != null ? exFmt(exLy(h.d), 1) + ' ' + exEsc(EXL('光年', 'ly')) : ''}${sp} · ${h.teff ? Math.round(h.teff) + ' K' : ''}${h.srad ? ' · ' + exFmt(h.srad, 2) + ' ' + exUn('R☉') : ''}${h.L ? ' · ' + exFmt(h.L, 3) + ' ' + exUn('L☉') : ''}</span></div>
-    <div class="ex-orbbox"><canvas id="exOrb"></canvas><div class="ex-orbctl"><button id="exOpp" aria-label="pause">${ic(EX.orbPlay ? 'pause' : 'play')}</button><button id="exOsp" aria-label="speed">${EX.orbSpd}×</button><button id="exOzo" aria-label="zoom out">−</button><button id="exOzi" aria-label="zoom in">+</button></div><div class="ex-cap" id="exOrbCap"></div></div>
+    <div class="ex-orbbox"><canvas id="exOrb"></canvas><div class="ex-orbctl"><button id="exOpp" aria-label="${exEsc(EXL('暫停 / 播放', 'Pause / play'))}">${ic(EX.orbPlay ? 'pause' : 'play')}</button><button id="exOsp" aria-label="${exEsc(EXL('速度', 'Speed'))}">${EX.orbSpd}×</button><button id="exOzo" aria-label="${exEsc(EXL('縮小', 'Zoom out'))}">−</button><button id="exOzi" aria-label="${exEsc(EXL('放大', 'Zoom in'))}">+</button></div><div class="ex-cap" id="exOrbCap"></div></div>
     <div class="ex-cmpbox" id="exCmp"><div class="ex-cmplab" id="exCmpLab"></div><button class="ex-chip ex-cmptog" id="exJup" hidden></button><div class="ex-cmphint">${exEsc(EXL('拖曳行星可旋轉;點一下放大', 'Drag to rotate; click to enlarge'))}</div></div>
     <div class="ex-pl">${h.pl.map((p, i) => `<button class="ex-row ${p === EX.pl ? 'sel' : ''}" data-i="${i}"><b>${exEsc(p.pl)}</b><span>${exEsc(EXL(EX_KINDS[p.kind][0], EX_KINDS[p.kind][1]))}${p.inHz ? ' · <i class="ex-hz">' + exEsc(EXL('宜居帶內', 'in HZ')) + '</i>' : ''}</span>
       <small>${exEsc(EXL('半徑', 'Radius'))} ${p.r != null ? exFmt(p.r) + ' ' + exUn('R⊕') : '—'} · ${exEsc(EXL('質量', 'Mass'))} ${p.mass != null ? exFmt(p.mass) + ' ' + exUn('M⊕') : '—'} · ${exEsc(EXL('週期', 'Period'))} ${p.per != null ? exFmt(p.per) + ' ' + EXL('天', 'd') : '—'} · ${exEsc(EXL('軌道', 'Orbit'))} ${p.a != null ? exFmt(p.a, 3) + ' ' + exUn('AU') : '—'} · ${exUn('Teq', EXL('平衡溫度', 'Teq'))} ${exTeq(p.teq)} · ${exEsc(EXL('發現', 'Found'))} ${p.yr || '—'} ${exEsc(EXL(exMeth(p.m)[0], exMeth(p.m)[1]))}${p.fac ? ' · ' + exEsc(p.fac) : ''}${exMisOf(p.fac) ? ` · <span class="ex-mis" role="link" tabindex="0" data-mis="${exMisOf(p.fac)}">${exEsc(EXL('看 ' + EX_MIS[exMisOf(p.fac)].zh + ' 任務 ↗', 'View ' + EX_MIS[exMisOf(p.fac)].en + ' mission ↗'))}</span>` : ''}</small></button>`).join('')}</div></div>`;
@@ -311,17 +311,20 @@ function exOrbit(cv, box, h) {
 }
 /* 行星外觀 GLSL(依 kind / 平衡溫度),以及與地球、木星同比例並排 */
 const EX_VS = 'varying vec3 vP; varying vec3 vN; void main(){ vP = position; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }';
-const EX_FS = `precision highp float; varying vec3 vP; varying vec3 vN; uniform float uKind, uT, uTime, uSeed, uRot; uniform vec3 uLight;
+const EX_FS = `precision highp float; varying vec3 vP; varying vec3 vN; uniform float uKind, uT, uTime, uSeed, uRot; uniform vec3 uLight; uniform sampler2D uMap; uniform float uHas;
 float h31(vec3 p){ p = fract(p*0.3183099 + vec3(.1,.2,.3)); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float vn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.0-2.0*f);
   return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x), mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y), mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x), mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z); }
 float fbm(vec3 p){ float s = 0.0, a = 0.5; for(int i=0;i<5;i++){ s += a*vn(p); p = p*2.03 + 7.1; a *= 0.5; } return s; }
 void main(){
   vec3 n = normalize(vP); float lock = (uKind > 4.5 && uKind < 5.5) ? 1.0 : 0.0;
-  float sp = uTime * 0.12 * (1.0 - lock) + uRot; float cs = cos(sp), sn = sin(sp); vec3 q = vec3(n.x*cs + n.z*sn, n.y, -n.x*sn + n.z*cs);
+  float sp = -uTime * 0.12 * (1.0 - lock) + uRot; float cs = cos(sp), sn = sin(sp); vec3 q = vec3(n.x*cs + n.z*sn, n.y, -n.x*sn + n.z*cs);
   vec3 L = normalize(uLight); float ndl = dot(normalize(vN), L); float day = smoothstep(-0.12, 0.28, ndl);
   vec3 col; vec3 glow = vec3(0.0); float spec = 0.0;
-  if (uKind < 0.5) { // 岩質
+  if (uHas > 0.5) { // 地球、木星:真實貼圖(textureLod 避免經度接縫)
+    col = textureLod(uMap, vec2(fract(atan(q.z, -q.x) / 6.2831853), 0.5 + asin(clamp(q.y, -1.0, 1.0)) / 3.1415927), 0.5).rgb;
+    if (uKind > 3.5) { spec = smoothstep(0.02, 0.12, col.b - col.r); col = mix(col * 1.25, vec3(1.0), smoothstep(0.55, 0.8, fbm(q*4.0 + uTime*0.03 + uSeed*2.0))*0.7); } }
+  else if (uKind < 0.5) { // 岩質
     float t = fbm(q*3.0 + uSeed), c = fbm(q*9.0 + uSeed); col = mix(vec3(0.42,0.33,0.26), vec3(0.66,0.52,0.38), t); col *= 0.7 + 0.5*c; }
   else if (uKind < 1.5) { // 熔岩
     float t = fbm(q*3.5 + uSeed), r = abs(fbm(q*6.0 + uSeed*1.7) - 0.5); float crack = smoothstep(0.07, 0.0, r);
@@ -346,15 +349,17 @@ void main(){
   float rim = pow(1.0 - max(dot(normalize(vN), vd), 0.0), 3.0); vec3 atm = uKind > 1.5 && uKind < 5.5 ? (uKind < 2.5 ? vec3(0.8,0.7,0.5) : (uKind < 3.5 ? vec3(0.5,0.75,1.0) : vec3(0.4,0.65,1.0))) : vec3(0.0);
   c += atm * rim * 0.55 * (0.25 + 0.75*day);
   gl_FragColor = vec4(c, 1.0); }`;
-function exMat(kind, T, seed) { return new THREE.ShaderMaterial({ vertexShader: EX_VS, fragmentShader: EX_FS, uniforms: { uKind: { value: kind }, uT: { value: T == null ? 300 : T }, uTime: { value: 0 }, uSeed: { value: seed }, uRot: { value: 0 }, uLight: { value: new THREE.Vector3(-0.7, 0.35, 0.65) } } }); }
+const EX_TEX = {};
+function exTex(f) { return (EX_TEX[f] ||= new THREE.TextureLoader().load('assets/planets/' + f, (t) => { t.userData.ok = true; })); }
+function exMat(kind, T, seed, tex) { return new THREE.ShaderMaterial({ vertexShader: EX_VS, fragmentShader: EX_FS, uniforms: { uMap: { value: tex ? exTex(tex) : null }, uHas: { value: tex ? 1 : 0 }, uKind: { value: kind }, uT: { value: T == null ? 300 : T }, uTime: { value: 0 }, uSeed: { value: seed }, uRot: { value: 0 }, uLight: { value: new THREE.Vector3(-0.7, 0.35, 0.65) } } }); }
 function exCmpBuild(h) {
   const T = EX.three; if (!T) return;
   if (T.cmp) T.cmp.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
   const scene = new THREE.Scene(), p = EX.pl, mats = [], items = [], small = p.r != null && p.r < 2.5, jup = !small || EX.cmpJup;
-  const add = (r, kind, temp, seed, name, sub) => { const m = exMat(kind, temp, seed), g = new THREE.Mesh(new THREE.SphereGeometry(1, 56, 40), m); g.userData.r = r; scene.add(g); mats.push(m); items.push({ mesh: g, r, name, sub, rot: 0 }); };
-  add(1, 4, 288, 3.1, EXL('地球', 'Earth'), '1 R⊕');
+  const add = (r, kind, temp, seed, name, sub, tex) => { const m = exMat(kind, temp, seed, tex), g = new THREE.Mesh(new THREE.SphereGeometry(1, 56, 40), m); g.userData.r = r; scene.add(g); mats.push(m); items.push({ mesh: g, r, name, sub, rot: 0 }); };
+  add(1, 4, 288, 3.1, EXL('地球', 'Earth'), '1 R⊕', 'earth_2k.webp');
   if (p.r != null) add(p.r, EX_KINDS[p.kind][2], p.teq, (p.pl.length % 7) + 1.3, p.pl, exFmt(p.r) + ' R⊕');
-  if (jup) add(11.2, 2, 300, 4.2, EXL('木星', 'Jupiter'), '11.2 R⊕');
+  if (jup) add(11.2, 2, 300, 4.2, EXL('木星', 'Jupiter'), '11.2 R⊕', 'jupitermap.webp');
   items.sort((a, b) => a.r - b.r);
   T.cmp = { scene, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, -100, 100), mats, items, zoom: null, w: T.cmp ? T.cmp.w : 600, h: T.cmp ? T.cmp.h : 200 };
   const jb = EX.root && EX.root.querySelector('#exJup'); if (jb) { jb.hidden = !small; jb.textContent = EX.cmpJup ? EXL('− 移除木星(放大看)', '− Remove Jupiter (zoom in)') : EXL('＋ 加入木星 (11.2 R⊕) 全比例對比', '+ Add Jupiter (11.2 R⊕) at full scale'); jb.onclick = () => { EX.cmpJup = !EX.cmpJup; exCmpBuild(h); }; }
@@ -385,7 +390,7 @@ function exCmpLayout() {
 
 /* ----- 發現年表 ----- */
 function exTimeline(st) {
-  st.innerHTML = `<div class="ex-tl"><div class="ex-leg" id="exLeg"></div><div class="ex-tlcv" id="exTlCv"><canvas id="exTl"></canvas></div><div class="ex-tlbar"><button id="exPlay" class="ex-chip">${exEsc(EX.play ? EXL('暫停', 'Pause') : EXL('播放', 'Play'))}</button><input id="exYr" type="range" min="1992" max="${EX.maxYear}" value="${EX.year}"><b id="exYrT">${EX.year}</b></div></div>`;
+  st.innerHTML = `<div class="ex-tl"><div class="ex-leg" id="exLeg"></div><div class="ex-tlcv" id="exTlCv"><canvas id="exTl"></canvas></div><div class="ex-tlbar"><button id="exPlay" class="ex-chip">${exEsc(EX.play ? EXL('暫停', 'Pause') : EXL('播放', 'Play'))}</button><input id="exYr" aria-label="${exEsc(EXL('年份','Year'))}" type="range" min="1992" max="${EX.maxYear}" value="${EX.year}"><b id="exYrT">${EX.year}</b></div></div>`;
   const cv = st.querySelector('#exTl'), box = st.querySelector('#exTlCv'), yr = st.querySelector('#exYr'), pb = st.querySelector('#exPlay'), pts = EX.data.rows.filter((r) => r[12] != null && r[9] != null && r[2]).map((r) => ({ h: r[1], n: r[0], yr: r[2], per: r[9], r: r[12], m: r[3] }));
   const years = {}; pts.forEach((p) => (years[p.yr] = (years[p.yr] || 0) + 1));
   let cur = [], hover = null;

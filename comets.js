@@ -213,8 +213,13 @@ function cometList() {
   const html = (cs.length ? `<div class="sol-sub com-sub">${ic('comet', 'tiny')} ${esc(t('com_h'))} (${cs.length})</div>` + cs.map(mk).join('') : '')
     + (as.length ? `<div class="sol-sub com-sub">${ic('asteroid', 'tiny')} ${esc(t('ast_h'))} (${as.length})</div>` + as.map(mk).join('') : '')
     + (!q && typeof astApproachHtml === 'function' ? astApproachHtml() : '');
-  el.querySelector('#solItems').insertAdjacentHTML('afterbegin', html);
+  el.querySelector('#solItems').insertAdjacentHTML(q ? 'afterbegin' : 'beforeend', html);   // 清單以任務為主,彗星與小行星接在後面;上面有按鈕可以直接跳過去
   const nn = el.querySelector('#solN'); if (nn && /^0 \//.test(nn.textContent)) nn.textContent = L(`${cs.length} 顆彗星、${as.length} 顆小行星`, `${cs.length} comets, ${as.length} asteroids`);
+  if (nn && !q) {
+    nn.insertAdjacentHTML('beforeend', [['comet', t('com_h'), cs.length], ['asteroid', t('ast_h'), as.length]].filter((x) => x[2]).map(([k, n, c]) => `<button type="button" class="sol-jump" data-j="${k}">${ic(k, 'tiny')}${esc(n)} ${c}</button>`).join(''));
+    const hd = [...el.querySelectorAll('#solItems .com-sub')];
+    nn.querySelectorAll('.sol-jump').forEach((b, i) => (b.onclick = () => { const box = el.querySelector('#solItems'); box.scrollTo({ top: box.scrollTop + hd[i].getBoundingClientRect().top - box.getBoundingClientRect().top - 2, behavior: UX.reduced ? 'auto' : 'smooth' }); }));
+  }
   if (typeof astBindList === 'function') astBindList(el);
   el.querySelectorAll('.com-it').forEach((d) => (d.onclick = () => solSelect({ t: 'c', k: d.dataset.c })));
 }

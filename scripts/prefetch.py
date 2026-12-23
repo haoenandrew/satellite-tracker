@@ -302,6 +302,16 @@ def do_taiwan():
 SC_COLS = ['NORAD_CAT_ID', 'OWNER', 'OBJECT_TYPE', 'OPS_STATUS_CODE', 'LAUNCH_DATE', 'LAUNCH_SITE', 'RCS']
 
 
+def do_names(tle):
+    """搜尋用的名稱索引 names.json:[[NORAD, 名稱]…]。星鏈、OneWeb 個別編號太多,不放(可直接搜圖層)。"""
+    ln = [x.rstrip() for x in tle.splitlines() if x.strip()]
+    rows = [[ln[i + 1][2:7].strip(), ln[i].strip()] for i in range(0, len(ln) - 2, 3) if ln[i + 1].startswith('1 ')]
+    rows = [r for r in rows if not r[1].startswith(('STARLINK-', 'ONEWEB-'))]
+    with open(os.path.join(gp_out(), 'names.json'), 'w', encoding='utf-8') as f:
+        json.dump(rows, f, ensure_ascii=False, separators=(',', ':'))
+    print('wrote names', len(rows))
+
+
 def do_gp():
     """各衛星群組的 TLE + 衛星目錄(只留網站用得到的欄位)。
 
@@ -325,6 +335,8 @@ def do_gp():
             with open(os.path.join(out, g + '.json'), 'w', encoding='utf-8') as f:
                 json.dump({'updated': now_iso(), 'tle': tle, 'sc': sc}, f, ensure_ascii=False, separators=(',', ':'))
             print('wrote gp', g, len(tle), 'bytes of TLE')
+            if g == 'active':
+                do_names(tle)
             done += 1
         except Exception as e:  # noqa: BLE001
             print('FAILED gp', g, e, file=sys.stderr)

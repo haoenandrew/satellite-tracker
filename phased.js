@@ -6,7 +6,7 @@
 
 Object.assign(I18N.zh, {
   clouds: '即時雲層', aurora: '極光', models3d: '3D 模型',
-  tl_play: '播放 / 暫停', tl_now: '現在', tl_range: '範圍', tl_h: '{n} 小時', tl_d: '{n} 天', tl_vs_now: '與現在相差',
+  tl_play: '播放 / 暫停', tl_date: '選日期', tl_slide: '拖動時間', tl_now: '現在', tl_range: '範圍', tl_h: '{n} 小時', tl_d: '{n} 天', tl_vs_now: '與現在相差',
   tl_warn: '離現在越遠,TLE 軌道預測越不準(超過約 3 天誤差會明顯變大)',
   cloud_fail: '無法載入雲層圖(來源暫時無法連線)', aurora_fail: '無法取得極光資料', aurora_obs: '極光資料時間',
   kp: 'Kp 指數', kp_quiet: '地磁平靜', kp_unsettled: '稍有擾動', kp_active: '地磁活躍', kp_g1: '輕微磁暴 G1', kp_g2: '中度磁暴 G2',
@@ -15,7 +15,7 @@ Object.assign(I18N.zh, {
 });
 Object.assign(I18N.en, {
   clouds: 'Live clouds', aurora: 'Aurora', models3d: '3D models',
-  tl_play: 'Play / pause', tl_now: 'Now', tl_range: 'Range', tl_h: '{n} h', tl_d: '{n} d', tl_vs_now: 'Offset from now',
+  tl_play: 'Play / pause', tl_date: 'Pick a date', tl_slide: 'Move time', tl_now: 'Now', tl_range: 'Range', tl_h: '{n} h', tl_d: '{n} d', tl_vs_now: 'Offset from now',
   tl_warn: 'The farther from now, the less accurate TLE predictions are (error grows noticeably beyond ~3 days)',
   cloud_fail: 'Could not load the cloud map (source unreachable)', aurora_fail: 'Could not get aurora data', aurora_obs: 'Aurora data time',
   kp: 'Kp index', kp_quiet: 'Quiet', kp_unsettled: 'Unsettled', kp_active: 'Active', kp_g1: 'Minor storm G1', kp_g2: 'Moderate storm G2',

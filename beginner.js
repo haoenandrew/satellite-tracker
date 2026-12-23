@@ -135,7 +135,7 @@ function lookStart(lon, lat, headingDeg, pitchDeg, peakMs, sat) {
   if (!LOOK.on) {
     if (typeof saveView === 'function') saveView();
     if (typeof setFollow === 'function') setFollow(false);
-    LOOK.fov = viewer.camera.frustum.fov;
+    LOOK.fov = viewer.camera.frustum.fov; LOOK.live = viewer.clock.multiplier === 1 && Math.abs(C.JulianDate.toDate(viewer.clock.currentTime) - Date.now()) < 60e3;
     LOOK.on = true;
     viewer.scene.screenSpaceCameraController.enableInputs = false;
     document.body.classList.add('look-view');
@@ -171,6 +171,7 @@ function lookStop(restore) {
   document.body.classList.remove('look-view');
   $('#lookHud')?.remove();
   if (typeof cometLookClear === 'function') cometLookClear();
+  if (restore && LOOK.live) { viewer.clock.currentTime = C.JulianDate.now(); update(true); }   // 進來前是即時,離開就回到現在
   if (restore && typeof restoreView === 'function') restoreView();
   if (LOOK.after) { const f = LOOK.after; LOOK.after = null; f(); }
 }

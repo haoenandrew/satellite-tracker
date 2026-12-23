@@ -91,7 +91,7 @@ function buildHash() {
   if (selected) { add('sat', selected.id); if (following) add('f', 1); }
   const m = viewer.clock.multiplier, simT = C.JulianDate.toDate(viewer.clock.currentTime);
   if (m !== 1 || Math.abs(simT - Date.now()) > 60000) { add('t', simT.toISOString()); add('x', m); }
-  if (!following && C.Matrix4.equals(viewer.camera.transform, C.Matrix4.IDENTITY)) {
+  if (!following && !(typeof LOOK !== 'undefined' && LOOK.on) && C.Matrix4.equals(viewer.camera.transform, C.Matrix4.IDENTITY)) {
     const c = viewer.camera.positionCartographic;
     add('c', [C.Math.toDegrees(c.longitude).toFixed(3), C.Math.toDegrees(c.latitude).toFixed(3), Math.round(c.height),
       C.Math.toDegrees(viewer.camera.heading).toFixed(1), C.Math.toDegrees(viewer.camera.pitch).toFixed(1)].join(','));
@@ -100,7 +100,7 @@ function buildHash() {
 }
 let hashTimer;
 function scheduleHash() { clearTimeout(hashTimer); hashTimer = setTimeout(writeHash, 600); }
-function writeHash() { if (typeof RK !== 'undefined' && RK.open) return; try { history.replaceState(history.state, '', '#' + buildHash()); } catch {} }
+function writeHash() { if ((typeof RK !== 'undefined' && RK.open) || (typeof EX !== 'undefined' && EX.open)) return; try { history.replaceState(history.state, '', '#' + buildHash()); } catch {} }
 
 /* ---------------- 初始化 ---------------- */
 async function init() {
@@ -150,7 +150,8 @@ async function init() {
   filters.country = H.co || ''; filters.type = H.ty || '';
   filters.from = +H.yf || 0; filters.to = +H.yt || 0;
   (H.oo ? H.oo.split(',') : []).forEach((o) => { if (o in filters.orbits) filters.orbits[o] = false; });
-  const startGroups = (H.g ? H.g.split(',') : DEFAULT_GROUPS).filter((k) => layerState[k] && k !== 'custom');
+  const okG = (a) => a.filter((k) => layerState[k] && k !== 'custom');
+  const startGroups = H.g && okG(H.g.split(',')).length ? okG(H.g.split(',')) : okG(DEFAULT_GROUPS);   // 連結裡的圖層名稱全都認不得時用預設,不要給一顆空的地球
   startGroups.forEach((k) => (layerState[k].on = true));
 
   applyLang();
@@ -290,7 +291,7 @@ async function fetchGroup(g) {
     if (r.ok) {
       const j = await r.json();
       const d = { tle: j.tle, cat: expandSc(j.sc) };
-      if (Date.now() - Date.parse(j.updated) < 24 * 3600e3) res = d; // GitHub 的排程常延遲數小時,TLE 一天內誤差仍很小 else stale = d;
+      if (Date.now() - Date.parse(j.updated) < 24 * 3600e3) res = d; else stale = d;   // GitHub 的排程常延遲數小時,TLE 一天內誤差仍很小
     }
   } catch {}
   if (!res) { // ② 直接向 CelesTrak 要
@@ -577,6 +578,7 @@ function select(s, opt = {}) {
   infoCtx = { kind: 'sat', s };
   renderInfo();
   update(true);
+  if (innerWidth > 760 && innerWidth <= 900 && s !== prev) uxSetLeft(false);   // 平板直向放不下兩張面板:先收起左欄,才看得到地球
   if (!opt.noFollow && s !== prev) flyToSat(s);   // 點選衛星就飛過去並自動跟隨
   if (typeof uxFollowSync === 'function') uxFollowSync();
   scheduleHash();
@@ -787,7 +789,7 @@ function updateSelected(date, gmst) {
   const set = (id, tx) => { const e = $(id); if (e) e.textContent = tx; };
   set('#lv-lat', Math.abs(lat).toFixed(3) + '° ' + (lat >= 0 ? 'N' : 'S'));
   set('#lv-lon', Math.abs(lon).toFixed(3) + '° ' + (lon >= 0 ? 'E' : 'W'));
-  set('#lv-alt', g.height.toFixed(1) + ' km');
+  set('#lv-alt', (g.height < 1e4 ? g.height.toFixed(1) : Math.round(g.height).toLocaleString(locale())) + ' km');
   set('#lv-spd', Math.hypot(v.x, v.y, v.z).toFixed(2) + ' km/s');
   selLabel.position = s.cart;
   observerSelected(s, g, satellite.eciToEcf(pv.position, gmst));
@@ -801,8 +803,9 @@ function applyFollow() {
   cam.lookAtTransform(C.Transforms.eastNorthUpToFixedFrame(selected.cart), off);
 }
 // 記住進入衛星/發射場視角前的鏡頭,按右上角 × 時飛回去
-let savedView = null;
+let savedView = null, flyingTo = null, flyingT = 0;
 function saveView() {
+  if (!savedView && flyingTo && performance.now() - flyingT < 1700) { savedView = flyingTo; return; }   // 正在飛回去的途中又進別的視角:記目的地,不要記半路的姿勢(會對著外太空)
   if (savedView || !C.Matrix4.equals(viewer.camera.transform, C.Matrix4.IDENTITY)) return;
   const c = viewer.camera;
   savedView = { pos: C.Cartesian3.clone(c.positionWC), heading: c.heading, pitch: c.pitch, roll: c.roll };
@@ -811,7 +814,7 @@ function restoreView() {
   setFollow(false);
   viewer.camera.lookAtTransform(C.Matrix4.IDENTITY);
   if (!savedView) return;
-  const v = savedView; savedView = null;
+  const v = savedView; savedView = null; flyingTo = v; flyingT = performance.now();
   viewer.camera.flyTo({ destination: v.pos, orientation: { heading: v.heading, pitch: v.pitch, roll: v.roll }, duration: 1.5 });
 }
 function setFollow(on, keepView) {
@@ -1140,7 +1143,7 @@ function buildUI() {
 
   const input = $('#search'), box = $('#results');
   let solMs = null;
-  let comL = null, rkL = null;
+  let comL = null, rkL = null, nmL = null;
   input.oninput = () => {
     const q = input.value.trim().toLowerCase();
     if (q.length < 2) { box.classList.add('hidden'); return; }
@@ -1150,10 +1153,18 @@ function buildUI() {
       if (wordRe.test(s)) return 60; if (/[^\x00-\x7f]/.test(q) && s.includes(q)) return 55; if (q.length >= 4 && s.includes(q)) return 30; return 0; };
     const m = active.map((s) => ({ s, sc: s.id === q ? 100 : score(s.name), why: s.id === q ? tx('NORAD 編號', 'NORAD ID') : tx('名稱', 'name') }))
       .filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc || a.s.name.length - b.s.name.length).slice(0, 8).map((x) => Object.assign(x.s, { _why: x.why }));
+    if (!nmL) satNamesP().then((l) => { nmL = l; if (input.value.trim().toLowerCase() === q) input.oninput(); });
+    // 還沒載入的衛星:中文俗名(SAT_ALIAS)與全部運作中衛星的名稱索引;圖層名稱也能直接搜
+    const have = new Set(m.map((s) => s.id)), more = [];
+    for (const [id, zh, en] of SAT_ALIAS) { const sc = Math.max(...(zh + '|' + en).split('|').map(score)); if (sc > 0 && !have.has(id)) { have.add(id); more.push({ id, n: tx(zh, en).split('|')[0], sc: sc + 1 }); } }
+    for (const [id, n] of nmL || []) { const k = String(+id || id); if (have.has(k)) continue; const sc = score(n); if (sc > 0) { have.add(k); more.push({ id: k, n, sc }); } }
+    more.sort((a, b) => b.sc - a.sc || a.n.length - b.n.length).splice(Math.max(3, 8 - m.length));
+    const lay = GROUPS.filter((g) => !layerState[g.k].on && score(g.name) + score(g.nameEn) > 0).slice(0, 3);
     if (!solMs && typeof solMissionsP === 'function') solMissionsP().then((ms) => { solMs = ms; if (input.value.trim().toLowerCase() === q) input.oninput(); });
     if (!comL && typeof cometDataP === 'function') cometDataP().then((l) => { comL = l; if (input.value.trim().toLowerCase() === q) input.oninput(); });
     if (!rkL && typeof rocketsDataP === 'function') rocketsDataP().then((l) => { rkL = l; if (input.value.trim().toLowerCase() === q) input.oninput(); });
-    const rk = (rkL || []).filter((r) => (r.name + ' ' + r.name_zh).toLowerCase().includes(q)).slice(0, 4);
+    const qk = q.replace(/土星/, '農神').replace(/阿利安|亞利安/, '阿麗安').replace(/擎天神/, '宇宙神');   // 火箭的常見別名
+    const rk = (rkL || []).filter((r) => (r.name + ' ' + r.name_zh).toLowerCase().includes(qk)).slice(0, 4);
     const cm = (comL || []).map((c) => ({ c, sc: Math.max(score(c.name), score(c.name_zh), c.id.toLowerCase() === q ? 100 : 0, c.id.toLowerCase().startsWith(q) && /^\d/.test(q) ? 70 : 0) })).filter((o) => o.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, 4).map((o) => o.c);
     const dm = (solMs || []).map((x) => {
       const c = [[score(x.name), tx('名稱', 'name')], [score(x.name_zh), tx('中文名', 'Chinese name')], [Math.max(0, ...(x.aliases || []).map(score)), tx('別名', 'alias')], [x.launch_tag.toLowerCase() === q ? 100 : 0, tx('發射編號', 'launch ID')]].sort((a, b) => b[0] - a[0])[0];
@@ -1161,11 +1172,13 @@ function buildUI() {
     }).filter((o) => o.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, 6).map((o) => Object.assign(o.x, { _why: o.why }));
     const why = (w) => `<em class="why">${esc(tx('符合', 'matches'))}${esc(w)}</em>`;
     let html = m.length ? `<div class="rh">${esc(tx('衛星', 'Satellites'))} · ${m.length}</div>` + m.map((s, i) => `<div data-i="${i}">${ic('sat', 'tiny')}<span class="rn">${esc(s.name)}</span><small>#${esc(s.id)}</small>${why(s._why)}</div>`).join('') : '';
+    if (more.length) html += `<div class="rh">${esc(tx('其他衛星(點了才載入)', 'More satellites (loads on tap)'))} · ${more.length}</div>` + more.map((x) => `<div data-load="${esc(x.id)}">${ic('sat', 'tiny')}<span class="rn">${esc(x.n)}</span><small>#${esc(x.id)}</small></div>`).join('');
+    if (lay.length) html += `<div class="rh">${esc(tx('整組顯示', 'Show a whole group'))}</div>` + lay.map((g) => `<div data-lay="${g.k}">${ic('orbit', 'tiny')}<span class="rn">${esc(pick(g, 'name'))}</span></div>`).join('');
     if (dm.length) html += `<div class="rh">${esc(tx('深空任務(太陽系模式)', 'Deep-space missions (solar system)'))} · ${dm.length}</div>` + dm.map((x) => `<div data-dm="${esc(x.launch_tag)}">${ic('planet', 'tiny')}<span class="rn">${esc(lang === 'zh' ? x.name_zh || x.name : x.name)}</span><small>${esc(x.launch.slice(0, 4))}</small>${why(x._why)}</div>`).join('');
     if (rk.length) html += `<div class="rh">${esc(tx('火箭圖鑑', 'Rockets'))} · ${rk.length}</div>` + rk.map((r) => `<div data-rk="${esc(r.id)}">${ic('rocket', 'tiny')}<span class="rn">${esc(lang === 'zh' ? r.name_zh : r.name)}</span><small>${r.first}</small></div>`).join('');
     if (cm.length) html += `<div class="rh">${esc(tx('彗星(太陽系模式)', 'Comets (solar system)'))} · ${cm.length}</div>` + cm.map((c) => `<div data-cm="${esc(c.id)}">${ic('comet', 'tiny')}<span class="rn">${esc(lang === 'zh' ? c.name_zh || c.name : c.name)}</span><small>${esc(c.id.split('_')[0])}</small></div>`).join('');
     if (!solMs) html += `<div class="rh muted">${esc(tx('深空任務載入中…', 'Loading deep-space missions…'))}</div>`;
-    if (/^\d{1,6}$/.test(q) && !m.some((s) => s.id === String(+q))) html += `<div data-load="${+q}">${t('load_norad', { id: +q })}</div>`;
+    if (/^\d{1,6}$/.test(q) && !have.has(String(+q))) html += `<div data-load="${+q}">${t('load_norad', { id: +q })}</div>`;
     box.innerHTML = html || `<div><small>${t('no_match')}</small></div>`;
     box.classList.remove('hidden');
     box.querySelectorAll('[data-i]').forEach((d) => (d.onclick = () => {
@@ -1174,12 +1187,16 @@ function buildUI() {
     box.querySelectorAll('[data-rk]').forEach((d) => (d.onclick = () => { box.classList.add('hidden'); input.value = ''; rocketsOpen(d.dataset.rk); }));
     box.querySelectorAll('[data-cm]').forEach((d) => (d.onclick = () => { box.classList.add('hidden'); input.value = ''; solOpenComet(d.dataset.cm); }));
     box.querySelectorAll('[data-dm]').forEach((d) => (d.onclick = () => { box.classList.add('hidden'); input.value = ''; solOpenMission(d.dataset.dm); }));
+    box.querySelectorAll('[data-lay]').forEach((d) => (d.onclick = () => { box.classList.add('hidden'); input.value = ''; showPane('sat'); toggleLayer(d.dataset.lay, true); renderLayers(); }));
     box.querySelectorAll('[data-load]').forEach((d) => (d.onclick = async () => {
       box.classList.add('hidden'); input.value = '';
       try { const s = await loadSingle(d.dataset.load); if (s) select(s); } catch (e) { setStatus(t('err_celestrak', { m: e.message }), 6000); }
     }));
   };
 }
+
+let _satNames = null;                    // [[NORAD, 名稱]…]:所有運作中衛星(不含星鏈、OneWeb 個別編號),由 prefetch.py 產生,搜尋時才下載
+const satNamesP = () => (_satNames ||= fetch(GP_BASE + 'names.json').then((r) => (r.ok ? r.json() : [])).catch(() => []));
 
 function bindPicking() {
   const h = new C.ScreenSpaceEventHandler(viewer.scene.canvas);

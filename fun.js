@@ -23,7 +23,7 @@ const LEGENDS = [
   [41866, '美國 GOES-16 氣象衛星停在赤道上空約 3.6 萬公里,持續盯著美洲的天氣與閃電。', 'GOES-16 hovers above the equator ~36,000 km up, watching the Americas\' weather and lightning.'],
   [42920, '福衛五號:台灣第一顆自主研製的光學遙測衛星,2017 年發射,在太陽同步軌道上拍照。', 'FORMOSAT-5, Taiwan\'s first home-built optical remote-sensing satellite (2017), images Earth from a sun-synchronous orbit.'],
   [66666, '福衛八號 A:台灣福衛八號系列的第一顆,2025 年底由 SpaceX 從加州范登堡發射。', 'FORMOSAT-8A: the first of Taiwan\'s FORMOSAT-8 series, launched by SpaceX from Vandenberg in late 2025.'],
-  [48274, '中國天宮空間站的天和核心艙,2021 年發射,是中國空間站的生活與控制中心。', 'Tianhe, the core module of China\'s Tiangong space station (2021), serves as its living and control centre.'],
+  [48274, '中國天宮太空站的天和核心艙,2021 年發射,是太空站的生活與控制中心。', 'Tianhe, the core module of China\'s Tiangong space station (2021), serves as its living and control centre.'],
   [37849, 'Suomi NPP 極軌氣象衛星,每天兩次經過同一地點,為天氣預報提供關鍵觀測。', 'Suomi NPP is a polar-orbiting weather satellite that passes each place twice a day, feeding weather forecasts.'],
 ];
 let lastLegend = -1;

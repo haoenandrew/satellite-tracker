@@ -188,7 +188,7 @@ function evHud(r, next, pr, inEnc) {
   if (now - r.hudAt < 250) return;
   r.hudAt = now; const hud = EV.bar.querySelector('#evHud'), def = solDef(next.e.body), bLabel = evBody(next.e.body);
   let txt = (inEnc ? L('正在過境:', 'Passing: ') : L('下一個事件:', 'Next: ')) + L(EV_NAME[next.e.type][0], EV_NAME[next.e.type][1]) + (bLabel ? ' (' + bLabel + ')' : '');
-  if (tg && pr.on && SOL.mode === 'real') {
+  if (tg && def && pr.on && SOL.mode === 'real') {   // 彗星、小行星的位置來自軌道要素,近距離時誤差上萬公里,不顯示距離
     const d = pr.pos.distanceTo(tg) * AU_KM / SOL_UNIT, alt = def ? d - def[4] : null;
     txt += ' · ' + L('距中心 ', 'center ') + fmt(Math.round(d)) + ' km' + (alt != null && def[4] > 100 ? ' · ' + L('離表面 ', 'altitude ') + fmt(Math.round(alt)) + ' km' : '') + (r.v != null && !r.paused && (SOL.speed > 0 || inEnc) ? ' · ' + L('相對速度 ', 'speed ') + r.v.toFixed(r.v < 100 ? 2 : 0) + ' km/s' : '');
   }

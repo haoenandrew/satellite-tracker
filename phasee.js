@@ -248,7 +248,7 @@ function renderTw() {
     <a class="lnk" target="_blank" rel="noopener" href="https://www.tasa.org.tw/">TASA 國家太空中心 / Taiwan Space Agency</a>
     <h3 class="ph">${esc(t('tw_launches'))}</h3>
     ${rel.length ? rel.map((l) => `<div class="cj" data-l="${esc(l.id)}"><b>${esc(l.name)}</b><small>${esc(l.net ? new Date(l.net).toLocaleString(locale(), { hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : t('l_tbd'))} · ${esc(llStatus(l.status))}</small></div>`).join('') : `<div class="empty">${esc(t('tw_none_launch'))}</div>`}`;
-  $('#twAll').onclick = async () => { await toggleLayer('taiwan', !layerState.taiwan.on); renderTw(); };
+  $('#twAll').onclick = async () => { const on = !layerState.taiwan.on; if (on) { setFollow(false); viewer.camera.flyTo({ destination: C.Cartesian3.fromDegrees(121, 24, 2.2e7), duration: 1.6 }); } await toggleLayer('taiwan', on); renderTw(); };
   $('#twSite').onclick = () => { const s = sites.find((x) => /Jiupeng/i.test(x.nameEn || '')); if (s) flyToSite(s); };
   $('#twObs').onclick = () => { setObserver(25.033, 121.565, { city: CITIES[0] }); showPane('obs'); };
   el.querySelectorAll('.twsat').forEach((d) => (d.onclick = async () => {

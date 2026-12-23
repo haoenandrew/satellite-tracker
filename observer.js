@@ -52,6 +52,8 @@ function isSunlit(pos, sv) {
 /* ---------------- 過境預報 ---------------- */
 function computePasses(sat, startMs) {
   const out = [], step = 30000, end = startMs + PASS_HOURS * 3600e3;
+  // 有照到太陽不代表看得到:距離 3000 km 以上、或雷達截面積不到 1 m² 的小衛星,都要用望遠鏡(CelesTrak 亮星清單裡的除外)
+  const dim = !sat.groups?.has('visual') && sat.id !== '25544' && sat.meta?.RCS != null && sat.meta.RCS !== '' && +sat.meta.RCS < 1;
   let cur = null;
   for (let tm = startMs; tm <= end; tm += step) {
     const d = new Date(tm);
@@ -65,7 +67,7 @@ function computePasses(sat, startMs) {
       const dark = sun.el < -6 * D2R, lit = isSunlit(pv.position, sun.v);
       if (!cur) cur = { rise: tm, riseAz: az, maxEl: el, maxT: tm, set: tm, setAz: az, vis: false, darkMax: dark, ongoing: tm === startMs };
       if (el > cur.maxEl) { cur.maxEl = el; cur.maxT = tm; cur.darkMax = dark; }
-      if (dark && lit) cur.vis = true;
+      if (dark && lit) { if (la.rangeSat > 3000) cur.far = true; else if (dim) cur.dim = true; else cur.vis = true; }
       cur.set = tm; cur.setAz = az;
     } else if (cur) {
       out.push(cur); cur = null;
@@ -87,9 +89,9 @@ function passesHtml(passes) {
     const dur = Math.max(1, Math.round((p.set - p.rise + 30000) / 60000));
     const always = p.set - p.rise > 20 * 3600e3;
     const when = p.ongoing ? t('pass_up_now') : fmtT(p.rise);
-    const why = p.darkMax ? t('why_shadow') : t('why_day');
+    const why = p.far ? tx('太遠,要用望遠鏡', 'too far; needs a telescope') : p.dim ? tx('衛星太小,要用望遠鏡', 'too small; needs a telescope') : p.darkMax ? t('why_shadow') : t('why_day');
     const vis = p.vis ? `<span class="vis ok">${t('pass_vis')}</span>` : `<span class="vis no" title="${esc(why)}">${t('pass_novis')} · ${esc(why)}</span>`;
-    const detail = always ? t('pass_always') : `${dur} ${t('min')} · ${t('max_el')} ${Math.round(p.maxEl)}° · ${compass(p.riseAz)}→${compass(p.setAz)}`;
+    const detail = always ? t('pass_always') : `${dur < 120 ? dur + ' ' + t('min') : tx(`約 ${Math.round(dur / 60)} 小時`, `about ${Math.round(dur / 60)} h`)} · ${t('max_el')} ${Math.round(p.maxEl)}° · ${compass(p.riseAz)}→${compass(p.setAz)}`;
     return `<div class="pass" data-i="${i}" data-t="${p.maxT}"><div class="ph"><b>${esc(when)}</b><span class="pd">${esc(detail)}</span></div>
       <div class="pf">${vis}<span class="cloud" data-t="${p.maxT}"></span><button class="bell" data-i="${i}" title="${t('bell_tip')}">${ic(reminders.has(remKey(p)) ? 'belloff' : 'bell')}</button></div></div>`;
   }).join('');
@@ -199,7 +201,7 @@ function setObserver(lat, lon, opt = {}, save = true) {
   renderObserver();
   loadCloud();
   if (typeof renderInfo === 'function' && infoCtx) renderInfo();
-  if (save) viewer.camera.flyTo({ destination: C.Cartesian3.fromDegrees(lon, lat - 8, 4.0e6), duration: 1.6 });
+  if (save) { if (typeof setFollow === 'function') setFollow(false); viewer.camera.flyTo({ destination: C.Cartesian3.fromDegrees(Math.round(lon), Math.round(lat) - 8, 4.0e6), duration: 1.6 }); }
 }
 
 function clearObserver() {
