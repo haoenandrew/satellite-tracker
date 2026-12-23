@@ -38,7 +38,9 @@ async function navGo(k) {
   if (k === 'more') { navMore(!NAV.el.classList.contains('more-on')); return; }
   if (innerWidth <= 760) uxSetLeft(false);
   if (k === cur) { navMore(false); if (k === 'earth') { if (selected) select(null); $('#homeBtn').click(); } else if (k === 'solar') SOL.el.querySelector('#solHome')?.click(); return; }
-  navClose(k === 'solar' || k === 'theatre');
+  const back = k === 'earth' && SOL.open;
+  if (k === 'solar' && cur === 'earth' && !(await navZoomOut(n))) return;
+  navClose(k === 'solar' || k === 'theatre'); if (back) navZoomIn();
   if (k === 'solar' && !SOL.open) solOpen({ intro: true });
   if (k === 'data') openDash('');
   if (k === 'theatre' || k === 'rockets' || k === 'exo') {
@@ -47,6 +49,29 @@ async function navGo(k) {
     if (k === 'theatre') thOpen(); else if (k === 'rockets') { await rocketsOpen(); if (n !== NAV.seq) rocketsClose(); } else { await exoOpen(); if (n !== NAV.seq) exoClose(); }
   }
   navTick();
+}
+/* 地球 ↔ 太陽系:鏡頭先拉遠再換畫面,回來時從遠處飛近,而不是直接切換。回傳 false = 途中又點了別處 */
+function navZoomOut(n) {
+  const c = viewer.camera, p = c.positionCartographic; if (UX.reduced || !p || document.hidden) return true;
+  NAV.view = selected ? null : { destination: c.position.clone(), orientation: { heading: c.heading, pitch: c.pitch, roll: c.roll } };
+  const w = document.getElementById('cesiumContainer'); setFollow(false); perfWake(); w.classList.add('nv-out');
+  return new Promise((ok) => {
+    c.flyTo({ destination: C.Cartesian3.fromRadians(p.longitude, p.latitude, Math.min(MAX_ZOOM * 0.9, Math.max(p.height * 3.2, 6e7))), duration: 0.75, easingFunction: C.EasingFunction.CUBIC_IN });
+    setTimeout(() => { w.classList.remove('nv-out'); ok(n === NAV.seq); }, 740);
+  });
+}
+function navZoomIn() {
+  const v = NAV.view; NAV.view = null; if (UX.reduced || !v || document.hidden) return;
+  const c = viewer.camera, g = C.Cartographic.fromCartesian(v.destination); perfWake();
+  c.setView({ destination: C.Cartesian3.fromRadians(g.longitude, g.latitude, Math.min(MAX_ZOOM * 0.9, Math.max(g.height * 3.2, 6e7))) });
+  c.flyTo({ ...v, duration: 1.3, easingFunction: C.EasingFunction.CUBIC_OUT });
+}
+/* 卡片的大數字:打開時從 0 快速跑到現在的值(0.5 秒),之後照常即時更新 */
+function navCount(el) {
+  const m = el && /^[\d.,]+$/.exec(el.textContent.trim()); if (!m || UX.reduced || document.hidden) return;
+  const end = +m[0].replace(/,/g, ''), d = (m[0].split('.')[1] || '').length, t0 = performance.now(), sep = m[0].includes(','); if (!(end > 0)) return;
+  const f = () => { const k = Math.min(1, (performance.now() - t0) / 500), v = (end * (1 - Math.pow(1 - k, 3))).toFixed(d); if (!el.isConnected) return; el.textContent = sep ? Number(v).toLocaleString('en-US', { minimumFractionDigits: d }) : v; if (k < 1) requestAnimationFrame(f); };
+  f();
 }
 /* 「更多」選單:電腦從右上角展開,手機從底部展開 */
 function navMore(on, kb) {

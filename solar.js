@@ -113,6 +113,7 @@ function solApplyTextures() {
     load(f, (tx) => { tx.wrapS = THREE.RepeatWrapping; const m = b.mesh.material; m.map = tx; m.color.set(0xffffff); m.needsUpdate = true; });
   }
   load('sunmap.webp', (tx) => { tx.wrapS = THREE.RepeatWrapping; SOL.sun.material.map = tx; SOL.sun.material.color.set(0xffffff); SOL.sun.material.needsUpdate = true; });
+  load('earth_sea.webp', (tx) => { tx.colorSpace = THREE.NoColorSpace; tx.wrapS = THREE.RepeatWrapping; const m = SOL.bodies[2].mesh.material; m.roughnessMap = tx; m.needsUpdate = true; });
   const cm = SOL.bodies[2].clouds.material;
   let c1 = null, c2 = null;
   const pc = [load('earthcloudmap.webp', (t) => { c1 = t; }), load('earthcloudmaptrans.webp', (t) => { c2 = t; })];
@@ -233,14 +234,15 @@ function solBuild(missions, eph, orbits) {
   const sunMat = new THREE.MeshBasicMaterial({ color: 0xffd36a, toneMapped: false });
   sunMat.onBeforeCompile = (sh) => {            // 邊緣昏暗(limb darkening):太陽盤面中心亮、邊緣暗紅
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvN = normalize(normalMatrix * normal);');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vN;').replace('#include <opaque_fragment>', 'float mu = clamp(vN.z, 0.0, 1.0); outgoingLight *= (0.30 + 0.70 * pow(mu, 0.5)) * vec3(1.0, 0.88 + 0.07 * mu, 0.62 + 0.2 * mu) * 1.05;\n#include <opaque_fragment>');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vN;').replace('#include <opaque_fragment>', 'float mu = clamp(vN.z, 0.0, 1.0), lu = dot(outgoingLight, vec3(.3, .6, .1)); vec3 sc = mix(vec3(.55, .13, .01), vec3(1.0, .60, .17), smoothstep(.02, .45, lu)); sc = mix(sc, vec3(1.0, .90, .66), smoothstep(.35, .95, lu) * (0.35 + 0.65 * mu)); outgoingLight = sc * (0.34 + 0.66 * pow(mu, 0.55)) * mix(vec3(1.0, .72, .42), vec3(1.0), smoothstep(0.0, 0.55, mu)) * 1.12;\n#include <opaque_fragment>');
   };
   SOL.sun = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48), sunMat);
   SOL.scene.add(SOL.sun);
-  const gc = document.createElement('canvas'); gc.width = gc.height = 128;
-  const g = gc.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  gr.addColorStop(0, 'rgba(255,220,120,.95)'); gr.addColorStop(0.25, 'rgba(255,180,60,.35)'); gr.addColorStop(1, 'rgba(255,160,40,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  /* 光暈:像相機拍太陽一樣,越外圍越淡(近似反平方),不加星芒 */
+  const gc = document.createElement('canvas'); gc.width = gc.height = 512;
+  const g = gc.getContext('2d'), gr = g.createRadialGradient(256, 256, 0, 256, 256, 256);
+  for (let i = 0; i <= 40; i++) { const x = i / 40, f = Math.pow(1 - x, 2) * Math.min(1, 0.02 / (x * x + 0.02)) * 0.95 + Math.pow(1 - x, 3) * 0.04; gr.addColorStop(x, `rgba(255,${Math.round(222 - 90 * Math.sqrt(x))},${Math.round(170 - 140 * Math.sqrt(x))},${f.toFixed(4)})`); }
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
   SOL.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   SOL.scene.add(SOL.glow);
   SOL.scene.add(new THREE.AmbientLight(0xffffff, 0.22));
@@ -261,6 +263,7 @@ function solBuild(missions, eph, orbits) {
   SOL.moon = mkBody(SOL_MOON, false);
   const eb = SOL.bodies[2];
   eb.mesh.material.color.set(0xffffff); eb.mesh.material.roughness = 0.8;
+  eb.mesh.material.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness;\n#ifdef USE_ROUGHNESSMAP\nroughnessFactor = mix(0.92, 0.4, texture2D(roughnessMap, vRoughnessMapUv).g);\n#endif'); };   // 海面反光
   const atm = new THREE.Mesh(new THREE.SphereGeometry(1.018, 48, 24), new THREE.MeshBasicMaterial({ color: 0x5aa2ff, transparent: true, opacity: 0.16, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false }));
   eb.tilt.add(atm);
   eb.atm = atm;
@@ -924,7 +927,7 @@ function solInfoRender() {
   const xLbl = L('關閉', 'Close');
   const xb = info.querySelector('#solX'); xb.title = xLbl; xb.setAttribute('aria-label', xLbl);
   syncSolMin();
-  info.querySelector('#solILead').innerHTML = solLead(R, s); info.querySelector('#solIMore summary').textContent = L('詳細數據', 'All figures');
+  info.querySelector('#solILead').innerHTML = solLead(R, s); if (SOL.leadK !== s.t + s.k) { SOL.leadK = s.t + s.k; navCount(info.querySelector('#solILead .ic-lead b')); } info.querySelector('#solIMore summary').textContent = L('詳細數據', 'All figures');
   info.querySelector('#solIRows').innerHTML = rows;
   const eKey = `${s.t}:${s.k}:${lang}:${title}:${typeof EV !== 'undefined' && EV.data ? 1 : 0}:${typeof fxAccKey === 'function' ? fxAccKey(s) : ''}`;   // 事件資料載入後要重畫 extra
   if (info.dataset.ek !== eKey) {
@@ -1045,7 +1048,7 @@ const solRot = (b) => (b[2] === 'Earth' ? (Astronomy.SiderealTime(new Date(SOL.t
 function solSync(force) {
   const date = new Date(SOL.t), log = SOL.mode === 'log';
   SOL.sun.scale.setScalar(solBodyR(SOL_SUN));
-  try { SOL.sun.quaternion.copy(solOrient('Sun', date, true)); } catch (e) { SOL.sun.rotation.y = SOL.t / 3600e3 / 609.1 * 6.2832; } SOL.glow.scale.setScalar(Math.max(solBodyR(SOL_SUN) * 6, 0.05));
+  try { SOL.sun.quaternion.copy(solOrient('Sun', date, true)); } catch (e) { SOL.sun.rotation.y = SOL.t / 3600e3 / 609.1 * 6.2832; } SOL.glow.scale.setScalar(Math.max(solBodyR(SOL_SUN) * 14, 0.05));
   const marks = [], TO = SOL.view.target, hideMarks = !!(SOL.cinema && SOL.cinema.on && !SOL.cinema.showOrbits);
   SOL.marks.position.copy(TO);
   for (const b of SOL.bodies) {
@@ -1287,7 +1290,7 @@ function solFrame(now) {
       SOL.cam.lookAt(v.target);
     }
   }
-  SOL.stars.position.copy(SOL.cam.position);
+  SOL.stars.position.copy(SOL.cam.position); if (FX.sky) FX.sky.uK.value += (SOL.stars.material.opacity / 0.7 * (SOL.cinema && SOL.cinema.on ? 0.4 : 1) - FX.sky.uK.value) * 0.12;   // 發射、著陸的近景在日照下曝光短,背景星空調暗
   solRender();
   }
   // 標籤:行星一定顯示;探測器依序放置,太近的略過(避免擠成一團);做太陽/近距離行星背面遮擋剔除

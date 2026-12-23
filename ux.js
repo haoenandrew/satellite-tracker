@@ -140,7 +140,7 @@ function uxInit() {
         };
       }
     }
-    cardFold(info); uxSyncMin(info);
+    cardFold(info); uxSyncMin(info); const nk = infoCtx && (infoCtx.kind + (infoCtx.s ? infoCtx.s.id || infoCtx.s.name : '')); if (nk !== UX.cardK) { UX.cardK = nk; setTimeout(() => navCount(info.querySelector('.ic-lead b:not(.long)')), 60); }
     uxLabels();
   }).observe(info, { childList: true });
   new MutationObserver(() => { if (info.classList.contains('hidden')) delete info.dataset.mseen; }).observe(info, { attributes: true, attributeFilter: ['class'] });

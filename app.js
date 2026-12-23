@@ -113,7 +113,7 @@ async function init() {
   if (lang !== 'zh' && lang !== 'en') lang = 'zh';
 
   viewer = new C.Viewer('cesiumContainer', {
-    baseLayer: false, baseLayerPicker: false, geocoder: false, homeButton: false,
+    skyBox: false, baseLayer: false, baseLayerPicker: false, geocoder: false, homeButton: false,
     sceneModePicker: false, navigationHelpButton: false, animation: false, timeline: false,
     fullscreenButton: false, infoBox: false, selectionIndicator: false,
   });
@@ -122,6 +122,7 @@ async function init() {
   scene.globe.enableLighting = true;
   scene.globe.vertexShadowDarkness = 0.55; // 提高夜側亮度,讓大陸輪廓在夜側仍隱約可見
   scene.globe.baseColor = C.Color.fromCssColorString('#0a1630');
+  scene.skyBox = new C.SkyBox({ sources: Object.fromEntries([['positiveX', 'px'], ['negativeX', 'mx'], ['positiveY', 'py'], ['negativeY', 'my'], ['positiveZ', 'pz'], ['negativeZ', 'mz']].map(([k, f]) => [k, `assets/sky/${f}.webp`])) });   // 真實銀河與恆星(scripts/solar/build_sky.py)
   scene.globe.showGroundAtmosphere = true;
   scene.highDynamicRange = false;
   scene.screenSpaceCameraController.minimumZoomDistance = 500;

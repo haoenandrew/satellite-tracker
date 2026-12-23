@@ -10,7 +10,7 @@ Object.assign(I18N.zh, {
   tl_warn: '離現在越遠,TLE 軌道預測越不準(超過約 3 天誤差會明顯變大)',
   cloud_fail: '無法載入雲層圖(來源暫時無法連線)', aurora_fail: '無法取得極光資料', aurora_obs: '極光資料時間',
   kp: 'Kp 指數', kp_quiet: '地磁平靜', kp_unsettled: '稍有擾動', kp_active: '地磁活躍', kp_g1: '輕微磁暴 G1', kp_g2: '中度磁暴 G2',
-  kp_g3: '強磁暴 G3', kp_g4: '劇烈磁暴 G4', kp_g5: '極端磁暴 G5', sw_src: '資料:NOAA SWPC;雲圖:clouds.matteason.co.uk(衛星紅外線合成)',
+  kp_g3: '強磁暴 G3', kp_g4: '劇烈磁暴 G4', kp_g5: '極端磁暴 G5', sw_src: '資料:NOAA SWPC;雲圖:clouds.matteason.co.uk(衛星紅外線合成,含修改過的 EUMETSAT 資料)',
   aurora_note: '綠到紅:出現極光的機率由低到高(NOAA OVATION 模型,約 30 分鐘預報)',
 });
 Object.assign(I18N.en, {
@@ -19,22 +19,22 @@ Object.assign(I18N.en, {
   tl_warn: 'The farther from now, the less accurate TLE predictions are (error grows noticeably beyond ~3 days)',
   cloud_fail: 'Could not load the cloud map (source unreachable)', aurora_fail: 'Could not get aurora data', aurora_obs: 'Aurora data time',
   kp: 'Kp index', kp_quiet: 'Quiet', kp_unsettled: 'Unsettled', kp_active: 'Active', kp_g1: 'Minor storm G1', kp_g2: 'Moderate storm G2',
-  kp_g3: 'Strong storm G3', kp_g4: 'Severe storm G4', kp_g5: 'Extreme storm G5', sw_src: 'Data: NOAA SWPC; clouds: clouds.matteason.co.uk (infrared satellite composite)',
+  kp_g3: 'Strong storm G3', kp_g4: 'Severe storm G4', kp_g5: 'Extreme storm G5', sw_src: 'Data: NOAA SWPC; clouds: clouds.matteason.co.uk (infrared satellite composite; contains modified EUMETSAT data)',
   aurora_note: 'Green to red: low to high chance of aurora (NOAA OVATION model, ~30 min forecast)',
 });
 
 const PD = { cloudLayer: null, auroraLayer: null, kp: null, auroraTime: null, model: null, modelCache: {}, tl: { dragging: false, resume: true, rangeH: 24 } };
 
 /* ================= D2:即時雲層 ================= */
-const CLOUD_URL = 'https://clouds.matteason.co.uk/images/4096x2048/clouds-alpha.png';
+const CLOUD_URL = 'https://clouds.matteason.co.uk/images/4096x2048/clouds-alpha.png', CLOUD_2K = CLOUD_URL.replace('4096x2048', '2048x1024');   // 6.7 MB / 1.9 MB
 async function setClouds(on) {
   if (PD.cloudLayer) { viewer.imageryLayers.remove(PD.cloudLayer, true); PD.cloudLayer = null; }
   if (!on) return;
   try {
-    const p = await C.SingleTileImageryProvider.fromUrl(CLOUD_URL + '?t=' + Math.floor(Date.now() / 3600e3));
+    const url = CLOUD_2K + '?t=' + Math.floor(Date.now() / 3600e3), p = await C.SingleTileImageryProvider.fromUrl(url);
     if (!$('#optClouds').checked) return;
     PD.cloudLayer = viewer.imageryLayers.addImageryProvider(p);
-    PD.cloudLayer.alpha = 0.85;
+    PD.cloudUrl = url; PD.cloudLayer.alpha = EFX.mat ? 0 : 0.85;   // 有 earthfx.js 時由它淡入並依鏡頭高度調整
     // 雲層放在夜燈圖層之下、衛星影像之上,夜燈不會被雲蓋住太多
     if (nightLayer) viewer.imageryLayers.lowerToBottom(PD.cloudLayer), viewer.imageryLayers.raiseToTop(PD.cloudLayer);
   } catch (e) { setStatus(t('cloud_fail'), 5000); $('#optClouds').checked = false; }
@@ -299,10 +299,10 @@ function modelTick() {
 
 /* ================= 初始化 ================= */
 function initPhaseD() {
-  $('#optClouds').onchange = (e) => setClouds(e.target.checked);
+  $('#optClouds').onchange = (e) => { setClouds(e.target.checked); if (e.isTrusted) try { localStorage.setItem('clouds', e.target.checked ? '1' : '0'); } catch {} };
   $('#optAurora').onchange = (e) => setAurora(e.target.checked);
   $('#optModel').onchange = () => modelSelectionChanged(selected);
-  initTimeline();
+  initTimeline(); efxInit();
   loadKp();
   setInterval(loadKp, 30 * 60e3);
   setInterval(() => { if ($('#optClouds').checked) setClouds(true); if ($('#optAurora').checked) setAurora(true); }, 60 * 60e3);

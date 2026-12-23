@@ -95,7 +95,7 @@ function opAim(t) {          // t 秒:沿著視線慢慢往前飄
   const c = OP.cam, [lo, la] = opGo(c.s.lon, c.s.lat, c.hd + 180, Math.max(4, c.back - t * 0.045));
   viewer.camera.setView({ destination: C.Cartesian3.fromDegrees(lo, la, c.h), orientation: { heading: c.hd * OP_R, pitch: c.pitch * OP_R, roll: 0 } });
 }
-function opLights(on) { if (typeof nightLayer !== 'undefined' && nightLayer) { nightLayer.brightness = on ? 1.9 : 1.5; nightLayer.nightAlpha = on ? 0.9 : 0.8; } }   // 開場時城市燈光亮一點
+function opLights(on) { if (typeof nightLayer !== 'undefined' && nightLayer) { nightLayer.brightness = on ? 1.9 : 1.7; nightLayer.nightAlpha = on ? 0.9 : 0.86; } }   // 開場時城市燈光亮一點
 function opStage() {         // 初始化完成:等開場畫面的影像載好(最多 6 秒),再把靜態圖淡掉
   OP.ready = true; const h = document.querySelector('#left .head h1'); if (h) { h.onclick = opReplay; h.title = tx('重看開場', 'Replay the opening'); }
   if (!OP.on) return;
