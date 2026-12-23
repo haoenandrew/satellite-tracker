@@ -100,7 +100,7 @@ function buildHash() {
 }
 let hashTimer;
 function scheduleHash() { clearTimeout(hashTimer); hashTimer = setTimeout(writeHash, 600); }
-function writeHash() { if ((typeof RK !== 'undefined' && RK.open) || (typeof EX !== 'undefined' && EX.open)) return; try { history.replaceState(history.state, '', '#' + buildHash()); } catch {} }
+function writeHash() { if (OP.on || (typeof RK !== 'undefined' && RK.open) || (typeof EX !== 'undefined' && EX.open)) return; try { history.replaceState(history.state, '', '#' + buildHash()); } catch {} }
 
 /* ---------------- 初始化 ---------------- */
 async function init() {
@@ -143,7 +143,7 @@ async function init() {
   if (H.c) {
     const [lo, la, h, hd, pt] = H.c.split(',').map(Number);
     viewer.camera.setView({ destination: C.Cartesian3.fromDegrees(lo, la, h), orientation: { heading: C.Math.toRadians(hd || 0), pitch: C.Math.toRadians(pt ?? -90), roll: 0 } });
-  } else viewer.camera.setView({ destination: C.Cartesian3.fromDegrees(HOME_VIEW.lon, HOME_VIEW.lat, HOME_VIEW.h) });
+  } else if (!opPose()) { const h = opHome(); viewer.camera.setView({ destination: C.Cartesian3.fromDegrees(h.lon, h.lat, h.h) }); }   // 開場的鏡頭;分享連結沒帶鏡頭時用地球全景
 
   // 篩選與顯示狀態還原
   if (H.cm === 'group' || H.cm === 'type') colorMode = H.cm;
@@ -187,6 +187,7 @@ async function init() {
   viewer.camera.moveEnd.addEventListener(scheduleHash);
 
   $('#loading').classList.add('hidden');
+  opStage();
   const loads = startGroups.map((k) => loadLayer(k));
   loads.push(loadLaunches());
   await Promise.all(loads);
@@ -512,7 +513,7 @@ function updateFarVisibility() {
   const zt = Math.min(1, Math.max(0, Math.log(h / 1e7) / Math.log(5)));
   const zf = 5 - 2.5 * zt;
   if (Math.abs(zf - zoomFactorNow) > 0.05) { zoomFactorNow = zf; viewer.scene.screenSpaceCameraController._zoomFactor = zf; }
-  const hs = h > HIDE_SAT_H, hp = h > HIDE_SITE_H;
+  const hs = h > HIDE_SAT_H, hp = h > HIDE_SITE_H || OP.on;
   if (hs !== satsHidden) { satsHidden = hs; satPoints.show = !hs; lines.show = !hs; }
   const changed = new Set();
   for (const k in HIDE_BY_ORBIT) {
@@ -857,7 +858,7 @@ function addSite(d) {
   d.launches = d.launches || [];
   d.id = id;
   d.entity = viewer.entities.add({
-    id, position: C.Cartesian3.fromDegrees(d.lon, d.lat), show: $('#optSites').checked,
+    id, position: C.Cartesian3.fromDegrees(d.lon, d.lat), show: $('#optSites').checked && !sitesHidden,
     point: { pixelSize: 9, color: C.Color.ORANGE, outlineColor: C.Color.BLACK, outlineWidth: 2, scaleByDistance: new C.NearFarScalar(1e6, 1.3, 4e7, 0.7) },
     label: {
       text: pick(d, 'name'), font: '13px sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.BLACK, outlineWidth: 3,
@@ -1113,7 +1114,7 @@ function buildUI() {
     if (typeof lookStop === 'function' && typeof LOOK !== 'undefined' && LOOK.on) lookStop(false);
     if (typeof windowStop === 'function' && typeof WIN !== 'undefined' && WIN.on) windowStop();
     setFollow(false); savedView = null; viewer.camera.lookAtTransform(C.Matrix4.IDENTITY);
-    viewer.camera.flyTo({ destination: C.Cartesian3.fromDegrees(HOME_VIEW.lon, HOME_VIEW.lat, HOME_VIEW.h), duration: 1.5 });
+    const h = opHome(); viewer.camera.flyTo({ destination: C.Cartesian3.fromDegrees(h.lon, h.lat, h.h), duration: 1.5 });
   };
   $('#nowBtn').onclick = () => { viewer.clock.currentTime = C.JulianDate.now(); viewer.clock.multiplier = 1; $('#speed').value = '1'; update(true); scheduleHash(); };
   $('#optLight').onchange = (e) => { viewer.scene.globe.enableLighting = e.target.checked; if (nightLayer) nightLayer.show = e.target.checked; };
@@ -1277,4 +1278,4 @@ function statusText(date) {
   return `${t('n_sats', { n: active.length })} · UTC ${date.toISOString().slice(0, 19).replace('T', ' ')} · ${t('credits')}`;
 }
 
-init().catch((e) => { console.error(e); $('#loading').classList.remove('hidden'); $('#loading').textContent = t('err_init', { m: e.message }); });
+init().catch((e) => { console.error(e); opDrop(); $('#loading').classList.remove('hidden'); $('#loading').textContent = t('err_init', { m: e.message }); });

@@ -36,7 +36,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 async def run(browser, base, view, limit):
     w, h, lang, theme = VIEWS[view]
     ctx = await browser.new_context(viewport={'width': w, 'height': h}, has_touch=view == 'mobile', is_mobile=view == 'mobile', service_workers='block', timezone_id='Asia/Taipei')
-    await ctx.add_init_script(f"localStorage.setItem('onboarded','1');localStorage.setItem('lang','{lang}');localStorage.setItem('theme','{theme}');"
+    await ctx.add_init_script(f"localStorage.setItem('onboarded','1');localStorage.setItem('opened','1');localStorage.setItem('lang','{lang}');localStorage.setItem('theme','{theme}');"
                               "localStorage.setItem('observer',JSON.stringify({lat:25.033,lon:121.565,city:0}));")
     bad, missing, early, now = {}, {}, [], ['開始']
 

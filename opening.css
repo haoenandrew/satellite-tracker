@@ -1,0 +1,89 @@
+/* 開場畫面(opening.js) */
+#opening{position:fixed;inset:0;z-index:290;color:#fff;overflow:hidden;font-family:Inter,'Noto Sans TC',system-ui,sans-serif;--px:clamp(24px,5vw,72px)}
+#opening button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#opening button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.op-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;transition:opacity 1s ease}
+#opening.live .op-img,#opening.out .op-img{opacity:0}
+#opening.op-replay .op-img{display:none}
+#opening.under{z-index:1;pointer-events:none}      /* 墊在介面後面、蓋在地球上面 */
+.op-shade{position:absolute;inset:0;pointer-events:none;transition:opacity .6s;background:linear-gradient(to top,rgba(2,5,12,.82),rgba(2,5,12,.42) 34%,rgba(2,5,12,0) 62%),linear-gradient(rgba(2,5,12,.5),rgba(2,5,12,0) 110px)}
+.op-quick .op-shade,.op-none .op-shade{display:none}
+.op-nav,.op-main,.op-stats{transition:opacity .45s,transform .45s}
+#opening.out{pointer-events:none}
+#opening.out .op-shade,#opening.out .op-nav,#opening.out .op-main,#opening.out .op-stats{opacity:0}
+#opening.out .op-main{transform:translateY(14px)}
+.op-nav{position:absolute;top:max(18px,env(safe-area-inset-top));left:var(--px);right:var(--px);display:flex;align-items:center;gap:28px;font-size:15px}
+.op-nav b{font-size:16px;font-weight:600;margin-right:auto}
+.op-nav nav{display:flex;gap:28px}
+.op-nav .op-lang{min-width:44px;text-align:right}
+.op-nav button{min-height:44px;padding:0 2px!important;color:#dbe4f5!important;transition:color .15s}
+.op-nav button:hover{color:#fff!important}
+.op-nav button.busy{opacity:.6}
+.op-main{position:absolute;left:var(--px);bottom:clamp(60px,9vh,84px);max-width:min(620px,calc(100vw - 2*var(--px)))}
+.op-spot{margin:0 0 14px;font-size:15px;color:#ffd9a8}
+#opening h1{margin:0;font-size:clamp(40px,5.4vw,80px);line-height:1.08;font-weight:600;letter-spacing:-.01em;color:#fff;text-wrap:balance}
+.op-p{margin:18px 0 0;font-size:clamp(16px,1.4vw,20px);line-height:1.6;color:#d3dcee;text-wrap:balance}
+.op-btns{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+#opening .op-btns button{height:52px;padding:0 28px;border-radius:26px;font-size:16px;font-weight:600;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);transition:background .15s,transform .15s}
+#opening .op-btns button:hover{background:rgba(255,255,255,.22)}
+#opening .op-btns .op-go{background:#fff;border-color:#fff;color:#0b1020}
+#opening .op-btns .op-go:hover{background:#dfe8fb}
+#opening .op-btns button:active{transform:scale(.98)}
+.op-btns .busy{position:relative}
+.op-btns .busy span{opacity:.35}
+.op-btns .busy::after{content:'';position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-10px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:opspin .8s linear infinite}
+@keyframes opspin{to{transform:rotate(1turn)}}
+.op-stats{position:absolute;right:var(--px);bottom:clamp(60px,9vh,84px);margin:0;display:flex;gap:44px;text-align:right}
+.op-stats div{display:flex;flex-direction:column}
+.op-stats dd,.op-stats dt{text-align:inherit}
+.op-stats dd{margin:0;font-size:clamp(20px,2vw,30px);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.op-stats dt{font-size:14px;color:#b9c5dc;margin-top:4px}
+.op-stats i{font-style:normal}
+.op-slow{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100vw - 48px));padding:22px;border-radius:16px;background:rgba(8,12,22,.92);border:1px solid rgba(255,255,255,.16);text-align:center;font-size:15px;line-height:1.6}
+.op-slow[hidden]{display:none}
+.op-slow p{margin:0 0 14px}
+#opening .op-slow button{height:44px;padding:0 22px;border-radius:22px;background:#fff;color:#0b1020;font-weight:600}
+/* 開場時介面全部收起,離開時淡入 */
+body.op-on>*:not(#opening):not(#cesiumContainer){visibility:hidden!important}
+body.op-on .cesium-viewer-bottom{opacity:0}
+body.op-enter #left,body.op-enter #timebar,body.op-enter #uxTools,body.op-enter .ux-fab,body.op-enter #status,body.op-enter .tn-pill,body.op-enter .th-pillbtn{animation:opin .8s .25s cubic-bezier(.2,.7,.2,1) both}
+@keyframes opin{from{opacity:0}to{opacity:1}}
+@media (max-width:760px){
+  .op-nav nav{display:none}
+  .op-main{bottom:calc(118px + env(safe-area-inset-bottom,0px));right:var(--px);max-width:none}
+  .op-stats{left:var(--px);right:var(--px);bottom:calc(30px + env(safe-area-inset-bottom,0px));justify-content:space-between;gap:14px;text-align:left}
+  .op-stats dd{font-size:19px}
+  .op-stats dt{font-size:13px}
+  .op-stats i{display:none}
+  #opening .op-btns button{flex:1 1 0;padding:0 14px;white-space:nowrap}
+  .op-p{margin-top:12px}
+}
+@media (max-width:1100px) and (min-width:761px){.op-stats{gap:28px}.op-main{bottom:170px}}
+@media (max-height:560px){.op-spot,.op-p{display:none}.op-main{bottom:92px}#opening h1{font-size:34px}}
+.reduce-motion .op-img,.reduce-motion .op-nav,.reduce-motion .op-main,.reduce-motion .op-stats{transition:none}
+/* 第一次來的提示(guide.js) */
+.gd-hint{position:fixed;z-index:60;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 24px);padding:10px 12px 10px 20px;border-radius:18px;background:rgba(12,17,29,.94);border:1px solid rgba(255,255,255,.16);color:#e9eefa;font-size:15px;animation:opin .5s both}
+body:has(#solar:not(.hidden)) .gd-hint,body:has(#dash:not(.hidden)) .gd-hint,body.th-open .gd-hint,body.rk-open .gd-hint{display:none}
+@media (max-width:760px){.gd-hint{bottom:calc(166px + env(safe-area-inset-bottom,0px))}}
+.gd-hint span{line-height:1.45}
+.gd-hint button{flex:none;min-height:44px;padding:0 18px;border-radius:22px;border:0;font:inherit;font-weight:600;background:#fff;color:#0b1020;cursor:pointer}
+.gd-hint button+button{background:none;color:#c3cee4;padding:0 8px;font-weight:500}
+/* 太陽系開場 */
+#solar .ops-load{background:#000 var(--ops) center/cover no-repeat!important;align-items:flex-end!important;padding-bottom:min(12vh,96px);box-sizing:border-box}
+.ops-load.dloading{position:absolute;inset:0;font-size:0}
+.ops-cap{position:absolute;left:clamp(24px,5vw,72px);bottom:clamp(60px,9vh,84px);z-index:30;color:#fff;pointer-events:none;transition:opacity .7s;animation:opin .8s both}
+.ops-cap.out{opacity:0}
+.ops-cap h2{margin:0;font-size:clamp(40px,5.4vw,80px);line-height:1.08;font-weight:600}
+.ops-cap p{margin:14px 0 0;font-size:clamp(15px,1.4vw,20px);color:#d3dcee}
+#solar .sol-top,#solar .sol-list,#solar .sol-bar,#solar .sol-note,#solar .sol-zoom,#solar .sol-credit,#solar .m-listbtn,#solar #solLabels{transition:opacity .7s}
+#solar.ops-on .sol-top,#solar.ops-on .sol-list,#solar.ops-on .sol-bar,#solar.ops-on .sol-note,#solar.ops-on .sol-zoom,#solar.ops-on .sol-credit,#solar.ops-on .m-listbtn,#solar.ops-on #solLabels{opacity:0;pointer-events:none}
+/* 桌機的任務清單可以收起來(#solListMin 收、#solListBtn 開) */
+.sol-lmin{display:none}
+@media (min-width:761px){
+  #solar.list-min .sol-list,#solar.list-min .sol-lmin{display:none!important}
+  #solar.list-min:not(.ev-on):not(.th-on):not(.voy-on) .m-listbtn{position:absolute;left:16px;z-index:20;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:22px;border:1px solid rgba(255,255,255,.18);background:rgba(12,17,29,.86);color:#e9eefa;font:inherit;font-size:14px;cursor:pointer}
+  #solar.list-min .m-listbtn .ic{width:17px;height:17px}
+  #solar:not(.ev-on):not(.th-on):not(.voy-on):not(.ops-on) .sol-lmin{position:absolute;left:287px;top:50%;margin-top:-28px;z-index:19;display:flex;align-items:center;justify-content:center;width:24px;height:56px;padding:0;border-radius:0 12px 12px 0;border:1px solid rgba(255,255,255,.14);border-left:0;background:rgba(12,17,29,.86);color:#b9c5dc;cursor:pointer}
+  .sol-lmin:hover{color:#fff}.sol-lmin .ic{width:15px;height:15px}
+}
+#left .head h1{cursor:pointer}

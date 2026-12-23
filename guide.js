@@ -62,12 +62,12 @@ function guideModal(html, bind) {
   el.innerHTML = `<div class="onb-box gd-box">${html}</div>`; document.body.appendChild(el); bind(el);
   setTimeout(() => el.querySelector('.gd-main')?.focus(), 50);
 }
-function guideWelcome() {
-  guideModal(`<h2 id="gdH">${esc(tx('歡迎來到全球衛星追蹤系統', 'Welcome to the Global Satellite Tracking System'))}</h2>
-    <p class="onb-p">${esc(tx('跟著提示按幾下,大約一分鐘就會用:找到國際太空站、快轉時間,再飛去太陽系看旅行者 1 號。', 'Follow the prompts for about a minute: find the International Space Station, move time, then fly to Voyager 1.'))}</p>
-    <div class="gd-acts"><button type="button" class="gd-main" id="gdGo">${esc(tx('開始導覽', 'Start the tour'))}</button><button type="button" class="gd-sub" id="gdNo">${esc(tx('自己探索', 'Explore on my own'))}</button></div>
-    <p class="gd-foot">${esc(tx('之後想再看,按面板上的「?」。', 'You can replay it any time from the “?” in the panel.'))}</p>`,
-  (el) => { el.querySelector('#gdGo').onclick = () => { guideSeen(); el.remove(); guideStart(); }; el.querySelector('#gdNo').onclick = () => { guideSeen(); el.remove(); }; });
+/* 第一次來:下方一行提示,不蓋住畫面。只出現一次,30 秒後自己消失 */
+function guideHint() {
+  let seen = false; try { seen = localStorage.getItem('onboarded') === '1'; } catch {} if (seen || GUIDE.on || SOL.open || document.querySelector('.gd-hint')) return;
+  const el = document.createElement('div'); el.className = 'gd-hint'; el.setAttribute('role', 'status');
+  el.innerHTML = `<span>${esc(tx('第一次來?花一分鐘跟著做一遍', 'New here? Take a one-minute tour'))}</span><button type="button">${esc(tx('開始導覽', 'Start'))}</button><button type="button">${esc(tx('不用了', 'No thanks'))}</button>`;
+  document.body.appendChild(el); guideSeen(); const [a, b] = el.querySelectorAll('button'), x = () => { clearTimeout(tm); el.remove(); }, tm = setTimeout(x, 30000); a.onclick = () => { x(); guideStart(); }; b.onclick = x;
 }
 function guideFinish() {
   const it = (icon, a, b) => `<li>${ic(icon)}<span><b>${esc(a)}</b><small>${esc(b)}</small></span></li>`;
@@ -84,6 +84,7 @@ function guideStart() {
   if (typeof dashOpen === 'function' && dashOpen()) closeDash();
   if (SOL.open) solClose();
   if (typeof selected !== 'undefined' && selected) select(null);
+  SOL.el?.classList.remove('list-min');   // 導覽會用到任務清單
   uxSetImmersive(false); if (guideMob()) uxSetLeft(false);
   const b = document.createElement('div'); b.id = 'guide';
   b.innerHTML = `<i class="gd-m"></i><i class="gd-m"></i><i class="gd-m"></i><i class="gd-m"></i><i class="gd-m gd-cover"></i><div class="gd-ring"></div>

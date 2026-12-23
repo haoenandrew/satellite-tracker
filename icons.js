@@ -38,6 +38,7 @@ const ICONS = {
   eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
   expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   chevdown: '<path d="M6 9l6 6 6-6"/>',
+  chevleft: '<path d="M15 6l-6 6 6 6"/>',
   chevup: '<path d="M6 15l6-6 6 6"/>',
   minus: '<path d="M6 12h12"/>',
   theatre: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M10 8.8v6.4l5.2-3.2z"/>',

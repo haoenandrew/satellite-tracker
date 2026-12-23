@@ -68,7 +68,7 @@ export function cjk() {
 export async function sweep(shot = async () => { }) {
   const mob = innerWidth <= 760, R = {}, at = async (k, ms = 600) => { await wait(ms); const u = ui(); if (lang === 'en') { const z = cjk(); if (Object.keys(z).length) u.chinese = z; } const e = errs(); if (Object.keys(u).length || e.length) R[k] = e.length ? { ...u, err: e } : u; await shot(k, R[k]); };
   const left = (on) => uxSetLeft(on);
-  await until(() => satMap.size > 50); select(null); left(false); await at('home');
+  await until(() => satMap.size > 50 && !OP.on); await wait(2800); select(null); left(false); await at('home');
   for (const p of ['sat', 'sky', 'filter', 'obs', 'launch', 'more', 'view']) { left(true); showPane(p); await at('left-' + p, p === 'sky' ? 3500 : 900); }
   for (const t of ['previous', 'sites', 'astro']) { showPane('launch'); document.querySelector(`.tab[data-tab="${t}"]`).click(); await at('launch-' + t); }
   document.querySelector('#tabBody .astro').click(); left(!mob); await wait(1500); if (mob) document.querySelector('#info .ux-min')?.click(); await at('astro-card'); document.querySelector('#closeInfo').click(); left(true); showPane('launch');
@@ -92,5 +92,8 @@ export async function sweep(shot = async () => { }) {
   const bad = {}; for (const b in BODY_SITES) for (const [en, , , , date] of BODY_SITES[b]) { const m = bodyMission(en), d = m && (Date.parse(date) - Date.parse(m.launch)) / 864e5; if (!(d > 0 && d < 1100)) bad[en] = m ? `配到 ${m.name},發射 ${m.launch},降落 ${date}` : '找不到任務'; }
   if (Object.keys(bad).length) { R['landing-sites'] = { data: bad }; await shot('landing-sites', R['landing-sites']); }
   bodyOpen('Moon'); await at('moon', 5000); bodyClose(false); await wait(300); solClose();
+  // 開場:重看一次 → 開始探索 → 太陽系開場(土星 → 全景,清單收起)
+  opReplay(); await until(() => OP.el && OP.el.classList.contains('live')); await at('opening', 1500); OP.el.querySelector('.op-go').click(); await wait(4500); await at('home-again');
+  if (!UX.reduced) { SOL.sel = null; OPS.done = false; await solOpen({ intro: true }); if (!OPS.on) throw new Error('太陽系開場沒有播'); await until(() => !OPS.on); await at('solar-intro-end', 1500); solClose(); }
   return R;
 }

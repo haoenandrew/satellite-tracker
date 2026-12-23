@@ -101,7 +101,7 @@ const SOL_TEX = {
 };
 function solTexProgress(done) {
   SOL.texD = (SOL.texD || 0) + (done ? 1 : 0);
-  const o = SOL.el && SOL.el.querySelector('#solLoading'); if (o) o.innerHTML = `<div class="ld"><div class="ld-t">${L('正在準備太陽系', 'Preparing the solar system')}</div><div class="ld-bar"><i style="width:${SOL.texN ? Math.round(SOL.texD / SOL.texN * 100) : 0}%"></i></div><div class="ld-s">${L('載入行星與太陽的貼圖', 'Loading planet textures')} ${SOL.texD} / ${SOL.texN}</div>${SOL.texSlow ? `<button type="button" class="dbtn ld-skip" onclick="SOL.texSkip()">${L('網路較慢,先進去(貼圖之後補上)', 'Slow network: enter now, textures will follow')}</button>` : ''}</div>`;
+  const o = SOL.el && SOL.el.querySelector('#solLoading'); if (o && OPS.cover) opsCover(); if (o) o.innerHTML = `<div class="ld"><div class="ld-t">${L('正在準備太陽系', 'Preparing the solar system')}</div><div class="ld-bar"><i style="width:${SOL.texN ? Math.round(SOL.texD / SOL.texN * 100) : 0}%"></i></div><div class="ld-s">${L('載入行星與太陽的貼圖', 'Loading planet textures')} ${SOL.texD} / ${SOL.texN}</div>${SOL.texSlow ? `<button type="button" class="dbtn ld-skip" onclick="SOL.texSkip()">${L('網路較慢,先進去(貼圖之後補上)', 'Slow network: enter now, textures will follow')}</button>` : ''}</div>`;
 }
 function solApplyTextures() {
   const ld = new THREE.TextureLoader(); SOL.texN = 0; SOL.texD = 0; const all = [];
@@ -168,6 +168,7 @@ function mobileListBtn(el, sel) {           // 手機:清單預設收起,用左�
   const b = el.querySelector('.m-listbtn'), l = el.querySelector(sel); if (!b || !l) return;
   b.innerHTML = ic('menu') + '<span>' + L('清單', 'List') + '</span>';
   b.onclick = () => {
+    if (innerWidth > 760 && el.id === 'solar') { el.classList.remove('list-min'); return; }
     const open = l.classList.toggle('open');
     if (open && innerWidth <= 760 && el.id === 'solar') {
       if (typeof S5 !== 'undefined' && S5.tool) solTool(null);
@@ -210,8 +211,8 @@ function solBuild(missions, eph, orbits) {
       <select id="solSpeed"></select>
       <button class="mini" id="solNow"></button>
     </div>
-    <button class="m-listbtn" id="solListBtn"></button>`;
-  mobileListBtn(el, '.sol-list');
+    <button class="m-listbtn" id="solListBtn"></button><button type="button" class="sol-lmin" id="solListMin">${ic('chevleft')}</button>`;
+  mobileListBtn(el, '.sol-list'); el.querySelector('#solListMin').onclick = () => el.classList.add('list-min');
   const cv = el.querySelector('#solCv');
   const R = (SOL.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, logarithmicDepthBuffer: true }));
   R.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -1152,7 +1153,7 @@ function solUi() {
   el.querySelector('#solThBtn').innerHTML = ic('play') + `<span>${esc(t('tour_btn'))}</span>`;
   const hb = el.querySelector('#solHome'); hb.innerHTML = ic('expand') + `<span>${esc(L('全景', 'Overview'))}</span>`; hb.title = L('回到太陽系全景', 'Back to the overview'); hb.setAttribute('aria-label', hb.title);
   fb.classList.toggle('on', FREE.on); fb.title = L('切換自由移動(快捷鍵 F)', 'Toggle free flight (key F)'); fb.setAttribute('aria-label', fb.title);
-  const mlb = el.querySelector('#solListBtn span'); if (mlb) mlb.textContent = L('清單', 'List');
+  const mlb = el.querySelector('#solListBtn span'); if (mlb) mlb.textContent = L('清單', 'List'); { const m = el.querySelector('#solListMin'); if (m) { m.title = L('收起清單', 'Hide the list'); m.setAttribute('aria-label', m.title); } }
   const hint = el.querySelector('#solFreeHint');
   hint.classList.toggle('hidden', !FREE.on);
   const isTouch = innerWidth <= 760 || (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
@@ -1324,8 +1325,8 @@ function modeFade() {          // 切換模式時的短暫淡入(先黑、再淡
   setTimeout(() => { f.className = 'go'; }, 60);
   setTimeout(() => { if (f.className === 'go') f.className = ''; }, 700);   // 動畫結束後確實清掉(背景分頁或省電模式下 transition 可能不跑)
 }
-async function solOpen() {
-  if (SOL.open) return;
+async function solOpen(o) {          // o.intro:使用者自己按「太陽系」→ 每次造訪播一次土星開場(opening.js)
+  if (SOL.open) return; const intro = !!(o && o.intro) && !OPS.done && !SOL.pending && !SOL.pendingBody && !SOL.pendingTool && !SOL.pendingView && !SOL.sel; OPS.cover = intro;
   solCinemaClear();
   modeFade();
   if (!SOL.el) { SOL.el = document.createElement('div'); SOL.el.id = 'solar'; document.body.appendChild(SOL.el); }
@@ -1333,6 +1334,7 @@ async function solOpen() {
   SOL.open = true;
   SOL.el.classList.remove('hidden');
   if (!SOL.ready) SOL.el.innerHTML = `<div class="dloading">${esc(t('loading'))}</div>`;
+  if (intro) opsCover();
   $('#cesiumContainer').style.visibility = 'hidden';
   $('#timebar').style.visibility = 'hidden';
   viewer.useDefaultRenderLoop = false;
@@ -1351,6 +1353,7 @@ async function solOpen() {
   if (SOL.pendingBody) { const pb = SOL.pendingBody; SOL.pendingBody = ''; setTimeout(() => bodyOpen(pb), 0); }
   if (hs && !SOL.sel && hs.startsWith('c:')) { SOL.pendingComet = hs.slice(2); if (typeof COM !== 'undefined' && COM.ready) { const k = SOL.pendingComet; SOL.pendingComet = ''; if (COM.byId.has(k)) { solSelect({ t: 'c', k }); SOL.view.snap = true; } } }
   else if (hs && !SOL.sel) { const [tt, kk] = hs.split(':'); if (tt === 'b' ? kk : SOL.byTag.has(kk)) { if (tt === 'b') solSelect({ t: 'b', k: kk }); else solSelectMission(kk); SOL.view.snap = true; } }
+  if (intro) { OPS.done = true; opsStart(); }
   cancelAnimationFrame(SOL.raf); SOL.raf = requestAnimationFrame(solFrame);
   scheduleHash();
 }
@@ -1385,7 +1388,7 @@ function solOpenMission(tag) {                 // 從地球模式的搜尋框跳
 }
 function solarLangChanged() { if (SOL.open && SOL.ready) { SOL.el.querySelector('#solSpeed').dataset.lang = ''; solUi(); solSync(true); } }
 function initSolar() {
-  const sb = $('#solarBtn'); sb.onclick = () => (SOL.open ? solClose() : solOpen());
+  const sb = $('#solarBtn'); sb.onclick = () => (SOL.open ? solClose() : solOpen({ intro: true }));
   ['pointerenter', 'focus', 'touchstart'].forEach((ev) => sb.addEventListener(ev, () => solPreload(), { passive: true, once: true }));      // 手指 / 滑鼠一到就先開始抓
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && SOL.open && !(typeof FF !== 'undefined' && FF.on) && !(typeof EV !== 'undefined' && EV.rp)) solClose();

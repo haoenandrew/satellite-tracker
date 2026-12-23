@@ -15,7 +15,7 @@ function uxOnboard(force) {
   let seen = false; try { seen = localStorage.getItem('onboarded') === '1'; } catch {}
   if (seen && !force) return;
   if (!force) {      // 第一次進站:互動導覽。分享連結直接開到某顆衛星或某個頁面時不打斷,下次再問
-    if (!/[#&](sat|solar|dash|rockets|exo)=/.test(location.hash)) guideWelcome();
+    if (OP.mode === 'none' && !/[#&](sat|solar|dash|rockets|exo)=/.test(location.hash)) guideHint();      // 有開場時,離開開場後才出現(opening.js)
     return;
   }
   const old = document.getElementById('onb'); if (old) old.remove();
