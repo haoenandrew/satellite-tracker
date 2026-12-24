@@ -192,17 +192,43 @@ async function postcard() {
   }, 'image/png');
 }
 
-/* ================= ISS 直播 ================= */
+/* ================= ISS 直播 =================
+ * 清單 data/iss_live.json 由 scripts/prefetch.py(isslive)每小時更新:Sen(太空站外的 4K 攝影機)與 NASA 官方頻道正在播、而且允許嵌入的直播。
+ * 直播結束時 YouTube 會換新的影片編號,所以不能寫死;播放器回報錯誤就自動換下一個,都不行時給頻道連結。 */
+const ISSL = { frame: null, list: [], i: 0, tried: 0 };
+const ISSL_NAME = { sen: ['4K 看地球', 'Earth in 4K'], earth: ['艙外看地球', 'Earth from outside'], station: ['艙內與通話', 'Inside the station'], event: ['特別直播', 'Special event'] };
+const ISSL_URL = 'https://www.youtube.com/@NASA/streams';
 function issLive() {
   const info = $('#info'); if (!info || info.querySelector('.iss-live')) return;
   const box = document.createElement('div'); box.className = 'sec iss-live';
   box.innerHTML = `<h3>${esc(tx('太空站直播', 'Space station live'))}</h3><div id="issWeb"><button class="btn" id="issBtn">${ic('play', 'tiny')} ${esc(tx('觀看太空站直播(YouTube)', 'Watch the station live (YouTube)'))}</button></div>`;
   const h = info.querySelector('.photo') || info.querySelector('h2');
   (info.querySelector('.sec.msn') || h).insertAdjacentElement('beforebegin', box);
-  $('#issBtn').onclick = () => {
-    $('#issWeb').innerHTML = `<div class="ld-vid"><iframe src="https://www.youtube-nocookie.com/embed/zY-ep8L9KGQ?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><small class="muted">${esc(tx('畫面來自 YouTube 直播;太空站進入夜晚或訊號中斷時可能是黑畫面或靜態圖。', 'This is NASA\'s channel live stream; it is not always the station view, and it may be black during night passes or signal loss.'))}</small>`;
-  };
+  $('#issBtn').onclick = issLiveOpen;
 }
+async function issLiveOpen() {
+  const web = $('#issWeb'); if (!web) return;
+  web.innerHTML = `<div class="ld-vid"></div><div class="iss-tabs" role="group"></div><small class="muted"></small>`;
+  try { ISSL.list = (await (await fetch('data/iss_live.json', { cache: 'no-cache' })).json()).live || []; } catch { ISSL.list = []; }
+  if (!web.isConnected) return; ISSL.tried = 0; issLivePlay(0);
+}
+function issLivePlay(i) {
+  const web = $('#issWeb'), v = ISSL.list[i]; if (!web) return; ISSL.i = i; ISSL.live = false;
+  const link = `<a href="${v ? 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.id) : ISSL_URL}" target="_blank" rel="noopener">${esc(tx('在 YouTube 開啟', 'Open on YouTube'))}</a>`;
+  if (!v) { ISSL.frame = null; web.innerHTML = `<p class="muted">${esc(tx('現在沒有可以播放的太空站直播,可以到 NASA 頻道看看。', 'No station stream can be played right now. Try NASA’s channel.'))}</p>${link}`; return; }
+  web.querySelector('.ld-vid').innerHTML = `<iframe title="${esc(v.title)}" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  const f = (ISSL.frame = web.querySelector('iframe')); f.onload = () => f.contentWindow.postMessage('{"event":"listening","id":1}', 'https://www.youtube-nocookie.com');
+  web.querySelector('.iss-tabs').innerHTML = ISSL.list.map((x, k) => `<button type="button" class="chip${k === i ? ' on' : ''}" aria-pressed="${k === i}" data-k="${k}" title="${esc(x.title)}">${esc(x.kind === 'event' ? x.title.slice(0, 32) : tx(...ISSL_NAME[x.kind]))}</button>`).join('');
+  web.querySelectorAll('.iss-tabs button').forEach((b) => (b.onclick = () => { ISSL.tried = 0; issLivePlay(+b.dataset.k); }));
+  web.querySelector('small').innerHTML = `${esc((v.by === 'Sen' ? tx('畫面來自 Sen 公司裝在太空站外的 4K 攝影機。', 'From Sen’s 4K cameras mounted outside the station. ') : tx('NASA 官方直播。', 'Official NASA stream. ')) + tx('太空站在夜側或訊號中斷時會是黑畫面或靜態圖。', 'The picture goes black or still on the night side or when the signal drops.'))} ${link}`;
+}
+addEventListener('message', (e) => {   // 播放器回報不能播(直播已結束、被移除、不允許嵌入)
+  if (!ISSL.frame || e.source !== ISSL.frame.contentWindow || !/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) return;
+  let d; try { d = JSON.parse(e.data); } catch { return; }
+  const ps = d.event === 'infoDelivery' && d.info && d.info.progressState;   // 偶爾會從 12 小時前開始播:開始播之後若落後超過 2 分鐘,跳到最新(只跳一次;一開就跳會卡住)
+  if (ps && !ISSL.live && ps.current > 0) { ISSL.live = true; if (ps.seekableEnd - ps.current > 120) ISSL.frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'seekTo', args: [ps.seekableEnd, true] }), e.origin); }
+  if (d.event === 'onError') { ISSL.tried++; if (ISSL.tried < ISSL.list.length) issLivePlay((ISSL.i + 1) % ISSL.list.length); else issLivePlay(-1); }
+});
 
 /* ================= 介面:按鈕與資訊卡掛勾 ================= */
 Object.assign(I18N.zh, { fun_dice: '隨機探索一顆傳奇衛星', fun_shot: '匯出太空明信片', fun_win: '窗外視角' });

@@ -4,7 +4,7 @@
 name: prefetch
 on:
   schedule:
-    - cron: '17 * * * *'   # 每小時:即將/近期發射、太空人
+    - cron: '17 * * * *'   # 每小時:即將/近期發射、太空人、太空站直播
     - cron: '41 3 * * *'   # 每天:發射場與發射台、歷年發射統計
     - cron: '47 5 * * *'   # 每天:現役火箭的累計發射次數(Launch Library 每小時限 15 次查詢,所以獨立一個時段)
   workflow_dispatch:
@@ -23,7 +23,7 @@ jobs:
           PYTHONUTF8: '1'
         run: |
           if [ "${{ github.event.schedule }}" = "17 * * * *" ]; then
-            python scripts/prefetch.py launches astronauts || true
+            python scripts/prefetch.py launches astronauts isslive || true
           elif [ "${{ github.event.schedule }}" = "47 5 * * *" ]; then
             python scripts/prefetch.py rocketcounts || true
           else

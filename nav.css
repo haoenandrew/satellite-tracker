@@ -263,3 +263,9 @@ body[data-mode=film] #solar .sol-bar{visibility:visible}
 #solInfo .ic-acts>.sol-cta~.sol-cta,#solInfo .ic-acts>.th-box~.sol-cta{background:rgba(159,173,198,.22)!important;color:var(--c-g1)!important}
 /* 英文的工具列比較長:視窗不夠寬時,右側卡片往下讓開 */
 @media (min-width:1101px) and (max-width:1440px){html[lang=en] #solar .sol-info{top:calc(var(--nh) + 68px)!important;max-height:calc(100vh - var(--nh) - 160px)!important}}
+
+/* 太空站直播:切換不同直播 */
+.iss-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 8px}
+.iss-tabs .chip{min-height:36px;padding:0 14px;border-radius:999px;border:0;background:rgba(159,173,198,.22);color:var(--fg);font:inherit;font-size:var(--f2);cursor:pointer}
+#info .iss-tabs .chip.on{background:var(--c-blue-d);color:var(--c-white)}
+@media (max-width:760px){.iss-tabs .chip{min-height:44px}}

@@ -59,15 +59,15 @@ function satDot(s, core) {
   p.outlineColor = (core || s.color).withAlpha(on ? 0.55 : 0.38 * a, _dotC);
 }
 /* 軌跡材質:從尾端往衛星漸亮,邊緣柔化 */
-const satTrailMat = (color) => new C.Material({ fabric: { type: 'SatTrail', uniforms: { color }, source: 'czm_material czm_getMaterial(czm_materialInput m) { czm_material o = czm_getDefaultMaterial(m); float e = 1.0 - abs(m.st.t * 2.0 - 1.0); o.diffuse = color.rgb; o.emission = color.rgb * 0.3; o.alpha = color.a * pow(clamp(m.st.s, 0.0, 1.0), 1.7) * smoothstep(0.0, 0.7, e); return o; }' } });
+const satTrailMat = (color, soft = 1.7) => new C.Material({ fabric: { type: 'SatTrail', uniforms: { color, soft }, source: 'czm_material czm_getMaterial(czm_materialInput m) { czm_material o = czm_getDefaultMaterial(m); float e = 1.0 - abs(m.st.t * 2.0 - 1.0); o.diffuse = color.rgb; o.emission = color.rgb * 0.3; o.alpha = color.a * pow(clamp(m.st.s, 0.0, 1.0), soft) * smoothstep(0.0, 0.7, e); return o; }' } });
 const TYPE_COLORS = { PAY: C.Color.fromCssColorString('#4fc3f7'), 'R/B': C.Color.fromCssColorString('#ffb74d'), DEB: C.Color.fromCssColorString('#ef5350'), UNK: C.Color.fromCssColorString('#bdbdbd') };
 const HOME_VIEW = { lon: 121, lat: 24, h: 1.9e7 };
 
-let viewer, satPoints, lines, selLabel, baseLayer, nightLayer;
+let viewer, satPoints, lines, selLines, selLabel, baseLayer, nightLayer;
 const satMap = new Map();           // NORAD id -> sat
 let active = [];                    // 目前可見(通過圖層+篩選)的衛星
 let selected = null, orbit = null, following = false;
-let lastUpd = 0, lastTrail = 0, trailCursor = 0;
+let lastUpd = 0, trailCursor = 0;
 const TRAIL_MAX = 1500; // 超過這個數量(例如載入 Starlink)就不畫每顆衛星的軌跡,只畫選取的那顆
 const layerState = { custom: { on: true, loaded: true, n: 0 } };
 GROUPS.forEach((g) => (layerState[g.k] = { on: false, loaded: false, loading: false, n: 0 }));
@@ -147,7 +147,7 @@ async function init() {
   clock.shouldAnimate = true;
 
   satPoints = scene.primitives.add(new C.PointPrimitiveCollection());
-  lines = scene.primitives.add(new C.PolylineCollection());
+  lines = scene.primitives.add(new C.PolylineCollection()); selLines = scene.primitives.add(new C.PolylineCollection());
   selLabel = scene.primitives.add(new C.LabelCollection()).add({
     show: false, font: '13px sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.BLACK,
     outlineWidth: 3, style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(12, -14),
@@ -192,11 +192,14 @@ async function init() {
   initSolar();
   clock.onTick.addEventListener(() => {
     update(false);
-    updateFarVisibility();
-    if (!selected) return;
-    const date = C.JulianDate.toDate(viewer.clock.currentTime);
-    updateSelected(date, satellite.gstime(date)); // 選取的衛星每個 tick 都精確更新
-    if (following) applyFollow();
+    updateFarVisibility(); selLines.show = lines.show;
+    const date = C.JulianDate.toDate(viewer.clock.currentTime), gmst = satellite.gstime(date);
+    if (selected) {
+      updateSelected(date, gmst); // 選取的衛星每個 tick 都精確更新
+      if (following) applyFollow();
+      updateOrbit(date, gmst);
+    }
+    if (satPoints.show) updateNear(date, gmst);   // 要在鏡頭移好之後
   });
   viewer.camera.moveEnd.addEventListener(scheduleHash);
 
@@ -504,23 +507,21 @@ function update(force) {
   // 所以平常分批更新(每次約 1/10 的衛星,大約一秒輪完一圈),只有圖層/時間大幅改變時才一次全部重算
   const trailOn = $('#optTrails').checked && trailMode !== 'sel' && active.length <= TRAIL_MAX;
   const refreshTrail = (s) => {
-    const want = s === selected || (trailOn && s.ok && !farHidden(s));
+    const want = s !== selected && trailOn && s.ok && !farHidden(s);   // 選取的那顆由 updateOrbit() 畫
     if (want) {
       const pts = trailPoints(s, date, gmst);
       if (pts.length > 1) {
-        if (!s.trail) s.trail = lines.add({ positions: pts, width: s === selected ? 4 : innerWidth <= 760 ? 1.6 : 2.2, material: satTrailMat(trailColor(s)) });
-        else { s.trail.positions = pts; s.trail.width = s === selected ? 4 : innerWidth <= 760 ? 1.6 : 2.2; s.trail.material.uniforms.color = trailColor(s); }
+        if (!s.trail) s.trail = lines.add({ positions: pts, width: innerWidth <= 760 ? 1.6 : 2.2, material: satTrailMat(trailColor(s)) });
+        else { s.trail.positions = pts; s.trail.material.uniforms.color = trailColor(s); }
       }
     } else if (s.trail) { lines.remove(s.trail); s.trail = null; }
   };
   if (force) {
     for (const s of active) refreshTrail(s);
-    trailCursor = 0; lastTrail = now;
-    if (selected) updateOrbit(date, gmst);
+    trailCursor = 0;
   } else if (active.length) {
     const batch = Math.min(active.length, Math.max(6, Math.ceil(active.length / 10)));
     for (let k = 0; k < batch; k++) refreshTrail(active[trailCursor++ % active.length]);
-    if (selected && now - lastTrail > 1000) { lastTrail = now; updateOrbit(date, gmst); }
   }
   $('#status').textContent = statusText(date);
 }
@@ -548,7 +549,6 @@ function updateFarVisibility() {
       if (s.ok) s.point.show = !farHidden(s);
       if (s.trail && s !== selected) s.trail.material.uniforms.color = trailColor(s);
     }
-    lastTrail = 0; // 讓軌跡在下一次更新時重建/移除
   }
   if (hp !== sitesHidden) { sitesHidden = hp; sites.forEach((x) => (x.entity.show = !hp)); padsShow(!hp); }
   if (hs) selLabel.show = false; else if (selected) selLabel.show = true;
@@ -556,27 +556,46 @@ function updateFarVisibility() {
 
 function trailPoints(s, date, gmst) {
   const per = (2 * Math.PI) / s.rec.no;
-  const span = per * 0.25, n = s === selected ? 90 : 24, pts = [];
+  const span = per * 0.25, n = 24, pts = [], eci = [];
   for (let k = n; k >= 0; k--) {
     const tm = new Date(date.getTime() - (k * span * 60000) / n);
     const pv = satellite.propagate(s.rec, tm);
-    if (pv.position) pts.push(eciToCart(pv.position, gmst, new C.Cartesian3()));
+    if (pv.position) { eci.push(pv.position); pts.push(eciToCart(pv.position, gmst, new C.Cartesian3())); }
   }
-  return pts;
+  s.eci = eci; return pts;
 }
 
+/* 選取的衛星:尾巴(過去 1/4 圈)與白色軌道線(未來 3/4 圈),放在自己的線組 selLines,每一格都重算。
+ * 鏡頭跟著衛星每秒跑 7.7 公里,線如果每秒才更新一次,拉近時會落後十幾公里、看起來亂抖。
+ * 越靠近衛星點越密(0.25、0.5、1、2…64 秒),線才會真的穿過衛星;64 秒以外的點每 10 秒重算一次。 */
+const ORB_NEAR = [0, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64];
+const eciAt = (s, ms) => satellite.propagate(s.rec, new Date(ms)).position || null;
 function updateOrbit(date, gmst) {
-  const per = (2 * Math.PI) / selected.rec.no;
-  if (!orbit || orbit.sat !== selected || Math.abs(date - orbit.t) > 10 * 60000) {
-    const eci = [], n = 240;
-    for (let k = 0; k <= n; k++) {
-      const pv = satellite.propagate(selected.rec, new Date(date.getTime() + (k * per * 60000) / n));
-      if (pv.position) eci.push(pv.position);
-    }
-    if (!orbit) orbit = { line: lines.add({ width: 1.4, material: C.Material.fromType('Color', { color: C.Color.WHITE.withAlpha(0.42) }) }) };
-    orbit.sat = selected; orbit.t = date.getTime(); orbit.eci = eci;
+  const s = selected, now = date.getTime(), per = (2 * Math.PI / s.rec.no) * 60000;
+  if (!orbit || orbit.sat !== s || Math.abs(now - orbit.t) > 10000) {
+    if (!orbit) orbit = { trail: selLines.add({ width: 4, material: satTrailMat(trailColor(s), 0.8) }), line: selLines.add({ width: 1.4, material: C.Material.fromType('Color', { color: C.Color.WHITE.withAlpha(0.42) }) }) };
+    const far = (a, b, n) => Array.from({ length: n + 1 }, (_, k) => eciAt(s, now + a + ((b - a) * k) / n));
+    orbit.sat = s; orbit.t = now; orbit.back = far(-per * 0.25, -76000, 60); orbit.fwd = far(76000, per * 0.76, 180); orbit.trail.material.uniforms.color = trailColor(s);
   }
-  orbit.line.positions = orbit.eci.map((p) => eciToCart(p, gmst, new C.Cartesian3()));
+  const near = (sg) => ORB_NEAR.map((k) => eciAt(s, now + sg * k * 1000)), fix = (a) => a.filter(Boolean).map((p) => eciToCart(p, gmst, new C.Cartesian3()));
+  orbit.trail.positions = fix([...orbit.back, ...near(-1).reverse()]);
+  orbit.line.positions = fix([...near(1), ...orbit.fwd]);
+}
+/* 鏡頭附近(3,000 公里內,最多 200 顆)的衛星:小點和尾巴的頭每一格都跟上。其餘的每 0.1~1 秒更新一次就看不出來 */
+let nearSats = [], nearAt = 0;
+function dropOrbit() { if (orbit) { selLines.removeAll(); orbit = null; } }
+function updateNear(date, gmst) {
+  const now = performance.now(), cam = viewer.camera.positionWC;
+  if (now - nearAt > 500) {
+    nearAt = now; const L = [];
+    for (const s of active) if (s.ok && s !== selected) { const d = C.Cartesian3.distanceSquared(s.cart, cam); if (d < 9e12) L.push([d, s]); }
+    nearSats = L.sort((a, b) => a[0] - b[0]).slice(0, 200).map((x) => x[1]);
+  }
+  for (const s of nearSats) {
+    const p = satellite.propagate(s.rec, date).position; if (!p) continue;
+    eciToCart(p, gmst, s.cart); s.point.position = s.cart;
+    if (s.trail && s.eci) s.trail.positions = [...s.eci.slice(0, -1).map((q) => eciToCart(q, gmst, new C.Cartesian3())), C.Cartesian3.clone(s.cart)];
+  }
 }
 
 /* ---------------- 選取 / 資訊面板 ---------------- */
@@ -585,7 +604,7 @@ function select(s, opt = {}) {
   selected = s; if (prev) satDot(prev);
   observerSelectionChanged(s);
   modelSelectionChanged(s);
-  if (orbit) { lines.remove(orbit.line); orbit = null; }
+  dropOrbit();
   if (!s) {
     setFollow(false); selLabel.show = false;
     if (infoCtx?.kind === 'sat') { infoCtx = null; $('#info').classList.add('hidden'); }
@@ -966,7 +985,7 @@ function showSitePanel(s, keepCtx) {
     setFollow(false);
     if (selected) {
       const was = selected; selected = null; satDot(was); selLabel.show = false;
-      if (orbit) { lines.remove(orbit.line); orbit = null; }
+      dropOrbit();
     }
     infoCtx = { kind: 'site', s };
     scheduleHash();

@@ -80,7 +80,7 @@ export async function sweep(shot = async () => { }) {
   for (const t of ['previous', 'sites', 'astro']) { showPane('launch'); document.querySelector(`.tab[data-tab="${t}"]`).click(); await at('launch-' + t); }
   document.querySelector('#tabBody .astro').click(); left(!mob); await wait(1500); if (mob) document.querySelector('#info .ux-min')?.click(); await at('astro-card'); document.querySelector('#closeInfo').click(); left(true); showPane('launch');
   document.querySelector('.tab[data-tab="upcoming"]').click(); await wait(300); document.querySelector('#tabBody .item').click(); left(!mob); await wait(1500); if (mob) document.querySelector('#info .ux-min')?.click(); await at('launch-card');
-  select(satMap.get('25544')); await wait(2500); await at('sat-mini'); if (mob) document.querySelector('#info .ux-min')?.click(); await at('sat-card');
+  select(satMap.get('25544')); await wait(2500); await at('sat-mini'); { const e = orbit && orbit.trail.positions, d = e ? C.Cartesian3.distance(e[e.length - 1], selected.cart) : 1e9; if (d > 100) R['trail-lag'] = { data: '軌跡線頭離衛星 ' + Math.round(d) + ' 公尺,拉近會抖' }; } if (mob) document.querySelector('#info .ux-min')?.click(); await at('sat-card');
   document.querySelector('#keyPass')?.click(); await wait(300); document.querySelector('#info .btn.look')?.click(); await at('look', 1500); lookStop(true); await wait(500);
   document.querySelector('#winBtn')?.click(); await at('window', 1500); windowStop(); await wait(300); select(null);
   document.querySelector('#uxPass').click(); await at('passport'); document.querySelector('#ppClose').click();
