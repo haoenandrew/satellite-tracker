@@ -12,7 +12,7 @@
 
 只用標準函式庫。任何一項抓取失敗時保留舊檔,不會把網站弄壞。
 """
-import csv, html, io, json, os, re, sys, time, urllib.error, urllib.request
+import csv, io, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timezone
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -154,15 +154,16 @@ def do_isslive():
                     ids.append(m[1])
         except Exception as e:  # noqa: BLE001
             print('  頻道讀不到', ch, e, file=sys.stderr)
+        print('  頻道', ch, '正在播', len(ids), '支')
         for v in ids[:8]:
+            # 不開影片頁:GitHub 的機器開影片頁多半會被要求登入。oEmbed 是公開介面,不能嵌入或已移除的影片會回 401 / 404
             try:
-                t = page('https://www.youtube.com/watch?v=' + v)
+                o = get_json('https://www.youtube.com/oembed?format=json&url=' + urllib.parse.quote('https://www.youtube.com/watch?v=' + v, safe=''))
             except Exception as e:  # noqa: BLE001
-                print('  影片讀不到', v, e, file=sys.stderr)
+                print('  影片不能嵌入或讀不到', v, e, file=sys.stderr)
                 continue
-            f = lambda p: (re.search(p, t) or [None, ''])[1]  # noqa: B023
-            title = html.unescape(re.sub(r' - YouTube$', '', f(r'<title>([^<]+)')))
-            if f(r'"ownerChannelName":"([^"]+)"') != ch or f(r'"isLiveNow":(\w+)') != 'true' or f(r'"playableInEmbed":(\w+)') != 'true':
+            title = o.get('title') or ''
+            if o.get('author_name') != ch:
                 continue
             if ch == 'Sen':
                 kind = 'sen' if re.search(r'earth|ISS|space station', title, re.I) else ''
