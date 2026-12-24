@@ -389,7 +389,7 @@ function prepInfoSwitch() {
   setFollow(false);
   if (selected) {
     const was = selected; selected = null; satDot(was); selLabel.show = false;
-    if (orbit) { lines.remove(orbit.line); orbit = null; }
+    dropOrbit();
   }
 }
 const fmtN = (v, u, d = 1) => (v == null || v === '' ? null : `${(+v).toLocaleString(locale(), { maximumFractionDigits: d })} ${u}`);

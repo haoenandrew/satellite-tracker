@@ -12,7 +12,7 @@
 
 只用標準函式庫。任何一項抓取失敗時保留舊檔,不會把網站弄壞。
 """
-import csv, io, json, os, re, sys, time, urllib.error, urllib.request
+import csv, html, io, json, os, re, sys, time, urllib.error, urllib.request
 from datetime import datetime, timezone
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -137,6 +137,50 @@ def do_locations():
             'tz': l.get('timezone_name'), 'description': l.get('description'), 'image': img(l), 'pads': pads,
         })
     save('locations.json', {'updated': now_iso(), 'locations': res})
+
+
+def do_isslive():
+    """「現在正在播」的太空站直播 → data/iss_live.json。來源:Sen(裝在太空站外的 4K 攝影機)與 NASA 官方 YouTube 頻道。
+    直播每隔一陣子會換一支新影片(編號會變),寫死編號遲早會壞,所以每小時查一次。只有內容變了才改檔案;查不到就保留舊檔。
+    kind:sen 4K 看地球、earth NASA 艙外、station 艙內與通話、event 太空漫步、對接等特別直播。"""
+    page = lambda u: get(u, 40).decode('utf-8', 'replace')
+    live = []
+    for ch in ('Sen', 'NASA'):
+        ids = []
+        try:
+            for b in re.split(r'"videoRenderer":|"lockupViewModel":', page(f'https://www.youtube.com/@{ch}/streams'))[1:]:
+                m = re.search(r'"(?:videoId|contentId)":"([\w-]{11})"', b)
+                if m and re.search(r'"style":"LIVE"|BADGE_STYLE_TYPE_LIVE_NOW|THUMBNAIL_OVERLAY_BADGE_STYLE_LIVE', b[:9000]) and m[1] not in ids:
+                    ids.append(m[1])
+        except Exception as e:  # noqa: BLE001
+            print('  頻道讀不到', ch, e, file=sys.stderr)
+        for v in ids[:8]:
+            try:
+                t = page('https://www.youtube.com/watch?v=' + v)
+            except Exception as e:  # noqa: BLE001
+                print('  影片讀不到', v, e, file=sys.stderr)
+                continue
+            f = lambda p: (re.search(p, t) or [None, ''])[1]  # noqa: B023
+            title = html.unescape(re.sub(r' - YouTube$', '', f(r'<title>([^<]+)')))
+            if f(r'"ownerChannelName":"([^"]+)"') != ch or f(r'"isLiveNow":(\w+)') != 'true' or f(r'"playableInEmbed":(\w+)') != 'true':
+                continue
+            if ch == 'Sen':
+                kind = 'sen' if re.search(r'earth|ISS|space station', title, re.I) else ''
+            else:
+                kind = 'earth' if re.search(r'High-Definition Views|Earth Views', title, re.I) else 'station' if re.search(r'from the International Space Station', title, re.I) \
+                    else 'event' if re.search(r'spacewalk|docking|space station|expedition|crew-?\d|hatch|cargo|dragon|cygnus|soyuz|progress', title, re.I) else ''
+            if kind:
+                live.append({'id': v, 'kind': kind, 'by': ch, 'title': title})
+            time.sleep(1)
+    if not live:
+        raise RuntimeError('找不到正在播的太空站直播')
+    live.sort(key=lambda x: ['sen', 'earth', 'station', 'event'].index(x['kind']))
+    path = os.path.join(DATA, 'iss_live.json')
+    old = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
+    if old.get('live') != live:
+        with open(path, 'w', encoding='utf-8') as f2:
+            json.dump({'source': 'YouTube @Sen, @NASA', 'since': now_iso(), 'live': live}, f2, ensure_ascii=False, separators=(',', ':'))
+    print('太空站直播', [(x['kind'], x['id'], x['title'][:50]) for x in live])
 
 
 def do_astronauts():
@@ -383,7 +427,7 @@ def do_gp():
 if __name__ == '__main__':
     only = set(sys.argv[1:])
     ok = True
-    for name, fn in (('launches', do_launches), ('locations', do_locations), ('astronauts', do_astronauts), ('stats', do_stats), ('catalog', do_catalog), ('gp', do_gp), ('conj', do_conj), ('taiwan', do_taiwan), ('rocketcounts', do_rocketcounts)):
+    for name, fn in (('launches', do_launches), ('locations', do_locations), ('astronauts', do_astronauts), ('isslive', do_isslive), ('stats', do_stats), ('catalog', do_catalog), ('gp', do_gp), ('conj', do_conj), ('taiwan', do_taiwan), ('rocketcounts', do_rocketcounts)):
         if (only and name not in only) or (not only and name in ('gp', 'conj', 'taiwan', 'rocketcounts')):
             continue
         try:

@@ -107,7 +107,8 @@
 - 貼圖 `*_4k.webp` 一定要有同名 `*_2k.webp`(手機用);任務中文名的統一寫法在 `merge_missions.py` 的 `NAME_ZH`。任務資料的人工更正寫在 `scripts/missions/patch_missions.py`,重新產生 `missions.json` 後要再跑一次。
 - `LEGENDS`(fun.js)的 NORAD 已對 SATCAT 驗證,已再入大氣的(Swift、Starlink-1007)已移除;新增前請先查是否仍在軌。
 - 影像清晰度:Cesium 設 `useBrowserRecommendedResolution=false` + `resolutionScale`;Three.js pixel ratio ≤ 2,效能不足自動降級。
-- ISS 直播是 NASA 頻道串流,不保證是 ISS 的畫面。
+- ISS 直播:`data/iss_live.json` 由 `prefetch.py isslive` 每小時查 Sen 與 NASA 頻道正在播的影片(編號會變,不能寫死);`fun.js` 的 `issLivePlay()` 收到播放器錯誤就換下一個。
+- 鏡頭跟著衛星時每秒移動 7.7 公里,任何跟衛星綁在一起的東西都要每一格更新,否則拉近會亂抖:選取的由 `updateOrbit()`、鏡頭 3,000 公里內的由 `updateNear()` 處理。
 - 還原點:tag `v514-before-opening` = v514(2026-12-23,整站檢查全數通過),高級感升級第一階段之前;tag `v517-before-simplify` = v517(2026-12-24),第二階段(介面做減法)之前;tag `v526-before-polish` = 第三階段(質感)之前;tag `v541-before-dots` = 標記點與軌跡線重做之前。
 - 退回舊版:用 git 歷史找該版本的 commit(訊息裡有 vNNN);很早期的還原點有 tag `v-before-review`、`v-before-review2`。舊的旅程劇場、著陸示意與發射序幕在 v508。
 - 線上看到舊版:Ctrl+F5;程式檔靠 `?v=NNN` 換新,`sw.js` 也依它判斷。
