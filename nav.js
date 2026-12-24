@@ -37,7 +37,7 @@ async function navGo(k) {
   const cur = NAV.mode = navMode();
   if (k === 'more') { navMore(!NAV.el.classList.contains('more-on')); return; }
   if (innerWidth <= 760) uxSetLeft(false);
-  if (k === cur) { navMore(false); if (k === 'earth') { if (selected) select(null); $('#homeBtn').click(); } else if (k === 'solar') SOL.el.querySelector('#solHome')?.click(); return; }
+  if (k === cur) { navMore(false); if (k === 'earth') { if (selected) select(null); $('#homeBtn').click(); } else if (k === 'solar') SOL.el.querySelector('#solHome')?.click(); else if (k === 'exo') exTab('home'); return; }
   const back = k === 'earth' && SOL.open;
   if (k === 'solar' && cur === 'earth' && !(await navZoomOut(n))) return;
   navClose(k === 'solar' || k === 'theatre'); if (back) navZoomIn();

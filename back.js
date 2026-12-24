@@ -18,6 +18,7 @@
     { on: () => BV.open, off: () => bodyClose(false) },
     { on: () => FILM.on || FF.on || EV.rp, off: () => el(FILM.on ? '#fX' : FF.on ? '#ffX' : '#evX').click() },
     { on: () => EX.open, off: () => exoClose() },
+    { on: () => EX.open && EX.tab === 'pl', off: () => exBack() },
     { on: () => RK.open, off: () => rocketsClose() },
     { on: () => mob() && RK.open && RK.sel, off: () => rkSelect(null) },
     { on: () => RK.lb, off: () => rkLightboxClose() },
@@ -36,7 +37,7 @@
 
   // 退回去的那一筆網址是舊的(可能還寫著已關閉的頁面),依現況重寫,避免 hashchange 又把它打開
   function fixUrl() {
-    if (has(() => EX.open)) exHash(EX.sel || '1');
+    if (has(() => EX.open)) exHash(exTag());
     else if (has(() => RK.open)) rkHash(RK.sel || '1');
     else if (typeof writeHash === 'function') writeHash();
   }

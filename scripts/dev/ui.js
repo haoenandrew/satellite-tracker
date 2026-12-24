@@ -88,7 +88,8 @@ export async function sweep(shot = async () => { }) {
   if (mob) for (const b of [...document.querySelectorAll('#dash .dtabs button, #dash nav button, #dash nav a')]) { b.click(); await at('dash-' + b.innerText, 700); }
   closeDash(); await lateLoad();
   await rocketsOpen(); await until(() => shown(document.querySelector('#rkPage'))); await at('rockets', 2500); rkSelect('saturn-v'); await at('rocket-card', 900); rkSelect(null); rocketsClose();
-  await exoOpen(); await until(() => shown(document.querySelector('#exPage'))); await at('exo', 4000); for (const k of ['sys', 'tl']) { const b = document.querySelector(`#exPage [data-tab="${k}"]`); if (b) { b.click(); if (k === 'sys' && !EX.sel) { EX.sel = 'KOI-1257'; exRender(); } await at('exo-' + k, 1500); const la = document.querySelector('.ex-cmplab span'), ft = document.querySelector('.ex-foot'); if (k === 'sys' && innerHeight >= 800 && la && ft && shown(ft) && la.getBoundingClientRect().bottom > ft.getBoundingClientRect().top + 1) R['exo-names'] = { data: '行星名稱被頁尾遮住' }; } } exoClose();
+  await exoOpen(); await until(() => shown(document.querySelector('#exPage'))); await at('exo', 4000); for (const k of ['how', 'sky', 'time']) { document.querySelector(`#exPage [data-tab="${k}"]`).click(); await at('exo-' + k, 1500); }
+  for (const h of ['TRAPPIST-1', 'KOI-1257', 'HD 75784', 'Kepler-16', 'KOI-351', '51 Eri']) { exSelect(h); await at('exo-' + h, 1200); const la = [...document.querySelectorAll('.ex-cmplab span')].map((e) => e.getBoundingClientRect()), bx = document.querySelector('#exCmp').getBoundingClientRect(); if (!la.length || la.some((r) => r.bottom > bx.bottom + 1 || r.left < bx.left - 1 || r.right > bx.right + 1)) R['exo-names-' + h] = { data: '行星名稱沒顯示完整' }; } exoClose();
   thOpen(); await at('theatre', 2000); thClose();
   await solOpen(); await until(() => SOL.ready && SOL.byTag); await at('solar', 2500);
   // 星空要最先畫,否則會蓋住動畫裡的藍天和地面
