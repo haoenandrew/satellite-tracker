@@ -12,9 +12,9 @@ src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(tempfile.gettempdir(), 
 if not os.path.exists(src): urllib.request.urlretrieve(URL, src)
 ch = OpenEXR.File(src).channels(); ch = {k: v.pixels for k, v in ch.items()}
 A = (ch['RGB'] if 'RGB' in ch else np.stack([ch['R'], ch['G'], ch['B']], -1)).astype(float)[..., :3]
-bg = np.percentile(A, 35); A = np.clip(A - bg, 0, None); A /= np.percentile(A, 99.7)      # 扣掉天空底光,最亮的銀心接近滿格
-V = np.clip(A, 0, 1) ** (1 / 1.6)                                                                # 顯示用曲線
-im = Image.fromarray((V * 255 + 0.5).astype('uint8')).filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.GaussianBlur(1.6)); V = np.asarray(im).astype(float) / 255      # 去掉暗星的顆粒
+bg = np.percentile(A, 35); A = np.clip(A - bg, 0, None); A /= np.percentile(A, 97)      # 扣掉天空底光
+V = (A / (A + 0.9)) ** (1 / 1.35) * 0.92                                                                # 顯示用曲線
+im = Image.fromarray((V * 255 + 0.5).astype('uint8')).filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.GaussianBlur(1.2)); V = np.asarray(im).astype(float) / 255      # 去掉暗星的顆粒
 P = os.path.join(root, 'assets', 'planets')
 im.resize((2048, 1024), Image.LANCZOS).save(os.path.join(P, 'milkyway_2k.webp'), quality=78, method=6)
 # 六面圖:每個像素的方向(對應 Cesium CubeMap 的 flipY)
@@ -29,11 +29,11 @@ for k, (ax, sg, fst, inv) in FACE.items():
     s, t = np.meshgrid(g, -g); x, y, z = (np.broadcast_to(np.asarray(q, float), s.shape) for q in inv(s, t)); r = np.sqrt(x * x + y * y + z * z)
     u = (0.5 - np.degrees(np.arctan2(y, x)) / 360) % 1 * W - .5; v = (0.5 - np.degrees(np.arcsin(z / r)) / 180) * H - .5; x0, y0 = np.floor(u).astype(int), np.floor(v).astype(int); fx, fy = (u - x0)[..., None], (v - y0)[..., None]
     G = lambda i, j: V[np.clip(j, 0, H - 1), i % W]
-    F = ((G(x0, y0) * (1 - fx) + G(x0 + 1, y0) * fx) * (1 - fy) + (G(x0, y0 + 1) * (1 - fx) + G(x0 + 1, y0 + 1) * fx) * fy) * 0.42
+    F = ((G(x0, y0) * (1 - fx) + G(x0 + 1, y0) * fx) * (1 - fy) + (G(x0, y0 + 1) * (1 - fx) + G(x0 + 1, y0 + 1) * fx) * fy) * 0.34
     a = D[:, ax] * sg; on = (a > 0) & (np.abs(D).max(1) <= a + 1e-9)
     for q, c, f in zip(D[on] / a[on][:, None], C[on], fl[on]):
         ss, tt = fst(*q); cx, cy = (ss + 1) / 2 * N - .5, (1 - (tt + 1) / 2) * N - .5; sig = 0.58 + 0.32 * f ** 0.3; R = 5; i0, j0 = int(round(cx)), int(round(cy))
         for j in range(max(0, j0 - R), min(N, j0 + R + 1)):
             for i in range(max(0, i0 - R), min(N, i0 + R + 1)): F[j, i] += c * min(1, 0.32 + 1.1 * f ** 0.42) * math.exp(-((i - cx) ** 2 + (j - cy) ** 2) / (2 * sig * sig))
-    Image.fromarray((np.clip(F, 0, 1) * 255 + 0.5).astype('uint8')).save(os.path.join(S, k + '.webp'), quality=82, method=6)
+    Image.fromarray((np.clip(F, 0, 1) * 255 + 0.5).astype('uint8')).save(os.path.join(S, k + '.webp'), quality=90, method=6)
 print({f: os.path.getsize(os.path.join(q, f)) for q, fs in ((P, ('milkyway_2k.webp',)), (S, [k + '.webp' for k in FACE])) for f in fs})

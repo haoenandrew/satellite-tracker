@@ -71,6 +71,8 @@ export async function sweep(shot = async () => { }) {
   await until(() => satMap.size > 50 && !OP.on); await wait(2800); select(null); left(false); await at('home');
   // 首頁只有兩張小卡,沒選東西時不畫發射場與軌道線;導覽每一頁都在
   if (!document.body.classList.contains('nv-home') || !shown(document.querySelector('#hmSky')) || sites.some((s) => s.entity.show)) R['home-min'] = { data: '首頁小卡沒出現,或發射場沒隱藏' };
+  // 2026-12-24 弄壞過的:換星空時太陽、月亮跟著不見;軌跡預設被關掉
+  if (!viewer.scene.sun || !viewer.scene.moon || !active.some((s) => s.trail)) R['earth-sky'] = { data: '太陽、月亮或衛星軌跡不見了' };
   navMore(true); await at('nav-more', 300, document.querySelector('#navMore')); navMore(false); document.querySelector('#tlMore').click(); await at('time-more', 300); document.querySelector('#tlMore').click(); navFind(true); document.querySelector('#search').value = 'ISS'; document.querySelector('#search').dispatchEvent(new Event('input')); await at('nav-find', 1200, document.querySelector('#nav')); navFind(false);
   await lateLoad(); OPS.done = true; for (const k of ['theatre', 'rockets', 'exo', 'data', 'solar', 'earth']) { await navGo(k); await until(() => navMode() === k); await wait(400); if (document.body.dataset.mode !== k || !shown(document.querySelector(mob ? '#navTabs' : '#nav nav'))) R['nav-' + k] = { data: '導覽沒切過去或看不到' }; }
   await wait(600);
@@ -85,10 +87,12 @@ export async function sweep(shot = async () => { }) {
   document.querySelector('#dashBtn').click(); await at('dash', 3000);
   if (mob) for (const b of [...document.querySelectorAll('#dash .dtabs button, #dash nav button, #dash nav a')]) { b.click(); await at('dash-' + b.innerText, 700); }
   closeDash(); await lateLoad();
-  await rocketsOpen(); await at('rockets', 2500); rkSelect('saturn-v'); await at('rocket-card', 900); rkSelect(null); rocketsClose();
-  await exoOpen(); await until(() => shown(document.querySelector('#exPage'))); await at('exo', 4000); for (const k of ['sys', 'tl']) { const b = document.querySelector(`#exPage [data-tab="${k}"]`); if (b) { b.click(); await at('exo-' + k, 1500); } } exoClose();
+  await rocketsOpen(); await until(() => shown(document.querySelector('#rkPage'))); await at('rockets', 2500); rkSelect('saturn-v'); await at('rocket-card', 900); rkSelect(null); rocketsClose();
+  await exoOpen(); await until(() => shown(document.querySelector('#exPage'))); await at('exo', 4000); for (const k of ['sys', 'tl']) { const b = document.querySelector(`#exPage [data-tab="${k}"]`); if (b) { b.click(); if (k === 'sys' && !EX.sel) { EX.sel = 'KOI-1257'; exRender(); } await at('exo-' + k, 1500); const la = document.querySelector('.ex-cmplab span'), ft = document.querySelector('.ex-foot'); if (k === 'sys' && innerHeight >= 800 && la && ft && shown(ft) && la.getBoundingClientRect().bottom > ft.getBoundingClientRect().top + 1) R['exo-names'] = { data: '行星名稱被頁尾遮住' }; } } exoClose();
   thOpen(); await at('theatre', 2000); thClose();
   await solOpen(); await until(() => SOL.ready && SOL.byTag); await at('solar', 2500);
+  // 星空要最先畫,否則會蓋住動畫裡的藍天和地面
+  if (!FX.sky.G.children.length || FX.sky.G.children.some((o) => o.renderOrder > -99 || o.material.transparent)) R['sky-order'] = { data: '星空的繪製順序不對' };
   if (mob) { document.querySelector('#solListBtn').click(); await at('solar-list', 700); document.querySelector('#solListBtn').click(); }
   solSelectMission('1977-084'); await wait(2500); await at('solar-mini'); if (mob) document.querySelector('#solMin')?.click(); await at('solar-card'); solSelect(null);
   for (const t of ['dist', 'dsn']) { solTool(t); await at('solar-' + t, 1500); } solTool(null);

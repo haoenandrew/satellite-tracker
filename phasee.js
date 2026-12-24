@@ -62,7 +62,7 @@ function stopConj() {
   const A = PE.conjAct;
   if (!A) return;
   viewer.entities.remove(A.ent);
-  A.s2.point.pixelSize = 3; A.s2.point.color = satColor(A.s2);
+  satDot(A.s2);
   PE.conjAct = null;
 }
 async function showConj(ev) {
@@ -75,7 +75,7 @@ async function showConj(ev) {
   viewer.clock.multiplier = 1; viewer.clock.shouldAnimate = true; $('#speed').value = '1';
   lastUpd = 0; update(true);
   select(s1, { noFollow: true });
-  s2.point.pixelSize = 9; s2.point.color = C.Color.YELLOW;
+  satDot(s2, C.Color.YELLOW);
   const ent = viewer.entities.add({
     position: new C.CallbackProperty(() => C.Cartesian3.midpoint(s1.cart, s2.cart, new C.Cartesian3()), false),
     polyline: { positions: new C.CallbackProperty(() => [s1.cart, s2.cart], false), width: 2, material: C.Color.YELLOW },

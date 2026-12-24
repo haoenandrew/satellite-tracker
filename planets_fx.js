@@ -79,8 +79,33 @@ function fxRingShadow(mat, forRing) {
   mat.needsUpdate = true;
 }
 
+/* ---------- 標記點與軌道線的樣式 ----------
+ * fxDot(種類):標記點貼圖(白色,顏色由頂點色決定)。planet = 實心圓加光暈、probe = 菱形、comet = 柔光點。
+ * fxFade(材質, 底亮度, 陡度):軌道線在天體後方最亮、越往前越淡。幾何要有 k 屬性(沿線 0~1),uHead = 天體現在的位置,uWrap = 1 表示頭尾相接。 */
+const FX_DOT = {};
+function fxDot(kind) {
+  if (FX_DOT[kind]) return FX_DOT[kind];
+  const c = document.createElement('canvas'), g = c.getContext('2d'), N = 128, m = N / 2; c.width = c.height = N;
+  const halo = (r, a) => { const h = g.createRadialGradient(m, m, 0, m, m, r); h.addColorStop(0, `rgba(255,255,255,${a})`); h.addColorStop(0.45, `rgba(255,255,255,${a * 0.35})`); h.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = h; g.fillRect(0, 0, N, N); };
+  if (kind === 'planet') { halo(m, 0.55); g.fillStyle = '#fff'; g.beginPath(); g.arc(m, m, 21, 0, 2 * Math.PI); g.fill(); }
+  else if (kind === 'probe') { halo(m, 0.3); g.beginPath(); g.moveTo(m, m - 30); g.lineTo(m + 30, m); g.lineTo(m, m + 30); g.lineTo(m - 30, m); g.closePath(); g.fillStyle = 'rgba(255,255,255,.28)'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 9; g.lineJoin = 'round'; g.stroke(); }
+  else { halo(m, 0.8); g.fillStyle = '#fff'; g.beginPath(); g.arc(m, m, 12, 0, 2 * Math.PI); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 1; return (FX_DOT[kind] = t);
+}
+function fxFade(mat, floor, pow, wrap) {
+  const u = (mat.userData.fade = { uHead: { value: 0 }, uFloor: { value: floor }, uPow: { value: pow }, uWrap: { value: wrap ? 1 : 0 } });
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, u);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float k; varying float vK;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvK = k;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vK; uniform float uHead, uFloor, uPow, uWrap;')
+      .replace('#include <opaque_fragment>', 'float bh = uHead - vK; bh = uWrap > 0.5 ? fract(bh) : (bh < 0.0 ? 1.0 : bh); diffuseColor.a *= mix(uFloor, 1.0, pow(1.0 - bh, uPow));\n#include <opaque_fragment>');
+  };
+  mat.customProgramCacheKey = () => 'fxfade'; return u;
+}
+const fxK = (geo, n) => { if (!geo.attributes.k || geo.attributes.k.count !== n) geo.setAttribute('k', new THREE.BufferAttribute(Float32Array.from({ length: n }, (_, i) => i / (n - 1)), 1)); };
+
 /* 背景:真實恆星(data/stars.json,耶魯亮星星表 5,080 顆,到 6.0 等)與真實銀河(NASA SVS Deep Star Maps 2020,scripts/solar/build_sky.py)。
- * 兩者都是 J2000 赤道座標,在著色器裡轉成場景座標(黃道,y 向上);深度寫成最遠,永遠在天體後面。亮度跟著 SOL.stars 的透明度(升空、降落的白天天空會調暗它)。 */
+ * 兩者都是 J2000 赤道座標,在著色器裡轉成場景座標(黃道,y 向上);深度寫成最遠,永遠在天體後面;renderOrder 要比任何天空、地面都小(-100),而且不能放進透明那一批(會畫在藍天和地面之後)。亮度跟著 SOL.stars 的透明度(升空、降落的白天天空會調暗它)。 */
 function fxSky() {
   const E = 23.4392911 * Math.PI / 180, c = Math.cos(E).toFixed(8), s = Math.sin(E).toFixed(8), uK = { value: 1 }, G = new THREE.Group();
   const conv = `vec3 eq2sc(vec3 q){ return vec3(q.x, -${s} * q.y + ${c} * q.z, -(${c} * q.y + ${s} * q.z)); } vec3 sc2eq(vec3 p){ vec3 e = vec3(p.x, -p.z, p.y); return vec3(e.x, ${c} * e.y - ${s} * e.z, ${s} * e.y + ${c} * e.z); }`;
@@ -89,7 +114,7 @@ function fxSky() {
     tx.colorSpace = THREE.NoColorSpace; tx.wrapS = THREE.RepeatWrapping; tx.generateMipmaps = false; tx.minFilter = THREE.LinearFilter; tx.needsUpdate = true;
     const m = mk({ side: THREE.BackSide, uniforms: { t: { value: tx }, uK }, vertexShader: 'varying vec3 d; void main(){ d = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0); gl_Position = vec4(p.xy, p.w * 0.9999, p.w); }',
       fragmentShader: `uniform sampler2D t; uniform float uK; varying vec3 d; ${conv} void main(){ vec3 e = sc2eq(normalize(d)); vec3 q = texture2D(t, vec2(0.5 - atan(e.y, e.x) / 6.2831853, 0.5 + asin(clamp(e.z, -1.0, 1.0)) / 3.14159265)).rgb; gl_FragColor = vec4(q * 0.27 * uK, 1.0); gl_FragDepth = 1.0; }` });
-    const sky = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), m); sky.frustumCulled = false; sky.renderOrder = -20; G.add(sky);
+    const sky = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), m); sky.frustumCulled = false; sky.renderOrder = -100; G.add(sky);
   });
   fetch('data/stars.json').then((r) => r.json()).then((j) => {
     const n = j.n, P = new Float32Array(n * 3), A = new Float32Array(n * 4), D = Math.PI / 180;
@@ -99,9 +124,9 @@ function fxSky() {
       A.set([t < 0.4 ? 0.72 + 0.4 * (t + 0.3) : 1, t < 0.4 ? 0.84 + 0.2 * (t + 0.3) : 1 - 0.22 * (t - 0.4), t < 0.4 ? 1 : 1 - 0.42 * (t - 0.4), f], i * 4);
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('a', new THREE.BufferAttribute(A, 4));
-    const m = mk({ transparent: true, blending: THREE.AdditiveBlending, uniforms: { uK, px: { value: 1 } }, vertexShader: `attribute vec4 a; uniform float px; varying vec4 c; ${conv} void main(){ vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * eq2sc(position), 1.0); gl_Position = vec4(p.xy, p.w * 0.9999, p.w); float s = 1.5 + 2.6 * pow(a.w, 0.28); gl_PointSize = s * px; c = vec4(a.rgb, clamp(0.30 + 1.1 * pow(a.w, 0.42), 0.0, 1.0)); }`,
+    const m = mk({ transparent: false, blending: THREE.AdditiveBlending, uniforms: { uK, px: { value: 1 } }, vertexShader: `attribute vec4 a; uniform float px; varying vec4 c; ${conv} void main(){ vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * eq2sc(position), 1.0); gl_Position = vec4(p.xy, p.w * 0.9999, p.w); float s = 1.5 + 2.6 * pow(a.w, 0.28); gl_PointSize = s * px; c = vec4(a.rgb, clamp(0.30 + 1.1 * pow(a.w, 0.42), 0.0, 1.0)); }`,
       fragmentShader: 'uniform float uK; varying vec4 c; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(c.rgb, c.a * smoothstep(1.0, 0.15, r) * uK); gl_FragDepth = 1.0; }' });
-    const pt = new THREE.Points(g, m); pt.frustumCulled = false; pt.renderOrder = -19; pt.onBeforeRender = (r) => { m.uniforms.px.value = r.getPixelRatio(); }; G.add(pt);
+    const pt = new THREE.Points(g, m); pt.frustumCulled = false; pt.renderOrder = -99; pt.onBeforeRender = (r) => { m.uniforms.px.value = r.getPixelRatio(); }; G.add(pt);
     SOL.stars.visible = false;
   }).catch((e) => console.warn('星表載入失敗,改用示意星點', e));
   SOL.scene.add(G); FX.sky = { G, uK };

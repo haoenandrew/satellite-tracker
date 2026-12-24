@@ -293,7 +293,7 @@ function exOrbit(cv, box, h) {
   if (EX.orbZg != null) { const lg = Math.log(EX.orbZg / EX.orbZoom); if (Math.abs(lg) < 0.002) { EX.orbZoom = EX.orbZg; EX.orbZg = null; } else EX.orbZoom *= Math.exp(lg * 0.2); }
   const pls = h.pl.filter((p) => p.a != null || (p.per != null && h.smass)), A = (p) => p.a != null ? p.a : Math.cbrt((h.smass || 1) * (p.per / 365.25) ** 2);
   const amax = Math.max(0.01, ...pls.map((p) => A(p) * (1 + (p.e || 0)))), sc = Math.min(w, hh) / 2 * 0.80 / (amax * 1.1) * EX.orbZoom, cx = w / 2, cy = hh / 2;
-  if (h.hz && h.hz[0] * sc < Math.max(w, hh)) { x.beginPath(); x.arc(cx, cy, h.hz[1] * sc, 0, 7); x.moveTo(cx + h.hz[0] * sc, cy); x.arc(cx, cy, h.hz[0] * sc, 0, 7, true); x.fillStyle = 'rgba(63,185,80,.16)'; x.fill('evenodd'); }
+  if (h.hz && h.hz[0] * sc < Math.max(w, hh)) { x.beginPath(); x.arc(cx, cy, h.hz[1] * sc, 0, 2 * Math.PI); x.moveTo(cx + h.hz[0] * sc, cy); x.arc(cx, cy, h.hz[0] * sc, 0, 2 * Math.PI); x.fillStyle = 'rgba(63,185,80,.16)'; x.fill('evenodd'); }
   x.setLineDash([3, 4]); x.strokeStyle = 'rgba(160,175,200,.28)'; x.fillStyle = 'rgba(160,175,200,.55)'; x.font = '12px system-ui'; x.lineWidth = 1;
   for (const [n, a] of EX_REF) if (a * sc > 8 && a <= amax * 1.15) { x.beginPath(); x.arc(cx, cy, a * sc, 0, 7); x.stroke(); x.fillText(EXL({ Mercury: '水星軌道', Venus: '金星軌道', Earth: '地球軌道', Mars: '火星軌道', Jupiter: '木星軌道', Saturn: '土星軌道' }[n], n), cx + a * sc * 0.72 + 3, cy - a * sc * 0.7); }
   x.setLineDash([]);

@@ -280,7 +280,7 @@ body.look-view .ux-unfollow{display:none!important}
 .sol-it i.d-c{background:var(--c-green)}
 .sol-sub.com-sub{margin:8px 6px 2px}
 #solComet{grid-column:1/-1;width:100%}
-.sol-lab.com-lab{color:var(--c-blue-l)}
+.sol-lab.com-lab{color:var(--c-blue-l);font-weight:500;font-size:var(--f1);opacity:.85}.sol-lab.com-lab.sel{opacity:1}
 .ic-c{display:inline-block;width:16px;text-align:center;color:var(--c-green)}
 
 body.immersive .ux-fab{display:flex!important}

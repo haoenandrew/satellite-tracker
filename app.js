@@ -47,10 +47,19 @@ let satsHidden = false, sitesHidden = false, zoomFactorNow = 5;
 const FADE_START = 0.5; // 從門檻的 60% 開始逐漸變淡,到門檻時完全消失
 const orbAlpha = { LEO: 1, MEO: 1, GEO: 1, HEO: 1 };
 const farHidden = (s) => orbAlpha[s.cls] <= 0 && s !== selected;
-let trailMode = 'sel';                  // sel=只顯示選取的(預設) / faded=未選取的淡化顯示 / all=全部完整
-try { trailMode = localStorage.getItem('trailMode') || 'sel'; } catch {}
-const trailColor = (s) => s.color.withAlpha(0.55 * (s === selected ? 1 : orbAlpha[s.cls] * (trailMode === 'faded' ? 0.22 : 1)));
-const satColor = (s) => (orbAlpha[s.cls] < 1 ? s.color.withAlpha(orbAlpha[s.cls]) : s.color);
+let trailMode = 'faded';                // faded=每顆後面拖一條漸淡的尾巴(預設) / all=尾巴更亮 / sel=只顯示選取的
+try { trailMode = localStorage.getItem('trailMode') || 'faded'; } catch {}
+const trailColor = (s) => s.color.withAlpha(s === selected ? 0.95 : orbAlpha[s.cls] * (trailMode === 'faded' ? (innerWidth <= 760 ? 0.24 : 0.42) : 0.85));
+/* 衛星小點:亮的核心 + 同色光暈;選取的是白點加一圈同色的環。所有改大小、改顏色的地方都用這支 */
+const _dotC = new C.Color(), _dotW = new C.Color();
+function satDot(s, core) {
+  const p = s.point, a = orbAlpha[s.cls], on = s === selected || !!core;
+  p.pixelSize = on ? 9 : 3.5; p.outlineWidth = on ? 4 : 2.5;
+  p.color = core || (on ? C.Color.WHITE : C.Color.lerp(s.color, C.Color.WHITE, 0.45, _dotW).withAlpha(a, _dotW));
+  p.outlineColor = (core || s.color).withAlpha(on ? 0.55 : 0.38 * a, _dotC);
+}
+/* 軌跡材質:從尾端往衛星漸亮,邊緣柔化 */
+const satTrailMat = (color) => new C.Material({ fabric: { type: 'SatTrail', uniforms: { color }, source: 'czm_material czm_getMaterial(czm_materialInput m) { czm_material o = czm_getDefaultMaterial(m); float e = 1.0 - abs(m.st.t * 2.0 - 1.0); o.diffuse = color.rgb; o.emission = color.rgb * 0.3; o.alpha = color.a * pow(clamp(m.st.s, 0.0, 1.0), 1.7) * smoothstep(0.0, 0.7, e); return o; }' } });
 const TYPE_COLORS = { PAY: C.Color.fromCssColorString('#4fc3f7'), 'R/B': C.Color.fromCssColorString('#ffb74d'), DEB: C.Color.fromCssColorString('#ef5350'), UNK: C.Color.fromCssColorString('#bdbdbd') };
 const HOME_VIEW = { lon: 121, lat: 24, h: 1.9e7 };
 
@@ -123,6 +132,7 @@ async function init() {
   scene.globe.vertexShadowDarkness = 0.55; // 提高夜側亮度,讓大陸輪廓在夜側仍隱約可見
   scene.globe.baseColor = C.Color.fromCssColorString('#0a1630');
   scene.skyBox = new C.SkyBox({ sources: Object.fromEntries([['positiveX', 'px'], ['negativeX', 'mx'], ['positiveY', 'py'], ['negativeY', 'my'], ['positiveZ', 'pz'], ['negativeZ', 'mz']].map(([k, f]) => [k, `assets/sky/${f}.webp`])) });   // 真實銀河與恆星(scripts/solar/build_sky.py)
+  scene.sun = new C.Sun(); scene.moon = new C.Moon();   // skyBox: false 會連太陽和月亮一起拿掉,要自己加回來
   scene.globe.showGroundAtmosphere = true;
   scene.highDynamicRange = false;
   scene.screenSpaceCameraController.minimumZoomDistance = 500;
@@ -349,7 +359,7 @@ function addSats(k, text) {
         epoch: new Date(Date.UTC(yr, 0, 1) + (rec.epochdays - 1) * 86400000),
         cart: new C.Cartesian3(), trail: null, vis: false, ok: false,
       };
-      s.point = satPoints.add({ position: s.cart, pixelSize: 3, color: s.color, id: s, show: false });
+      s.point = satPoints.add({ position: s.cart, pixelSize: 3, color: s.color, id: s, show: false, scaleByDistance: new C.NearFarScalar(3e6, 1.7, 3.5e7, 0.9) }); satDot(s);
       satMap.set(id, s);
     }
     s.groups.add(k);
@@ -441,7 +451,7 @@ function applyVisibility() {
       active.push(s);
       const o = s.meta?.OWNER || 'UNK'; owners[o] = (owners[o] || 0) + 1;
       s.color = colorOf(s);
-      if (s !== selected) s.point.color = satColor(s);
+      if (s !== selected) satDot(s);
     } else {
       s.point.show = false; s.ok = false;
       if (s.trail) { lines.remove(s.trail); s.trail = null; }
@@ -498,8 +508,8 @@ function update(force) {
     if (want) {
       const pts = trailPoints(s, date, gmst);
       if (pts.length > 1) {
-        if (!s.trail) s.trail = lines.add({ positions: pts, width: s === selected ? 2.5 : 1.2, material: C.Material.fromType('Color', { color: trailColor(s) }) });
-        else { s.trail.positions = pts; s.trail.material.uniforms.color = trailColor(s); }
+        if (!s.trail) s.trail = lines.add({ positions: pts, width: s === selected ? 4 : innerWidth <= 760 ? 1.6 : 2.2, material: satTrailMat(trailColor(s)) });
+        else { s.trail.positions = pts; s.trail.width = s === selected ? 4 : innerWidth <= 760 ? 1.6 : 2.2; s.trail.material.uniforms.color = trailColor(s); }
       }
     } else if (s.trail) { lines.remove(s.trail); s.trail = null; }
   };
@@ -534,7 +544,7 @@ function updateFarVisibility() {
   if (changed.size) {
     for (const s of active) {
       if (!changed.has(s.cls)) continue;
-      if (s !== selected) s.point.color = satColor(s);
+      if (s !== selected) satDot(s);
       if (s.ok) s.point.show = !farHidden(s);
       if (s.trail && s !== selected) s.trail.material.uniforms.color = trailColor(s);
     }
@@ -546,7 +556,7 @@ function updateFarVisibility() {
 
 function trailPoints(s, date, gmst) {
   const per = (2 * Math.PI) / s.rec.no;
-  const span = per * 0.25, n = 24, pts = [];
+  const span = per * 0.25, n = s === selected ? 90 : 24, pts = [];
   for (let k = n; k >= 0; k--) {
     const tm = new Date(date.getTime() - (k * span * 60000) / n);
     const pv = satellite.propagate(s.rec, tm);
@@ -563,7 +573,7 @@ function updateOrbit(date, gmst) {
       const pv = satellite.propagate(selected.rec, new Date(date.getTime() + (k * per * 60000) / n));
       if (pv.position) eci.push(pv.position);
     }
-    if (!orbit) orbit = { line: lines.add({ width: 1.6, material: C.Material.fromType('Color', { color: C.Color.WHITE.withAlpha(0.8) }) }) };
+    if (!orbit) orbit = { line: lines.add({ width: 1.4, material: C.Material.fromType('Color', { color: C.Color.WHITE.withAlpha(0.42) }) }) };
     orbit.sat = selected; orbit.t = date.getTime(); orbit.eci = eci;
   }
   orbit.line.positions = orbit.eci.map((p) => eciToCart(p, gmst, new C.Cartesian3()));
@@ -572,8 +582,7 @@ function updateOrbit(date, gmst) {
 /* ---------------- 選取 / 資訊面板 ---------------- */
 function select(s, opt = {}) {
   const prev = selected;
-  if (selected) { selected.point.pixelSize = 3; selected.point.color = satColor(selected); }
-  selected = s;
+  selected = s; if (prev) satDot(prev);
   observerSelectionChanged(s);
   modelSelectionChanged(s);
   if (orbit) { lines.remove(orbit.line); orbit = null; }
@@ -583,7 +592,7 @@ function select(s, opt = {}) {
     scheduleHash();
     return;
   }
-  s.point.pixelSize = 10; s.point.color = C.Color.WHITE;
+  satDot(s);
   selLabel.text = s.name; selLabel.show = true;
   infoCtx = { kind: 'sat', s };
   renderInfo();
@@ -870,7 +879,7 @@ function addSite(d) {
   d.id = id;
   d.entity = viewer.entities.add({
     id, position: C.Cartesian3.fromDegrees(d.lon, d.lat), show: !sitesHidden,
-    point: { pixelSize: 9, color: C.Color.ORANGE, outlineColor: C.Color.BLACK, outlineWidth: 2, scaleByDistance: new C.NearFarScalar(1e6, 1.3, 4e7, 0.7) },
+    point: { pixelSize: 6, color: C.Color.fromCssColorString('#ffd9a0'), outlineColor: C.Color.ORANGE.withAlpha(0.45), outlineWidth: 4, scaleByDistance: new C.NearFarScalar(1e6, 1.3, 4e7, 0.7) },
     label: {
       text: pick(d, 'name'), font: '13px sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.BLACK, outlineWidth: 3,
       style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(0, -20),
@@ -956,7 +965,7 @@ function showSitePanel(s, keepCtx) {
   if (!keepCtx) {
     setFollow(false);
     if (selected) {
-      selected.point.pixelSize = 3; selected.point.color = satColor(selected); selected = null; selLabel.show = false;
+      const was = selected; selected = null; satDot(was); selLabel.show = false;
       if (orbit) { lines.remove(orbit.line); orbit = null; }
     }
     infoCtx = { kind: 'site', s };

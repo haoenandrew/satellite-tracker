@@ -388,7 +388,7 @@ async function wikiZhExtract(enTitle) {
 function prepInfoSwitch() {
   setFollow(false);
   if (selected) {
-    selected.point.pixelSize = 3; selected.point.color = satColor(selected); selected = null; selLabel.show = false;
+    const was = selected; selected = null; satDot(was); selLabel.show = false;
     if (orbit) { lines.remove(orbit.line); orbit = null; }
   }
 }

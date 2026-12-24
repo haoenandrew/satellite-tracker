@@ -254,7 +254,7 @@ function solBuild(missions, eph, orbits) {
     tilt.rotation.x = -(def[7] * Math.PI) / 180;   // 地球:北極在場景座標是 (0, cos ε, −sin ε);其他行星每次由 solOrient 覆寫
     tilt.add(mesh); grp.add(tilt); SOL.scene.add(grp);
     const o = { def, grp, mesh, tilt, pos: new THREE.Vector3(), au: 0 };
-    if (withOrbit) { o.line = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: def[3], transparent: true, opacity: 0.38 })); SOL.scene.add(o.line); }
+    if (withOrbit) { o.line = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: new THREE.Color(def[3]).lerp(new THREE.Color(0xffffff), 0.06), transparent: true, opacity: 0.38 })); o.fade = fxFade(o.line.material, 0.2, 2.4, true); SOL.scene.add(o.line); }
     const lab = document.createElement('div'); lab.className = 'sol-lab'; el.querySelector('#solLabels').appendChild(lab);
     lab.onclick = () => solSelect({ t: 'b', k: def[2] });
     o.lab = lab; return o;
@@ -275,7 +275,7 @@ function solBuild(missions, eph, orbits) {
   SOL.bodies[5].grp.add(ring); SOL.ring = ring;
   // 固定像素大小的標記點(真實比例下行星小到看不見,靠這個找得到)
   SOL.markGeo = new THREE.BufferGeometry();
-  SOL.marks = new THREE.Points(SOL.markGeo, new THREE.PointsMaterial({ color: 0x9fb4d8, size: 4, sizeAttenuation: false, transparent: true, opacity: 0.9, depthTest: false }));
+  SOL.marks = new THREE.Points(SOL.markGeo, new THREE.PointsMaterial({ map: fxDot('planet'), size: 22, sizeAttenuation: false, vertexColors: true, transparent: true, depthTest: false, depthWrite: false }));
   SOL.scene.add(SOL.marks);
 
   const ap = [];                                   // 小行星帶(示意點,不是真實小行星位置)
@@ -365,7 +365,7 @@ function solBuildProbes(missions, eph, orbits) {
   SOL.trGeo = new THREE.BufferGeometry();
   SOL.trGeo.setAttribute('position', new THREE.BufferAttribute(SOL.trPos, 3).setUsage(THREE.DynamicDrawUsage));
   SOL.trGeo.setAttribute('color', new THREE.BufferAttribute(SOL.trCol, 3).setUsage(THREE.DynamicDrawUsage));
-  SOL.trails = new THREE.LineSegments(SOL.trGeo, new THREE.LineBasicMaterial({ vertexColors: true }));
+  SOL.trails = new THREE.LineSegments(SOL.trGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   SOL.trails.frustumCulled = false;
   SOL.scene.add(SOL.trails);
   SOL.selPast = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffd36a, transparent: true }));
@@ -377,7 +377,7 @@ function solBuildProbes(missions, eph, orbits) {
     SOL[k] = new THREE.Line(g, new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: k === 'nearFut' ? 0.85 : 1 })); SOL[k].frustumCulled = false; SOL[k].visible = false; SOL.scene.add(SOL[k]);
   }
   SOL.pGeo = new THREE.BufferGeometry();
-  SOL.pPts = new THREE.Points(SOL.pGeo, new THREE.PointsMaterial({ size: 7, sizeAttenuation: false, vertexColors: true, depthTest: false, transparent: true }));
+  SOL.pPts = new THREE.Points(SOL.pGeo, new THREE.PointsMaterial({ map: fxDot('probe'), size: 15, sizeAttenuation: false, vertexColors: true, depthTest: false, depthWrite: false, transparent: true }));
   SOL.scene.add(SOL.pPts);
   for (const p of SOL.probes) {
     const lab = document.createElement('div'); lab.className = 'sol-lab sol-plab'; SOL.el.querySelector('#solLabels').appendChild(lab);
@@ -385,7 +385,7 @@ function solBuildProbes(missions, eph, orbits) {
     p.lab = lab;
     if (p.orb) {   // 軌道橢圓(行星中心座標,畫面上跟著行星移動)
       const pts = []; for (let i = 0; i < 180; i++) pts.push(solKmToScene(solKeplerAt(p.orb.k, 0, (i / 180) * 2 * Math.PI)));
-      const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: p.m.status === 'active' ? 0x73ff99 : 0xaab0c0, transparent: true, opacity: 0.75 }));
+      const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: p.m.status === 'active' ? 0x6fe3a8 : 0x9fadc6, transparent: true, opacity: 0.5 }));
       ring.visible = false; SOL.scene.add(ring); p.orb.ring = ring;
     }
   }
@@ -426,7 +426,7 @@ function solDenseBlend(p, jd, out) {
     }
   }
 }
-const probeColor = (p) => (p.m.status === 'active' ? [0.45, 1, 0.6] : p.m.status === 'ended' ? [0.7, 0.72, 0.78] : [1, 0.8, 0.4]);
+const probeColor = (p) => (p.m.status === 'active' ? [0.12, 0.78, 0.4] : p.m.status === 'ended' ? [0.35, 0.42, 0.57] : [1, 0.6, 0.18]);
 const SOL_TRAIL_N = 180, SOL_TRAIL_DAYS = 180;   // 尾跡:最近 180 天;段數依星曆密度(12~180 段),快速探測器才不會變多邊形
 function solProbeLines_unused() {
   const seg = [];
@@ -605,7 +605,7 @@ function solFadeLines() {   // 每個畫面更新選取探測器的軌跡線透�
     for (const b of SOL.bodies) {
       if (!b.line) continue;
       const dBody = SOL.cam.position.distanceTo(b.pos), nearFade = cin ? 1 : Math.min(1, Math.max(0, (dBody - solBodyR(b.def) * 14) / (solBodyR(b.def) * 24)));
-      const op = 0.38 * orbCut * nearFade;
+      const op = 0.62 * orbCut * nearFade; b.fade.uHead.value = (((SOL.t - SOL.orbitsAt) / (b.def[5] * 86400e3)) % 1 + 1) % 1;
       b.line.material.opacity = op; b.line.visible = op > 0.01;
     }
   }
@@ -1032,6 +1032,7 @@ function solRebuildOrbits() {
   for (const b of SOL.bodies) {
     const pts = [], N = b.def[2] === 'Mercury' ? 90 : 180, T = b.def[5] * 86400e3;
     for (let i = 0; i < N; i++) { const p = solMap(solPos(b.def[2], new Date(date.getTime() + (i / N) * T))); pts.push(p.x, p.y, p.z); }
+    pts.push(pts[0], pts[1], pts[2]); fxK(b.line.geometry, N + 1);
     b.line.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); b.line.geometry.computeBoundingSphere();
   }
   const bp = [];
@@ -1049,7 +1050,7 @@ function solSync(force) {
   const date = new Date(SOL.t), log = SOL.mode === 'log';
   SOL.sun.scale.setScalar(solBodyR(SOL_SUN));
   try { SOL.sun.quaternion.copy(solOrient('Sun', date, true)); } catch (e) { SOL.sun.rotation.y = SOL.t / 3600e3 / 609.1 * 6.2832; } SOL.glow.scale.setScalar(Math.max(solBodyR(SOL_SUN) * 14, 0.05));
-  const marks = [], TO = SOL.view.target, hideMarks = !!(SOL.cinema && SOL.cinema.on && !SOL.cinema.showOrbits);
+  const marks = [], markC = [], TO = SOL.view.target, hideMarks = !!(SOL.cinema && SOL.cinema.on && !SOL.cinema.showOrbits);
   SOL.marks.position.copy(TO);
   for (const b of SOL.bodies) {
     const p = solPos(b.def[2], date);
@@ -1061,7 +1062,7 @@ function solSync(force) {
     if (b.def[2] === 'Saturn') { try { SOL.ring.quaternion.copy(solOrient('Saturn', date, false)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2)); } catch (e) { SOL.ring.rotation.x = Math.PI / 2; } }
     if (b.atm) { b.atm.scale.setScalar(solBodyR(b.def)); b.clouds.scale.setScalar(solBodyR(b.def)); }
     b.lab.textContent = (SOL.cinema && SOL.cinema.on && SOL.cinema.earthTag && b.def[2] === 'Earth') ? L('地球 (暗淡藍點)', 'Earth (Pale Blue Dot)') : solName(b.def);
-    if (!hideMarks && SOL.cam.position.distanceTo(b.pos) > solBodyR(b.def) * 45) marks.push(b.pos.x - TO.x, b.pos.y - TO.y, b.pos.z - TO.z);
+    if (!hideMarks && SOL.cam.position.distanceTo(b.pos) > solBodyR(b.def) * 45) { marks.push(b.pos.x - TO.x, b.pos.y - TO.y, b.pos.z - TO.z); const mc = (b.markC ||= new THREE.Color(b.def[3]).lerp(new THREE.Color(0xffffff), 0.1)); markC.push(mc.r, mc.g, mc.b); }
   }
   const sat = SOL.bodies[5]; SOL.ring.scale.setScalar(solBodyR(sat.def));
   const earth = SOL.bodies[2];
@@ -1074,7 +1075,7 @@ function solSync(force) {
   }
   SOL.moon.lab.style.display = log ? 'none' : '';
   SOL.marks.visible = marks.length > 0;
-  SOL.markGeo.setAttribute('position', new THREE.Float32BufferAttribute(marks, 3));
+  SOL.markGeo.setAttribute('position', new THREE.Float32BufferAttribute(marks, 3)); SOL.markGeo.setAttribute('color', new THREE.Float32BufferAttribute(markC, 3));
   SOL.markGeo.setDrawRange(0, marks.length / 3);
   // 探測器
   const thTag = (typeof EV !== 'undefined' && EV.rp && EV.rp.tag) || (typeof FF !== 'undefined' && FF.on && FF.S && FF.S.tag) || null;
@@ -1114,7 +1115,7 @@ function solSync(force) {
         for (let i = 0; i <= TN; i++) {
           const a = solProbeAt(p, jd - SOL_TRAIL_DAYS * (1 - i / TN), tmp2);
           if (!a) { prev = null; continue; }
-          const v = solMap({ x: a[0], y: a[1], z: a[2] }), f = i / TN;
+          const v = solMap({ x: a[0], y: a[1], z: a[2] }), f = 0.62 * Math.pow(i / TN, 2);
           if (prev) {
             TP[o] = prev.v.x - TO.x; TP[o + 1] = prev.v.y - TO.y; TP[o + 2] = prev.v.z - TO.z; TP[o + 3] = v.x - TO.x; TP[o + 4] = v.y - TO.y; TP[o + 5] = v.z - TO.z;
             TC[o] = col[0] * prev.f; TC[o + 1] = col[1] * prev.f; TC[o + 2] = col[2] * prev.f; TC[o + 3] = col[0] * f; TC[o + 4] = col[1] * f; TC[o + 5] = col[2] * f;

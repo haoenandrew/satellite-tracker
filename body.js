@@ -138,7 +138,7 @@ function bodyOpen(body) {
     let m = solo ? null : bodyMission(en); if (m && end) m = { ...m, status: 'ended', end_date: end };   // 軌道器還在運作,但地面這台已經停止(祝融號 2022 年 5 月休眠後沒有再醒來)
     const e = v.entities.add({
       position: C.Cartesian3.fromDegrees(lon, lat, 0.3, ell),
-      point: { pixelSize: 8, color: C.Color.fromCssColorString('#ffcf5a'), outlineColor: C.Color.BLACK, outlineWidth: 1.5, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+      point: { pixelSize: 6, color: C.Color.fromCssColorString('#ffe3a3'), outlineColor: C.Color.fromCssColorString('#f0a94a').withAlpha(0.5), outlineWidth: 4, disableDepthTestDistance: Number.POSITIVE_INFINITY },
       label: { text: bL(zh, show || en), font: '13px "Noto Sans TC", sans-serif', fillColor: C.Color.WHITE, outlineColor: C.Color.BLACK, outlineWidth: 3,
         style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(10, -10), horizontalOrigin: C.HorizontalOrigin.LEFT,
         disableDepthTestDistance: Number.POSITIVE_INFINITY },   // 往鏡頭方向推一點,文字才不會被附近地表切掉
@@ -167,7 +167,7 @@ function bodyOpen(body) {
     };
     const e = v.entities.add({
       position: new C.CallbackProperty(posAt, false),
-      point: { pixelSize: 9, color: C.Color.fromCssColorString('#73ff99'), outlineColor: C.Color.BLACK, outlineWidth: 1.5, disableDepthTestDistance: Number.POSITIVE_INFINITY },
+      point: { pixelSize: 7, color: C.Color.WHITE, outlineColor: C.Color.fromCssColorString('#3ddc84').withAlpha(0.6), outlineWidth: 4, disableDepthTestDistance: Number.POSITIVE_INFINITY },
       label: { text: bL(m.name_zh || m.name, m.name), font: '13px "Noto Sans TC", sans-serif', fillColor: C.Color.fromCssColorString('#b6ffc9'), outlineColor: C.Color.BLACK,
         outlineWidth: 3, style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(10, -10), horizontalOrigin: C.HorizontalOrigin.LEFT, disableDepthTestDistance: Number.POSITIVE_INFINITY },
       polyline: { positions: new C.CallbackProperty(ring, false), width: 1.5, arcType: C.ArcType.NONE, material: C.Color.fromCssColorString('#73ff99').withAlpha(0.55) },

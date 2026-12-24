@@ -191,7 +191,7 @@ function setObserver(lat, lon, opt = {}, save = true) {
   obs = { lat, lon, city: opt.city || null, nameKey: opt.nameKey || null, gd, ecef: new C.Cartesian3(e.x * 1e3, e.y * 1e3, e.z * 1e3) };
   obs.entity = viewer.entities.add({
     id: 'observer', position: C.Cartesian3.fromDegrees(lon, lat),
-    point: { pixelSize: 11, color: C.Color.fromCssColorString('#22d3ee'), outlineColor: C.Color.WHITE, outlineWidth: 2 },
+    point: { pixelSize: 8, color: C.Color.WHITE, outlineColor: C.Color.fromCssColorString('#1d6fe5'), outlineWidth: 4 },
     label: { text: obsName(), font: '13px sans-serif', fillColor: C.Color.fromCssColorString('#22d3ee'), outlineColor: C.Color.BLACK, outlineWidth: 3,
       style: C.LabelStyle.FILL_AND_OUTLINE, pixelOffset: new C.Cartesian2(0, -20), distanceDisplayCondition: new C.DistanceDisplayCondition(0, 8e6) },
   });

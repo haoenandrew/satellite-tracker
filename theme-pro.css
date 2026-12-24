@@ -104,9 +104,9 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radiu
 .sol-r b{font-weight:500;font-variant-numeric:tabular-nums}
 .sol-sum{color:var(--c-g2)}
 .sol-sub,.sol-n{font-size:var(--f1);letter-spacing:.14em;color:var(--c-g4);text-transform:uppercase}
-.sol-lab{font-size:var(--f1);letter-spacing:.16em;text-transform:uppercase;font-weight:500;color:var(--c-g1);text-shadow:0 0 6px var(--c-black),0 0 2px var(--c-black)}
+.sol-lab{font-size:var(--f2);letter-spacing:.04em;font-weight:600;color:var(--c-white);text-shadow:0 0 6px var(--c-black),0 0 2px var(--c-black)}
 .sol-lab.sel{color:var(--c-white);font-weight:600}
-.sol-plab{color:var(--c-green);letter-spacing:.05em;text-transform:none;font-size:var(--f1)}
+.sol-plab{color:var(--c-green);font-weight:500;font-size:var(--f1)}
 .sol-plab.sel{color:var(--c-amber-l)}
 .sol-bar{border-radius:999px!important;padding:6px 10px 6px 6px!important;gap:8px}
 #solPlay,.sol-bar .mini{width:32px;height:32px;min-width:32px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);border:0;color:var(--c-white)}

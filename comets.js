@@ -71,14 +71,14 @@ function cometBuild() {
       comPrep(c); COM.byId.set(c.id, c);
       if (/^\d+[PI]$/.test(c.id.split('_')[0]) || /^\d+[PI]/.test(c.id)) COM.byDes.set(c.id.split('_')[0], c);
       c.pos = new THREE.Vector3(); c.r = 0; c.vis = false; c.act = 0;
-      c.line = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: COM_COL.line, transparent: true, opacity: 0.35 }));
+      c.line = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: c.ast ? 0xd9b98a : 0x7fb8ff, transparent: true, opacity: 0.35 })); c.fade = fxFade(c.line.material, 0.14, 3, false);
       c.line.visible = false; COM.root.add(c.line);
       c.lab = document.createElement('div'); c.lab.className = 'sol-lab com-lab'; labs.appendChild(c.lab);
       c.lab.onclick = () => solSelect({ t: 'c', k: c.id });
       if (c.ast) c.lab.classList.add('ast-lab');
     }
     COM.headGeo = new THREE.BufferGeometry();
-    COM.heads = new THREE.Points(COM.headGeo, new THREE.PointsMaterial({ color: 0x8fe9ff, size: 7, sizeAttenuation: false, transparent: true, opacity: 0.95, depthTest: false, map: comTexture(), alphaTest: 0.05 }));
+    COM.heads = new THREE.Points(COM.headGeo, new THREE.PointsMaterial({ map: fxDot('comet'), size: 13, sizeAttenuation: false, vertexColors: true, transparent: true, depthTest: false, depthWrite: false }));
     COM.heads.renderOrder = 6; COM.heads.frustumCulled = false; COM.root.add(COM.heads);
     COM.ready = true;
     cometRebuildLines(); cometInitUi();
@@ -95,8 +95,8 @@ function cometRebuildLines() {
       const u = (k / N) * 2 - 1, nu = nuMax * Math.sign(u) * Math.pow(Math.abs(u), 1.8), r = p / (1 + o.e * Math.cos(nu));
       const q = comRot(c, r * Math.cos(nu), r * Math.sin(nu)), m = solMap(q); pts.push(m.x, m.y, m.z);
     }
-    c.line.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); c.line.geometry.computeBoundingSphere();
-    c.closed = o.e < 1 && p / (1 - o.e) < COM_RMAX;
+    c.nuMax = nuMax; fxK(c.line.geometry, N + 1); c.line.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); c.line.geometry.computeBoundingSphere();
+    c.closed = o.e < 1 && p / (1 - o.e) < COM_RMAX; c.fade.uWrap.value = c.closed ? 1 : 0;
   }
 }
 
@@ -144,7 +144,7 @@ function comTail(mesh, curve, len, wid, act, op) {
 }
 function cometSync(jd) {
   if (!COM.ready) return;
-  const sel = SOL.sel && SOL.sel.t === 'c' ? SOL.sel.k : null, log = SOL.mode === 'log', hp = [];
+  const sel = SOL.sel && SOL.sel.t === 'c' ? SOL.sel.k : null, log = SOL.mode === 'log', hp = [], hc = [];
   const thOn = (typeof FF !== 'undefined' && FF.on) || (typeof EV !== 'undefined' && !!EV.rp);
   const cinOn = !!(SOL.cinema && SOL.cinema.on), TO = SOL.view.target, hideFarLines = cinOn || SOL.view.dist < 0.025;
   const RN = typeof evRelNow === 'function' && evRelNow();   // 探測器正在造訪的那一顆:用 JPL 的相對位置
@@ -153,8 +153,12 @@ function cometSync(jd) {
     if (thOn) c.vis = (c.id === COM.evTarget);
     else c.vis = COM.mode === 'off' ? (c.id === sel || c.id === COM.evTarget) : c.ast ? (COM.mode === 'all' || (COM.mode === 'ast' && c.group !== 'main') || (c.id === sel || c.id === COM.evTarget)) : (COM.mode === 'all' || r < 5 || (c.id === sel || c.id === COM.evTarget));
     c.line.visible = c.vis && (!hideFarLines || (c.id === sel && !cinOn));
-    c.line.material.opacity = c.id === sel ? 0.85 : 0.3;
-    if (c.vis && !cinOn) hp.push(c.pos.x - TO.x, c.pos.y - TO.y, c.pos.z - TO.z);
+    c.line.material.opacity = c.id === sel ? 0.95 : 0.5;
+    if (c.line.visible && c.nuMax) {   // 線的亮頭跟著它走:由距離反推真近點角,再換成沿線位置
+      const o = c.orbit, nu = Math.acos(Math.max(-1, Math.min(1, (o.q * (1 + o.e) / r - 1) / o.e))), q3 = comXY(c, jd + 1), sg = Math.hypot(q3.x, q3.y, q3.z) >= r ? 1 : -1;
+      c.fade.uHead.value = (sg * Math.pow(Math.min(1, nu / c.nuMax), 1 / 1.8) + 1) / 2;
+    }
+    if (c.vis && !cinOn) { hp.push(c.pos.x - TO.x, c.pos.y - TO.y, c.pos.z - TO.z); hc.push(...(c.ast ? [0.85, 0.5, 0.17] : [0.22, 0.56, 1])); }
     c.act = c.ast || COM_INERT.has(c.id) ? 0 : comAct(r);
     const showTail = c.vis && c.act > 0.02;
     if (showTail && !c.coma) { c.coma = comSprite(COM_COL.coma); c.ion = comRibbon(COM_COL.ion); c.dust = comRibbon(COM_COL.dust); }
@@ -172,7 +176,7 @@ function cometSync(jd) {
   }
   COM.heads.position.copy(TO);
   COM.heads.visible = hp.length > 0;
-  COM.headGeo.setAttribute('position', new THREE.Float32BufferAttribute(hp, 3));
+  COM.headGeo.setAttribute('position', new THREE.Float32BufferAttribute(hp, 3)); COM.headGeo.setAttribute('color', new THREE.Float32BufferAttribute(hc, 3));
   if (!hp.length) COM.headGeo.setDrawRange(0, 0); else COM.headGeo.setDrawRange(0, hp.length / 3);
 }
 function cometFrame(put, sel, thTag) {
