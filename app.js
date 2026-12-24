@@ -214,6 +214,7 @@ async function init() {
   if (H.sat) {
     let s = satMap.get(satKey(H.sat));
     if (!s) { try { s = await loadSingle(H.sat); } catch (e) { console.warn(e); } }
+    if (s && s.dock) s = s.dock;
     if (s && s.vis) {
       select(s, { noFollow: true });
       if (H.f === '1') setFollow(true);
@@ -374,6 +375,34 @@ function mergeCat(arr) {
   for (const r of arr || []) { const s = satMap.get(String(r.NORAD_CAT_ID)); if (s) s.meta = r; }
 }
 
+/* ---------------- 太空站的艙段與停靠中的太空船 ----------------
+ * 目錄裡每個艙段、每艘停靠的太空船都有自己的編號與軌道資料,更新時間不同,算出來會差幾百公尺,看起來像太空站旁邊有別的衛星。
+ * 所以併回太空站:s.dock = 太空站本體,不單獨畫、不算數量,選到它就帶去太空站。艙段是固定的;太空船用軌道判斷,離開後自動恢復 */
+const DOCK_HOST = { 25544: ['國際太空站', 'the International Space Station'], 48274: ['天宮太空站', 'the Tiangong space station'] };
+const DOCK_MOD = { 36086: ['25544', '探索號(Poisk)', 'Poisk'], 49044: ['25544', '科學號(Nauka)', 'Nauka'], 53239: ['48274', '問天艙', 'Wentian'], 54216: ['48274', '夢天艙', 'Mengtian'] };
+const DOCK_SHIP = [[/PROGRESS/, '進步號'], [/SOYUZ/, '聯盟號'], [/(CREW |CARGO )?DRAGON/, '飛龍號'], [/CYGNUS/, '天鵝座號'], [/STARLINER/, '星際飛機'], [/HTV/, '日本貨運太空船'], [/DREAM ?CHASER|TENACITY/, '追夢者號'], [/SHENZHOU/, '神舟'], [/TIANZHOU/, '天舟'], [/MENGZHOU/, '夢舟']];
+const DOCK_KM = 5;
+let dockN = 0;
+function dockNear(s, h) {   // 現在與 90 分鐘後都貼在旁邊才算
+  if (Math.abs(s.rec.inclo - h.rec.inclo) > 0.004 || Math.abs(s.rec.no / h.rec.no - 1) > 0.002) return false;
+  return [0, 54e5].every((d) => { const t = new Date(Date.now() + d), a = satellite.propagate(s.rec, t).position, b = satellite.propagate(h.rec, t).position; return a && b && Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < DOCK_KM; });
+}
+function dockSync() {
+  if (dockN === satMap.size) return; dockN = satMap.size;
+  for (const id in DOCK_HOST) {
+    const h = satMap.get(id); if (!h) continue;
+    for (const s of satMap.values()) if (s !== h) { if (DOCK_MOD[s.id]?.[0] === id || (!/ DEB\b|R\/B/.test(s.name) && DOCK_SHIP.some((x) => x[0].test(s.name)) && dockNear(s, h))) s.dock = h; else if (s.dock === h) s.dock = null; }
+  }
+}
+const dockHostId = (id) => DOCK_MOD[id]?.[0] || satMap.get(String(id))?.dock?.id || null;
+const dockName = (s) => { const m = DOCK_MOD[s.id]; if (m) return tx(m[1], m[2]); const x = DOCK_SHIP.find((r) => r[0].test(s.name)); return x && lang === 'zh' ? x[1] + ' ' + s.name.replace(x[0], '').replace(/ *\(.*\)/, '').replace(/^[\s-]+/, '').replace(/^(MS|NG)[\s-]*(\d)/, '$1-$2') : s.name; };
+const dockTell = (id, name) => { const h = DOCK_HOST[dockHostId(id)], m = !!DOCK_MOD[id]; setStatus(tx(`${name}${m ? '是' + h[0] + '的艙段' : '正停靠在' + h[0]},已帶你到太空站`, `${name} is ${m ? 'a module of' : 'docked at'} ${h[1]}; showing the station`), 6000); };
+function dockHtml(s) {      // 太空站資訊卡:艙段與停靠中的太空船
+  if (!DOCK_HOST[s.id]) return ''; const L = [...satMap.values()].filter((o) => o.dock === s), mod = L.filter((o) => DOCK_MOD[o.id]), ship = L.filter((o) => !DOCK_MOD[o.id]); if (!L.length) return '';
+  const row = (k, a) => (a.length ? `<dt>${esc(k)}</dt><dd>${a.map((o) => esc(dockName(o))).join(tx('、', ', '))}</dd>` : '');
+  return `<div class="sec"><h3>${esc(tx('艙段與停靠的太空船', 'Modules and docked ships'))}</h3><dl>${row(tx('艙段', 'Modules'), mod)}${row(tx('正在停靠', 'Docked now'), ship)}</dl><small class="muted">${esc(tx('只列目錄裡有自己編號與軌道資料的,可能不完整。停靠是推算的:軌道一直貼在太空站旁 5 公里內。', 'Only objects with their own catalogue entry and orbit data, so this may be incomplete. “Docked” is inferred: the orbit stays within 5 km of the station.'))}</small></div>`;
+}
+
 async function loadLayer(k) {
   const st = layerState[k];
   if (st.loading || st.loaded) return;
@@ -403,6 +432,7 @@ async function toggleLayer(k, on) {
 const satKey = (id) => (isNaN(+id) ? String(id).toUpperCase() : String(+id));   // 新編號(>99999)用 Alpha-5,例如 A1527 = 101527
 const a5num = (k) => 'ABCDEFGHJKLMNPQRSTUVWXYZ'.indexOf(k[0]) * 10000 + 100000 + +k.slice(1);
 async function loadSingle(id) {
+  const dh = dockHostId(isNaN(+id) ? id : String(+id)); if (dh) { const d = satMap.get(String(+id)); dockTell(+id, d ? dockName(d) : tx(DOCK_MOD[+id][1], DOCK_MOD[+id][2])); const h = satMap.get(dh); return h && h.vis ? h : loadSingle(dh); }
   if (isNaN(+id)) {                                             // 沒有 TLE,改用 OMM(JSON)轉成 TLE
     const key = satKey(id), n = a5num(key);
     const js = await fetchCached('omm_c' + n, `https://celestrak.org/NORAD/elements/gp.php?CATNR=${n}&FORMAT=json`, true, 3600e3);
@@ -421,6 +451,7 @@ async function loadSingle(id) {
 
 /* ---------------- 篩選、可見性、著色 ---------------- */
 function passes(s, ignoreOrbit, ignoreCountry) {
+  if (s.dock) return false;
   let any = false;
   for (const g of s.groups) if (layerState[g]?.on) { any = true; break; }
   if (!any) return false;
@@ -442,6 +473,7 @@ function colorOf(s) {
 }
 
 function applyVisibility() {
+  dockSync();
   active = [];
   const cc = { LEO: 0, MEO: 0, GEO: 0, HEO: 0 }, owners = {}, pool = {};
   for (const s of satMap.values()) {
@@ -600,6 +632,7 @@ function updateNear(date, gmst) {
 
 /* ---------------- 選取 / 資訊面板 ---------------- */
 function select(s, opt = {}) {
+  if (s && s.dock) { const h = s.dock; dockTell(s.id, dockName(s)); if (!h.vis) { loadSingle(h.id).then((x) => x && select(x, opt)).catch(() => {}); return; } s = h; }
   const prev = selected;
   selected = s; if (prev) satDot(prev);
   observerSelectionChanged(s);
@@ -671,6 +704,7 @@ function showSatPanel(s) {
     </div>
     ${satMissionHtml()}
     ${passSectionHtml(s)}
+    ${dockHtml(s)}
     <div class="sec"><h3>${t('p_live')}</h3>
       <dl>
         <dt>${t('p_lat')}</dt><dd id="lv-lat">–</dd>
@@ -1198,6 +1232,7 @@ function buildUI() {
     if (!nmL) satNamesP().then((l) => { nmL = l; if (input.value.trim().toLowerCase() === q) input.oninput(); });
     // 還沒載入的衛星:中文俗名(SAT_ALIAS)與全部運作中衛星的名稱索引;圖層名稱也能直接搜
     const have = new Set(m.map((s) => s.id)), more = [];
+    for (const s of satMap.values()) if (s.dock) { const sc = s.id === q ? 100 : Math.max(score(s.name), score(dockName(s))); if (sc > 0) { have.add(s.id); more.push({ id: s.id, n: dockName(s), sc: sc + 2 }); } }
     for (const [id, zh, en] of SAT_ALIAS) { const sc = Math.max(...(zh + '|' + en).split('|').map(score)); if (sc > 0 && !have.has(id)) { have.add(id); more.push({ id, n: tx(zh, en).split('|')[0], sc: sc + 1 }); } }
     for (const [id, n] of nmL || []) { const k = String(+id || id); if (have.has(k)) continue; const sc = score(n); if (sc > 0) { have.add(k); more.push({ id: k, n, sc }); } }
     more.sort((a, b) => b.sc - a.sc || a.n.length - b.n.length).splice(Math.max(3, 8 - m.length));
@@ -1214,7 +1249,7 @@ function buildUI() {
     }).filter((o) => o.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, 6).map((o) => Object.assign(o.x, { _why: o.why }));
     const why = (w) => `<em class="why">${esc(tx('符合', 'matches'))}${esc(w)}</em>`;
     let html = m.length ? `<div class="rh">${esc(tx('衛星', 'Satellites'))} · ${m.length}</div>` + m.map((s, i) => `<div data-i="${i}">${ic('sat', 'tiny')}<span class="rn">${esc(s.name)}</span><small>#${esc(s.id)}</small>${why(s._why)}</div>`).join('') : '';
-    if (more.length) html += `<div class="rh">${esc(tx('其他衛星(點了才載入)', 'More satellites (loads on tap)'))} · ${more.length}</div>` + more.map((x) => `<div data-load="${esc(x.id)}">${ic('sat', 'tiny')}<span class="rn">${esc(x.n)}</span><small>#${esc(x.id)}</small></div>`).join('');
+    if (more.length) html += `<div class="rh">${esc(tx('其他衛星(點了才載入)', 'More satellites (loads on tap)'))} · ${more.length}</div>` + more.map((x) => `<div data-load="${esc(x.id)}">${ic('sat', 'tiny')}<span class="rn">${esc(x.n)}</span><small>${dockHostId(x.id) ? esc(tx('在', 'at ') + tx(...DOCK_HOST[dockHostId(x.id)]) + tx('上', '')) : '#' + esc(x.id)}</small></div>`).join('');
     if (lay.length) html += `<div class="rh">${esc(tx('整組顯示', 'Show a whole group'))}</div>` + lay.map((g) => `<div data-lay="${g.k}">${ic('orbit', 'tiny')}<span class="rn">${esc(pick(g, 'name'))}</span></div>`).join('');
     if (dm.length) html += `<div class="rh">${esc(tx('深空任務(太陽系模式)', 'Deep-space missions (solar system)'))} · ${dm.length}</div>` + dm.map((x) => `<div data-dm="${esc(x.launch_tag)}">${ic('planet', 'tiny')}<span class="rn">${esc(lang === 'zh' ? x.name_zh || x.name : x.name)}</span><small>${esc(x.launch.slice(0, 4))}</small>${why(x._why)}</div>`).join('');
     if (rk.length) html += `<div class="rh">${esc(tx('火箭圖鑑', 'Rockets'))} · ${rk.length}</div>` + rk.map((r) => `<div data-rk="${esc(r.id)}">${ic('rocket', 'tiny')}<span class="rn">${esc(lang === 'zh' ? r.name_zh : r.name)}</span><small>${r.first}</small></div>`).join('');

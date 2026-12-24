@@ -44,7 +44,7 @@ async function tnSats() {
       out.set(id, satMap.get(id) || { id, name: L[i].trim(), rec: satellite.twoline2satrec(L[i + 1], L[i + 2]), tle: L.slice(i, i + 3).join('\n') });
     }
   }
-  return [...out.values()].filter((s) => s.rec && !s.rec.error && !/DEB\b/.test(s.name));
+  return [...out.values()].filter((s) => !dockHostId(s.id) && s.rec && !s.rec.error && !/DEB\b/.test(s.name));
 }
 
 /* ---------- 找出看得見的時段 ---------- */

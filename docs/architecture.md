@@ -44,7 +44,7 @@
 ## 檔案地圖(載入順序見 `index.html` 底部 `<script>`)
 | 檔案 | 職責 |
 |---|---|
-| `app.js` | 地球模式核心:載入 TLE/OMM、`select()`、軌跡(`trailMode` faded/full)、資訊卡 `row()`、分享連結 |
+| `app.js` | 地球模式核心:太空站艙段與停靠中的太空船併入本體(`dockSync()` 設 `s.dock`,艙段清單 `DOCK_MOD`、太空船名稱 `DOCK_SHIP`,新艙段升空要補);載入 TLE/OMM、`select()`、軌跡(`trailMode` faded/full)、資訊卡 `row()`、分享連結 |
 | `i18n.js` | `I18N.zh/en` 字典與 `t()`、`tx(zh,en)`;各模組再 `Object.assign(I18N.zh,{...})` 追加字串 |
 | `catalog.js` / `sites.js` | 衛星分類、發射場資料 |
 | `observer.js` | 觀測者位置 `obs`、`computePasses`、過境列表 `bindPassRows` |
