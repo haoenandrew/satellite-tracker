@@ -11,8 +11,8 @@
 |---|---|
 | ![地球模式:即時雲層、晝夜與下一次發射](docs/images/earth.webp) | ![太陽系模式:土星](docs/images/solar.webp) |
 | **地球模式** 衛星即時位置與發射資訊 | **太陽系模式** 真實比例、真實時間 |
-| ![火箭圖鑑:各國火箭同比例並排](docs/images/rockets.webp) | ![系外行星:以太陽為中心的星空](docs/images/exoplanets.webp) |
-| **火箭圖鑑** 74 款火箭同比例並排 | **系外行星** 已確認的行星在星空中的位置 |
+| ![火箭圖鑑:各國火箭同比例並排](docs/images/rockets.webp) | ![系外行星:八顆最值得看的行星](docs/images/exoplanets.webp) |
+| **火箭圖鑑** 74 款火箭同比例並排 | **系外行星** 用白話認識別的太陽旁的行星 |
 
 > **In English** — A free, browser-based 3D explorer: live satellites around Earth, 277 deep-space missions in a true-scale solar system, 33 guided mission journeys from launch to landing, a to-scale rocket gallery and an exoplanet map. No install, no account. Switch the interface to English with the **EN** button. Plain HTML and JavaScript; all data comes from free public sources listed below.
 
