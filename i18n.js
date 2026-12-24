@@ -1,7 +1,7 @@
 // 介面文字(繁體中文 / English)。{x} 為變數
 const I18N = {
   zh: {
-    title: '全球衛星追蹤系統', page_title: '全球衛星追蹤系統',
+    title: '離地', page_title: '離地 Off Earth|全球衛星追蹤與太空任務',
     search_ph: '搜尋衛星名稱或 NORAD 編號', no_match: '找不到(請開啟更多圖層,或輸入 NORAD 編號)', load_norad: '載入 NORAD {id}',
     layers: '圖層(衛星群組)', color_by: '著色方式', cm_orbit: '軌道類型', cm_group: '群組',
     filters: '篩選', f_country: '國家 / 組織', f_all: '全部', f_type: '物體類型', f_year: '發射年份', f_from: '起', f_to: '迄', f_reset: '清除篩選',
@@ -43,7 +43,7 @@ const I18N = {
     pt_sat: '衛星', q_rockets: '火箭圖鑑', rockets_title: '各國火箭圖鑑(同比例大小比較)', q_exo: '系外行星', exo_title: '系外行星', pt_sky: '天象', pt_filter: '篩選', pt_obs: '位置', pt_launch: '發射', pt_view: '顯示',
   },
   en: {
-    title: 'Global Satellite Tracking System', page_title: 'Global Satellite Tracking System',
+    title: 'Off Earth', page_title: 'Off Earth | Live satellite tracker and space missions',
     search_ph: 'Search by name or NORAD ID', no_match: 'No match (enable more layers, or enter a NORAD ID)', load_norad: 'Load NORAD {id}',
     layers: 'Layers (satellite groups)', color_by: 'Color by', cm_orbit: 'Orbit type', cm_group: 'Group',
     filters: 'Filters', f_country: 'Country / owner', f_all: 'All', f_type: 'Object type', f_year: 'Launch year', f_from: 'From', f_to: 'To', f_reset: 'Clear filters',

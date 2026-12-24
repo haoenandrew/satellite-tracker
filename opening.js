@@ -51,7 +51,7 @@ function opHome(ms = Date.now()) {
 const opNum = (n) => Number(n).toLocaleString('en-US');
 function opHtml() {
   const nav = [['earth', '地球', 'Earth'], ['solar', '太陽系', 'Solar system'], ['theatre', '任務旅程', 'Missions'], ['rockets', '火箭', 'Rockets'], ['exo', '系外行星', 'Exoplanets']];
-  return `<header class="op-nav"><b>${opL('全球衛星追蹤系統', 'Satellite Tracker')}</b><nav>${nav.map(([k, z, e]) => `<button type="button" data-op="${k}">${opL(z, e)}</button>`).join('')}</nav><button type="button" class="op-lang" data-op="lang">${opL('EN', '中文')}</button></header>
+  return `<header class="op-nav"><b>${opL('離地', 'Off Earth')}<small>${opL('此刻在太空的一切', 'Everything in space, right now')}</small></b><nav>${nav.map(([k, z, e]) => `<button type="button" data-op="${k}">${opL(z, e)}</button>`).join('')}</nav><button type="button" class="op-lang" data-op="lang">${opL('EN', '中文')}</button></header>
   <main class="op-main"><p class="op-spot" id="opSpot"></p><h1>${opL('此刻,<wbr>地球上空', 'Above Earth, <wbr>right now')}</h1><p class="op-p" id="opP"></p>
     <div class="op-btns"><button type="button" class="op-go" data-op="earth"><span>${opL('開始探索', 'Start exploring')}</span></button><button type="button" data-op="apollo"><span>${opL('看登月旅程', 'Watch the Moon landing')}</span></button></div></main>
   <dl class="op-stats" id="opStats"></dl>`;
@@ -59,7 +59,7 @@ function opHtml() {
 function opData() {
   const D = OP.data || {}, q = (s) => OP.el && OP.el.querySelector(s); if (!q('#opP')) return;
   q('#opP').textContent = opL('看每顆衛星現在在哪裡,再一路飛到太陽系的邊緣。', 'See where every satellite is, then fly to the edge of the solar system.');
-  const s = OP.spot || (OP.spot = opSpot()); q('#opSpot').textContent = opL(`${s.name[0]},${s.rise ? '天快亮了' : '剛天黑'}`, `${s.rise ? 'Dawn is coming to' : 'Night is falling over'} ${s.name[1]}`);
+  if (!OP.spot) OP.spot = opSpot(); opPlace();
   const L0 = []; if (D.people) L0.push([opL(`${D.people} 人`, String(D.people)), opL('現在在太空', 'people in space')]);
   if (D.objects) L0.push([opL(`${opNum(D.objects)} 個`, opNum(D.objects)), opL('<i>在太空的</i>衛星與探測器', 'satellites and probes<i> in space</i>'), opL('還沒墜落的全部衛星與探測器,包含已停止運作的;不含火箭殘骸與碎片', 'Everything still up there, including retired ones; rocket bodies and debris are not counted')]);
   const v = opVoyager(Date.now()); L0.push([opL(`${Math.round(v / 1e8)} 億公里`, `${(v / 1e9).toFixed(1)} billion km`), opL('旅行者 1 號<i>離我們</i>', '<i>away: </i>Voyager 1')]);
@@ -91,9 +91,17 @@ function opPose() {          // 鏡頭擺到開場位置;分享連結不動
   const s = OP.spot || (OP.spot = opSpot()), hd = s.az - 70, m = innerWidth <= 760; OP.cam = { s, hd, h: m ? 2.6e6 : 1.6e6, back: m ? 17 : 13.5, pitch: m ? -47 : -40 };
   opAim(0); return true;
 }
-function opAim(t) {          // t 秒:沿著視線慢慢往前飄
-  const c = OP.cam, [lo, la] = opGo(c.s.lon, c.s.lat, c.hd + 180, Math.max(4, c.back - t * 0.045));
+const OP_V = 0.25;           // 每秒飛幾度(約 28 公里);太快時地面影像會來不及載入
+function opAim(t) {          // t 秒:沿著晝夜交界一直往前飛,太陽永遠在右前方,所以光線和取景不變;地球就在腳下轉過去
+  const c = OP.cam, s = opSun(Date.now()), D = 90 - c.s.alt; if (c.b0 == null) { const la = s.lat * OP_R, lb = c.s.lat * OP_R, dl = (c.s.lon - s.lon) * OP_R; c.b0 = Math.atan2(Math.sin(dl) * Math.cos(lb), Math.cos(la) * Math.sin(lb) - Math.sin(la) * Math.cos(lb) * Math.cos(dl)) / OP_R; }
+  const p = opGo(s.lon, s.lat, c.b0 + OP_V * (t - 2 * (1 - Math.exp(-t / 2))) / Math.sin(D * OP_R), D), a = opAlt(s, p[0], p[1]); c.hd = a.az - 70; c.at = [((p[0] + 540) % 360 + 360) % 360 - 180, p[1], a.rise];
+  const [lo, la] = opGo(p[0], p[1], c.hd + 180, c.back);
   viewer.camera.setView({ destination: C.Cartesian3.fromDegrees(lo, la, c.h), orientation: { heading: c.hd * OP_R, pitch: c.pitch * OP_R, roll: 0 } });
+}
+function opPlace() {         // 左下角的地名跟著飛行位置換;附近沒有清單裡的地方就說正在沿著晝夜交界飛
+  const e = OP.el && OP.el.querySelector('#opSpot'), c = OP.cam; if (!e) return; let s = OP.spot, rise = s.rise;
+  if (c && c.at) { const [lo, la, r] = c.at; rise = r; let bd = 9; s = null; for (const q of OP_SPOTS) { const d = 90 - opAlt({ lon: lo, lat: la }, q[0], q[1]).alt; if (d < bd) { bd = d; s = { name: [q[2], q[3]] }; } } }
+  const x = s ? opL(`${s.name[0]},${rise ? '天快亮了' : '剛天黑'}`, `${rise ? 'Dawn is coming to' : 'Night is falling over'} ${s.name[1]}`) : opL('沿著白天與黑夜的交界飛行', 'Flying along the line between day and night'); if (e.textContent !== x) e.textContent = x;
 }
 function opLights(on) { if (typeof nightLayer !== 'undefined' && nightLayer) { nightLayer.brightness = on ? 1.9 : 1.7; nightLayer.nightAlpha = on ? 0.9 : 0.86; } }   // 開場時城市燈光亮一點
 function opStage() {         // 初始化完成:等開場畫面的影像載好(最多 6 秒),再把靜態圖淡掉
@@ -110,7 +118,7 @@ function opStage() {         // 初始化完成:等開場畫面的影像載好(�
     OP.el.classList.add('live'); OP.el.querySelector('.op-slow').hidden = true;
     if (OP.next) { const f = OP.next; OP.next = null; f(); return; }
     if (OP.mode === 'quick') { opLeave(true); return; }
-    OP.t0 = performance.now(); if (!UX.reduced) { const tick = () => { if (!OP.on || OP.gone) return; OP.raf = requestAnimationFrame(tick); if (document.hidden) return; perfWake(); opAim((performance.now() - OP.t0) / 1000); }; tick(); }
+    OP.t0 = performance.now(); if (!UX.reduced) { const tick = () => { if (!OP.on || OP.gone) return; OP.raf = requestAnimationFrame(tick); if (document.hidden) return; perfWake(); opAim((performance.now() - OP.t0) / 1000); if (!(++OP.n % 30)) opPlace(); }; OP.n = 0; tick(); }
   };
   setTimeout(go, 60);
 }
@@ -146,7 +154,7 @@ function opDrop() {          // 收掉開場,介面淡入
 /* 重看開場:點左上角的網站名稱 */
 function opReplay() {
   if (OP.on || !OP.ready) return; if (SOL.open) solClose(); if (typeof selected !== 'undefined' && selected) select(null); setFollow(false); viewer.camera.cancelFlight(); viewer.camera.lookAtTransform(C.Matrix4.IDENTITY);
-  $('#nowBtn').click(); OP.mode = 'full'; OP.gone = false; OP.spot = null; OP.lang = lang; opBuild(true); opPose(); opStage();
+  $('#nowBtn').click(); OP.mode = 'full'; OP.gone = false; OP.spot = null; OP.cam = null; OP.lang = lang; opBuild(true); opPose(); opStage();
 }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && OP.on && OP.mode === 'full') { e.preventDefault(); e.stopImmediatePropagation(); const b = OP.el.querySelector('.op-go'); opDo('earth', b); } }, true);
 

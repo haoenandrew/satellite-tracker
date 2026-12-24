@@ -484,7 +484,7 @@ function rkPostcard() {
     rows.forEach((q, i) => { x.fillStyle = '#7f93b8'; x.font = `22px ${F}`; x.fillText(q[0], 560, 248 + i * 50); x.fillStyle = '#ffd54f'; x.font = `bold 30px ${F}`; x.fillText(q[1], 800, 250 + i * 50); });
     x.fillStyle = '#c9d6ee'; x.font = `20px ${F}`;
     rkWrap(x, rkTxt(r), maxW).slice(0, 3).forEach((ln, i) => x.fillText(ln, 560, 570 + i * 30));
-    const url = 'haoenandrew.github.io/satellite-tracker'; x.font = `16px ${F}`; const uw = x.measureText(url).width + 28;
+    const url = RK_L('離地', 'Off Earth') + ' · haoenandrew.github.io/satellite-tracker'; x.font = `16px ${F}`; const uw = x.measureText(url).width + 28;
     x.strokeStyle = 'rgba(120,170,255,.55)'; x.lineWidth = 1; x.beginPath(); if (x.roundRect) x.roundRect(W - uw - 40, 662, uw, 34, 17); else x.rect(W - uw - 40, 662, uw, 34); x.stroke();
     x.fillStyle = '#9fb3d4'; x.fillText(url, W - uw - 26, 685);
     c.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `rocket-${r.id}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); if (typeof earnBadge === 'function') try { earnBadge('rocket'); } catch (e) { /* ignore */ } rkToast(RK_L('明信片已存檔', 'Postcard saved')); }, 'image/png');

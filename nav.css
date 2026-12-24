@@ -13,7 +13,7 @@ body[data-mode=film],body[data-mode=view],body.immersive{--nh:0px;--th:0px}
 #nav.find-on,#nav:focus-within{z-index:9600}
 body #guide{position:relative;z-index:9700}#onb{z-index:9800}
 body[data-mode=rockets] #nav,body[data-mode=exo] #nav,body[data-mode=data] #nav,body[data-mode=theatre] #nav{background:var(--c-g10)}
-#nav #nvName{font-size:var(--f3);font-weight:600;margin-right:auto;white-space:nowrap;min-height:44px}
+#nav #nvName{font-size:var(--f4);font-weight:600;letter-spacing:.08em;margin-right:auto;white-space:nowrap;min-width:44px;min-height:44px;text-align:left}
 #nav nav{display:flex;gap:26px}
 #nav nav button{position:relative;min-height:44px;color:var(--c-g3);white-space:nowrap;transition:color var(--t1)}
 #nav nav button:hover{color:var(--c-white)}
@@ -51,7 +51,7 @@ body[data-mode=film] #nav,body[data-mode=view] #nav,body.immersive #nav,body[dat
   #nav.find-on>*{display:none}#nav.find-on .nv-find{display:flex;align-items:center;gap:6px;width:100%}#nav.find-on #nvFindX{display:grid}#nav.find-on #results{left:0;right:auto;width:100%}
 }
 @media (max-width:760px){
-  #nav{padding:env(safe-area-inset-top,0px) 8px 0 16px;gap:2px}#nav nav,#nav #nvMore{display:none}#nav #nvName{font-size:var(--f3)}
+  #nav{padding:env(safe-area-inset-top,0px) 8px 0 16px;gap:2px}#nav nav,#nav #nvMore{display:none}#nav #nvName{font-size:var(--f4)}
   #navTabs{position:fixed;left:0;right:0;bottom:0;z-index:190;height:var(--th);box-sizing:border-box;padding:0 4px env(safe-area-inset-bottom,0px);display:flex;background:var(--c-g10);border-top:1px solid rgba(255,255,255,.08);color:var(--nv-mut);font-size:var(--f1)}
   #navTabs button{flex:1 1 0;min-width:0;display:grid;align-content:center;justify-items:center;gap:4px}
   #navTabs .ic{width:22px;height:22px}#navTabs button.on{color:var(--c-white);font-weight:600}

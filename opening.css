@@ -13,7 +13,8 @@
 #opening.out .op-shade,#opening.out .op-nav,#opening.out .op-main,#opening.out .op-stats{opacity:0}
 #opening.out .op-main{transform:translateY(14px)}
 .op-nav{position:absolute;top:max(18px,env(safe-area-inset-top));left:var(--px);right:var(--px);display:flex;align-items:center;gap:28px;font-size:var(--f3)}
-.op-nav b{font-size:var(--f3);font-weight:600;margin-right:auto}
+.op-nav b{font-size:var(--f4);font-weight:600;letter-spacing:.08em;margin-right:auto}
+.op-nav b small{margin-left:14px;font-size:var(--f2);font-weight:400;letter-spacing:0;color:var(--c-g2)}
 .op-nav nav{display:flex;gap:28px}
 .op-nav .op-lang{min-width:44px;text-align:right}
 .op-nav button{min-height:44px;padding:0 2px!important;color:var(--c-g1)!important;transition:color .15s}

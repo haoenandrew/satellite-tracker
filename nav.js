@@ -97,7 +97,7 @@ function navFind(on) {
 }
 function navDraw() {
   if (!NAV.el) return; const el = NAV.el, q = (s) => el.querySelector(s), btn = ([k, icon, zh, en, z2, e2], tab) => `<button type="button" data-k="${k}">${tab ? ic(icon) : ''}<span>${esc(tab ? tx(z2 || zh, e2 || en) : tx(zh, en))}</span></button>`;
-  q('#nvName').textContent = tx('全球衛星追蹤系統', 'Satellite Tracker'); q('#nvName').title = tx('重看開場', 'Replay the opening');
+  q('#nvName').textContent = tx('離地', 'Off Earth'); q('#nvName').title = tx('重看開場', 'Replay the opening');
   q('nav').innerHTML = NAV_ITEMS.map((x) => btn(x)).join(''); NAV.tabs.innerHTML = NAV_ITEMS.slice(0, 4).map((x) => btn(x, true)).join('') + btn(['more', 'menu', '更多', 'More'], true);
   q('nav').setAttribute('aria-label', tx('主要導覽', 'Main')); NAV.tabs.setAttribute('aria-label', tx('主要導覽', 'Main'));
   q('#nvLang').textContent = tx('EN', '中文');

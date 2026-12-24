@@ -22,7 +22,7 @@ function uxOnboard(force) {
   const el = document.createElement('div'); el.id = 'onb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
   const opt = (k, icon, t1, t2) => `<button class="onb-opt" data-k="${k}">${ic(icon)}<span><b>${t1}</b><small>${t2}</small></span></button>`;
   el.innerHTML = `<div class="onb-box">
-      <div class="onb-h"><b>${tx('歡迎使用全球衛星追蹤系統', 'Welcome to the Global Satellite Tracking System')}</b><button class="onb-x" aria-label="${tx('關閉', 'Close')}">${ic('close')}</button></div>
+      <div class="onb-h"><b>${tx('歡迎來到「離地」', 'Welcome to Off Earth')}</b><button class="onb-x" aria-label="${tx('關閉', 'Close')}">${ic('close')}</button></div>
       <p class="onb-p">${tx('即時追蹤地球軌道衛星,也能探索整個太陽系的探測器。想從哪裡開始?', 'Track satellites live, or explore spacecraft across the solar system. Where would you like to start?')}</p>
       <div class="onb-grid">
         <button class="onb-opt onb-tour" data-k="tour">${ic('compass')}<span><b>${tx('跟著做一次導覽', 'Take the guided tour')}</b><small>${tx('約一分鐘,一步一步按', 'About a minute, step by step')}</small></span></button>

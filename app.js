@@ -1,5 +1,5 @@
 'use strict';
-/* 全球衛星追蹤 / Global Satellite Tracker
+/* 離地 Off Earth(全球衛星追蹤)/ Global Satellite Tracker
  * 3D 地球:CesiumJS   軌道計算:satellite.js (SGP4)
  * 軌道與目錄資料:CelesTrak (GP/TLE + SATCAT)   發射資訊:Launch Library 2   夜景:NASA GIBS
  */
@@ -533,7 +533,7 @@ function updateFarVisibility() {
   const zt = Math.min(1, Math.max(0, Math.log(h / 1e7) / Math.log(5)));
   const zf = 5 - 2.5 * zt;
   if (Math.abs(zf - zoomFactorNow) > 0.05) { zoomFactorNow = zf; viewer.scene.screenSpaceCameraController._zoomFactor = zf; }
-  const hs = h > HIDE_SAT_H, hp = h > HIDE_SITE_H || OP.on || !sitesOn();
+  const hs = h > HIDE_SAT_H || OP.on, hp = h > HIDE_SITE_H || OP.on || !sitesOn();
   if (hs !== satsHidden) { satsHidden = hs; satPoints.show = !hs; lines.show = !hs; }
   const changed = new Set();
   for (const k in HIDE_BY_ORBIT) {

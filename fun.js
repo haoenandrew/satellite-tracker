@@ -167,7 +167,7 @@ async function postcard() {
   g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3; g.strokeRect(14, 14, W - 28, H - 28);
   g.fillStyle = '#fff'; g.textBaseline = 'alphabetic';
   const font = (px, w = 500) => `${w} ${px}px "Noto Sans TC", "Segoe UI", sans-serif`;
-  let title = tx('全球衛星追蹤系統', 'Global Satellite Tracking System'), line2 = '', line3 = '';
+  let title = tx('離地', 'Off Earth'), line2 = '', line3 = '';
   const now = new Date(inSolar ? SOL.t : C.JulianDate.toDate(viewer.clock.currentTime));
   const utc = now.toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
   if (inBody) { title = $('#bvH')?.textContent || title; line2 = utc; }
@@ -181,7 +181,7 @@ async function postcard() {
   if (line3) { g.font = font(22); g.fillStyle = 'rgba(255,255,255,.75)'; g.fillText(line3, 44, H - 32); }
   g.textAlign = 'right'; g.font = font(22); g.fillStyle = 'rgba(255,255,255,.85)';
   g.fillText(location.host + location.pathname.replace(/index\.html$/, ''), W - 44, H - 62);
-  g.font = font(16); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillText(tx('資料:CelesTrak · NASA · Esri', 'Data: CelesTrak · NASA · Esri'), W - 44, H - 34);
+  g.font = font(16); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillText(tx('離地 · 資料:CelesTrak · NASA · Esri', 'Off Earth · Data: CelesTrak · NASA · Esri'), W - 44, H - 34);
   out.toBlob((b) => {
     if (!b) return;
     const a = document.createElement('a'); a.href = URL.createObjectURL(b);
